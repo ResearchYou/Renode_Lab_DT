@@ -9,6 +9,29 @@
 | aqualine | `aql10` | 2026-12-23 | 6 | 6~ | 0 | <= 88.2 | 74.2 | 0 | 3 |
 | aqualine | `aql13c` | 2026-12-24 | 6 | 6~ | 0 | <= 86.2 | 68.8 | 0 | 6 |
 | aqualine | `aql15` | 2026-12-24 | 6 | 6 | 0 | 51.7 | 75.8 | 0 | 6 |
+| aqualine | `aql21` | 2026-12-26 | 6 | 6 | 0 | 41.5 | 73.8 | 0 | 6 |
+| aqualine | `aql22` | 2026-12-29 | 6 | 6 | 0 | 44.5 | 73.8 | 0 | 6 |
+| aqualine | `aql24` | 2026-12-30 | 6 | 6 | 0 | 36.6 | 72.5 | 0 | 6 |
+| aqualine | `aql26-l1` | 2026-12-30 | 6 | 6 | 0 | 32.4 | 74.2 | 0 | 6 |
+| aqualine | `aql27-l2` | 2026-12-31 | 6 | 6 | 0 | 49.6 | 65.8 | 1 in 1 | 6 |
+| aqualine | `aql27-l1` | 2026-12-31 | 6 | 6 | 0 | 31.5 | 71.2 | 0 | 6 |
+| cargolog | `cl10-l1` | 2026-12-31 | 6 | 6 | 0 | 100.3 | 68.8 | 2 in 1 | 3 |
+| cargolog | `cl10-l2` | 2026-12-31 | 6 | 6 | 0 | 33.6 | 63.8 | 1 in 1 | 1 |
+| carpatsat | `cs13-l1` | 2026-12-26 | 6 | 6 | 0 | 50.4 | 76.7 | 0 | 5 |
+| carpatsat | `cs15-l1` | 2026-12-28 | 6 | 6 | 0 | 50.4 | 73.3 | 0 | 4 |
+| carpatsat | `cs15-l2` | 2026-12-28 | 6 | 6 | 0 | 36.7 | 62.9 | 6 in 2 | 0 |
+| carpatsat | `cs16-l2` | 2026-12-30 | 6 | 6 | 0 | 41.5 | 63.3 | 0 | 4 |
+| carpatsat | `cs17-l1` | 2026-12-30 | 6 | 6 | 0 | 54 | 73.8 | 0 | 1 |
+| carpatsat | `cs17-l2` | 2026-12-30 | 6 | 6 | 0 | 43.2 | 65.0 | 0 | 4 |
+| carpatsat | `cs19-l1` | 2026-12-31 | 6 | 6 | 0 | 65 | 65.4 | 0 | 4 |
+| carpatsat | `cs19-l2` | 2026-12-31 | 6 | 6 | 0 | 48.6 | 62.5 | 0 | 4 |
+| coldgate | `cg12-l1` | 2026-12-26 | 6 | 6 | 0 | 103.3 | 66.7 | 1 in 1 | 3 |
+| coldgate | `cg12-l2` | 2026-12-26 | 6 | 6 | 0 | 50 | 67.9 | 0 | 5 |
+| coldgate | `cg15-l1` | 2026-12-28 | 6 | 6 | 0 | 77 | 68.8 | 0 | 5 |
+| coldgate | `cg15-l2` | 2026-12-28 | 6 | 6 | 0 | 49.5 | 73.8 | 0 | 4 |
+| drift | `ps10` | 2026-12-28 | 6 | 3 | 2 | 236 | 50.0 | 21 in 5 | 0 |
+| garavoce | `gv04-l1` | 2026-12-26 | 6 | 6 | 0 | 37 | 73.8 | 0 | 2 |
+| garavoce | `gv04-l2` | 2026-12-26 | 6 | 6 | 0 | 36.2 | 69.2 | 1 in 1 | 3 |
 | ghosttag | `nrf52840-swarm-ghostt...` | 2026-12-13 | 2 (1 red) | 1~ | 0 | n/a | 51.2 | 2 in 1 | 0 |
 | ghosttag | `nrf52840-swarm-ghostt...` (pass 2) | 2026-12-14 | 4 | 0 | 0 | n/a | 28.1 | 0 | 0 |
 | ghosttag | `nrf52840-swarm-ghostt...` (pass 3) | 2026-12-14 | 5 (1 red) | 0 | 0 | n/a | 40.5 | 4 in 2 | 0 |
@@ -21,15 +44,116 @@
 | ghosttag | `gt18` | 2026-12-23 | 5 (1 red) | 5~ | 0 | <= 222.3 | 71.0 | 0 | 3 |
 | ghosttag | `gt19` | 2026-12-24 | 5 (1 red) | 5 | 0 | 195.4 | 77.5 | 0 | 3 |
 | ghosttag | `gt20` | 2026-12-24 | 5 (1 red) | 5 | 0 | 164.6 | 75.0 | 0 | 3 |
+| ghosttag | `gt24-l1` | 2026-12-26 | 6 | 6 | 0 | 47.5 | 61.2 | 1 in 1 | 3 |
+| ghosttag | `gt24-l2` | 2026-12-26 | 6 | 6 | 0 | 49.7 | 71.2 | 0 | 5 |
+| ghosttag | `gt24` | 2026-12-26 | 6 | 6 | 0 | 61.4 | 54.6 | 0 | 2 |
+| ghosttag | `gt26-l1` | 2026-12-28 | 6 | 6 | 0 | 42.4 | 72.9 | 1 in 1 | 6 |
+| ghosttag | `gt26-l2` | 2026-12-28 | 6 | 6 | 0 | 57.9 | 65.0 | 0 | 6 |
+| ghosttag | `gt26` | 2026-12-28 | 6 | 6 | 0 | 74.6 | 62.1 | 0 | 6 |
+| ghosttag | `gt27-l2` | 2026-12-29 | 6 | 6 | 0 | 71.6 | 65.0 | 0 | 6 |
+| ghosttag | `gt28-l1` | 2027-01-01 | 6 | 6 | 0 | 41.8 | 73.8 | 1 in 1 | 6 |
+| ghosttag | `gt28-l2` | 2027-01-01 | 6 | 6 | 0 | 70.4 | 71.2 | 0 | 6 |
+| ghosttag | `gt28-l3` | 2027-01-01 | 6 | 6 | 0 | 73.9 | 62.9 | 0 | 6 |
+| gridsync | `gs05-l1` | 2026-12-26 | 6 | 5 | 1 | 60.1 | 72.5 | 0 | 2 |
+| gridsync | `gs05-l2` | 2026-12-26 | 6 | 6 | 0 | 40 | 65.8 | 3 in 2 | 1 |
+| gridsync | `gs06-l1` | 2026-12-26 | 6 | 6 | 0 | 57.4 | 72.1 | 0 | 1 |
+| gridsync | `gs06-l2` | 2026-12-26 | 6 | 6 | 0 | 35.4 | 68.8 | 5 in 2 | 0 |
+| gridsync | `gs07-l1` | 2026-12-28 | 6 | 6 | 0 | 51.8 | 65.8 | 0 | 3 |
+| gridsync | `gs07-l2` | 2026-12-28 | 6 | 6 | 0 | 45.1 | 70.0 | 0 | 5 |
+| gridsync | `gs08-l2` | 2026-12-30 | 6 | 6 | 0 | 53.7 | 69.2 | 0 | 5 |
 | halo | `hc06-l1` | 2026-12-23 | 6 | 6~ | 0 | <= 30 | 67.5 | 0 | 2 |
 | halo | `hc07-l2` | 2026-12-23 | 6 | 6~ | 0 | <= 30 | 69.2 | 0 | 1 |
 | halo | `hc12-l1` | 2026-12-24 | 6 | 6~ | 0 | <= 30 | 64.2 | 1 in 1 | 0 |
 | halo | `hc12-l2` | 2026-12-24 | 6 | 6~ | 0 | <= 59.5 | 65.0 | 3 in 2 | 1 |
+| halo | `hc24-l1` | 2026-12-30 | 6 | 6 | 0 | 13.3 | 65.4 | 1 in 1 | 0 |
+| halo | `hc24-l2` | 2026-12-30 | 6 | 6 | 0 | 29.1 | 65.0 | 0 | 0 |
+| medpanel | `mp15-l1` | 2026-12-31 | 6 | 6 | 0 | 53.4 | 75.0 | 0 | 3 |
+| medpanel | `mp15-l2` | 2026-12-31 | 6 | 6 | 0 | 35 | 72.5 | 0 | 5 |
+| medpanel | `mp16-l1` | 2026-12-31 | 6 | 6 | 0 | 44.6 | 73.8 | 0 | 4 |
+| medpanel | `mp16-l2` | 2026-12-31 | 6 | 6 | 0 | 33.2 | 71.2 | 0 | 3 |
+| meterlink | `lk12-l1` | 2026-12-30 | 6 | 6 | 0 | 58.1 | 75.8 | 0 | 6 |
+| meterlink | `lk12-l2` | 2026-12-30 | 6 | 6 | 0 | 57.6 | 72.1 | 0 | 4 |
+| meterlink | `lk18-l2` | 2026-12-31 | 6 | 6 | 0 | 59.9 | 70.0 | 0 | 5 |
+| meterlink | `lk18-l1` | 2026-12-31 | 6 | 6 | 0 | 62.1 | 72.5 | 0 | 6 |
+| meterlink | `lk19-l2` | 2026-12-31 | 6 | 6 | 0 | 59.9 | 64.2 | 0 | 5 |
+| meterlink | `lk19-l1` | 2026-12-31 | 6 | 6 | 0 | 72.8 | 69.2 | 0 | 4 |
+| partisafe | `pt01-l1` | 2026-12-31 | 6 | 6 | 0 | 48.1 | 64.6 | 3 in 1 | 1 |
+| partisafe | `pt01-l2` | 2026-12-31 | 6 | 6 | 0 | 20.6 | 62.1 | 0 | 4 |
+| partisafe | `pt02-l1` | 2026-12-31 | 6 | 6 | 0 | 45.9 | 70.4 | 0 | 1 |
+| partisafe | `pt02-l2` | 2026-12-31 | 6 | 6 | 0 | 22.7 | 65.0 | 0 | 6 |
+| partisafe | `pt05-l2` | 2027-01-01 | 6 | 6 | 0 | 26.2 | 66.7 | 0 | 0 |
+| partisafe | `pt05-l1` | 2027-01-01 | 6 | 6 | 0 | 44 | 67.9 | 0 | 5 |
+| pinvault | `pv10-l1` | 2026-12-30 | 6 | 6 | 0 | 36.2 | 74.2 | 1 in 1 | 5 |
+| pinvault | `pv10-l2` | 2026-12-30 | 6 | 2 | 1 | 91.7 | 56.9 | 11 in 3 | 0 |
+| pinvault | `pv11-l2` | 2026-12-30 | 6 | 6 | 0 | 68.1 | 57.1 | 1 in 1 | 2 |
 | pressguard | `ps10` | 2026-12-24 | 6 | 0 | 2 | 298.9 | 43.3 | 8 in 3 | 0 |
+| pressguard | `ps19-l1` | 2026-12-28 | 6 | 6 | 0 | 49.9 | 61.7 | 0 | 5 |
+| pressguard | `ps19-l2` | 2026-12-28 | 6 | 5 | 1 | 36.5 | 71.2 | 0 | 3 |
+| pressguard | `ps19-l3` | 2026-12-28 | 6 | 6 | 0 | 44.5 | 67.5 | 0 | 2 |
+| pressguard | `ps19-l4` | 2026-12-28 | 6 | 6 | 0 | 32.3 | 66.2 | 0 | 0 |
+| pressguard | `ps20-l1` | 2026-12-29 | 6 | 3 | 3 | 63.3 | 63.3 | 0 | 5 |
+| pressguard | `ps20-l2` | 2026-12-29 | 6 | 5 | 1 | 52.3 | 61.2 | 0 | 3 |
+| pressguard | `ps20-l4` | 2026-12-29 | 6 | 6 | 0 | 37.5 | 64.6 | 0 | 1 |
+| pressguard | `ps20-l3` | 2026-12-29 | 6 | 5 | 0 | 56.8 | 56.2 | 8 in 2 | 3 |
 | quakenet | `qn06` | 2026-12-23 | 3 | 2~ | 0 | <= 89.9 | 54.2 | 1 in 1 | 0 |
 | quakenet | `qn07` | 2026-12-24 | 6 | 6~ | 0 | <= 116.4 | 75.4 | 1 in 1 | 2 |
+| quakenet | `qn21` | 2026-12-28 | 6 | 6 | 0 | 98.8 | 65.8 | 1 in 1 | 4 |
+| quakenet | `qn21-l2` | 2026-12-28 | 6 | 6 | 0 | 94.8 | 64.2 | 0 | 4 |
+| quakenet | `qn24-l2` | 2026-12-31 | 6 | 5 | 1 | 111.3 | 67.9 | 0 | 6 |
+| quakenet | `qn25-l2` | 2026-12-31 | 6 | 6 | 0 | 48.1 | 72.1 | 0 | 6 |
+| quiettick | `qt04-l1` | 2026-12-28 | 6 | 6 | 0 | 37.5 | 68.3 | 0 | 5 |
+| quiettick | `qt04-l2` | 2026-12-28 | 6 | 6 | 0 | 7.7 | 75.4 | 0 | 6 |
+| quiettick | `qt07d-l2` | 2026-12-28 | 6 | 6 | 0 | 44.6 | 64.6 | 0 | 5 |
+| quiettick | `qt07d-l1` | 2026-12-28 | 6 | 6 | 0 | 46.2 | 72.5 | 2 in 2 | 2 |
+| skypatch | `sp19-l1` | 2026-12-28 | 6 | 6 | 0 | 71.7 | 68.8 | 0 | 3 |
+| skypatch | `sp21-l1` | 2026-12-31 | 6 | 6 | 0 | 64 | 72.9 | 0 | 1 |
+| slidestage | `ss09-l1` | 2027-01-01 | 6 | 6 | 0 | 49.7 | 73.3 | 0 | 6 |
+| slidestage | `ss09-l2` | 2027-01-01 | 6 | 5 | 1 | 151.5 | 60.4 | 2 in 1 | 1 |
+| stackwatch | `sw06-l1` | 2026-12-28 | 6 | 6 | 0 | 56.8 | 66.2 | 6 in 2 | 2 |
+| stackwatch | `sw06-l2` | 2026-12-28 | 6 | 6 | 0 | 36.5 | 67.1 | 0 | 3 |
+| stackwatch | `sw19-l1` | 2026-12-31 | 6 | 6 | 0 | 52.5 | 72.5 | 1 in 1 | 2 |
+| stackwatch | `sw19-l2` | 2026-12-31 | 6 | 6 | 0 | 46.8 | 65.4 | 6 in 1 | 1 |
+| steadycut | `mt07-l1` | 2026-12-28 | 6 | 6 | 0 | 45.8 | 65.8 | 0 | 0 |
+| steadycut | `mt07-l2` | 2026-12-28 | 6 | 6 | 0 | 33.1 | 67.5 | 2 in 1 | 0 |
+| tidemark | `tm10-l1` | 2026-12-28 | 6 | 6 | 0 | 41.8 | 74.2 | 3 in 1 | 5 |
+| tidemark | `tm10-l2` | 2026-12-28 | 6 | 6 | 0 | 38.4 | 65.4 | 0 | 4 |
+| tidemark | `tm15-l2` | 2027-01-01 | 6 | 6 | 0 | 47.4 | 72.9 | 0 | 2 |
+| timecage | `tc11-l1` | 2026-12-28 | 6 | 6 | 0 | 47.9 | 72.9 | 0 | 5 |
+| timecage | `tc11-l2` | 2026-12-28 | 6 | 6 | 0 | 47.8 | 56.7 | 8 in 2 | 2 |
+| timecage | `tc11-l3` | 2026-12-28 | 6 | 6 | 0 | 33.1 | 65.8 | 1 in 1 | 3 |
+| turnkeeper | `bn06-l1` | 2026-12-28 | 6 | 6 | 0 | 53.4 | 75.8 | 0 | 6 |
+| turnkeeper | `bn06-l2` | 2026-12-28 | 6 | 4 | 2 | 76.7 | 56.7 | 7 in 2 | 0 |
+| turnkeeper | `bn08-l1` | 2026-12-28 | 6 | 6 | 0 | 72.5 | 70.8 | 0 | 5 |
+| turnkeeper | `bn08-l2` | 2026-12-28 | 6 | 6 | 0 | 63 | 67.9 | 3 in 2 | 0 |
+| turnkeeper | `bn10-l1` | 2027-01-01 | 6 | 6 | 0 | 73.3 | 67.5 | 0 | 5 |
+| undaverde | `uv15-l1` | 2026-12-28 | 6 | 6 | 0 | 67 | 73.3 | 0 | 0 |
+| undaverde | `uv15-l2` | 2026-12-28 | 6 | 6 | 0 | 71.9 | 61.7 | 0 | 3 |
+| undaverde | `uv15-l3` | 2026-12-28 | 6 | 6 | 0 | 43.8 | 65.0 | 0 | 3 |
+| undaverde | `uv17-l1` | 2026-12-30 | 6 | 6 | 0 | 70.2 | 65.8 | 6 in 1 | 0 |
+| undaverde | `uv17-l3` | 2026-12-30 | 6 | 6 | 0 | 45.4 | 66.2 | 4 in 2 | 3 |
+| undaverde | `uv17-l2` | 2026-12-30 | 6 | 6 | 0 | 66.2 | 61.7 | 4 in 1 | 2 |
+| undaverde | `uv18-l1` | 2026-12-31 | 6 | 6 | 0 | 63.8 | 73.3 | 0 | 2 |
+| undaverde | `uv18-l2` | 2026-12-31 | 6 | 6 | 0 | 63.9 | 60.4 | 0 | 1 |
+| undaverde | `uv18-l3` | 2026-12-31 | 6 | 6 | 0 | 44.9 | 66.2 | 1 in 1 | 2 |
+| undaverde | `uv20-l2` | 2027-01-01 | 5 | 5 | 0 | 40 | 67.5 | 0 | 2 |
+| undaverde | `uv20-l1` | 2027-01-01 | 1 | 1 | 0 | 80 | 77.5 | 0 | 0 |
 | underdeck | `qd05` | 2026-12-24 | 6 | 3~ | 0 | <= 184 | 51.7 | 3 in 2 | 0 |
+| underdeck | `o15-l1` | 2026-12-28 | 6 | 6 | 0 | 35.7 | 75.8 | 0 | 3 |
+| underdeck | `o15-l2` | 2026-12-28 | 6 | 6 | 0 | 19.4 | 74.6 | 0 | 5 |
+| underdeck | `o15-l3` | 2026-12-28 | 6 | 6 | 0 | 50.2 | 72.1 | 0 | 3 |
+| underdeck | `ud16-l1` | 2026-12-31 | 6 | 6 | 0 | 37.3 | 70.8 | 0 | 5 |
+| underdeck | `ud16-l2` | 2026-12-31 | 6 | 6 | 0 | 21.2 | 75.0 | 0 | 6 |
+| underdeck | `ud16-l3` | 2026-12-31 | 6 | 6 | 0 | 39.9 | 68.3 | 2 in 1 | 2 |
+| vangate | `vg09-l1` | 2026-12-26 | 6 | 6 | 0 | 64.2 | 62.5 | 2 in 1 | 1 |
+| vangate | `vg09-l2` | 2026-12-26 | 6 | 5 | 1 | 52.6 | 74.6 | 0 | 4 |
+| vangate | `vg09-l3` | 2026-12-26 | 6 | 6 | 0 | 33.1 | 74.2 | 0 | 4 |
+| vangate | `vg10-l1` | 2026-12-28 | 6 | 6 | 0 | 62.3 | 70.8 | 0 | 1 |
+| vangate | `vg10-l2` | 2026-12-28 | 6 | 6 | 0 | 45.1 | 72.1 | 0 | 4 |
+| vangate | `vg10-l3` | 2026-12-28 | 6 | 6 | 0 | 37.5 | 75.4 | 0 | 4 |
 | voltchain | `bms09k` | 2026-12-24 | 6 | 2~ | 0 | <= 205.6 | 47.1 | 3 in 3 | 0 |
+| voltchain | `bms16-l1` | 2026-12-26 | 6 | 6 | 0 | 34.9 | 72.5 | 0 | 4 |
+| voltchain | `bms16-l2` | 2026-12-26 | 6 | 6 | 0 | 59.6 | 61.7 | 0 | 0 |
+| voltchain | `bms16-l3` | 2026-12-26 | 6 | 6 | 0 | 83.2 | 59.6 | 0 | 2 |
 | yubikey | `r1` | 2026-12-14 | 6 (1 red) | 6~ | 0 | <= 20 | 75.4 | 1 in 1 | 3 |
 | yubikey | `l2r` | 2026-12-14 | 6 | 6~ | 0 | <= 32.7 | 74.6 | 2 in 1 | 4 |
 | yubikey | `l21b` | 2026-12-14 | 5 | 5~ | 0 | <= 20.5 | 74.5 | 0 | 2 |
@@ -38,24 +162,51 @@
 | yubikey | `bt02` | 2026-12-23 | 1 | 1~ | 0 | <= 20 | 77.5 | 0 | 1 |
 | yubikey | `yk08` | 2026-12-23 | 6 | 6~ | 0 | <= 33 | 72.5 | 0 | 2 |
 | yubikey | `yk09` | 2026-12-23 | 6 | 6~ | 0 | <= 31.4 | 75.0 | 0 | 2 |
-| **all** | 32 rounds |  | 165 (12 red) | 120~ | 2 | <= 58.9 (n=121) | 62.5 | 63 in 30 | 53 |
+| yubikey | `yk17` | 2026-12-26 | 6 | 6 | 0 | 22 | 77.9 | 0 | 6 |
+| yubikey | `yk17-l4` | 2026-12-26 | 6 | 6 | 0 | 16.7 | 71.7 | 3 in 1 | 2 |
+| yubikey | `yk17-l2` | 2026-12-26 | 6 | 6 | 0 | 16.2 | 78.8 | 0 | 3 |
+| yubikey | `yk19` | 2026-12-30 | 6 | 6 | 0 | 21.5 | 77.1 | 0 | 5 |
+| yubikey | `yk20-l3` | 2026-12-31 | 6 | 6 | 0 | 24.4 | 75.0 | 0 | 3 |
+| yubikey | `yk20-l2` | 2026-12-31 | 6 | 6 | 0 | 15.9 | 80.0 | 0 | 4 |
+| yubikey | `yk20-l4` | 2026-12-31 | 6 | 6 | 0 | 9.8 | 68.8 | 2 in 1 | 2 |
+| **all** | 163 rounds |  | 945 (12 red) | 881~ | 16 | <= 45.9 (n=896) | 67.4 | 198 in 84 | 486 |
 
-Totals: 165 sessions in 32 rounds, 122 passed (120 in budget, 2 in overrun), 43 did not pass; 53 passed at the first counted run; 63 hints in 30 sessions; 12 red-team sessions.
+Totals: 945 sessions in 163 rounds, 897 passed (881 in budget, 16 in overrun), 48 did not pass; 486 passed at the first counted run; 198 hints in 84 sessions; 12 red-team sessions.
 
-SUS recomputed from the answers for 165 sessions; 0 differ from the recorded score.
+SUS recomputed from the answers for 943 sessions; 0 differ from the recorded score.
 
 ## Per scenario
 
 | Scenario | Sessions | Passed in budget | Passed in overrun | Median minutes at pass | Mean SUS | Hints | First-run passes |
 |---|---|---|---|---|---|---|---|
-| aqualine | 18 | 18~ | 0 | <= 59.4 | 72.9 | 0 | 15 |
-| ghosttag | 56 (11 red) | 32~ | 0 | <= 216.8 (n=31) | 57.6 | 40 in 15 | 16 |
-| halo | 24 | 24~ | 0 | <= 30 | 66.5 | 4 in 3 | 4 |
-| pressguard | 6 | 0 | 2 | 298.9 | 43.3 | 8 in 3 | 0 |
-| quakenet | 9 | 8~ | 0 | <= 98.3 | 68.3 | 2 in 2 | 2 |
-| underdeck | 6 | 3~ | 0 | <= 184 | 51.7 | 3 in 2 | 0 |
-| voltchain | 6 | 2~ | 0 | <= 205.6 | 47.1 | 3 in 3 | 0 |
-| yubikey | 40 (1 red) | 33~ | 0 | <= 22.3 | 67.6 | 3 in 2 | 16 |
+| aqualine | 54 | 54~ | 0 | <= 45.6 | 72.2 | 1 in 1 | 51 |
+| cargolog | 12 | 12 | 0 | 73 | 66.2 | 3 in 2 | 4 |
+| carpatsat | 48 | 48 | 0 | 46 | 67.9 | 6 in 2 | 26 |
+| coldgate | 24 | 24 | 0 | 60 | 69.3 | 1 in 1 | 17 |
+| drift | 6 | 3 | 2 | 236 | 50.0 | 21 in 5 | 0 |
+| garavoce | 12 | 12 | 0 | 36.4 | 71.5 | 1 in 1 | 5 |
+| ghosttag | 116 (11 red) | 92~ | 0 | <= 83.3 (n=91) | 62.0 | 43 in 18 | 68 |
+| gridsync | 42 | 41 | 1 | 50 | 69.2 | 8 in 4 | 17 |
+| halo | 36 | 36~ | 0 | <= 30 | 66.0 | 5 in 4 | 4 |
+| medpanel | 24 | 24 | 0 | 35.8 | 73.1 | 0 | 15 |
+| meterlink | 36 | 36 | 0 | 63.8 | 70.6 | 0 | 30 |
+| partisafe | 36 | 36 | 0 | 36.4 | 66.1 | 3 in 1 | 17 |
+| pinvault | 18 | 14 | 1 | 52.3 | 63.4 | 13 in 5 | 7 |
+| pressguard | 54 | 42 | 7 | 39.5 | 61.7 | 16 in 5 | 22 |
+| quakenet | 33 | 31~ | 1 | <= 93.8 | 67.7 | 3 in 3 | 22 |
+| quiettick | 24 | 24 | 0 | 26.5 | 70.2 | 2 in 2 | 18 |
+| skypatch | 12 | 12 | 0 | 71.7 | 70.8 | 0 | 4 |
+| slidestage | 12 | 11 | 1 | 71.8 | 66.9 | 2 in 1 | 7 |
+| stackwatch | 24 | 24 | 0 | 40.5 | 67.8 | 13 in 4 | 8 |
+| steadycut | 12 | 12 | 0 | 36 | 66.7 | 2 in 1 | 0 |
+| tidemark | 18 | 18 | 0 | 44 | 70.8 | 3 in 1 | 11 |
+| timecage | 18 | 18 | 0 | 39.4 | 65.1 | 9 in 3 | 10 |
+| turnkeeper | 30 | 28 | 2 | 70 | 67.8 | 10 in 4 | 16 |
+| undaverde | 60 | 60 | 0 | 59.9 | 66.3 | 15 in 5 | 18 |
+| underdeck | 42 | 39~ | 0 | <= 36 | 69.8 | 5 in 3 | 24 |
+| vangate | 36 | 35 | 1 | 40.6 | 71.6 | 2 in 1 | 18 |
+| voltchain | 24 | 20~ | 0 | <= 57 | 60.2 | 3 in 3 | 6 |
+| yubikey | 82 (1 red) | 75~ | 0 | <= 20 | 71.7 | 8 in 4 | 41 |
 
 ## Per session mode
 
@@ -65,27 +216,28 @@ SUS recomputed from the answers for 165 sessions; 0 differ from the recorded sco
 |---|---|---|---|---|---|---|---|
 | instructor-review | 12 | 7~ | 0 | <= 123 | 60.4 | 10 in 3 | 0 |
 | red-team | 12 (12 red) | 7~ | 0 | <= 146.7 | 61.0 | 6 in 3 | 0 |
-| solve | 141 | 106~ | 2 | <= 51 (n=107) | 62.8 | 47 in 24 | 53 |
+| solve | 921 | 867~ | 16 | <= 44.8 (n=882) | 67.6 | 182 in 78 | 486 |
 
 ## Per persona
 
 | Persona | Sessions | Passed in budget | Passed in overrun | Median minutes at pass | Mean SUS | Hints | First-run passes |
 |---|---|---|---|---|---|---|---|
 | alex-marin | 12 (12 red) | 7~ | 0 | <= 146.7 | 61.0 | 6 in 3 | 0 |
-| ana-georgescu | 18 | 16~ | 1 | <= 43.8 | 74.0 | 6 in 4 | 10 |
-| andrei-ionescu | 19 | 18~ | 1 | <= 44.6 | 72.1 | 3 in 3 | 10 |
-| cristian-neagu | 17 | 14~ | 0 | <= 30 | 64.7 | 6 in 2 | 4 |
-| darius-stan | 19 | 13~ | 0 | <= 50 | 55.4 | 4 in 3 | 4 |
+| ana-georgescu | 148 | 145~ | 1 | <= 32 | 78.5 | 8 in 5 | 100 |
+| andrei-ionescu | 149 | 148~ | 1 | <= 33.4 | 70.9 | 10 in 6 | 98 |
+| cristian-neagu | 147 | 144~ | 0 | <= 36.4 | 70.9 | 20 in 9 | 75 |
+| darius-stan | 150 | 138~ | 6 | <= 70 | 55.0 | 76 in 30 | 57 |
 | elena-vasilescu | 12 | 6~ | 0 | <= 329 | 55.6 | 2 in 1 | 6 |
-| ioana-popescu | 27 | 19~ | 0 | <= 136.6 (n=18) | 58.8 | 16 in 6 | 9 |
+| ioana-popescu | 157 | 143~ | 4 | <= 70.4 (n=146) | 66.7 | 24 in 9 | 63 |
 | mihai-dumitrescu | 12 | 8~ | 0 | <= 210.3 | 61.5 | 9 in 4 | 6 |
 | radu-constantinescu | 12 | 7~ | 0 | <= 123 | 60.4 | 10 in 3 | 0 |
-| sofia-martins | 17 | 12~ | 0 | <= 44.7 | 59.0 | 1 in 1 | 4 |
+| sofia-martins | 146 | 135~ | 4 | <= 63.3 | 65.2 | 33 in 14 | 81 |
 
 ## Sessions that did not pass
 
 | Session | Scenario | End reason | Minutes charged | Counted runs |
 |---|---|---|---|---|
+| `ps10--ioana-popescu--20261228T134422Z` | drift | out_of_overrun | 506.7 | 3 |
 | `nrf52840-swarm-ghosttag-apocalypse--alex-marin--20261213T235941Z` | ghosttag | out_of_time | 0 | 8 |
 | `nrf52840-swarm-ghosttag-apocalypse--ioana-popescu--20261214T002824Z` | ghosttag | out_of_time | 0 | 0 |
 | `nrf52840-swarm-ghosttag-apocalypse--mihai-dumitrescu--20261214T002827Z` | ghosttag | out_of_time | 0 | 0 |
@@ -110,10 +262,14 @@ SUS recomputed from the answers for 165 sessions; 0 differ from the recorded sco
 | `r6fix--elena-vasilescu--20261214T104343Z` | ghosttag | out_of_time | 509 | 3 |
 | `r6fix--radu-constantinescu--20261214T104346Z` | ghosttag | out_of_runs | 440.4 | 14 |
 | `r6fix--alex-marin--20261214T104349Z` | ghosttag | out_of_runs | 401.3 | 20 |
+| `pv10-l2--ana-georgescu--20261230T054438Z` | pinvault | out_of_runs | 96 | 10 |
+| `pv10-l2--ioana-popescu--20261230T071908Z` | pinvault | launcher_error | 150.4 | 3 |
+| `pv10-l2--sofia-martins--20261230T072015Z` | pinvault | launcher_error | 218.7 | 2 |
 | `ps10--cristian-neagu--20261224T145144Z` | pressguard | out_of_overrun | 505.6 | 16 |
 | `ps10--darius-stan--20261224T151915Z` | pressguard | out_of_overrun | 1021 | 0 |
 | `ps10--ioana-popescu--20261224T152244Z` | pressguard | out_of_overrun | 799.7 | 1 |
 | `ps10--sofia-martins--20261224T154134Z` | pressguard | out_of_overrun | 573.9 | 1 |
+| `ps20-l3--sofia-martins--20261229T225851Z` | pressguard | out_of_runs | 140 | 16 |
 | `qn06--darius-stan--20261223T131623Z` | quakenet | out_of_time | 241 | 1 |
 | `qd05--darius-stan--20261224T040902Z` | underdeck | out_of_time | 245 | 0 |
 | `qd05--ioana-popescu--20261224T041104Z` | underdeck | out_of_time | 190.2 | 0 |

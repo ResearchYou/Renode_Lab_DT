@@ -24,9 +24,8 @@ def test_outcomes_add_up_to_the_sessions():
         assert min(figures.outcome(r)) >= 0
 
 
-def test_first_run_pass_in_overrun_is_refused():
-    with pytest.raises(ValueError):
-        figures.outcome(row(in_budget="1"))
+def test_first_run_pass_in_overrun_stays_in_overrun():
+    assert figures.outcome(row(in_budget="1")) == (1, 0, 1, 4)
 
 
 def test_join_needs_a_round():

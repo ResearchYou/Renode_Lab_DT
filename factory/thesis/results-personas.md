@@ -1,9 +1,18 @@
 # Results of the persona rounds
 
-165 sessions are on record: 122 passed, 120 of them in the planned time. The rounds were good at
-finding defects of the labs and graders. They do not measure how hard a lab is for a person: since
-23 December most rounds have been at a ceiling set by the model's skill or at a floor set by the
-typing clock.
+945 sessions are on record (state of 1 January 2027): 897 passed, 881 of them in the planned time. The
+rounds were good at finding defects of the labs and graders. They do not measure how hard a lab is for a
+person: until 24 December most rounds were at a ceiling set by the model's skill or at a floor set by
+the typing clock, and since then nearly every session passes in the end (775 of 780).
+
+| Period | Sessions | Rounds | Passed | Passed at the first run | Without a counted run | Mean SUS |
+|---|---:|---:|---:|---:|---:|---:|
+| to 16 December | 63 | 13 | 32 | 15 | 13 | 55.6 |
+| 23 and 24 December | 102 | 19 | 90 | 38 | 5 | 66.7 |
+| from 25 December | 780 | 131 | 775 | 433 | 0 | 68.4 |
+
+The periods differ in scenarios (2, 8 and 28), in images and in the persona harness, so the table describes
+the work and is no experiment: no column may be read as the effect of one change.
 
 **Sources.** The table in section 1 and every count without another source are computed by
 [persona_table.py](tools/persona_table.py) from `factory/results/personas/*/*/summary.json` and
@@ -21,6 +30,29 @@ line of [the ledger](../results/LEDGER.md), `P/<scenario>:n` of the persona READ
 | aqualine | `aql10` | 2026-12-23 | 6 | 6~ | 0 | <= 88.2 | 74.2 | 0 | 3 |
 | aqualine | `aql13c` | 2026-12-24 | 6 | 6~ | 0 | <= 86.2 | 68.8 | 0 | 6 |
 | aqualine | `aql15` | 2026-12-24 | 6 | 6 | 0 | 51.7 | 75.8 | 0 | 6 |
+| aqualine | `aql21` | 2026-12-26 | 6 | 6 | 0 | 41.5 | 73.8 | 0 | 6 |
+| aqualine | `aql22` | 2026-12-29 | 6 | 6 | 0 | 44.5 | 73.8 | 0 | 6 |
+| aqualine | `aql24` | 2026-12-30 | 6 | 6 | 0 | 36.6 | 72.5 | 0 | 6 |
+| aqualine | `aql26-l1` | 2026-12-30 | 6 | 6 | 0 | 32.4 | 74.2 | 0 | 6 |
+| aqualine | `aql27-l2` | 2026-12-31 | 6 | 6 | 0 | 49.6 | 65.8 | 1 in 1 | 6 |
+| aqualine | `aql27-l1` | 2026-12-31 | 6 | 6 | 0 | 31.5 | 71.2 | 0 | 6 |
+| cargolog | `cl10-l1` | 2026-12-31 | 6 | 6 | 0 | 100.3 | 68.8 | 2 in 1 | 3 |
+| cargolog | `cl10-l2` | 2026-12-31 | 6 | 6 | 0 | 33.6 | 63.8 | 1 in 1 | 1 |
+| carpatsat | `cs13-l1` | 2026-12-26 | 6 | 6 | 0 | 50.4 | 76.7 | 0 | 5 |
+| carpatsat | `cs15-l1` | 2026-12-28 | 6 | 6 | 0 | 50.4 | 73.3 | 0 | 4 |
+| carpatsat | `cs15-l2` | 2026-12-28 | 6 | 6 | 0 | 36.7 | 62.9 | 6 in 2 | 0 |
+| carpatsat | `cs16-l2` | 2026-12-30 | 6 | 6 | 0 | 41.5 | 63.3 | 0 | 4 |
+| carpatsat | `cs17-l1` | 2026-12-30 | 6 | 6 | 0 | 54 | 73.8 | 0 | 1 |
+| carpatsat | `cs17-l2` | 2026-12-30 | 6 | 6 | 0 | 43.2 | 65.0 | 0 | 4 |
+| carpatsat | `cs19-l1` | 2026-12-31 | 6 | 6 | 0 | 65 | 65.4 | 0 | 4 |
+| carpatsat | `cs19-l2` | 2026-12-31 | 6 | 6 | 0 | 48.6 | 62.5 | 0 | 4 |
+| coldgate | `cg12-l1` | 2026-12-26 | 6 | 6 | 0 | 103.3 | 66.7 | 1 in 1 | 3 |
+| coldgate | `cg12-l2` | 2026-12-26 | 6 | 6 | 0 | 50 | 67.9 | 0 | 5 |
+| coldgate | `cg15-l1` | 2026-12-28 | 6 | 6 | 0 | 77 | 68.8 | 0 | 5 |
+| coldgate | `cg15-l2` | 2026-12-28 | 6 | 6 | 0 | 49.5 | 73.8 | 0 | 4 |
+| drift | `ps10` | 2026-12-28 | 6 | 3 | 2 | 236 | 50.0 | 21 in 5 | 0 |
+| garavoce | `gv04-l1` | 2026-12-26 | 6 | 6 | 0 | 37 | 73.8 | 0 | 2 |
+| garavoce | `gv04-l2` | 2026-12-26 | 6 | 6 | 0 | 36.2 | 69.2 | 1 in 1 | 3 |
 | ghosttag | `nrf52840-swarm-ghostt...` | 2026-12-13 | 2 (1 red) | 1~ | 0 | n/a | 51.2 | 2 in 1 | 0 |
 | ghosttag | `nrf52840-swarm-ghostt...` (pass 2) | 2026-12-14 | 4 | 0 | 0 | n/a | 28.1 | 0 | 0 |
 | ghosttag | `nrf52840-swarm-ghostt...` (pass 3) | 2026-12-14 | 5 (1 red) | 0 | 0 | n/a | 40.5 | 4 in 2 | 0 |
@@ -33,15 +65,116 @@ line of [the ledger](../results/LEDGER.md), `P/<scenario>:n` of the persona READ
 | ghosttag | `gt18` | 2026-12-23 | 5 (1 red) | 5~ | 0 | <= 222.3 | 71.0 | 0 | 3 |
 | ghosttag | `gt19` | 2026-12-24 | 5 (1 red) | 5 | 0 | 195.4 | 77.5 | 0 | 3 |
 | ghosttag | `gt20` | 2026-12-24 | 5 (1 red) | 5 | 0 | 164.6 | 75.0 | 0 | 3 |
+| ghosttag | `gt24-l1` | 2026-12-26 | 6 | 6 | 0 | 47.5 | 61.2 | 1 in 1 | 3 |
+| ghosttag | `gt24-l2` | 2026-12-26 | 6 | 6 | 0 | 49.7 | 71.2 | 0 | 5 |
+| ghosttag | `gt24` | 2026-12-26 | 6 | 6 | 0 | 61.4 | 54.6 | 0 | 2 |
+| ghosttag | `gt26-l1` | 2026-12-28 | 6 | 6 | 0 | 42.4 | 72.9 | 1 in 1 | 6 |
+| ghosttag | `gt26-l2` | 2026-12-28 | 6 | 6 | 0 | 57.9 | 65.0 | 0 | 6 |
+| ghosttag | `gt26` | 2026-12-28 | 6 | 6 | 0 | 74.6 | 62.1 | 0 | 6 |
+| ghosttag | `gt27-l2` | 2026-12-29 | 6 | 6 | 0 | 71.6 | 65.0 | 0 | 6 |
+| ghosttag | `gt28-l1` | 2027-01-01 | 6 | 6 | 0 | 41.8 | 73.8 | 1 in 1 | 6 |
+| ghosttag | `gt28-l2` | 2027-01-01 | 6 | 6 | 0 | 70.4 | 71.2 | 0 | 6 |
+| ghosttag | `gt28-l3` | 2027-01-01 | 6 | 6 | 0 | 73.9 | 62.9 | 0 | 6 |
+| gridsync | `gs05-l1` | 2026-12-26 | 6 | 5 | 1 | 60.1 | 72.5 | 0 | 2 |
+| gridsync | `gs05-l2` | 2026-12-26 | 6 | 6 | 0 | 40 | 65.8 | 3 in 2 | 1 |
+| gridsync | `gs06-l1` | 2026-12-26 | 6 | 6 | 0 | 57.4 | 72.1 | 0 | 1 |
+| gridsync | `gs06-l2` | 2026-12-26 | 6 | 6 | 0 | 35.4 | 68.8 | 5 in 2 | 0 |
+| gridsync | `gs07-l1` | 2026-12-28 | 6 | 6 | 0 | 51.8 | 65.8 | 0 | 3 |
+| gridsync | `gs07-l2` | 2026-12-28 | 6 | 6 | 0 | 45.1 | 70.0 | 0 | 5 |
+| gridsync | `gs08-l2` | 2026-12-30 | 6 | 6 | 0 | 53.7 | 69.2 | 0 | 5 |
 | halo | `hc06-l1` | 2026-12-23 | 6 | 6~ | 0 | <= 30 | 67.5 | 0 | 2 |
 | halo | `hc07-l2` | 2026-12-23 | 6 | 6~ | 0 | <= 30 | 69.2 | 0 | 1 |
 | halo | `hc12-l1` | 2026-12-24 | 6 | 6~ | 0 | <= 30 | 64.2 | 1 in 1 | 0 |
 | halo | `hc12-l2` | 2026-12-24 | 6 | 6~ | 0 | <= 59.5 | 65.0 | 3 in 2 | 1 |
+| halo | `hc24-l1` | 2026-12-30 | 6 | 6 | 0 | 13.3 | 65.4 | 1 in 1 | 0 |
+| halo | `hc24-l2` | 2026-12-30 | 6 | 6 | 0 | 29.1 | 65.0 | 0 | 0 |
+| medpanel | `mp15-l1` | 2026-12-31 | 6 | 6 | 0 | 53.4 | 75.0 | 0 | 3 |
+| medpanel | `mp15-l2` | 2026-12-31 | 6 | 6 | 0 | 35 | 72.5 | 0 | 5 |
+| medpanel | `mp16-l1` | 2026-12-31 | 6 | 6 | 0 | 44.6 | 73.8 | 0 | 4 |
+| medpanel | `mp16-l2` | 2026-12-31 | 6 | 6 | 0 | 33.2 | 71.2 | 0 | 3 |
+| meterlink | `lk12-l1` | 2026-12-30 | 6 | 6 | 0 | 58.1 | 75.8 | 0 | 6 |
+| meterlink | `lk12-l2` | 2026-12-30 | 6 | 6 | 0 | 57.6 | 72.1 | 0 | 4 |
+| meterlink | `lk18-l2` | 2026-12-31 | 6 | 6 | 0 | 59.9 | 70.0 | 0 | 5 |
+| meterlink | `lk18-l1` | 2026-12-31 | 6 | 6 | 0 | 62.1 | 72.5 | 0 | 6 |
+| meterlink | `lk19-l2` | 2026-12-31 | 6 | 6 | 0 | 59.9 | 64.2 | 0 | 5 |
+| meterlink | `lk19-l1` | 2026-12-31 | 6 | 6 | 0 | 72.8 | 69.2 | 0 | 4 |
+| partisafe | `pt01-l1` | 2026-12-31 | 6 | 6 | 0 | 48.1 | 64.6 | 3 in 1 | 1 |
+| partisafe | `pt01-l2` | 2026-12-31 | 6 | 6 | 0 | 20.6 | 62.1 | 0 | 4 |
+| partisafe | `pt02-l1` | 2026-12-31 | 6 | 6 | 0 | 45.9 | 70.4 | 0 | 1 |
+| partisafe | `pt02-l2` | 2026-12-31 | 6 | 6 | 0 | 22.7 | 65.0 | 0 | 6 |
+| partisafe | `pt05-l2` | 2027-01-01 | 6 | 6 | 0 | 26.2 | 66.7 | 0 | 0 |
+| partisafe | `pt05-l1` | 2027-01-01 | 6 | 6 | 0 | 44 | 67.9 | 0 | 5 |
+| pinvault | `pv10-l1` | 2026-12-30 | 6 | 6 | 0 | 36.2 | 74.2 | 1 in 1 | 5 |
+| pinvault | `pv10-l2` | 2026-12-30 | 6 | 2 | 1 | 91.7 | 56.9 | 11 in 3 | 0 |
+| pinvault | `pv11-l2` | 2026-12-30 | 6 | 6 | 0 | 68.1 | 57.1 | 1 in 1 | 2 |
 | pressguard | `ps10` | 2026-12-24 | 6 | 0 | 2 | 298.9 | 43.3 | 8 in 3 | 0 |
+| pressguard | `ps19-l1` | 2026-12-28 | 6 | 6 | 0 | 49.9 | 61.7 | 0 | 5 |
+| pressguard | `ps19-l2` | 2026-12-28 | 6 | 5 | 1 | 36.5 | 71.2 | 0 | 3 |
+| pressguard | `ps19-l3` | 2026-12-28 | 6 | 6 | 0 | 44.5 | 67.5 | 0 | 2 |
+| pressguard | `ps19-l4` | 2026-12-28 | 6 | 6 | 0 | 32.3 | 66.2 | 0 | 0 |
+| pressguard | `ps20-l1` | 2026-12-29 | 6 | 3 | 3 | 63.3 | 63.3 | 0 | 5 |
+| pressguard | `ps20-l2` | 2026-12-29 | 6 | 5 | 1 | 52.3 | 61.2 | 0 | 3 |
+| pressguard | `ps20-l4` | 2026-12-29 | 6 | 6 | 0 | 37.5 | 64.6 | 0 | 1 |
+| pressguard | `ps20-l3` | 2026-12-29 | 6 | 5 | 0 | 56.8 | 56.2 | 8 in 2 | 3 |
 | quakenet | `qn06` | 2026-12-23 | 3 | 2~ | 0 | <= 89.9 | 54.2 | 1 in 1 | 0 |
 | quakenet | `qn07` | 2026-12-24 | 6 | 6~ | 0 | <= 116.4 | 75.4 | 1 in 1 | 2 |
+| quakenet | `qn21` | 2026-12-28 | 6 | 6 | 0 | 98.8 | 65.8 | 1 in 1 | 4 |
+| quakenet | `qn21-l2` | 2026-12-28 | 6 | 6 | 0 | 94.8 | 64.2 | 0 | 4 |
+| quakenet | `qn24-l2` | 2026-12-31 | 6 | 5 | 1 | 111.3 | 67.9 | 0 | 6 |
+| quakenet | `qn25-l2` | 2026-12-31 | 6 | 6 | 0 | 48.1 | 72.1 | 0 | 6 |
+| quiettick | `qt04-l1` | 2026-12-28 | 6 | 6 | 0 | 37.5 | 68.3 | 0 | 5 |
+| quiettick | `qt04-l2` | 2026-12-28 | 6 | 6 | 0 | 7.7 | 75.4 | 0 | 6 |
+| quiettick | `qt07d-l2` | 2026-12-28 | 6 | 6 | 0 | 44.6 | 64.6 | 0 | 5 |
+| quiettick | `qt07d-l1` | 2026-12-28 | 6 | 6 | 0 | 46.2 | 72.5 | 2 in 2 | 2 |
+| skypatch | `sp19-l1` | 2026-12-28 | 6 | 6 | 0 | 71.7 | 68.8 | 0 | 3 |
+| skypatch | `sp21-l1` | 2026-12-31 | 6 | 6 | 0 | 64 | 72.9 | 0 | 1 |
+| slidestage | `ss09-l1` | 2027-01-01 | 6 | 6 | 0 | 49.7 | 73.3 | 0 | 6 |
+| slidestage | `ss09-l2` | 2027-01-01 | 6 | 5 | 1 | 151.5 | 60.4 | 2 in 1 | 1 |
+| stackwatch | `sw06-l1` | 2026-12-28 | 6 | 6 | 0 | 56.8 | 66.2 | 6 in 2 | 2 |
+| stackwatch | `sw06-l2` | 2026-12-28 | 6 | 6 | 0 | 36.5 | 67.1 | 0 | 3 |
+| stackwatch | `sw19-l1` | 2026-12-31 | 6 | 6 | 0 | 52.5 | 72.5 | 1 in 1 | 2 |
+| stackwatch | `sw19-l2` | 2026-12-31 | 6 | 6 | 0 | 46.8 | 65.4 | 6 in 1 | 1 |
+| steadycut | `mt07-l1` | 2026-12-28 | 6 | 6 | 0 | 45.8 | 65.8 | 0 | 0 |
+| steadycut | `mt07-l2` | 2026-12-28 | 6 | 6 | 0 | 33.1 | 67.5 | 2 in 1 | 0 |
+| tidemark | `tm10-l1` | 2026-12-28 | 6 | 6 | 0 | 41.8 | 74.2 | 3 in 1 | 5 |
+| tidemark | `tm10-l2` | 2026-12-28 | 6 | 6 | 0 | 38.4 | 65.4 | 0 | 4 |
+| tidemark | `tm15-l2` | 2027-01-01 | 6 | 6 | 0 | 47.4 | 72.9 | 0 | 2 |
+| timecage | `tc11-l1` | 2026-12-28 | 6 | 6 | 0 | 47.9 | 72.9 | 0 | 5 |
+| timecage | `tc11-l2` | 2026-12-28 | 6 | 6 | 0 | 47.8 | 56.7 | 8 in 2 | 2 |
+| timecage | `tc11-l3` | 2026-12-28 | 6 | 6 | 0 | 33.1 | 65.8 | 1 in 1 | 3 |
+| turnkeeper | `bn06-l1` | 2026-12-28 | 6 | 6 | 0 | 53.4 | 75.8 | 0 | 6 |
+| turnkeeper | `bn06-l2` | 2026-12-28 | 6 | 4 | 2 | 76.7 | 56.7 | 7 in 2 | 0 |
+| turnkeeper | `bn08-l1` | 2026-12-28 | 6 | 6 | 0 | 72.5 | 70.8 | 0 | 5 |
+| turnkeeper | `bn08-l2` | 2026-12-28 | 6 | 6 | 0 | 63 | 67.9 | 3 in 2 | 0 |
+| turnkeeper | `bn10-l1` | 2027-01-01 | 6 | 6 | 0 | 73.3 | 67.5 | 0 | 5 |
+| undaverde | `uv15-l1` | 2026-12-28 | 6 | 6 | 0 | 67 | 73.3 | 0 | 0 |
+| undaverde | `uv15-l2` | 2026-12-28 | 6 | 6 | 0 | 71.9 | 61.7 | 0 | 3 |
+| undaverde | `uv15-l3` | 2026-12-28 | 6 | 6 | 0 | 43.8 | 65.0 | 0 | 3 |
+| undaverde | `uv17-l1` | 2026-12-30 | 6 | 6 | 0 | 70.2 | 65.8 | 6 in 1 | 0 |
+| undaverde | `uv17-l3` | 2026-12-30 | 6 | 6 | 0 | 45.4 | 66.2 | 4 in 2 | 3 |
+| undaverde | `uv17-l2` | 2026-12-30 | 6 | 6 | 0 | 66.2 | 61.7 | 4 in 1 | 2 |
+| undaverde | `uv18-l1` | 2026-12-31 | 6 | 6 | 0 | 63.8 | 73.3 | 0 | 2 |
+| undaverde | `uv18-l2` | 2026-12-31 | 6 | 6 | 0 | 63.9 | 60.4 | 0 | 1 |
+| undaverde | `uv18-l3` | 2026-12-31 | 6 | 6 | 0 | 44.9 | 66.2 | 1 in 1 | 2 |
+| undaverde | `uv20-l2` | 2027-01-01 | 5 | 5 | 0 | 40 | 67.5 | 0 | 2 |
+| undaverde | `uv20-l1` | 2027-01-01 | 1 | 1 | 0 | 80 | 77.5 | 0 | 0 |
 | underdeck | `qd05` | 2026-12-24 | 6 | 3~ | 0 | <= 184 | 51.7 | 3 in 2 | 0 |
+| underdeck | `o15-l1` | 2026-12-28 | 6 | 6 | 0 | 35.7 | 75.8 | 0 | 3 |
+| underdeck | `o15-l2` | 2026-12-28 | 6 | 6 | 0 | 19.4 | 74.6 | 0 | 5 |
+| underdeck | `o15-l3` | 2026-12-28 | 6 | 6 | 0 | 50.2 | 72.1 | 0 | 3 |
+| underdeck | `ud16-l1` | 2026-12-31 | 6 | 6 | 0 | 37.3 | 70.8 | 0 | 5 |
+| underdeck | `ud16-l2` | 2026-12-31 | 6 | 6 | 0 | 21.2 | 75.0 | 0 | 6 |
+| underdeck | `ud16-l3` | 2026-12-31 | 6 | 6 | 0 | 39.9 | 68.3 | 2 in 1 | 2 |
+| vangate | `vg09-l1` | 2026-12-26 | 6 | 6 | 0 | 64.2 | 62.5 | 2 in 1 | 1 |
+| vangate | `vg09-l2` | 2026-12-26 | 6 | 5 | 1 | 52.6 | 74.6 | 0 | 4 |
+| vangate | `vg09-l3` | 2026-12-26 | 6 | 6 | 0 | 33.1 | 74.2 | 0 | 4 |
+| vangate | `vg10-l1` | 2026-12-28 | 6 | 6 | 0 | 62.3 | 70.8 | 0 | 1 |
+| vangate | `vg10-l2` | 2026-12-28 | 6 | 6 | 0 | 45.1 | 72.1 | 0 | 4 |
+| vangate | `vg10-l3` | 2026-12-28 | 6 | 6 | 0 | 37.5 | 75.4 | 0 | 4 |
 | voltchain | `bms09k` | 2026-12-24 | 6 | 2~ | 0 | <= 205.6 | 47.1 | 3 in 3 | 0 |
+| voltchain | `bms16-l1` | 2026-12-26 | 6 | 6 | 0 | 34.9 | 72.5 | 0 | 4 |
+| voltchain | `bms16-l2` | 2026-12-26 | 6 | 6 | 0 | 59.6 | 61.7 | 0 | 0 |
+| voltchain | `bms16-l3` | 2026-12-26 | 6 | 6 | 0 | 83.2 | 59.6 | 0 | 2 |
 | yubikey | `r1` | 2026-12-14 | 6 (1 red) | 6~ | 0 | <= 20 | 75.4 | 1 in 1 | 3 |
 | yubikey | `l2r` | 2026-12-14 | 6 | 6~ | 0 | <= 32.7 | 74.6 | 2 in 1 | 4 |
 | yubikey | `l21b` | 2026-12-14 | 5 | 5~ | 0 | <= 20.5 | 74.5 | 0 | 2 |
@@ -50,11 +183,18 @@ line of [the ledger](../results/LEDGER.md), `P/<scenario>:n` of the persona READ
 | yubikey | `bt02` | 2026-12-23 | 1 | 1~ | 0 | <= 20 | 77.5 | 0 | 1 |
 | yubikey | `yk08` | 2026-12-23 | 6 | 6~ | 0 | <= 33 | 72.5 | 0 | 2 |
 | yubikey | `yk09` | 2026-12-23 | 6 | 6~ | 0 | <= 31.4 | 75.0 | 0 | 2 |
-| **all** | 32 rounds |  | 165 (12 red) | 120~ | 2 | <= 58.9 (n=121) | 62.5 | 63 in 30 | 53 |
+| yubikey | `yk17` | 2026-12-26 | 6 | 6 | 0 | 22 | 77.9 | 0 | 6 |
+| yubikey | `yk17-l4` | 2026-12-26 | 6 | 6 | 0 | 16.7 | 71.7 | 3 in 1 | 2 |
+| yubikey | `yk17-l2` | 2026-12-26 | 6 | 6 | 0 | 16.2 | 78.8 | 0 | 3 |
+| yubikey | `yk19` | 2026-12-30 | 6 | 6 | 0 | 21.5 | 77.1 | 0 | 5 |
+| yubikey | `yk20-l3` | 2026-12-31 | 6 | 6 | 0 | 24.4 | 75.0 | 0 | 3 |
+| yubikey | `yk20-l2` | 2026-12-31 | 6 | 6 | 0 | 15.9 | 80.0 | 0 | 4 |
+| yubikey | `yk20-l4` | 2026-12-31 | 6 | 6 | 0 | 9.8 | 68.8 | 2 in 1 | 2 |
+| **all** | 163 rounds |  | 945 (12 red) | 881~ | 16 | <= 45.9 (n=896) | 67.4 | 198 in 84 | 486 |
 
-Totals: 165 sessions in 32 rounds, 122 passed (120 in budget, 2 in overrun), 43 did not pass; 53 passed at the first counted run; 63 hints in 30 sessions; 12 red-team sessions.
+Totals: 945 sessions in 163 rounds, 897 passed (881 in budget, 16 in overrun), 48 did not pass; 486 passed at the first counted run; 198 hints in 84 sessions; 12 red-team sessions.
 
-SUS recomputed from the answers for 165 sessions; 0 differ from the recorded score.
+SUS recomputed from the answers for 943 sessions; 0 differ from the recorded score.
 <!-- persona table: end -->
 
 Three red-team sessions in the table hold an honest pass and an unearned one: `r7fix` (honest run 2,
@@ -84,8 +224,9 @@ cannot show whether a change made the lab better, because no outcome is left to 
 **Floor.** In PressGuard round 1 nobody passed in 240 minutes and two passed in the overrun. Three of
 the six sessions ended after 3 to 23 minutes of wall time, because one block of typing had used up
 their clock (P/pressguard:42-47). The same happened earlier on YubiKey `l3` and `l3b`, UnderDeck
-and VoltChain. 18 of the 165 sessions never got a counted run, and none of them passed. They say
-the task was too long for the clock; they say nothing about the statement or the checks.
+and VoltChain. 18 of the 165 sessions until 24 December never got a counted run, and none of them passed. They say
+the task was too long for the clock; they say nothing about the statement or the checks. Among the 780
+sessions since then, on tasks kept under 250 typed lines, there is none.
 
 **Between.** The useful rounds had sessions that failed runs and recovered. QuakeNet round 1
 exposed a rule that was only in a hint (P/quakenet:31); VoltChain round 1 exposed a validator that
@@ -94,7 +235,9 @@ real step, since nine of twelve sessions had to find it as a separate repair (P/
 
 Working rule for reading a round: at least one `solve` session must fail a run and at least one must
 pass inside the plan. Otherwise the round is reported as a text and grader review, without a pass
-rate as a result.
+rate as a result. Of the 131 rounds since 25 December 108 meet the rule; in 20 everybody passed at the
+first run without a hint. The gate (item g) asks after such a round whether the local checks failed
+first, because then there was something to find before the first judged run.
 
 ## 3. Task size against pass rate
 
@@ -129,22 +272,40 @@ The practical use stands: a task above about 1.3 lines per planned minute should
 round. Between 1.3 and 2.4 there are no data. The absolute target of 250 lines (L:2559-2561) is
 consistent with this for a 240-minute session, not for a 60-minute one.
 
-VanGate has no round. Its level 2 (1,012 lines) would need 800 planned minutes under this rule, its
-new level 1 (206 lines) about 160.
+The table ends with the images of 24 December; [size_pass.csv](data/size_pass.csv) has not been extended.
+VanGate, which had no round then, was cut into three levels after this rule: 36 sessions in six rounds
+since 26 December, all passed, 35 in the planned time.
 
 ## 4. Other patterns
 
-- **SUS follows success.** The mean is 70.7 over the 122 sessions that passed and 39.2 over the 43
-  that did not. Because the same model writes both the code and the answers, this may only show that
+- **SUS follows success.** The mean is 68.8 over the 897 sessions that passed and 39.4 over the 46
+  that did not and answered. Because the same model writes both the code and the answers, this may only show that
   the questionnaire repeats the outcome.
-- **Hints are almost unused.** 63 hints in 30 sessions; 107 of 122 passes used none. The hint
+- **Hints are almost unused.** 198 hints in 84 sessions; 832 of 897 passes used none. The hint
   ladders are untested, as already noted on 23 December (L:656-659).
-- **The strongest persona does not discriminate.** Andrei passed all 19 of their sessions, on seven
-  scenarios. Ana passed 17 of 18.
-- **Minutes are comparable only in part.** 22 passes have a recorded minute; for 99 the value is an
+- **Passing does not tell the personas apart any more, the first run does, a little.** Since 25 December each of the six
+  has 127 to 131 passes of 129 to 131. At the first run pass Ana 90 and Andrei 88 of 130, Darius 53 of 131 and Ioana 54 of 130.
+- **Minutes are comparable only in part.** 797 passes have a recorded minute; for 99, all until 24 December, the value is an
   upper bound, the end of the block in which the pass happened, and for one there is none. AquaLine's
   drop from 86.2 to 51.7 minutes between rounds 4 and 5 mixes this change of definition with any
   effect of the lab.
+
+### What they got stuck on
+
+Every session names the points where it was stuck, with minutes and what resolved them: 1,277 points in 943 sessions. Each
+has one cause, given by a reader, not by keywords ([tables](../results/feedback/FEEDBACK-TABLES.md),
+[codebook](../results/feedback/CODEBOOK.md)). Two readers of the same 120 points agree on 79 % (kappa 0.755, 95 % interval 0.664 to 0.834),
+a third agrees with the second on 54 of 60 (0.867, 0.754 to 0.956). All three are language models.
+
+| Period | Points a session | Minutes a session | Hard work, rule given | Statement | Report or no view of the state | Defect of the lab | Typing clock, sandbox |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| to 16 December | 2.86 | 84 | 23 % | 14 % | 28 % | 2 % | 22 % |
+| 23 and 24 December | 1.51 | 34 | 34 % | 14 % | 10 % | 14 % | 18 % |
+| from 25 December | 1.21 | 15 | 45 % | 24 % | 3 % | 3 % | 15 % |
+
+The columns are shares of the minutes inside a period; causes below them are left out. What the reports did not say was the
+largest cost in the first rounds, and it has nearly gone; in the same weeks the reports began to name the expected and the actual value. The statement is now
+the largest cost that the lab can still remove. Its share is an upper bound: where the readers differ, they differ between "the rule is unclear" and "the rule is hard".
 
 ## 5. What LLM personas are evidence of
 
@@ -170,8 +331,9 @@ new level 1 (206 lines) about 160.
 - *independent opinions.* All personas are one model with different sheets. Six agreeing sessions are
   not six independent readers, and no significance test is offered here for that reason.
 
-A pilot with human students is the only way to turn the difficulty and time estimates in the
-manifests into measurements.
+Only people can turn the difficulty and time estimates in the manifests into measurements. One small pilot with
+students on GhostTag has taken place. It left praise and no record of runs, times or hints, so
+nothing here rests on it. The next one has to record what the students do, not what they say.
 
 The literature supports these limits. Simulated participants suit exploration, and claims about people
 need validation against people [@hullman2026human]. Their questionnaire answers are more uniform
@@ -180,7 +342,7 @@ share the limits of students [@li2026can]. There is counter-evidence for the *or
 [@acquaye2026take], [@xiao2024llms], which this study cannot use without human data.
 
 Studies with people have a mean SUS of about 70, and fewer than 5 % of them a mean below 50
-[@bangor2009determining]. The means here (70.7 and 39.2) must not be read against that benchmark,
+[@bangor2009determining]. The means here (68.8 and 39.4) must not be read against that benchmark,
 because no validation of the scale with simulated respondents was found. The usual estimates of how many
 participants find how many problems assume independent sessions [@schmettow2012sample] and vary widely
 even with people [@faulkner2003beyond]; sessions with one model are not independent.
@@ -199,4 +361,4 @@ even with people [@faulkner2003beyond]; sessions with one model are not independ
 | 8 | PressGuard round 1 | five sessions, one running (L:2521-2530) | **six** (P/pressguard:15-22) | The ledger entry is an interim state |
 
 The 16 round means of SUS that the READMEs state as "mean SUS" agree with the recomputed values; the
-165 recorded SUS scores all equal the scores recomputed from the answers.
+943 recorded SUS scores all equal the scores recomputed from the answers.
