@@ -121,6 +121,7 @@ class Results:
         self._baseline: list[str] | None = None
         self._void: bool = False
         self._stopped = ""
+        self._unshown = 0
         self._infra: dict[str, Any] | None = None
         self._firmware: str | None = None
 
@@ -135,6 +136,16 @@ class Results:
         for ident in ids:
             _validate_id("baseline check", ident)
         self._baseline = ids
+
+    def _admit(self, id: str, group: str, weight: int) -> None:
+        _validate_id("check", id)
+        if id in self._ids:
+            raise ValueError(f"duplicate check id {id!r}")
+        if group not in GROUPS:
+            raise ValueError(f"unknown check group {group!r}; use one of {', '.join(GROUPS)}")
+        if weight < 1:
+            raise ValueError(f"weight must be at least 1, got {weight}")
+        self._ids.add(id)
 
     def check(
         self,
@@ -163,14 +174,7 @@ class Results:
         ``passed=None`` records the check as not judged (the validator's own instrument
         failed): it counts neither for nor against score, task progress or regressions.
         """
-        _validate_id("check", id)
-        if id in self._ids:
-            raise ValueError(f"duplicate check id {id!r}")
-        if group not in GROUPS:
-            raise ValueError(f"unknown check group {group!r}; use one of {', '.join(GROUPS)}")
-        if weight < 1:
-            raise ValueError(f"weight must be at least 1, got {weight}")
-        self._ids.add(id)
+        self._admit(id, group, weight)
         judged = None if passed is None else bool(passed)
         self._checks.append({
             "id": id,
@@ -228,6 +232,21 @@ class Results:
         self._stopped = because
         print(f"[NOT RUN] {sum(1 for c in self._checks if c.get('not_run'))} checks {because}")
         return self.write(output_dir, **write)
+
+    def not_shown(self, id: str, title: str, detail: str, *, group: str = "functional", weight: int = 1,
+                  required: bool = True) -> None:
+        """Record a check whose situation never came up, in a run that failed elsewhere.
+
+        It is neither passed nor failed and its points stay in the total: one fault that ends a run early
+        earns nothing for what it kept from happening, and does not look like five faults either. ``detail``
+        says what did not happen. In a run without a failed check nothing explains the missing situation:
+        record the check as failed there (``write()`` refuses a ``not_shown`` without a failed check).
+        """
+        self._admit(id, group, weight)
+        self._checks.append({"id": id, "title": title, "group": group, "passed": None, "weight": weight,
+                             "required": required, "detail": detail, "evidence": [], "hint": "", "not_run": True})
+        self._unshown += 1
+        print(f"[NOT SHOWN] {title}: {detail}")
 
     def not_judged(self, remaining: Iterable[dict[str, Any]], detail: str) -> None:
         """Record the checks of a table that have no result yet as not judged (the run is void)."""
@@ -435,7 +454,9 @@ class Results:
             noun = "check" if failed_required == 1 else "checks"
             text += f"; {failed_required} required {noun} failed"
         if self._stopped:
-            text += f"; {sum(1 for c in self._checks if c.get('not_run'))} checks {self._stopped}"
+            text += f"; {sum(1 for c in self._checks if c.get('not_run')) - self._unshown} checks {self._stopped}"
+        if self._unshown:
+            text += f"; {self._unshown} {'check' if self._unshown == 1 else 'checks'} had nothing to judge"
         not_judged = sum(1 for c in self._checks if not _counts(c))
         if not_judged:
             noun = "check" if not_judged == 1 else "checks"
@@ -521,6 +542,8 @@ class Results:
         ``previous`` (default: the path in ``LAB_PREVIOUS_RESULTS``) is the results.json of the
         participant's earlier run. It adds the ``previous`` block and never changes the verdict.
         """
+        if self._unshown and not self._void and not any(c["passed"] is False and c["required"] for c in self._checks):
+            raise ValueError("a check had nothing to judge and none failed: record it as failed")
         output_dir = Path(output_dir)
         output_dir.mkdir(parents=True, exist_ok=True)
         doc = self.to_dict()

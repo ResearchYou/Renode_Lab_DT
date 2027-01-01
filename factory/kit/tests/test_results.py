@@ -390,6 +390,34 @@ def test_a_red_host_suite_ends_the_run_and_stopping_does_not_raise_the_score(tmp
     assert doc["score"] == {"earned": 1, "possible": 8, "percent": 12.5}
 
 
+def test_a_check_whose_situation_never_came_up_earns_nothing_and_voids_nothing(tmp_path, capsys):
+    """RailLock, 1 January 2027: a run that ended at the first request had passed 20 of 30 points."""
+    results = Results("example", "Example")
+    results.baseline([])
+    results.check("grants", "Routes are granted", False, weight=2, detail="no route was granted")
+    results.not_shown("release", "Released behind the train", "in this run no train ran", group="safety", weight=3)
+    results.check("boot", "Boots", True)
+    assert results.write(tmp_path) == 1 and not results.void
+    doc = json.loads((tmp_path / "results.json").read_text())
+    release = doc["checks"][1]
+    assert (release["passed"], release["not_run"], release["detail"]) == (None, True, "in this run no train ran")
+    assert doc["score"] == {"earned": 1, "possible": 6, "percent": 16.7} and doc["void"] is False
+    assert "1 required check failed; 1 check had nothing to judge" in doc["summary"]
+    assert "[NOT SHOWN] Released behind the train: in this run no train ran" in capsys.readouterr().out
+
+
+def test_a_check_with_nothing_to_judge_needs_a_failed_one_beside_it(tmp_path):
+    results = Results("example", "Example")
+    results.check("boot", "Boots", True)
+    results.not_shown("release", "Released", "no train ran")
+    with pytest.raises(ValueError, match="record it as failed"):
+        results.write(tmp_path)
+    results.check("grants", "Routes are granted", None, detail="the instrument failed")
+    assert results.write(tmp_path) == 3
+    with pytest.raises(ValueError, match="duplicate check id"):
+        results.not_shown("release", "Released", "no train ran")
+
+
 def test_a_run_cannot_be_stopped_at_a_green_stage(tmp_path):
     results = Results("example", "Example")
     results.check("host-suite", "Host suite", True)

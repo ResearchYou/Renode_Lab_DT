@@ -510,7 +510,7 @@ def test_a_loaded_node_whose_slices_are_twice_as_dear_voids_as_before(tmp_path) 
 @pytest.mark.parametrize("slices", [[], [0.0]])
 def test_without_a_finished_slice_the_old_answer_stays(tmp_path, slices) -> None:
     node = flat_log(tmp_path)
-    ending = judge(overdue(slice_cpu=slices, last_mark_s=4.0, open_cpu=171.0, reached_seconds=70.0), [node])
+    ending = judge(overdue(slice_cpu=slices, last_mark_s=4.0, open_cpu=171.0, reached_seconds=15.0), [node])
     assert ending.cause == "platform" and "probably busy: run it again" in ending.text
 
 
@@ -595,6 +595,18 @@ def test_a_sleeping_firmware_that_is_dear_to_simulate_fails(tmp_path) -> None:
 def test_from_a_quarter_of_the_plan_on_a_sleeping_run_is_void(tmp_path, reached, cause) -> None:
     run = loop_counter(reached_seconds=reached, last_mark_s=reached)
     assert judge(run, [flat_log(tmp_path)], participants=r"pmu\d").cause == cause
+
+
+@pytest.mark.parametrize("reached, cause", [(13.2, "platform"), (13.21, "firmware"), (19.2, "firmware")])
+def test_a_run_that_goes_on_long_past_its_plan_waits_for_the_firmware(tmp_path, reached, cause) -> None:
+    """SlideStage ss10: the script ends with the last move, 8.8 s with a right firmware; one that got stuck in
+    the middle of a move stood at 19.2 s when the budget was gone. Its limit of 200 % stands for "no limit"."""
+    run = overdue(planned_seconds=8.8, reached_seconds=reached, last_mark_s=reached, slice_cpu=[20.0] * 6, open_cpu=5.0,
+                  busy={"cpu": 0.366}, busy_last={"cpu": 1.0}, busy_limit=2.0)
+    ending = judge(run, [flat_log(tmp_path)])
+    assert ending.cause == cause and "200 %" not in ending.text
+    if cause == "firmware":
+        assert "the run is over at about 8.8 s" in ending.text and "run it again" not in ending.text
 
 
 def test_a_sleeping_run_that_no_log_times_is_still_void(tmp_path) -> None:

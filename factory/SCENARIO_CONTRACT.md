@@ -95,6 +95,9 @@ below holds and the evidence is in the branch.
   again slows the emulation that much, also when it is short), your processor was found busy for more than half of the time, or the run
   got stuck later in a loop that never sleeps, for example one of resets. Otherwise it is not judged: the grading machine was probably
   busy, so run it again."
+  Where the script ends with the work and not at a fixed time (SlideStage), labkit 1.14.0 also blames the firmware for a run that
+  stood at more than 1.5 times its planned time; the statement then adds "or the run went on long after a right firmware would
+  have been done".
   Nor where a level's central fault is a busy processor that a named check explains better (TimeCage level 3: a stuck job that
   is never cut): fly the untouched starter with the limit before keeping it, and compare which checks tell the student what is wrong.
   The untouched starter passes `run-completes`. A second void run of the
@@ -257,6 +260,9 @@ differs; a regression run, which carries nothing). A real submission that passed
   requirement, not from the reference. `name: pass` rows: the slowest plausible design for each timing limit, a design at each
   end of a promised range, and one at the ends of two ranges together (AquaLine's reply wait and pause, 30 Dec). A check that
   needs a situation (a transient, a retry) must arise with every correct design (CarpatSat's R14 did not, 30 Dec).
+  A check whose situation did not come up because the firmware failed before it is recorded with `results.not_shown` (labkit
+  1.14.0): it earns nothing and names no second fault. In a run without another failure it is a failed check. Write the row
+  "nothing happens" for every level and read its points (RailLock's level 2 starter had 20 of 30).
 - **Rule 10a, the slowest allowed design, already in the host model.** Where the statement gives a reaction time, the accepted
   designs hold one that sleeps that long and then looks at everything, once in each order of handling, and one that answers 5 ms after its
   other outputs. A duty counts from its trusted cause, never from the firmware's answer (RailLock: refused on 20 of 20 seeds).

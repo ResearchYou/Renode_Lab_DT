@@ -21,7 +21,7 @@ Renode monitor-script builder. Standard-library Python only; install it into the
 | `build` | `{ok, seconds, warnings, errors, first_error, log_tail}` from the compiler log. `first_error` is the first `error:` with its source, caret and `note:` lines (at most 12), or up to six lines around an `undefined reference` when no line has `error:`; `[]` when the build passed or nothing matched. |
 | `run` | Free-form `run_info(**fields)` data, e.g. `virtual_seconds`, `renode_exit`. |
 | `checks` | `[{id, title, group, passed, weight, required, detail, evidence, hint}]`, plus `expected`, `actual`, `at` and `see` where the validator gave them; `group` is one of `build`, `functional`, `timing`, `robustness`, `safety`, `security`, `efficiency`; `passed` is `null` for a check that could not be judged. |
-| `not_run` (in a check) | `true` when an earlier stage was red and the emulated run did not happen (`stop_after`). `passed` is `null`; the weight stays in `score.possible`. |
+| `not_run` (in a check) | `true` when an earlier stage was red and the emulated run did not happen (`stop_after`), or when the check's situation never came up in a run that failed elsewhere (`not_shown`, 1.14.0). `passed` is `null`; the weight stays in `score.possible`. |
 | `metrics` | `[{name, value, unit, group, target}]`. |
 | `series` | `[{id, title, x_label, y_label, step, points, bands}]`; at most 2000 downsampled points. |
 | `windows` | Only when the validator called `window(...)`: `[{label, start, end, checks, detail}]` in virtual seconds. |
@@ -84,6 +84,7 @@ each trusted log ends; `stop` returns `None` (judge the run), 3 or 1:
 | the processor budget, with a participant machine above `awake` in every slice from some slice on, which cost at least half the budget (1.12.0) | failed check `run-completes`, with the moment from which it no longer slept |
 | the output limit (64 MiB of logs, since 1.6.1) | failed check `run-completes` |
 | a busy share above `busy_limit` at a pace mark (1.9.0) | failed check `run-completes` |
+| the processor budget at more than 1.5 times the planned time (`OVERDUE`, 1.14.0) | failed check `run-completes`: the script waits for something the firmware never did |
 | the processor budget with every `busy` and `busy_last` share at or under the limit (1.9.0), at a quarter of the planned time or later (`FAR_BEHIND`, 1.13.0) | void (the grading machine was busy: run it again) |
 | the same before a quarter of the planned time (1.13.0) | failed check `run-completes`: what the firmware does is dear to simulate |
 | a jump to an address with neither RAM nor flash (Renode: `CPU abort`) on the only machine or one that `participants=` names | failed check `run-completes` |
@@ -169,6 +170,15 @@ script without marks. What a scenario does, and what was measured: [RUNTIME.md](
 processes, and a correct run could not start its next command (void, twice in our flights). `Sandbox(uid=...)`
 still overrides it. The name `PARTICIPANT_UID` is gone: a harness that imports it (only AquaLine did) leaves
 `uid` out, and a test that expects 61234 reads the number from the run.
+
+**New in 1.14.0.** A check can have nothing to judge: RailLock's rule "a route is given back behind its train" holds in a
+run without a train, and the starter of its level 2 had 20 of 30 points that way. `results.not_shown(id, title, detail)`
+records such a check beside the one that failed: neither passed nor failed, its points stay in the total, the run is not
+void, and one fault does not look like five. A run in which nothing failed has no excuse for the missing situation:
+record the check as failed there, `write()` refuses anything else. Also new in `completion.judge`: where the script ends
+with the work and not at a fixed time, a firmware that got stuck lets the run go on until the budget is gone. SlideStage's
+stood at 19.2 s of 8.8 and was void each time it was flown. Virtual time past the plan is nothing a loaded machine makes, so from `OVERDUE` = 1.5
+times the plan on the run fails `run-completes`. A `busy_limit` of 1 or more now counts as no limit in that judgement.
 
 **New in 1.13.0.** A firmware can sleep nine tenths of the time and still use up the budget: GridSync's red team
 program `loop_counter` reads a device register in a loop for 30 ms at a time with interrupts locked. Its busy

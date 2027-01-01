@@ -28,6 +28,8 @@ Who ended an incomplete run (the first row that fits):
     processor budget used up, a participant machine above      the firmware
       ``awake`` at the last mark, or in every slice from some
       slice on, which cost at least half the budget
+    processor budget used up at more than OVERDUE times the    the firmware
+      plan (the script waits for something the firmware owes)
     processor budget used up, every busy share at or under     the platform
       the limit, at FAR_BEHIND of the plan or later
     processor budget used up before ``pace`` of the plan        the firmware
@@ -63,6 +65,7 @@ CHECK_ID = "run-completes"
 TITLE = "The simulation runs to the end of its plan"
 BECAUSE = "emulated run"
 LATE_FACTOR = 5.0  # a loaded node adds at most a factor of 2 to processor seconds; a late loop adds far more
+OVERDUE = 1.5  # a run that goes on so far past the time it is over with a right firmware waits for this one
 FAR_BEHIND = 0.25  # a run that slept and came less far than this share of its plan was not slowed by the machine alone
 AWAKE = 0.5  # a processor busy above this share was awake and used the budget itself; a scenario whose own design is says more
 
@@ -335,7 +338,12 @@ def judge(run: dict[str, Any], trusted: Iterable[TrustedLog], *, planned_s: floa
                                   f"processor of {machine} was busy {share_pct} % of the time and used "
                                   f"{sum(slices[count:]) + open_cpu:.0f} s of the budget: something after that moment "
                                   "polls in a loop and never sleeps.")
-        if isinstance(busy, dict) and isinstance(limit, (int, float)) and not isinstance(limit, bool):
+        if reached is not None and planned and reached > OVERDUE * planned:
+            return ending("firmware",
+                          f"{used} With a firmware that does its part the run is over at about {planned:.1f} s. This one "
+                          "went on, because something it still had to do never came, until the budget was used up.")
+        # A limit of 1 or more is none: a scenario sets it to have the marks alone, and no share is above it.
+        if isinstance(busy, dict) and isinstance(limit, (int, float)) and not isinstance(limit, bool) and limit < 1:
             values = [value for value in busy.values() if isinstance(value, (int, float)) and not isinstance(value, bool)]
             if isinstance(busy_last, dict):
                 values += [value for value in busy_last.values()
