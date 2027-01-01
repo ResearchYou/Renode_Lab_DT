@@ -77,11 +77,15 @@ only_precharge_no_flag: always=precharge sometimes=-
 only_status_soc: always=status-report sometimes=-
 silent_after_f4: always=measure-rate,contactor-under-load,limits-table,thermal,soc-accuracy sometimes=comms-loss,undervoltage
 #
-# -- ends the run early. The twin has no processor time and no addresses, so these two are seen on Renode only.
+# -- ends the run early. The twin has no processor time, no addresses and no reset, so these are seen on Renode only.
 # early_end_flood sends SNAPSHOT without a pause from 10 s on (24 s up to bms16: past half of the plan, where the
-# budget no longer blames the firmware); bk18-l1 came to 11.6 s of 41 before the budget ended it.
+# budget no longer blames the firmware); bk18-l1 came to 11.6 s of 41 before the budget ended it (860 s now: ~11.2 s).
 early_end_flood: always=run-completes sometimes=- note=floods the chain from 10 s of the 41 s plan, so the half-plan rule blames it
 jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash at 5 s; labkit 1.8.0 stops the run and names the address
+never_sleeps: always=run-completes sometimes=- note=the main loop polls and never sleeps; the 0.6 busy limit stops it at the 4.1 s mark
+never_sleeps_yield: always=run-completes sometimes=- note=the same polling loop around k_yield(); the busy limit stops it at the 4.1 s mark (or the budget before a mark)
+loop_late: always=run-completes sometimes=- note=from 21.333 s of 41 s on waits in a k_yield() loop, 57 processor s a virtual second: the budget is gone at about 34 s, and labkit blames the slices that stayed awake
+reset_loop_late: always=measure-rate,limits-rate,contactor-under-load,limits-table,thermal,soc-accuracy sometimes=- note=from 27.333 s on every boot asks for a reset at once: 17 processor s a virtual second, so the run reaches its end (398 of 860 s) and the silent BMU fails the checks
 #
 # -- killed by what only a drawn seed offers (cell 10 at +10 mV in the rest, 51.4 A for 0.4 s in F7):
 # seed 0 has neither, so run them with BMS_SEED, never with BMS_PHASE_US alone.

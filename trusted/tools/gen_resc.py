@@ -35,6 +35,10 @@ ROLE_ADDRESS = 0x080FC000
 BMU, FIRST_CMU, PDU = 0, 1, 5
 CMUS = range(FIRST_CMU, FIRST_CMU + 4)
 QUANTUM_S = 0.0001
+# The run is cut into ten slices with pace marks; n0's executed instructions are noted with each
+# mark, which is what the busy limit of run_bms.sh reads.
+MARKS = 10
+BUSY_MACHINES = ("n0",)
 # Zephyr's stm32f4_disco assumes a 168 MHz SysTick, the platform runs at 72 MHz: match them,
 # or firmware time is 72/168 of virtual time.
 SYSTICK_HZ = 168_000_000
@@ -57,6 +61,10 @@ def build_script(cmu: Path, pdu: Path, bmu: Path, physics: bool, chain: bool, se
             script.raw(f"sysbus Unregister sysbus.{name}")
         script.raw(f"sysbus.nvic Frequency {SYSTICK_HZ}")
         script.load_elf(str(elf))
+        if index == BMU:
+            # A reset the chip asks for starts again from flash and keeps the RAM with its __noinit
+            # words (the board does); without the macro Renode would leave the CPU at address 0.
+            script.raw(f'macro reset "sysbus.cpu VectorTableOffset 0x08000000; sysbus.nvic Frequency {SYSTICK_HZ}"')
         script.raw(f"sysbus WriteDoubleWord 0x{ROLE_ADDRESS:08X} {index}")
         if index != BMU:  # the participant's node never holds the seed of the run
             for offset, word in enumerate(stimulus.draw(seed).words()):
@@ -86,7 +94,7 @@ def build_script(cmu: Path, pdu: Path, bmu: Path, physics: bool, chain: bool, se
         script.run_for(phase_us / 1_000_000)
         script.mach_set(f"n{BMU}")
         script.raw("cpu IsHalted false")
-    script.run_for(seconds)
+    script.run_for(seconds, marks=MARKS, busy=BUSY_MACHINES)
     script.finish()  # end marker with a random word: labkit.completion asks for it
     return script
 

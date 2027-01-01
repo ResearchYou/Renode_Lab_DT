@@ -76,7 +76,7 @@ def test_the_order_of_a_whole_run(tmp_path: Path) -> None:
     assert code == 0 and calls[5:] == ["renode"]
     ending = json.loads((work / "renode.json").read_text())
     assert ending["end_reached"] is True and 41 <= ending["planned_seconds"] < 41.1
-    assert ending["cpu_budget_seconds"] == 1200
+    assert ending["cpu_budget_seconds"] == 860 and ending["busy_limit"] == 0.6
 
 
 def test_a_renode_that_dies_leaves_a_record(tmp_path: Path) -> None:

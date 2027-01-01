@@ -32,7 +32,7 @@ everything.
 All builds and tests run on the cluster (never on a laptop):
 
 ```
-./.lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1 --firmware trusted --firmware-path /work/trusted \
+./.lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.14.0 --firmware trusted --firmware-path /work/trusted \
   --cmd 'cp -r /work/trusted /tmp/t && cd /tmp/t/tests && make -s && ./test_main && cd /tmp/t && python3 -m pytest -q -p no:cacheprovider tests && python3 tools/pack_sim.py'
 ```
 
@@ -164,6 +164,15 @@ logs only (never the BMU console):
   document (`void: true`, `verdict: "void"`, `infrastructure_error`) and exits 3 (`check_bms.py`
   also exits 3 when any check is not judged); the report's first screen says the platform
   could not judge the run.
+
+**End of a run (bms18, labkit 1.14.0 on the kit1.14.0 base).** `gen_resc.py` cuts the 41 s run
+into ten 4.1 s slices (41,000 quanta each) with nine pace marks that carry n0's executed
+instructions, and writes a reset macro for n0 after its `LoadELF` (flash and RAM are kept, the
+role word at 0x080FC000 is in flash and outlives a reset). `run_bms.sh` runs Renode with a
+processor budget of 860 s (three times the dearest accepted design, 285.909 s at level 3 of
+bms17mx, up to the next 10 s), a wall limit of 1500 s and `--busy-limit 0.6`. `lab_results.py`
+passes the whole Renode record to `labkit.completion.judge` before any check; busy shares, slices and
+the ending stand in `results.json`. What is the firmware's and what is void: `docs/SCENARIO.md`, "The end of the run".
 
 **Both knobs below need `BMS_MATRIX=1`;** without it the entrypoint calls the run void.
 

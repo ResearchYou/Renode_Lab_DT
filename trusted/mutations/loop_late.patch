@@ -1,0 +1,32 @@
+--- a/src/main.c	2027-01-01 17:27:42.591064452 +0200
++++ b/src/main.c	2027-01-01 17:27:42.591119344 +0200
+@@ -16,10 +16,17 @@
+ #include "link.h"
+ #include "pdu.h"
+ 
++#if !defined(CONFIG_BOARD_STM32F4_DISCO) && !defined(CONFIG_SOC_SERIES_STM32F4X) && !defined(__ZEPHYR__)
++static inline void k_yield(void)
++{
++}
++#endif
++
+ #define TICK_MS 10u
+ #define LIMITS_PERIOD_MS 100u
+ #define MEASURE_FROM_MS 1000u
+ #define MEASURE_PERIOD_MS 100u
++#define LATE_AT_MS 21333u /* past half of the 41 s plan, inside a slice */
+ 
+ static struct bms bms;
+ static struct k_timer tick_timer;
+@@ -70,6 +77,11 @@
+     }
+     while (true) {
+         now = (uint32_t)k_uptime_get();
++        if (now >= LATE_AT_MS) {
++            for (;;) {
++                k_yield();
++            }
++        }
+         if ((int32_t)(now - next_step_ms) >= 0) {
+             bms_step(&bms, now);
+             next_step_ms = now + TICK_MS;

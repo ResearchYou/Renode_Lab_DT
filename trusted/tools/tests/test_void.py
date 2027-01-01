@@ -127,8 +127,60 @@ def test_a_node_that_went_silent_in_a_whole_run_fails_the_firmware(whole_run: Pa
     assert sum(c.get("not_run", False) for c in doc["checks"]) == 17  # nothing was judged on the part that ran
 
 
+STOPPED = {"exit_code": 152, "cpu_exceeded": True, "cpu_seconds": 860.4, "cpu_budget_seconds": 860.0,
+           "end_reached": False, "planned_seconds": 41.0, "last_mark_s": 36.9, "busy_limit": 0.6}
+
+
+def test_a_late_loop_fails_the_firmware_even_past_half_of_the_plan(whole_run: Path, tmp_path: Path, monkeypatch) -> None:
+    """turned_dear: slices after 28.7 s cost 260 s each against 22 s before; labkit.completion blames us."""
+    run = renode_run(tmp_path, **STOPPED,
+                     slice_cpu=[20.0, 22.0, 22.0, 22.0, 22.0, 22.0, 30.0, 260.0, 260.0], open_cpu=180.0,
+                     busy={"n0": 0.2}, busy_last={"n0": 1.0}, slice_busy={"n0": [0.02] * 6 + [0.1] + [1.0, 1.0]})
+    code, doc = judge(tmp_path, monkeypatch, copy(whole_run, tmp_path / "dump", cut(0.8)), "--renode-run", run)
+    assert code == 1 and [c["id"] for c in doc["checks"] if c["passed"] is False] == ["run-completes"]
+    detail = next(c for c in doc["checks"] if c["id"] == "run-completes")["detail"]
+    assert "until 28.7 s" in detail and "k_yield()" in detail and "resets itself" in detail
+
+
+def test_resets_that_begin_late_fail_the_firmware(whole_run: Path, tmp_path: Path, monkeypatch) -> None:
+    """A reset loop costs little instruction share; turned_dear still blames the firmware."""
+    run = renode_run(tmp_path, **STOPPED,
+                     slice_cpu=[20.0, 22.0, 22.0, 22.0, 22.0, 22.0, 30.0, 180.0, 180.0], open_cpu=250.0,
+                     busy={"n0": 0.1}, busy_last={"n0": 0.3}, slice_busy={"n0": [0.02] * 6 + [0.1, 0.3, 0.3]})
+    code, doc = judge(tmp_path, monkeypatch, copy(whole_run, tmp_path / "dump", cut(0.8)), "--renode-run", run)
+    assert code == 1 and [c["id"] for c in doc["checks"] if c["passed"] is False] == ["run-completes"]
+    detail = next(c for c in doc["checks"] if c["id"] == "run-completes")["detail"]
+    assert "resets itself again and again" in detail and "28.7 s" in detail
+
+
+def test_a_grading_machine_that_grew_slow_voids_the_run(whole_run: Path, tmp_path: Path, monkeypatch) -> None:
+    """Every slice and share is under the limit and no late step: the budget stop is the machine's."""
+    run = renode_run(tmp_path, **STOPPED,
+                     slice_cpu=[80.0] * 9, open_cpu=80.0, busy={"n0": 0.02}, busy_last={"n0": 0.02},
+                     slice_busy={"n0": [0.02] * 9})
+    code, doc = judge(tmp_path, monkeypatch, copy(whole_run, tmp_path / "dump", cut(0.8)), "--renode-run", run)
+    assert_void(code, doc, "used 860 s of processor time")
+    assert "Every share of the processor at the pace marks was at or under 60 %" in doc["infrastructure_error"]["text"]
+
+
+def test_a_firmware_above_the_busy_limit_fails_run_completes(whole_run: Path, tmp_path: Path, monkeypatch) -> None:
+    run = renode_run(tmp_path, exit_code=155, end_reached=False, busy_limit=0.6, busy={"n0": 0.96},
+                     busy_last={"n0": 0.96}, busy_exceeded={"machine": "n0", "share": 0.96, "at": 4.1})
+    code, doc = judge(tmp_path, monkeypatch, copy(whole_run, tmp_path / "dump", cut(0.1)), "--renode-run", run)
+    assert code == 1 and doc["void"] is False
+    detail = next(c for c in doc["checks"] if c["id"] == "run-completes")["detail"]
+    assert "busy 96 % of the time, the limit is 60 %" in detail and "at 4.1 s of 41" in detail
+
+
+def test_a_trusted_machine_above_the_busy_limit_voids_the_run(whole_run: Path, tmp_path: Path, monkeypatch) -> None:
+    run = renode_run(tmp_path, exit_code=155, end_reached=False, busy_limit=0.6, busy={"n5": 0.96},
+                     busy_last={"n5": 0.96}, busy_exceeded={"machine": "n5", "share": 0.96, "at": 4.1})
+    code, doc = judge(tmp_path, monkeypatch, copy(whole_run, tmp_path / "dump", cut(0.1)), "--renode-run", run)
+    assert_void(code, doc, "trusted machine n5 kept its processor busy 96 % of the time, the limit is 60 %")
+
+
 def test_a_simulation_the_firmware_slows_down_fails_the_firmware(whole_run: Path, tmp_path: Path, monkeypatch) -> None:
-    run = renode_run(tmp_path, exit_code=152, cpu_exceeded=True, cpu_seconds=1200.4, end_reached=False)
+    run = renode_run(tmp_path, exit_code=152, cpu_exceeded=True, cpu_seconds=860.4, end_reached=False)
     code, doc = judge(tmp_path, monkeypatch, copy(whole_run, tmp_path / "dump", cut(0.45)), "--renode-run", run)
     assert code == 1 and [c["id"] for c in doc["checks"] if c["passed"] is False] == ["run-completes"]
 
@@ -137,14 +189,14 @@ def test_a_simulation_the_firmware_slows_down_fails_the_firmware(whole_run: Path
 def test_a_budget_stop_is_blamed_only_before_half_of_the_plan(whole_run: Path, tmp_path: Path, monkeypatch,
                                                                share: float, code: int) -> None:
     """The call passes planned_s=RUN_SECONDS, also when the record carries no planned time."""
-    run = renode_run(tmp_path, exit_code=152, cpu_exceeded=True, cpu_seconds=1200.4, end_reached=False,
+    run = renode_run(tmp_path, exit_code=152, cpu_exceeded=True, cpu_seconds=860.4, end_reached=False,
                      planned_seconds=None)
     got, doc = judge(tmp_path, monkeypatch, copy(whole_run, tmp_path / "dump", cut(share)), "--renode-run", run)
     assert got == code
     if code == 1:
         assert [c["id"] for c in doc["checks"] if c["passed"] is False] == ["run-completes"]
     else:
-        assert_void(got, doc, "used 1200 s of processor time")
+        assert_void(got, doc, "used 860 s of processor time")
 
 
 @pytest.mark.parametrize("machine, code, text", [

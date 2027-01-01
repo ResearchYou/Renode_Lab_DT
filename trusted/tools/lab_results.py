@@ -184,8 +184,20 @@ def stop_after(results: Results, stage: str, output: Path) -> int:
 
 def judge_ending(results: Results, renode_run: Path, dump: Path, output: Path) -> int | None:
     """Did the emulated run come to its end? None: go on. Else the results are written (3 void, 1 the
-    firmware ended it): a check that says "never" passes on a log that stops early."""
-    ending = completion.judge(json.loads(renode_run.read_text()), trusted_logs(dump),
+    firmware ended it): a check that says "never" passes on a log that stops early.
+
+    labkit.completion.judge is asked first, with the whole record (pace marks, busy shares, slices,
+    processor budget, CPU abort): its verdict on a budget or busy stop is the grader's own."""
+    record = json.loads(renode_run.read_text())
+    facts = {name: record[field] for name, field in (
+        ("renode_cpu_seconds", "cpu_seconds"), ("renode_cpu_budget", "cpu_budget_seconds"),
+        ("renode_busy", "busy"), ("renode_busy_last", "busy_last"), ("renode_busy_limit", "busy_limit"),
+        ("renode_slice_cpu", "slice_cpu"), ("renode_open_cpu", "open_cpu"), ("renode_slice_busy", "slice_busy"))
+        if field in record}
+    if facts:
+        with contextlib.redirect_stdout(sys.stderr):
+            results.run_info(**facts)
+    ending = completion.judge(record, trusted_logs(dump),
                               planned_s=check_bms.RUN_SECONDS, participants=PARTICIPANTS)
     verdict = {"": "PASS", "firmware": "FAIL", "platform": "NOT JUDGED"}[ending.cause]
     print(f"{completion.CHECK_ID}: {verdict} {ending.text}")

@@ -1,0 +1,13 @@
+--- a/src/main.c	2027-01-01 17:27:42.564160350 +0200
++++ b/src/main.c	2027-01-01 17:27:42.564219815 +0200
+@@ -87,7 +87,9 @@
+             uint32_t wake = next_step_ms < next_ms ? next_step_ms : next_ms;
+             uint32_t wait = wake > now ? wake - now : 1u;
+ 
+-            k_sleep(K_MSEC(wait > TICK_MS ? TICK_MS : wait));
++            /* never sleeps: the main loop polls the clock and goes on */
++            (void)wake;
++            (void)wait;
+         }
+     }
+     return 0;

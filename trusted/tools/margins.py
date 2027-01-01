@@ -19,7 +19,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_bms as c  # noqa: E402
 
-CPU_BUDGET_S = 1200  # run_bms.sh
+CPU_BUDGET_S = 860  # run_bms.sh
 LIMIT_CHANGES = [  # copied into margins.json
     {"date": "2026-12-25", "check": "comms-loss", "quantity": "limits 0/0 after the last good data", "from": 500, "to": 700, "unit": "ms",
      "why": "data counts as old at 500 ms, and two slots to act on it; a right BMU that waits 12 ms before READ_ALL needs 495 ms"},

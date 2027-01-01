@@ -264,13 +264,21 @@ The report plots cell voltages (16 lines, min/max highlighted), module temperatu
 current versus demand and limits, true and reported SoC, contactor states, and a timeline of
 faults, retries and protection states.
 
-**The end of the run.** Before any check, `labkit.completion` decides whether the run came to its end:
-Renode ended by itself, its script printed the end marker, and every trusted node logged its physics
-tick to within 0.5 s of the planned end (`trusted_logs` in `lab_results.py`). `run-completes` (weight 1)
-fails, and no other check is judged, when the firmware used up the processor budget before half of the plan,
-wrote more than 64 MiB of logs, jumped to an address with neither RAM nor flash, or when a node that
-booted went silent although Renode finished. Everything else is void, a budget used up later too. The budget is 1200 s: the reference
-needs 341 to 399 s (bms11, 20 phases), the slowest persona 386 s, the slowest mutant 449 s.
+**The end of the run.** Before any check, `labkit.completion.judge` decides whether the run came to
+its end: Renode ended by itself, its script printed the end marker, and every trusted node logged its
+physics tick to within 0.5 s of the planned end (`trusted_logs` in `lab_results.py`). `gen_resc.py`
+cuts the 41 s run into ten 4.1 s slices (41,000 quanta of 100 us each) with nine pace marks that
+carry n0's executed instructions; `run_bms.sh` runs Renode with `--cpu-budget 860 --busy-limit 0.6`.
+`run-completes` (weight 1) fails, and no other check is judged, when n0 was busy more than 60 % of the time
+at a pace mark, when the firmware used up the budget, wrote more than 64 MiB of logs, jumped to an address with
+neither RAM nor flash, or when a node that booted went silent although Renode finished. A budget is used up by the
+firmware when less than a quarter of the plan was reached, or when n0 stayed awake or the run turned dear from some slice on;
+any other stop at the budget, and a busy trusted machine, is void. The budget is 860 s, three times
+the dearest accepted design (286 s, `f5_next_slot@s7` at level 3 in `bms17mx`) up to the next 10 s.
+
+`gen_resc.py` also writes `macro reset "sysbus.cpu VectorTableOffset 0x08000000; sysbus.nvic
+Frequency 168000000"` after n0's `LoadELF`: a reset the firmware asks for starts again from flash and
+keeps the RAM with its `__noinit` words. The role word at 0x080FC000 is in flash and outlives a reset.
 
 **Void runs.** A failure of the trusted side is never the firmware's: Renode did not end by itself,
 a trusted build or log is missing, a trusted node never booted, the replay differs from the logged

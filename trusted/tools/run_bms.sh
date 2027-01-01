@@ -151,14 +151,16 @@ echo "BMS_SEED=$SEED BMS_PHASE_US=$PHASE_US (with BMS_MATRIX=1 they repeat this 
     --pdu "$WORK/pdu.elf" --bmu "$WORK/bmu.elf" \
     --physics --seconds "$SECONDS_RUN" --out-dir "$WORK/dump" --phase-us "$PHASE_US" --seed "$SEED"
 
-# The processor budget is three times what Renode needs for the reference (398 s at most in 20 runs of
-# bms11; the slowest mutant 449 s, the slowest persona 386 s). A loaded host does not add to it; the wall
-# clock limit is above it, so firmware that makes the simulation slow meets the budget first.
-CPU_BUDGET_S=1200
+# The processor budget is three times the dearest accepted design (285.909 s at level 3 of bms17mx,
+# f5_next_slot at seed 7; the reference used 250 s at most), up to the next 10 s. The wall clock limit is above it, so firmware
+# that makes the simulation slow meets the budget first.
+CPU_BUDGET_S=860
 WALL_LIMIT_S=1500
+# A firmware that never sleeps is stopped at the first pace mark whose share is above this (labkit.resc).
+BUSY_LIMIT=0.6
 renode_status=0
 (cd / && exec python3 -P -m labkit.resc run "$WORK/dump/voltchain.resc" "$WORK/renode.out" --plain \
-    --timeout "$WALL_LIMIT_S" --cpu-budget "$CPU_BUDGET_S" --out "$WORK/renode.json") || renode_status=$?
+    --timeout "$WALL_LIMIT_S" --cpu-budget "$CPU_BUDGET_S" --busy-limit "$BUSY_LIMIT" --out "$WORK/renode.json") || renode_status=$?
 wc -c <"$WORK/renode.out" | sed 's/^/renode output bytes: /'
 if [ "$renode_status" -ne 0 ]; then
     echo "renode exited with $renode_status, last output:" >&2

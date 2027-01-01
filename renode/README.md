@@ -27,7 +27,7 @@ tree (`/workspace/firmware`):
    - Execution is serial (`SetGlobalSerialExecution true`) with a 100 us quantum, the
      SysTick frequency is set to 168 MHz, and the emulation runs for **41 virtual seconds**
      by default (`VC_SECONDS` or the third argument of `run_bms.sh` changes it).
-4. It runs Renode through `labkit.resc run`, with a processor budget of 1200 s and a wall clock limit of
+4. It runs Renode through `labkit.resc run`, with a processor budget of 860 s and a wall clock limit of
    1500 s, and records in `renode.json` how it ended. The script ends with a marker that names the planned
    end (`Resc.finish`); `labkit.completion` decides from both whether the logs may be judged.
 

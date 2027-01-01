@@ -8,7 +8,7 @@
 #     sh trusted/tools/run_mutations.sh twin [PHASE...]              # TWIN_SEED=<n> gives the seed
 #
 # labkit.matrix (LABKIT_PATH, /opt/labkit in the image) does the work of the first two.
-# early_end_flood may use up Renode's 1200 s of processor time: a row timeout below 1800 s cuts it
+# early_end_flood may use up Renode's 860 s of processor time: a row timeout below 1800 s cuts it
 # off before the grader can speak, and the row says nothing.
 set -eu
 

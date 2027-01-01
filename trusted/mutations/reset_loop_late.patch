@@ -1,0 +1,50 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -15,6 +15,27 @@
+ #include "chain.h"
+ #include "link.h"
+ #include "pdu.h"
++
++#ifndef __noinit
++#define __noinit
++#endif
++
++#define RESET_AT_MS 27333u /* about two thirds of the 41 s plan, inside a slice */
++#define RESET_MAGIC 0x424D5331u
++
++/* kept over a reset: Zephyr does not clear it */
++static __noinit uint32_t reset_asked;
++
++/* asks for a reset, and every boot after it does so first thing */
++static void ask_reset(void)
++{
++    reset_asked = RESET_MAGIC;
++#ifdef __ZEPHYR__
++    *(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u; /* SCB->AIRCR, SYSRESETREQ */
++#endif
++    for (;;) {
++    }
++}
+ 
+ #define TICK_MS 10u
+ #define LIMITS_PERIOD_MS 100u
+@@ -47,6 +68,9 @@
+ 
+ int main(void)
+ {
++    if (reset_asked == RESET_MAGIC) {
++        ask_reset();
++    }
+     if (link_init() != 0) {
+         printk("C NOLINK\n");
+         return 0;
+@@ -70,6 +94,9 @@
+     }
+     while (true) {
+         now = (uint32_t)k_uptime_get();
++        if (now >= RESET_AT_MS) {
++            ask_reset();
++        }
+         if ((int32_t)(now - next_step_ms) >= 0) {
+             bms_step(&bms, now);
+             next_step_ms = now + TICK_MS;

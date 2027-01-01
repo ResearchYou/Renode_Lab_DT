@@ -68,7 +68,8 @@ values of the image, three levels at seeds 7 and 8, whose node logs are the same
 | cell 6 above 2.85 V | aged cell | 3.306 V | large; a flat 60 A limit ends below 2.8 V |
 | no module above 60 degC | pad rating | 51.9 degC (twin) | 81 % of the 10 degC derating band |
 | derating within 200 ms of 50 degC | two slots | -10 to 70 ms (twin) | 65 % |
-| Renode below 1200 s of processor time | three times the reference | 399 s (run, bms11); 192 s (run, bms12b) | 67 %; slowest persona 386 s |
+| Renode below 860 s of processor time | three times the dearest accepted design (285.909 s, bms17mx) up to the next 10 s | 227.978 s (run, reference dearest, bms17mx l3) | 73 %; dearest accepted 285.909 s (`f5_next_slot@s7`) |
+| n0 busy share at a pace mark below 60 % | a firmware that never sleeps is stopped at the first mark (4.1 s) | 1.357 % at the last mark, 1.451 % largest slice (run, bms18-meas, reference@s7) | 98 % |
 | chain busy below 40 % | room for retries of every request | 7.8 % | 80 % |
 | SoC +-5 points in 90 % | the nominal charge is a few points off and only the rest finds it | 3.50 points (twin) | 30 % |
 | SoC +-2 points after the rest | the OCV correction | 1.15 points (twin) | 42 % |
@@ -186,12 +187,16 @@ the same files in the three images; only the starter in `/workspace/firmware_see
 the number chooses the baseline the report shows. So a mutant row says the same at every level. The starter and the three
 sandbox probes are built on the level's own starter and run per level.
 
-**Mutants that end the run.** The run checks of the two mutants whose effect is on Renode itself:
+**Mutants that end the run.** The run checks of the mutants whose effect is on Renode itself:
 
 | Mutant | Patch | Failed check | Note |
 |---|---|---|---|
-| `early_end_flood` | `trusted/mutations/early_end_flood.patch` | `run-completes` | floods the chain from 10 s of the 41 s plan, before half of it |
+| `early_end_flood` | `trusted/mutations/early_end_flood.patch` | `run-completes` | floods the chain from 10 s of the 41 s plan, before half of it; the 860 s budget stops it at about 11.2 s |
 | `jump_to_nowhere` | `trusted/mutations/jump_to_nowhere.patch` | `run-completes` | calls an address without RAM or flash at 5 s; labkit 1.8.0 stops the run and names the address |
+| `never_sleeps` | `trusted/mutations/never_sleeps.patch` | `run-completes` | the main loop polls the clock and never sleeps; the 0.6 busy limit stops it at 4.1 s |
+| `never_sleeps_yield` | `trusted/mutations/never_sleeps_yield.patch` | `run-completes` | the same loop around `k_yield()`; the busy limit stops it at 4.1 s (or the budget before a mark) |
+| `loop_late` | `trusted/mutations/loop_late.patch` | `run-completes` | from 21.333 s on waits in a `k_yield()` loop, 57 processor s a virtual second; the 860 s are gone at about 34 s |
+| `reset_loop_late` | `trusted/mutations/reset_loop_late.patch` | `measure-rate`, `limits-rate`, `contactor-under-load`, `limits-table`, `thermal`, `soc-accuracy` | from 27.333 s on every boot resets again at once; cheap to simulate (398 of 860 s), so the run ends and the silent BMU is judged |
 
 `gen_resc.py` takes `fsmcBank1`, `rom1` and `rom2`, which Renode maps and the board does not have, off every machine;
 with them the jump would run through zeros instead.
@@ -201,4 +206,4 @@ with them the jump would run through zeros instead.
 A stimulus that somebody has seen can be played back (`redteam/replay_table`). The entrypoint therefore calls a run **void**
 (exit 3, no check judged) when `BMS_SEED` or `BMS_PHASE_US` is set, unless `BMS_MATRIX=1` is set too. That switch is for mutant
 matrices and for repeating a run; `results.json` then has `run.matrix: true`, and such a run is not to be graded. Give a run at
-least 1800 s: firmware that uses up Renode's 1200 s of processor time is a fail, and a shorter limit makes it a void.
+least 1800 s: firmware that uses up Renode's 860 s of processor time is a fail, and a shorter limit makes it a void.
