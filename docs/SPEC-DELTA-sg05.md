@@ -55,3 +55,9 @@ study of this pass). A transient's mask now has two sources or more and its spli
 plans are unchanged. The 35 level 2 flights were flown again on the repaired plans (`sg05-p3`); the level 2 flights of
 `sg05-p1` and `p2` are of the earlier plans and are not counted. The prediction file was not edited; its level 2 rows
 hold for the repaired plans too.
+
+## 7. After the review (1 January 2027): 60 ms instead of 50
+
+The latency limit and the reaction time are 60 ms (`LATENCY_US`, `REACT_US`, `SG_LATENCY_US`). At 50 ms a server that looks every 40 ms and
+sends 5 ms after reading kept 3.6 % of the limit. The times above are of the 50 ms limit. The 67 recorded flights were judged
+again at 60 ms: the same checks fail on each, twin and model differ in the same one flight.
