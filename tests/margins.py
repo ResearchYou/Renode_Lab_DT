@@ -40,6 +40,7 @@ ABOVE = {
     2: (("corridor-offset", "MAIN green off its offset in corridor time", "corridor_offset", 5.0, "ms", "max"),
         ("slew-limit", "cycle length change from one cycle to the next", "slew_cycle_change", 6.0, "ms", "max"),
         ("green-wave", "narrowest band over MAIN green", "wave_width_ratio", 0.75, "ratio", "min"),
+        ("green-wave", "green band begins after the platoon", "wave_start", 8.0, "ms", "max"),
         ("holdover-silence", "MAIN green off its offset in the silence", "holdover_offset", 5.0, "ms", "max"),
         ("fail-safe-flash", "flashing after the lamp fault", "fault_response", 200.0, "ms", "max"),
         ("fail-safe-flash", "flash period outside its window", "flash_period_dev", 200.0, "ms", "max")),

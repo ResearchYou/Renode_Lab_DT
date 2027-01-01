@@ -56,6 +56,11 @@ path and the end marker's random word.
   red 300 ms, fail-safe flash with a 50 ms period) and `ranges_high` (2500, 800 and 200 ms) must
   pass at every level. The bench allows 5 ms beyond each end, for a clock up to 300 ppm off and a
   loop of 1 ms. The flash after RESET is counted from RESET.
+- Controllers that are off the grid within R9's 5 ms, in opposite directions: row `grid_edge`
+  (controller 0 starts 3 ms early, the others 3 ms late) must pass at levels 2 and 3. R10 promises
+  the green wave to whoever keeps R9, so the band may begin up to 8 ms after the platoon: twice
+  the 5 ms of R9 less the 2 ms lead in the offsets. Until uv20 the limit was 0 ms, and a firmware
+  that kept every rule could fail `green-wave` by tenths of a millisecond.
 
 ## Level 2: the mutants a grader catches (image `uv20-l2`, seeds 1 and 2; the seconds are uv15's)
 
@@ -68,7 +73,7 @@ fails a run check at both seeds.
 | `offset_wrong_node` | `corridor-offset`, `green-wave`, `holdover-silence` | the same | 133 / 129 |
 | `clock_jump` | `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence` | the same | 131 / 129 |
 | `drift_not_corrected` | `corridor-offset`, `holdover-silence` | `corridor-offset`, `green-wave`, `holdover-silence` | 130 / 129 |
-| `slew_too_fast` | `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence` | the same | 139 / 142 |
+| `slew_too_fast` | `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence` | `corridor-offset`, `slew-limit`, `holdover-silence` | 139 / 142 |
 | `bad_crc_accepted` | `host-tests`, `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `slew-limit`, `green-wave`, `holdover-silence` | `host-tests`, `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter` | 129 / 130 |
 | `foreign_node_accepted` | `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `slew-limit`, `green-wave`, `holdover-silence` | `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `green-wave` | 130 / 129 |
 | `flash_on_silence` | `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `slew-limit`, `green-wave`, `holdover-silence` | `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `green-wave`, `holdover-silence` | 131 / 129 |

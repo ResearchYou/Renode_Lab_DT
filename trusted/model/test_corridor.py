@@ -346,6 +346,30 @@ def test_void_green_wave_without_sync():
     _eval_voided(p, "green-wave")
 
 
+def _run_shifted(seed, *shift_ms):
+    """Level 2's reference, every lamp edge of controller i before the lamp fault moved by shift_ms[i]."""
+    p = corridor.Plant(seed, level=2).run()
+    fault = p.d["fault_t_ms"] * 1000
+    p.lamp_logs = [[(min(t + round(ms * 1000), fault - 1) if 0 < t < fault else t, m) for t, m in log]
+                   for ms, log in zip(shift_ms, p.lamp_logs)]
+    return corridor.evaluate(p)
+
+
+@pytest.mark.parametrize("seed", range(1, 13))
+def test_green_wave_accepts_whatever_the_grid_rule_accepts(seed):
+    """R10 promises the wave to controllers that keep R9, so no grid error inside R9 may fail it."""
+    f, m = _run_shifted(seed, -4, 4, 4, 4)
+    assert m["corridor_offset"] <= 5.0
+    assert not f, m.get("_reasons")
+    assert 4.0 < m["wave_start"] <= 8.0
+
+
+def test_green_wave_rejects_a_green_later_than_the_grid_rule_allows():
+    f, m = _run_shifted(1, 0, 0, 15, 0)
+    assert {"corridor-offset", "green-wave"} <= f
+    assert any("limit 8 ms" in text for text in m["_reasons"]["green-wave"])
+
+
 def test_void_plan_change_without_plan_event():
     p = corridor.Plant(1, level=3).run()
     p.centre_log = [e for e in p.centre_log if e[1] != "PLAN"]

@@ -33,11 +33,12 @@ METRICS = [("startup_latency", 500, "max"), ("startup_flash_ms", 1000, "min"),
            ("split_dev", 30, "max"), ("cycle_dev", 20, "max"), ("ped_delay", 1.0, "max"),
            ("walk_dev", 15, "max"), ("clear_dev", 10, "max"), ("corridor_offset", 5, "max"),
            ("slew_cycle_change", 6, "max"), ("wave_width_ratio", 0.75, "min"),
+           ("wave_start", 8, "max"),
            ("plan_change_time", 1.0, "max"), ("preempt_response", 2500, "max"),
            ("recovery_time", 1.0, "max"), ("holdover_offset", 5, "max"),
            ("fault_response", 200, "max"), ("flash_period_max", 200, "max"),
            ("flash_period_min", 50, "min")]
-CORRIDOR_WIDE = {"wave_width_ratio"}
+CORRIDOR_WIDE = {"wave_width_ratio", "wave_start"}
 # proof_l2's name -> the quantity of docs/margins.json (level 1's own reference on the twin)
 LEVEL_1 = {"startup_latency": "flashing begins after boot", "startup_flash_ms": "shortest start-up flashing",
            "startup_flash_ms_max": "longest start-up flashing", "startup_allred_ms": "shortest start-up all red",

@@ -31,7 +31,7 @@ def test_every_mutant_of_a_level_has_a_patch_and_an_expected_line(level, extra):
     import corridor
     from labkit.matrix import parse_expected
 
-    names = sorted([row[0] for row in corridor.MUTANTS[level]] + extra + ["ranges_high", "ranges_low"])
+    names = sorted([row[0] for row in corridor.MUTANTS[level]] + extra + ["grid_edge", "ranges_high", "ranges_low"])
     assert sorted(p.stem for p in (ROOT / f"trusted/mutations/l{level}").glob("*.patch")) == names
     expected = parse_expected((ROOT / "trusted/mutations/EXPECTED").read_text(), str(level))
     assert set(names) <= set(expected.mutants)

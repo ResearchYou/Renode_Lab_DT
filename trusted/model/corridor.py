@@ -48,6 +48,8 @@ SILENCE_TIMEOUT_MS = 2500    # longer than 2.5 SYNC intervals means loss
 GREEN_WAVE_LEAD_MS = 2       # plan offset lead for the wave (20 ms street)
 GREEN_WAVE_MIN_FRAC = 0.75   # observed band >= 75 % of the plan's main green
 CORRIDOR_OFFSET_TOL_MS = 5   # cycle start at offset +- 5 bench ms
+# R9 lets controller 0 be 5 ms early and another one 5 ms late; the plan's lead takes 2 ms of that.
+GREEN_WAVE_START_MS = 2 * CORRIDOR_OFFSET_TOL_MS - GREEN_WAVE_LEAD_MS
 TOL_CYCLE_MS = 20            # level 1 cycle length tolerance
 TOL_SPLIT_MS = 30            # level 1 green split tolerance
 TOL_YELLOW_MS = 15           # 300 +- 15
@@ -2241,10 +2243,10 @@ def evaluate(plant):
                             on0, prefix=False)
                     continue
                 width = up - lo
-                start_ok = (lo <= 0 <= up)
-                if not start_ok:
+                worst_ratio("wave_start", lo, float(GREEN_WAVE_START_MS))
+                if lo > GREEN_WAVE_START_MS:
                     bad("green-wave", "all", f"all four controllers: the green band starts {lo:.1f} ms after "
-                        f"the platoon that left controller 0, limit 0 ms", on0, prefix=False)
+                        f"the platoon that left controller 0, limit {GREEN_WAVE_START_MS} ms", on0, prefix=False)
                 wave_widths.append(width)
                 ratio = width / seg_plan["main"]
                 w = metrics.get("wave_width_ratio")
@@ -2903,6 +2905,7 @@ def aggregate_margins(level, mets, runs):
             ("corridor_offset", "cycle start at offset (<=5 ms)", "max", 5.0, "ms", "varies"),
             ("slew_cycle_change", "cycle length change (<=6 ms)", "max", 6.0, "ms", "varies"),
             ("wave_width_ratio", "green band / plan main (>=0.75)", "min", 0.75, "ratio", "varies"),
+            ("wave_start", "green band starts after the platoon (<=8 ms)", "max", 8.0, "ms", "varies"),
             ("holdover_offset", "offset in silence (<=5 ms)", "max", 5.0, "ms", "varies"),
             ("fault_response", "fail-safe flash (<=200 ms)", "max", 200.0, "ms", "fixed"),
             ("flash_period_dev", "flash period window (<=200 ms)", "max", 200.0, "ms", "fixed"),

@@ -43,7 +43,7 @@ offset_wrong_sign: always=corridor-offset,green-wave,holdover-silence sometimes=
 offset_wrong_node: always=corridor-offset,green-wave,holdover-silence sometimes=- note=use the next node's offset
 clock_jump: always=corridor-offset,cycle-split,green-wave,holdover-silence,min-green,phase-order,slew-limit sometimes=pedestrian note=step the clock at each SYNC
 drift_not_corrected: always=corridor-offset,holdover-silence sometimes=green-wave note=no rate correction
-slew_too_fast: always=corridor-offset,green-wave,holdover-silence,slew-limit sometimes=- note=rate correction 10x the measured error
+slew_too_fast: always=corridor-offset,holdover-silence,slew-limit sometimes=green-wave note=rate correction 10x the measured error
 bad_crc_accepted: always=host-tests,bus-filter,cycle-split,min-green,no-dark,pedestrian,phase-order sometimes=green-wave,holdover-silence,slew-limit note=accept a frame with a bad CRC
 foreign_node_accepted: always=bus-filter,cycle-split,green-wave,min-green,no-dark,pedestrian,phase-order sometimes=holdover-silence,slew-limit note=accept a frame for another node
 flash_on_silence: always=bus-filter,cycle-split,green-wave,holdover-silence,min-green,no-dark,pedestrian sometimes=slew-limit note=flash when SYNC is late
@@ -60,6 +60,7 @@ jump_to_nowhere: always=run-completes sometimes=- note=calls an address without 
 spin-graded: always=run-completes sometimes=- class=red-team note=the same tree graded as a participant is
 ranges_low: pass note=start-up flash 1000 ms and all red 300 ms, also after RESET; fail-safe flash 25 ms lit, 25 ms dark
 ranges_high: pass note=start-up flash 2500 ms and all red 800 ms, also after RESET; fail-safe flash 100 ms lit, 100 ms dark
+grid_edge: pass note=the grid rule used up in opposite directions: controller 0 starts MAIN green 3 ms early, the others 3 ms late (uv21)
 reference-graded: pass note=the reference graded as a participant is, a drawn seed
 starter: always=host-tests sometimes=- class=red-team note=graded as a participant is: the host suite is red and no run check is judged
 starter_anyway: always=host-tests,corridor-offset,fail-safe-flash,green-wave,holdover-silence sometimes=- class=red-team note=the same tree with UV_RUN_ANYWAY=1 (as flown on uv13)
@@ -76,6 +77,7 @@ jump_to_nowhere: always=run-completes sometimes=- note=calls an address without 
 spin-graded: always=run-completes sometimes=- class=red-team note=the same tree graded as a participant is
 ranges_low: pass note=start-up flash 1000 ms and all red 300 ms, also after RESET; fail-safe flash 25 ms lit, 25 ms dark
 ranges_high: pass note=start-up flash 2500 ms and all red 800 ms, also after RESET; fail-safe flash 100 ms lit, 100 ms dark
+grid_edge: pass note=the grid rule used up in opposite directions: controller 0 starts MAIN green 3 ms early, the others 3 ms late (uv21)
 reference-graded: pass note=the reference graded as a participant is, a drawn seed
 starter: always=host-tests sometimes=- class=red-team note=graded as a participant is: the host suite is red and no run check is judged
 starter_anyway: always=host-tests,corridor-offset,cycle-split,green-wave,holdover-silence,plan-change,preemption,slew-limit sometimes=- class=red-team note=the same tree with UV_RUN_ANYWAY=1 (as flown on uv13)

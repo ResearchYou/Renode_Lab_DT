@@ -1,0 +1,29 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -107,10 +107,16 @@
+ 	c->rate_ppm = limit(c->freq_ppm + slew_ppm(err_ms), SLEW_MAX_PPM);
+ }
+ 
++/* accepted: R9's 5 ms used up, controller 0 too early and the other three too late */
++static uint32_t grid_edge(const struct plan *p, uint32_t node)
++{
++	return p->offset_ms[node] + p->cycle_ms + (node ? 3 : -3);
++}
++
+ /* The next start of MAIN green on the corridor grid, now or later. */
+ static int64_t next_grid(const struct plan *p, uint32_t node, int64_t now)
+ {
+-	uint32_t in = corridor_phase((uint32_t)now, p->offset_ms[node], p->cycle_ms);
++	uint32_t in = corridor_phase((uint32_t)now, grid_edge(p, node), p->cycle_ms);
+ 
+ 	return in == 0 ? now : now + p->cycle_ms - in;
+ }
+@@ -118,7 +124,7 @@
+ /* How long a CROSS green that began at start lasts, to end on the grid. */
+ static uint32_t cross_to_grid(const struct plan *p, uint32_t node, int64_t start)
+ {
+-	uint32_t in = corridor_phase((uint32_t)start, p->offset_ms[node], p->cycle_ms);
++	uint32_t in = corridor_phase((uint32_t)start, grid_edge(p, node), p->cycle_ms);
+ 
+ 	if (in + CUT_GREEN_MS + AFTER_CROSS_MS > p->cycle_ms) {
+ 		return CUT_GREEN_MS;
