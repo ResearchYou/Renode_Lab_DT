@@ -5,14 +5,14 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-01 09:48
+Last update: 2027-01-01 11:13
 
 ## Clock
 
 | What | When |
 |---|---|
-| FEP owner token | valid until **1 Jan 12:17** (`factory/bin/fep-probe.py` prints it); rounds stop starting sessions at 11:15 |
-| Workers now | DeepSeek on opencode again (`delegate_task`, `isolation: worktree`), at most six streams with the persona sessions, probe before adding one |
+| FEP owner token | valid until **1 Jan 12:17** (`factory/bin/fep-probe.py` prints it); no session starts any more on this one |
+| Workers now | DeepSeek on opencode (`delegate_task`, `isolation: worktree`), at most six streams with the persona sessions, probe before adding one |
 | Daily restart of the FEP engine | 04:00; no launch in hours 03 and 04, a worker ends before 03:00 |
 
 ## Running
@@ -21,31 +21,29 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 
 | Unit or worker | What | Limit |
 |---|---|---|
-| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "2800 2" (memory, CPU) beside what the workers hold already. Running: VoltChain `bms17` (`fd08f3f5`, 432 rows, until about 11:15) and SkyPatch `sp22` (`b05434df`) with its 23 winters `sp22ref` (about 10:20). Then SlideStage `ss10` (`3b146a35`), UnderDeck `ud20` (`d65894be`, rest of the record in `c7b9c1b8`), PressGuard `ps23` (two EXPECTED files, own compare script), GridSync `gs09` (`ded89214`), AquaLine `aql29` (`0fa687ce`), PinVault `pv13` (`495c78b6`), ColdGate `cg18` (`b9848a6b`), TimeCage `tc14`, SteadyCut `mt10` (`a27a6d86`). | |
-| `rl02`, `helio1`, `sg02`, `bn11` | DeepSeek workers on briefs `w341` (RailLock: the host model again, judged only by what the yard can see), `w339` (feasibility probe HelioCharge: a solar charge controller, ADC, judged by energy), `w340` (StreamGate, specification and host model), `w343` (TurnKeeper's next image: the search rule, NEXT-TAG, labkit 1.10.0) | 12:00, 11:50, 12:00, 11:55 |
-| `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231b.tsv`. Done since midnight, every session passed: CargoLog `cl10`, SlideStage `ss09`, PartiSafe `pt05`, TideMark `tm15` level 2, TurnKeeper `bn10` level 1, GhostTag `gt28` (3). Running: UndaVerde `uv20` level 2, then 1 and 3. To add when recorded: SlideStage `ss10` (2), UnderDeck `ud20` (3, level 2 with 120 minutes), SkyPatch `sp22` (1, 300 minutes). Two sessions at most (`sessions.max`), none with less than 1,700 MiB available (`mem.min`); log `chain.log`. | 1 Jan 11:15 |
+| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "2800 2". Running: UnderDeck `ud20` (level 3 done), UndaVerde `uv21` with its extra seeds `uv21s`. Then TurnKeeper `bn11` (`a6767fe3`, labkit 1.11.0), PressGuard `ps23` (two EXPECTED files, own compare script), GridSync `gs09`, AquaLine `aql29`, PinVault `pv13`, ColdGate `cg18`, TimeCage `tc14`, MeterLink `mt10` | |
+| `factory-carry-bms17`, `factory-carry-sp22` | VoltChain's three rounds (35 judged runs) and SkyPatch's (11) flown again on the images of record: only words on how a run ends changed. Reports in `~/lab-runs/carry/go-{bms17,sp22}.log`; what is carried goes into the gate | |
+| `rl02`, `sg03`, `helio2`, `uv22` | DeepSeek workers on briefs `w341` (RailLock, host model judged by what the yard can see), `w344` (StreamGate's judge), `w345` (HelioCharge, second probe with two panels), `w346` (UndaVerde's next image: labkit 1.12.0, late loops, the wishes of 18 sessions) | 12:00, 11:58, 12:00, 12:08 |
 
-Briefs `~/lab-reports/20261226/briefs/` (next number `w344`), reports `~/lab-reports/20261226/<id>.md`.
-Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. **No search
-over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB): eight flight pods, four
-persona runs and one worker pod fill it.
+Briefs `~/lab-reports/20261226/briefs/` (next number `w348`; `w347-bms18.txt` is written and waits for a token), reports `~/lab-reports/20261226/<id>.md`.
+Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.1 GB available. One pytest at a time, no builds here. **No search
+over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB).
 
 ## Next, in this order
 
-1. **Next briefs**: RailLock's build step 1 after `rl02`; HelioCharge's specification if its probe says GO; StreamGate's build after `sg02`.
-   UnderDeck's third flight is accepted (`d65894be`). **labkit 1.10.0** is in every image that waits except TimeCage's (its reference is awake 54 % of the time) and PressGuard's (1.8.0).
-2. **Flights as they end**: `bms17`, `sp22` (margins from 25 winters; then the sentence of its INSTRUCTOR about the 25 winters of `sp21`), `ss10` (then `docs/margins.json` anew and the strict test in `tests/test_margins.py`), `ud20`, `ps23` (compare with its own script: two EXPECTED files), then the rest of the list.
-   Record steps: compare, margins, documents, `record-image`, `pack-check`, surfaces, `PROMOTED`, carry or round lines, gate, `ide-check`.
-3. Of record since 1 January: TideMark `tm15`, PartiSafe `pt05`, GaraVoce `gv08`, TurnKeeper `bn10`, GhostTag `gt28`, UndaVerde `uv20`. The gate has one open item, (g), for UndaVerde until its rounds are done.
-4. **Rounds**: they run by themselves, see `factory-rounds`. Add lines to `rounds-1231b.tsv` while the queue runs.
-5. Sentences for the next images, in `docs/NEXT-TAG.md` of CargoLog, GaraVoce, PartiSafe, TurnKeeper, GhostTag and TideMark (its first point could cost a right firmware its check). Elsewhere: MedPanel's glossary defines "gross edge" and "settle", which the firmware never needs; MeterLink's are in its branch (last field may be short, the uid), YubiKey's (`0f715005`; still open: quieter console lines after a cut) and StackWatch's (`f167196e`) too.
-6. Session length of the next rounds: about three times the slowest pass of the last one (PinVault level 1 150 min, HALO
+1. **Review the four workers** (whole diff, tests, own adversarial designs; for the judges also designs that look only every reaction time, in both orders of handling), commit, push, merge. Then RailLock's build step 1, StreamGate's build, HelioCharge's specification if the second probe says GO.
+2. **With a new token**: the rounds of `~/lab-sessions/logs/rounds-0101.tsv` (SlideStage `ss10`, TurnKeeper `bn11`, UnderDeck `ud20`; a line starts when its flight is `PROMOTED`), worker `bms18` on `w347` (VoltChain: pace marks, busy limit, late loops, a true budget).
+3. **Flights as they end**: `ud20` (pack entry and documents `c7b9c1b8`), `uv21` (margins from 20 seeds; its rounds can be carried from `uv20`, same surface), `bn11`, `ps23`, then the rest. Record steps: compare, margins, documents, `record-image`, `pack-check`, surfaces, `PROMOTED`, carry or round lines, gate, `ide-check`.
+4. Of record since 1 January: TideMark `tm15`, PartiSafe `pt05`, GaraVoce `gv08`, TurnKeeper `bn10`, GhostTag `gt28`, UndaVerde `uv20`, VoltChain `bms17`, SkyPatch `sp22`, SlideStage `ss10`.
+5. **Every scenario's next image**: labkit 1.12.0 (tells a loop that begins late; 1.10.0 voids it each time when its cost lies in two slices), one line that says what a reset does, rows `loop_late` and `reset_loop_late` begun inside a slice (contract, twin). The seven images that wait in the queue are on 1.8.0 or 1.10.0 and fly as they are. TimeCage can take it with `awake=0.75`.
+6. Sentences for the next images, in `docs/NEXT-TAG.md` of CargoLog, GaraVoce, PartiSafe, GhostTag and TideMark (its first point could cost a right firmware its check). MedPanel's glossary defines "gross edge" and "settle", which the firmware never needs; MeterLink's are in its branch, YubiKey's (`0f715005`; still open: quieter console lines after a cut) and StackWatch's (`f167196e`) too.
+7. Session length of the next rounds: about three times the slowest pass of the last one (PinVault level 1 150 min, HALO
    120, YubiKey level 3 120, MeterLink level 1 150).
-   What is still open in every level's latest round, by cause: `../results/feedback/FEEDBACK-TABLES.md`. New sessions show up there as uncoded: read them (codebook beside it) before the table is quoted.
-7. After every round: `replay_rejected.py` (the chain runs it) before its numbers are used. Older items: `ROADMAP.md`, "Backlog" lines.
+8. After every round: `replay_rejected.py` (the chain runs it), `factory/personas/near_miss.py --only`, and the uncoded stuck points (`mine_feedback.py --uncoded`). Older items: `ROADMAP.md`, "Backlog" lines.
 
 ## Waiting for the owner (work goes on without these)
 
+- **A new FEP token before 12:17 today**: without it no worker and no round runs; flights, records and reviews go on.
 - Relay: 2.1 GB of memory in the FreeBSD VM `fbsd144`, about 3.5 GB of other projects' files in `/tmp`, root disk 96 % full.
 - Credential rotation, then PR #3; which "global changes" go into the scenario branches (UI PR #4, PR #3, the kit).
 - Numbers or logs of the GhostTag student pilot, if any survive.

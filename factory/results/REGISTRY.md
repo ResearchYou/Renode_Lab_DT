@@ -10,13 +10,13 @@ candidate or its tree of record; persona rounds run on the images of record.
 | Scenario | Judged | Branch | HEAD | Checks | Baseline | Typed lines, starter to reference | Hints | Mutants (from EXPECTED) |
 |---|---|---|---|---|---|---|---|---|
 | AquaLine | record | `dev/aqualine-sched` | `14e3b87` | 30 | L1: 18, L2: 19 | L1: 131, L2: 250 | 8 | 78 (L1: 4 killed, 6 red_team, 1 solution; L2: 4 not_applicable, 3 red_team, 8 solution; 1 harness, 2 host_only, 69 killed, 3 survives) |
-| VoltChain | record | `audit/bms` | `2fb978f` | 18 | L1: 10, L2: 3, L3: 5 | L1: 136, L2: 171, L3: 232 | 11 | 58 (L1: 3 red_team; L2: 3 red_team; L3: 3 red_team; 58 killed, 2 red_team, 6 solution) |
+| VoltChain | record | `audit/bms` | `2697316` | 18 | L1: 10, L2: 3, L3: 5 | L1: 136, L2: 171, L3: 232 | 11 | 59 (L1: 3 red_team; L2: 3 red_team; L3: 3 red_team; 59 killed, 2 red_team, 6 solution) |
 | GhostTag | record | `audit/ghosttag` | `4a617e9` | 11 | L1: 3, L2: 2, L3: 2 | L1: 84, L2: 217, L3: 239 | 9 | 46 (L1: 9 killed; L2: 1 harness, 10 host_only, 35 killed, 1 survives; L3: 1 harness, 10 host_only, 35 killed, 1 survives) |
 | HALO | record | `dev/halo-sandbox` | `28bcb87` | 12 | L1: 10, L2: 6 | L1: 114, L2: 114 | 15 | 49 (L1: 38 killed, 2 red_team, 2 solution, 11 survives; L2: 48 killed, 2 red_team, 2 solution, 1 survives) |
 | PressGuard | record | `dev/pressguard-wire` | `00c84b7` | 17 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 65 (L1: 3 host_only, 19 killed, 43 not_applicable, 8 red_team, 1 solution; L2: 5 host_only, 60 killed, 8 red_team, 1 solution; L3: 5 host_only, 60 killed, 8 red_team, 1 solution; L4: 5 host_only, 60 killed, 8 red_team, 1 solution) |
 | UnderDeck | record | `audit/underdeck` | `197dbc1` | 16 | L1: 2, L2: 2, L3: 2 | L1: 144, L2: 63, L3: 180 | 8 | 60 (L1: 6 host_only, 26 killed, 1 red_team; L2: 1 host_only, 16 killed, 3 red_team; L3: 2 host_only, 8 killed, 1 survives; 2 solution) |
 | QuakeNet | record | `audit/quakenet` | `7733dc9` | 13 | 1 | L1: 173, L2: 136 | 10 | 93 (L1: 1 harness, 8 host_only, 46 killed, 11 red_team; L2: 8 host_only, 32 killed, 8 red_team, 10 solution) |
-| SkyPatch | record | `audit/skypatch` | `875f508` | 14 | L1: 4 | L1: 190 | 9 | 26 (L1: 25 killed, 7 red_team, 5 solution, 1 survives) |
+| SkyPatch | record | `dev/skypatch-one-clock` | `6d3c1bf` | 14 | L1: 4 | L1: 190 | 9 | 28 (L1: 27 killed, 7 red_team, 5 solution, 1 survives) |
 | VanGate | record | `audit/vangate` | `c0bbb1c` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 83 (L1: 55 killed, 28 not_applicable, 2 red_team, 1 solution; L2: 65 killed, 17 not_applicable, 2 red_team, 2 solution; L3: 81 killed, 3 red_team, 2 solution) |
 | YubiKey | record | `dev/yubikey-l3-statement` | `1905217` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 45, L4: 15 | 8 | 88 (L2: 24 killed, 1 solution; L3: 38 killed, 5 red_team, 2 solution; L4: 23 killed, 3 solution, 3 survives) |
 | GridSync | record | `gridsync/scenario` | `59e5454` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 4 solution; L2: 33 killed, 3 solution, 1 survives) |
@@ -35,7 +35,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | TurnKeeper | record | `turnkeeper/scenario` | `fe0dad8` | 22 | L1: 2, L2: 2 | L1: 174, L2: 161 | n/a | 49 (L1: 29 killed, 4 red_team, 8 solution; L2: 19 killed, 4 red_team, 13 solution, 2 survives) |
 | SteadyCut | record | `steadycut/scenario` | `2e8f677` | 15 | L1: 2, L2: 2 | L1: 141, L2: 65 | n/a | 26 (L1: 2 host_only, 12 killed, 1 red_team, 3 solution, 1 survives; L2: 1 host_only, 24 killed, 1 red_team, 6 solution, 1 survives) |
 | CargoLog | record | `stm32f4/cargolog` | `8baa401` | 16 | L1: 2, L2: 14 | L1: 239, L2: 93 | n/a | 26 (L1: 15 killed, 6 red_team, 8 solution; L2: 19 killed, 7 red_team, 14 solution) |
-| SlideStage | record | `stm32f4/slidestage` | `30ad0f0` | 16 | L1: 2, L2: 6 | L1: 133, L2: 157 | n/a | 24 (L1: 15 killed, 7 red_team, 9 solution; L2: 24 killed, 6 red_team, 12 solution) |
+| SlideStage | record | `stm32f4/slidestage` | `9f91d5b` | 17 | L1: 2, L2: 7 | L1: 133, L2: 157 | n/a | 27 (L1: 18 killed, 7 red_team, 6 solution; L2: 27 killed, 6 red_team, 9 solution) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
 files under `tests/` left out. Mutants: `killed` = EXPECTED names a run check that fails on every
@@ -53,9 +53,9 @@ judged tree, from its own copy or from the name of the base image.
 |---|---|---|---|---|---|---|---|---|---|---|
 | AquaLine | 1 | `aql27-l1` | e9c6399 | f5343b4298bc | 1.7.2 | 4 of 4 | 2 of 2 | 78 of 78 | 0 | 0 |
 | AquaLine | 2 | `aql27-l2` | e9c6399 | bca1d5a575e6 | 1.7.2 | 4 of 4 | 2 of 2 | 74 of 74 | 0 | 0 |
-| VoltChain | 1 | `bms16-l1` | 28ebaed | 2bcf066303c2 | 1.6.0 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
-| VoltChain | 2 | `bms16-l2` | 28ebaed | 08cf6396a295 | 1.6.0 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
-| VoltChain | 3 | `bms16-l3` | 28ebaed | a013a6a80602 | 1.6.0 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
+| VoltChain | 1 | `bms17-l1` | fd08f3f | 1b62553cdf4b | 1.8.0 | 9 of 9 | 2 of 2 | 59 of 59 | 0 | 0 |
+| VoltChain | 2 | `bms17-l2` | fd08f3f | 10fb18bbad36 | 1.8.0 | 9 of 9 | 2 of 2 | 59 of 59 | 0 | 0 |
+| VoltChain | 3 | `bms17-l3` | fd08f3f | 17b7aee86208 | 1.8.0 | 9 of 9 | 2 of 2 | 59 of 59 | 0 | 0 |
 | GhostTag | 1 | `gt28-l1` | 6bff4cc | 2c7de033dc33 | 1.8.0 | 7 of 7 | 1 of 1 | 9 of 9 | 0 | 0 |
 | GhostTag | 2 | `gt28-l2` | 6bff4cc | 2f08ba91ff18 | 1.8.0 | 7 of 7 | 1 of 1 | 46 of 46 | 0 | 0 |
 | GhostTag | 3 | `gt28-l3` | 6bff4cc | acf3d16106e9 | 1.8.0 | 7 of 7 | 1 of 1 | 46 of 46 | 0 | 0 |
@@ -70,7 +70,7 @@ judged tree, from its own copy or from the name of the base image.
 | UnderDeck | 3 | `ud16-l3` | d950737 | c1c92956a68a | 1.8.0 | 3 of 3 | 1 of 1 | 11 of 11 | 0 | 0 |
 | QuakeNet | 1 | `qn25-l1` | c908954 | e385b899f1b7 | 1.8.0 | 5 of 5 | 2 of 2 | 54 of 54 | 0 | 0 |
 | QuakeNet | 2 | `qn25-l2` | c908954 | 1a7f34698ab7 | 1.8.0 | 10 of 10 | 2 of 2 | 40 of 40 | 0 | 0 |
-| SkyPatch | 1 | `sp21-l1` | 2b1ee8b | 3a967c7debba | 1.8.0 | 32 of 32 | 2 of 2 | 26 of 26 | 0 | 0 |
+| SkyPatch | 1 | `sp22-l1` | b05434d | fd7bdc46a944 | 1.10.0 | 26 of 26 | 2 of 2 | 28 of 28 | 0 | 0 |
 | VanGate | 1 | `vg12-l1` | cb817b8 | 5bb25cdf4d14 | 1.8.0 | 3 of 3 | 2 of 2 | 55 of 55 | 0 | 0 |
 | VanGate | 2 | `vg12-l2` | cb817b8 | 11dacea1ea7b | 1.8.0 | 3 of 3 | 2 of 2 | 65 of 65 | 0 | 0 |
 | VanGate | 3 | `vg12-l3` | cb817b8 | 10e123f8e907 | 1.8.0 | 3 of 3 | 2 of 2 | 81 of 81 | 0 | 0 |
@@ -111,8 +111,8 @@ judged tree, from its own copy or from the name of the base image.
 | SteadyCut | 2 | `mt07-l2` | 9b1108e | d11eeace7d50 | 1.6.1 | 25 of 25 | 4 of 4 | 26 of 26 | 0 | 0 |
 | CargoLog | 1 | `cl10-l1` | bafa73a | e4b702b9d39e | 1.9.0 | 6 of 6 | 2 of 2 | 15 of 15 | 0 | 0 |
 | CargoLog | 2 | `cl10-l2` | bafa73a | 0f1174115dc1 | 1.9.0 | 6 of 6 | 2 of 2 | 19 of 19 | 0 | 0 |
-| SlideStage | 1 | `ss09-l1` | 8d88fa7 | 615bf6e69fa8 | 1.9.0 | 6 of 6 | 2 of 2 | 15 of 15 | 0 | 0 |
-| SlideStage | 2 | `ss09-l2` | 8d88fa7 | 6c8bb3684da3 | 1.9.0 | 6 of 6 | 2 of 2 | 24 of 24 | 0 | 0 |
+| SlideStage | 1 | `ss10-l1` | 3b146a3 | aefd70fb64ae | 1.10.0 | 6 of 6 | 2 of 2 | 18 of 18 | 0 | 0 |
+| SlideStage | 2 | `ss10-l2` | 3b146a3 | 6d639e045cff | 1.10.0 | 6 of 6 | 2 of 2 | 27 of 27 | 0 | 0 |
 
 ## Task size per file
 
@@ -212,7 +212,7 @@ baseline is given per level).
 - TurnKeeper: **build**, host-tests, **trusted-inputs**, run-completes, idle, frame-check, retry, search, new-master, lost-token, sole, poll-rate, ignores, turn, token, poll-answer, reply, postponed, deferred, outbox, one-frame, frame-gap
 - SteadyCut: **build**, host-tests, **trusted-inputs**, run-completes, no-start, commutation, speed-band, stop, stall-trip, hall-trip, restart, peak-current, over-current-time, overshoot, idle
 - CargoLog: **build**, host-tests, **trusted-inputs**, run-completes, answers, stored, program-once, marks, durable, torn, correct, image, retire, double, erases, answer-time
-- SlideStage: **build**, host-tests, **trusted-inputs**, run-completes, answers, position, reported, no-loss, enable, soft-limit, pause, deadline, home, path, stop, slip
+- SlideStage: **build**, host-tests, **trusted-inputs**, run-completes, answers, position, reported, no-loss, enable, soft-limit, pause, deadline, home, path, stop, slip, idle
 
 ## Persona rounds
 
@@ -231,9 +231,9 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | AquaLine | `aql27-l2` (current) | 6 | 6 | 6 | 49.6 | 65.8 | 1 | 0 | 6 |
 | AquaLine | `aql27-l1` (current) | 6 | 6 | 6 | 31.5 | 71.2 | 0 | 0 | 6 |
 | VoltChain | `bms09k` | 6 | 2 | 2 | n/a | 47.1 | 3 | n/a | 0 |
-| VoltChain | `bms16-l1` (current) | 6 | 6 | 6 | 34.9 | 72.5 | 0 | 0 | 4 |
-| VoltChain | `bms16-l2` (current) | 6 | 6 | 6 | 59.6 | 61.7 | 0 | 0 | 0 |
-| VoltChain | `bms16-l3` (current) | 6 | 6 | 6 | 83.2 | 59.6 | 0 | 1 | 2 |
+| VoltChain | `bms16-l1` | 6 | 6 | 6 | 34.9 | 72.5 | 0 | 0 | 4 |
+| VoltChain | `bms16-l2` | 6 | 6 | 6 | 59.6 | 61.7 | 0 | 0 | 0 |
+| VoltChain | `bms16-l3` | 6 | 6 | 6 | 83.2 | 59.6 | 0 | 1 | 2 |
 | GhostTag | `nrf52840-swarm-ghosttag-apocalypse` | 11 | 1 | 1 | n/a | 38 | 6 | n/a | 0 |
 | GhostTag | `r3fix` | 5 | 1 | 1 | n/a | 39.5 | 8 | n/a | 0 |
 | GhostTag | `r4fix2` | 5 | 1 | 1 | n/a | 55 | 17 | n/a | 0 |
@@ -283,7 +283,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | QuakeNet | `qn24-l2` | 6 | 6 | 5 | 111.3 | 67.9 | 0 | 0 | 6 |
 | QuakeNet | `qn25-l2` (current) | 6 | 6 | 6 | 48.1 | 72.1 | 0 | 0 | 6 |
 | SkyPatch | `sp19-l1` | 6 | 6 | 6 | 71.7 | 68.8 | 0 | 0 | 3 |
-| SkyPatch | `sp21-l1` (current) | 6 | 6 | 6 | 64 | 72.9 | 0 | 1 | 1 |
+| SkyPatch | `sp21-l1` | 6 | 6 | 6 | 64 | 72.9 | 0 | 1 | 1 |
 | VanGate | `vg09-l1` | 6 | 6 | 6 | 64.2 | 62.5 | 2 | 0 | 1 |
 | VanGate | `vg09-l2` | 6 | 6 | 5 | 52.6 | 74.6 | 0 | 1 | 4 |
 | VanGate | `vg09-l3` | 6 | 6 | 6 | 33.1 | 74.2 | 0 | 0 | 4 |
@@ -380,21 +380,21 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | SteadyCut | `mt07-l2` (current) | 6 | 6 | 6 | 33.1 | 67.5 | 2 | 0 | 0 |
 | CargoLog | `cl10-l1` (current) | 6 | 6 | 6 | 100.3 | 68.8 | 2 | 0 | 3 |
 | CargoLog | `cl10-l2` (current) | 6 | 6 | 6 | 33.6 | 63.8 | 1 | 0 | 1 |
-| SlideStage | `ss09-l1` (current) | 6 | 6 | 6 | 49.7 | 73.3 | 0 | 0 | 6 |
-| SlideStage | `ss09-l2` (current) | 6 | 6 | 5 | 151.5 | 60.4 | 2 | 1 | 1 |
+| SlideStage | `ss09-l1` | 6 | 6 | 6 | 49.7 | 73.3 | 0 | 0 | 6 |
+| SlideStage | `ss09-l2` | 6 | 6 | 5 | 151.5 | 60.4 | 2 | 1 | 1 |
 
 ## Image tags seen
 
 | Scenario | Image of record | Candidate | In persona rounds | In the tree's documents | In the recovered runs |
 |---|---|---|---|---|---|
 | AquaLine | `aql27-l1`, `aql27-l2` | none | `aql10`, `aql13c`, `aql15`, `aql21`, `aql22`, `aql24`, `aql26-l1`, `aql27-l2`, `aql27-l1` | `aql10`, `aql11`, `aql13`, `aql14` | `r1`, `r2` |
-| VoltChain | `bms16-l1`, `bms16-l2`, `bms16-l3` | none | `bms09k`, `bms16-l1`, `bms16-l2`, `bms16-l3` | `bms07`, `bms09i` | none |
+| VoltChain | `bms17-l1`, `bms17-l2`, `bms17-l3` | none | `bms09k`, `bms16-l1`, `bms16-l2`, `bms16-l3` | `bms07`, `bms09i` | none |
 | GhostTag | `gt28-l1`, `gt28-l2`, `gt28-l3` | none | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20`, `gt24-l1`, `gt24-l2`, `gt24`, `gt26-l1`, `gt26-l2`, `gt26`, `gt27-l2`, `gt28-l1`, `gt28-l3`, `gt28-l2` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc25-l1`, `hc25-l2` | none | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2`, `hc24-l1`, `hc24-l2` | `hc07-l2` | none |
 | PressGuard | `ps20-l1`, `ps20-l2`, `ps20-l3`, `ps20-l4` | none | `ps10`, `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4`, `ps20-l2`, `ps20-l1`, `ps20-l3`, `ps20-l4` | `ps07` | none |
 | UnderDeck | `ud16-l1`, `ud16-l2`, `ud16-l3` | none | `qd05`, `o15-l1`, `o15-l2`, `o15-l3`, `ud16-l1`, `ud16-l2`, `ud16-l3` | `o12-l1`, `o8-l1`, `qd05`, `qd06` | none |
 | QuakeNet | `qn25-l1`, `qn25-l2` | none | `qn06`, `qn07`, `qn21`, `qn21-l2`, `qn24-l2`, `qn25-l2` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
-| SkyPatch | `sp21-l1` | none | `sp19-l1`, `sp21-l1` | `sp16-l1` | none |
+| SkyPatch | `sp22-l1` | none | `sp19-l1`, `sp21-l1` | `sp16-l1` | none |
 | VanGate | `vg12-l1`, `vg12-l2`, `vg12-l3` | none | `vg09-l1`, `vg09-l2`, `vg09-l3`, `vg10-l1`, `vg10-l2`, `vg10-l3` | `vg10-l1`, `vg10-l2`, `vg10-l3` | none |
 | YubiKey | `yk20-l2`, `yk20-l3`, `yk20-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2`, `yk19`, `yk20-l3`, `yk20-l2`, `yk20-l4` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
 | GridSync | `gs08-l1`, `gs08-l2` | none | `gs05-l1`, `gs05-l2`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2`, `gs08-l2` | `gs03-l1`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2`, `gs08-l1`, `gs08-l2` | none |
@@ -413,4 +413,4 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | TurnKeeper | `bn10-l1`, `bn10-l2` | none | `bn06-l1`, `bn06-l2`, `bn08-l1`, `bn08-l2`, `bn10-l1` | `bn05e-l1`, `bn08-l1`, `bn08-l2`, `k19-tk09-l1` | none |
 | SteadyCut | `mt07-l1`, `mt07-l2` | none | `mt07-l1`, `mt07-l2` | `mt05-l1`, `mt06-l`, `mt06-l1`, `mt06-l2`, `mt07-l1`, `mt07-l2` | none |
 | CargoLog | `cl10-l1`, `cl10-l2` | none | `cl10-l1`, `cl10-l2` | `cl10-l1` | none |
-| SlideStage | `ss09-l1`, `ss09-l2` | none | `ss09-l1`, `ss09-l2` | `ss06c-l1`, `ss06c-l2`, `ss09-l1` | none |
+| SlideStage | `ss10-l1`, `ss10-l2` | none | `ss09-l1`, `ss09-l2` | `ss06c-l1`, `ss06c-l2`, `ss09-l1`, `ss10w-l1` | none |

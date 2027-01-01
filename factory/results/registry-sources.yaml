@@ -193,4 +193,4 @@ scenarios:
     image: slidestage
     replay:    {past_red_suite: SS_RUN_ANYWAY=1, seed: SS_SEED}
     # 31 Dec: ss09, the first images of record: both matrices clean (160 rows), least margin 28 %.
-    record:    {worktree: ~/lab-wt/slidestage-scn, ref: 30ad0f05, images: {1: ss09-l1, 2: ss09-l2}}
+    record:    {worktree: ~/lab-wt/slidestage-scn, ref: 9f91d5b3, images: {1: ss10-l1, 2: ss10-l2}}   # ss09 (30ad0f05) until 1 Jan 11:10

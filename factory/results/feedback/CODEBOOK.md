@@ -6,7 +6,7 @@ One primary cause per stuck point. The codes and their labels come from `CATEGOR
 ## Readers, and how far they agree
 
 Three language models have read stuck points; no person has. The first reader gave the 334 codes of 24 December, the second
-(1 January 2027) the 943 after them. A kappa here compares models that read what models wrote while playing students.
+(1 January 2027) the 943 after them, and the third, larger model the points of the sessions after that (17 of `uv20` so far). A kappa here compares models that read what models wrote while playing students.
 
 | Sample | Points | Equal | Kappa | 95 % interval | What it compares |
 |---|---:|---:|---:|---|---|
