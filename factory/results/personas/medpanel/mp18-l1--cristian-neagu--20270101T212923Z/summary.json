@@ -1,0 +1,150 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp18-l1--cristian-neagu--20270101T212923Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/medpanel:mp18-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 34.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 85,
+      "minutes": 34.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 154740,
+        "output": 2294,
+        "reasoning": 1709
+      },
+      "wall_seconds": 312.3,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T21:33:40Z",
+      "minute": 34.0,
+      "image_digest": "sha256:62073e799505f4f9c7f37f732f40d2281ad641f4c46595b3edd708fcd87f9d8d",
+      "wall_seconds": 47.4,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "node": "k8s-worker1",
+      "cmd_seconds": 41.617,
+      "memory_peak_bytes": 935366656,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp18-l1",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "af815112f4caf43079560e32f2892f6f18430a3a",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:62073e799505f4f9c7f37f732f40d2281ad641f4c46595b3edd708fcd87f9d8d",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on mp16-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp18-l1, mp18-l2); mp16-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp18-l1, mp18-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp18mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp18mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:62073e799505f4f9c7f37f732f40d2281ad641f4c46595b3edd708fcd87f9d8d"
+  ],
+  "tokens_total": {
+    "input": 154740,
+    "output": 2294,
+    "reasoning": 1709
+  },
+  "wall_seconds": 312.3,
+  "queue_seconds_total": 5.8,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 34,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      1,
+      4,
+      1,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "quarter step vs detent wording took a second pass",
+      "raw condition/no-memory alarm semantics"
+    ],
+    "best_moment": "Seeing all 9 checks go green on the very first twin run after just reading the tables and writing one polling loop.",
+    "worst_moment": "Nothing really blocked me, though I had to double-check the quadrature direction table before trusting my transition map.",
+    "suggestions": [
+      "Keep the table-driven pure-function spec, it was easy to translate straight into code.",
+      "Maybe show a tiny sample of the full report on screen so I don't have to open report.html."
+    ],
+    "session_rules": [
+      "The typing pace counted rewritten lines aggressively; my compact rewrite of both files ate 85 of 100 lines and charged 34 minutes for one block even though the run itself took minutes.",
+      "Run limit of 4 per block and 22 total was plenty for me."
+    ],
+    "quote": "It's a clean bit-twiddling C lab, I had the whole thing green in one run, which is exactly my kind of hackathon."
+  },
+  "feedback_problems": [],
+  "sus": 85.0
+}

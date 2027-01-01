@@ -1,0 +1,24 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 34,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 1, 4, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["quarter step vs detent wording took a second pass", "raw condition/no-memory alarm semantics"],
+  "best_moment": "Seeing all 9 checks go green on the very first twin run after just reading the tables and writing one polling loop.",
+  "worst_moment": "Nothing really blocked me, though I had to double-check the quadrature direction table before trusting my transition map.",
+  "suggestions": ["Keep the table-driven pure-function spec, it was easy to translate straight into code.", "Maybe show a tiny sample of the full report on screen so I don't have to open report.html."],
+  "session_rules": ["The typing pace counted rewritten lines aggressively; my compact rewrite of both files ate 85 of 100 lines and charged 34 minutes for one block even though the run itself took minutes.", "Run limit of 4 per block and 22 total was plenty for me."],
+  "quote": "It's a clean bit-twiddling C lab, I had the whole thing green in one run, which is exactly my kind of hackathon."
+}

@@ -1,0 +1,213 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql29-l2--sofia-martins--20270101T211434Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/aqualine:aql29-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 61.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 38,
+      "minutes": 25.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 342331,
+        "output": 3997,
+        "reasoning": 2814
+      },
+      "wall_seconds": 81.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 54,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 327680,
+        "output": 2501,
+        "reasoning": 6347
+      },
+      "wall_seconds": 490.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 257638,
+        "output": 1310,
+        "reasoning": 294
+      },
+      "wall_seconds": 297.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T21:24:15Z",
+      "minute": 61.33,
+      "image_digest": "sha256:8773d3991b35d15cc078955ff577c0d96f5ed4844ab818f1853fa11c26462d07",
+      "wall_seconds": 195.2,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker1",
+      "cmd_seconds": 190.023,
+      "memory_peak_bytes": 929812480,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T21:15:36Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T21:23:12Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql29-l2",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "14ecc12e810d64d09a39f129e546b800dcda3648",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:8773d3991b35d15cc078955ff577c0d96f5ed4844ab818f1853fa11c26462d07",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (aql29-l2); aql29-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; aql27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 1, failed a local check before the first judged run: 5 of 6 sessions (the persona image is now aql29-l1, aql29-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql29mx/l2-first/output/batch/reference@s288545019",
+    "starter_run": "/home/ultra/lab-runs/aql29mx/l2-first/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:8773d3991b35d15cc078955ff577c0d96f5ed4844ab818f1853fa11c26462d07"
+  ],
+  "tokens_total": {
+    "input": 927649,
+    "output": 7808,
+    "reasoning": 9455
+  },
+  "wall_seconds": 869.2,
+  "queue_seconds_total": 5.2,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 81,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The problem says to run firmware/tests/run.sh, but the terminal answers 'Permission denied: shell' for it; I had to discover that the listed 'check' command runs the same host tests.",
+        "minutes": 3,
+        "resolved_by": "trying check"
+      },
+      {
+        "what": "Wording in the failsafe-dose/F16 checks: 'the first new dose is 190 + 8 * error' did not say clearly whether error is in mg/L or in _x100 register units, and whether 190 comes from the reset integrator; I had to read control.c to confirm the units.",
+        "minutes": 4,
+        "resolved_by": "reading firmware/src/control.c and the twin report"
+      }
+    ],
+    "confusing_terms": [
+      "echo - used in actions.c ('normal echo') but not defined in the glossary",
+      "p95 - defined literally, but the phrasing '95 % of the values are at or below it' took me a second reading",
+      "busy answer / exception 0x86 - the glossary defines FC 0x86 as a function code answer but not the word 'exception' in that spot",
+      "error in '190 + 8 * error' - unit is not stated in the check text"
+    ],
+    "best_moment": "Seeing all 47 of 47 points pass on the first twin run after the host tests went green, with the retry timing and offline detection numbers matching my calculations.",
+    "worst_moment": "The terminal refusing firmware/tests/run.sh with 'Permission denied: shell' when problem.md told me to run it, which made me briefly think the environment was broken.",
+    "suggestions": [
+      "State explicitly that the host tests are run with the 'check' command in this terminal, or make firmware/tests/run.sh callable.",
+      "Name the units in the F16 / failsafe formula (for example error in mg/L or in _x100) or point directly to control.c.",
+      "Add a short glossary entry for 'echo' and for a Modbus exception response."
+    ],
+    "session_rules": [
+      "The typing pace is measured in new or rewritten lines; I wrote about 38 lines in block 1 and 54 in block 2, which made 20-minute blocks count as about 25 and 36 minutes. Since my natural coding style rewrites a whole function at once, the per-block line allowance felt tighter than the clock and made me stop mid-task even though I had time left.",
+      "The terminal accepts only the listed commands; that was fine once understood, but it contradicted the problem statement's instruction to run firmware/tests/run.sh."
+    ],
+    "quote": "This lab taught me more than my whole semester of Simulink about how a real master survives bus faults, and once the host tests and the timing rules clicked into place, the coding was surprisingly enjoyable."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

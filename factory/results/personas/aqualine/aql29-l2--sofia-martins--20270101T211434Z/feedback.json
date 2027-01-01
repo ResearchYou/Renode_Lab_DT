@@ -1,0 +1,47 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 81,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "The problem says to run firmware/tests/run.sh, but the terminal answers 'Permission denied: shell' for it; I had to discover that the listed 'check' command runs the same host tests.",
+      "minutes": 3,
+      "resolved_by": "trying check"
+    },
+    {
+      "what": "Wording in the failsafe-dose/F16 checks: 'the first new dose is 190 + 8 * error' did not say clearly whether error is in mg/L or in _x100 register units, and whether 190 comes from the reset integrator; I had to read control.c to confirm the units.",
+      "minutes": 4,
+      "resolved_by": "reading firmware/src/control.c and the twin report"
+    }
+  ],
+  "confusing_terms": [
+    "echo - used in actions.c ('normal echo') but not defined in the glossary",
+    "p95 - defined literally, but the phrasing '95 % of the values are at or below it' took me a second reading",
+    "busy answer / exception 0x86 - the glossary defines FC 0x86 as a function code answer but not the word 'exception' in that spot",
+    "error in '190 + 8 * error' - unit is not stated in the check text"
+  ],
+  "best_moment": "Seeing all 47 of 47 points pass on the first twin run after the host tests went green, with the retry timing and offline detection numbers matching my calculations.",
+  "worst_moment": "The terminal refusing firmware/tests/run.sh with 'Permission denied: shell' when problem.md told me to run it, which made me briefly think the environment was broken.",
+  "suggestions": [
+    "State explicitly that the host tests are run with the 'check' command in this terminal, or make firmware/tests/run.sh callable.",
+    "Name the units in the F16 / failsafe formula (for example error in mg/L or in _x100) or point directly to control.c.",
+    "Add a short glossary entry for 'echo' and for a Modbus exception response."
+  ],
+  "session_rules": [
+    "The typing pace is measured in new or rewritten lines; I wrote about 38 lines in block 1 and 54 in block 2, which made 20-minute blocks count as about 25 and 36 minutes. Since my natural coding style rewrites a whole function at once, the per-block line allowance felt tighter than the clock and made me stop mid-task even though I had time left.",
+    "The terminal accepts only the listed commands; that was fine once understood, but it contradicted the problem statement's instruction to run firmware/tests/run.sh."
+  ],
+  "quote": "This lab taught me more than my whole semester of Simulink about how a real master survives bus faults, and once the host tests and the timing rules clicked into place, the coding was surprisingly enjoyable."
+}

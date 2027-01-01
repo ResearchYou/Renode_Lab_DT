@@ -1,0 +1,32 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 23,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 1,
+    "fun": 3,
+    "learning": 2,
+    "report_usefulness": 3,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [3, 3, 3, 2, 3, 2, 4, 3, 4, 4],
+  "nps": 6,
+  "stuck_points": [],
+  "confusing_terms": ["'window' (clear window vs overlap window) is only explained by example in the terms table", "'both lines changed at once' vs encoder bounce: not obvious how the plant spaces quarter steps"],
+  "best_moment": "The host suite went 21/21 on the first try and the twin came back 17/17 with zero hints, which felt good.",
+  "worst_moment": "Realising that mp_io.c did all the Zephyr GPIO/SPI/devicetree work for me, so I passed without learning any Zephyr devicetree or Kconfig at all.",
+  "suggestions": [
+    "Make the participant touch devicetree/Kconfig at least a little, or the Zephyr learning goal is not met.",
+    "Show a real timer/EXTI encoder capture example or require it instead of a plain polling loop.",
+    "Let the lab terminal run basic read-only commands like ls and cat."
+  ],
+  "session_rules": [
+    "The 70-line typing pace and 140-line allowance are artificial; typing the whole solution in one block charged me 23 minutes for 81 lines, which felt punitive for a fast solver.",
+    "Having 12 twin runs and 6 checks per block was generous, though I only needed one of each.",
+    "The block timer and BLOCK DONE ceremony don't match a real hackathon, where nobody interrupts you every 20 minutes."
+  ],
+  "quote": "Decent bare-metal warm-up with a clean harness, but so much is hidden that you finish without learning any Zephyr."
+}

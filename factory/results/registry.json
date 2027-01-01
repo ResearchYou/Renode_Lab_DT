@@ -236,24 +236,48 @@
     {
      "tag": "aql29-l1",
      "level": "1",
-     "last_started": "20270101T203137Z",
-     "sessions": 1,
-     "personas": 1,
-     "passed": 1,
-     "passed_in_budget": 1,
-     "median_minutes_at_pass": 36.0,
-     "minutes_known": 1,
-     "mean_sus": 70.0,
+     "last_started": "20270101T205535Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 34.4,
+     "minutes_known": 6,
+     "mean_sus": 73.8,
      "hints_taken": 0,
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
-     "first_run_passes": 1,
-     "first_run_passes_no_hint": 1,
-     "sessions_with_local_checks": 1,
-     "local_checks": 3,
-     "local_checks_failed": 2,
-     "sessions_failed_local_first": 1,
-     "first_run_passes_untroubled": 0,
+     "first_run_passes": 6,
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 6,
+     "local_checks": 10,
+     "local_checks_failed": 4,
+     "sessions_failed_local_first": 3,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "aql29-l2",
+     "level": "2",
+     "last_started": "20270101T211434Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 46.6,
+     "minutes_known": 6,
+     "mean_sus": 74.2,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 6,
+     "first_run_passes_no_hint": 6,
+     "sessions_with_local_checks": 6,
+     "local_checks": 10,
+     "local_checks_failed": 4,
+     "sessions_failed_local_first": 3,
+     "first_run_passes_untroubled": 3,
      "judged_failures": 0,
      "judged_failures_after_green_local": 0
     }
@@ -1447,7 +1471,8 @@
      "aql26-l1",
      "aql27-l2",
      "aql27-l1",
-     "aql29-l1"
+     "aql29-l1",
+     "aql29-l2"
     ],
     "tree_docs": [
      "aql10",
@@ -17613,6 +17638,54 @@
      "first_run_passes_untroubled": 3,
      "judged_failures": 3,
      "judged_failures_after_green_local": 0
+    },
+    {
+     "tag": "mp18-l1",
+     "level": "1",
+     "last_started": "20270101T213923Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 37.4,
+     "minutes_known": 6,
+     "mean_sus": 70.8,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 5,
+     "local_checks": 5,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 3,
+     "judged_failures_after_green_local": 3
+    },
+    {
+     "tag": "mp18-l2",
+     "level": "2",
+     "last_started": "20270101T214116Z",
+     "sessions": 2,
+     "personas": 2,
+     "passed": 2,
+     "passed_in_budget": 2,
+     "median_minutes_at_pass": 49.6,
+     "minutes_known": 2,
+     "mean_sus": 73.8,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 0,
+     "local_checks": 0,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 0
     }
    ],
    "carried": [],
@@ -18124,7 +18197,9 @@
      "mp15-l1",
      "mp15-l2",
      "mp16-l1",
-     "mp16-l2"
+     "mp16-l2",
+     "mp18-l1",
+     "mp18-l2"
     ],
     "tree_docs": [
      "mp08c-l1",
@@ -29959,12 +30034,12 @@
    "worktree": "steadycut-scn",
    "image": "steadycut",
    "images": {
-    "1": "mt07-l1",
-    "2": "mt07-l2"
+    "1": "mt10-l1",
+    "2": "mt10-l2"
    },
    "persona_images": [
-    "mt07-l1",
-    "mt07-l2"
+    "mt10-l1",
+    "mt10-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -30020,7 +30095,7 @@
    "carried": [],
    "error": null,
    "branch": "steadycut/scenario",
-   "commit": "2e8f67795a85c0b2774a9cd942f1c2e2cc78ce55",
+   "commit": "027a8e3f2e959f9e42c3b03526e0cd966a13ba3a",
    "manifest": {
     "present": true,
     "id": "stm32f4-steadycut",
@@ -30126,15 +30201,31 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 43,
-    "mutants": 26,
+    "patches": 47,
+    "mutants": 27,
     "red_team": [
      {
       "name": "never_sleeps",
       "level": "1"
      },
      {
+      "name": "poll_yield",
+      "level": "1"
+     },
+     {
+      "name": "starter_anyway",
+      "level": "1"
+     },
+     {
       "name": "never_sleeps",
+      "level": "2"
+     },
+     {
+      "name": "poll_yield",
+      "level": "2"
+     },
+     {
+      "name": "starter_anyway",
       "level": "2"
      }
     ],
@@ -30179,17 +30270,17 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 12,
+      "killed": 13,
       "host_only": 2,
       "survives": 1,
-      "red_team": 1,
+      "red_team": 3,
       "solution": 3
      },
      "2": {
-      "killed": 24,
+      "killed": 25,
       "host_only": 1,
       "survives": 1,
-      "red_team": 1,
+      "red_team": 3,
       "solution": 6
      }
     },
@@ -30257,46 +30348,46 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:137"
+     "trusted/tools/grade.py:149"
     ],
-    "kit_version": "1.6.1",
-    "kit_from": "the tree",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1"
+    "kit_version": "1.10.0",
+    "kit_from": "the base image tag",
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.10.0"
    },
    "run": {
     "sandbox": [
      "trusted/tools/grade.py:9",
-     "trusted/tools/grade.py:50"
+     "trusted/tools/grade.py:56"
     ],
     "other_user": [],
     "builds": [
      "docker/scripts/build_firmware.sh:16",
-     "trusted/tools/grade.py:148",
+     "trusted/tools/grade.py:160",
      "trusted/tools/run_cluster.sh:34",
      "trusted/tools/run_memory.sh:29",
      "trusted/tools/table.py:24"
     ],
     "trusted_record": [
-     "trusted/tools/grade.py:132",
-     "trusted/tools/grade.py:332",
+     "trusted/tools/grade.py:144",
+     "trusted/tools/grade.py:346",
      "trusted/tools/table.py:27",
      "trusted/tools/table.py:57",
      "trusted/tools/table.py:65"
     ],
     "mutants_in_image": [],
     "completion": [
-     "trusted/tools/grade.py:15",
-     "trusted/tools/grade.py:47"
+     "trusted/tools/grade.py:17",
+     "trusted/tools/grade.py:53"
     ],
     "renode_starts": [
      "docker/scripts/run_metrics.sh:18",
      "docker/scripts/run_test.sh:13",
-     "trusted/tools/grade.py:255",
+     "trusted/tools/grade.py:267",
      "trusted/tools/run_cluster.sh:49",
      "trusted/tools/run_memory.sh:43"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:313"
+     "trusted/tools/grade.py:327"
     ]
    },
    "machines": [
@@ -30310,10 +30401,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "7ce5faac",
+     "commit": "a27a6d86",
      "image": [
-      "steadycut:mt07-l1",
-      "steadycut:mt07-l2"
+      "steadycut:mt10-l1",
+      "steadycut:mt10-l2"
      ],
      "margins": [
       {
@@ -30326,7 +30417,7 @@
        "worst": 25,
        "worst_draw": "seed 3",
        "draws": 20,
-       "drawn": "mt08-margins-l1 proof, image steadycut:mt07-l1, seeds 1..20",
+       "drawn": "mt10mx, image steadycut:mt10-l1, seeds 1..20",
        "margin": 0.875
       },
       {
@@ -30339,7 +30430,7 @@
        "worst": 2.14,
        "worst_draw": "seed 16",
        "draws": 20,
-       "drawn": "mt08-margins-l1 proof, image steadycut:mt07-l1, seeds 1..20",
+       "drawn": "mt10mx, image steadycut:mt10-l1, seeds 1..20",
        "margin": 0.786
       },
       {
@@ -30352,7 +30443,7 @@
        "worst": 3.84,
        "worst_draw": "seed 5",
        "draws": 20,
-       "drawn": "mt08-margins-l1 proof, image steadycut:mt07-l1, seeds 1..20",
+       "drawn": "mt10mx, image steadycut:mt10-l1, seeds 1..20",
        "margin": 0.52
       },
       {
@@ -30365,7 +30456,7 @@
        "worst": 983,
        "worst_draw": "seed 12",
        "draws": 20,
-       "drawn": "mt08-margins-l1 proof, image steadycut:mt07-l1, seeds 1..20",
+       "drawn": "mt10mx, image steadycut:mt10-l1, seeds 1..20",
        "margin": 0.9508
       },
       {
@@ -30378,7 +30469,7 @@
        "worst": 0.0203,
        "worst_draw": "seed 17",
        "draws": 20,
-       "drawn": "mt08-margins-l1 proof, image steadycut:mt07-l1, seeds 1..20",
+       "drawn": "mt10mx, image steadycut:mt10-l1, seeds 1..20",
        "margin": 0.9594
       },
       {
@@ -30387,12 +30478,12 @@
        "quantity": "processor seconds of a run",
        "unit": "s",
        "sense": "max",
-       "limit": 95.0,
-       "worst": 18.397,
-       "worst_draw": "seed 20",
+       "limit": 80.0,
+       "worst": 23.336,
+       "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "mt08-margins-l1 proof, image steadycut:mt07-l1, seeds 1..20",
-       "margin": 0.8063
+       "drawn": "mt10mx, image steadycut:mt10-l1, seeds 1..20",
+       "margin": 0.7083
       },
       {
        "check": "commutation",
@@ -30404,7 +30495,7 @@
        "worst": 25,
        "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
+       "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
        "margin": 0.875
       },
       {
@@ -30417,7 +30508,7 @@
        "worst": 1.24,
        "worst_draw": "seed 9",
        "draws": 20,
-       "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
+       "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
        "margin": 0.876
       },
       {
@@ -30430,7 +30521,7 @@
        "worst": 0.49,
        "worst_draw": "seed 3",
        "draws": 20,
-       "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
+       "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
        "margin": 0.9387
       },
       {
@@ -30443,7 +30534,7 @@
        "worst": 719,
        "worst_draw": "seed 15",
        "draws": 20,
-       "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
+       "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
        "margin": 0.964
       },
       {
@@ -30456,7 +30547,7 @@
        "worst": 5.955,
        "worst_draw": "seed 14",
        "draws": 20,
-       "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
+       "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
        "margin": 0.3383
       },
       {
@@ -30469,7 +30560,7 @@
        "worst": 7760,
        "worst_draw": "seed 3",
        "draws": 20,
-       "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
+       "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
        "margin": 0.612
       },
       {
@@ -30482,7 +30573,7 @@
        "worst": 60273,
        "worst_draw": "seed 15",
        "draws": 20,
-       "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
+       "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
        "margin": 0.5982
       },
       {
@@ -30495,7 +30586,7 @@
        "worst": 2,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
+       "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
        "margin": 0.9996
       },
       {
@@ -30508,7 +30599,7 @@
        "worst": 458,
        "worst_draw": "seed 15",
        "draws": 20,
-       "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
+       "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
        "margin": 0.9908
       },
       {
@@ -30521,7 +30612,7 @@
        "worst": 0.0199,
        "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
+       "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
        "margin": 0.9602
       },
       {
@@ -30530,12 +30621,12 @@
        "quantity": "processor seconds of a run",
        "unit": "s",
        "sense": "max",
-       "limit": 155.0,
-       "worst": 20.9,
-       "worst_draw": "seed 15",
+       "limit": 180.0,
+       "worst": 33.131,
+       "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "mt08-margins-l2 proof, image steadycut:mt07-l2, seeds 1..20",
-       "margin": 0.8652
+       "drawn": "mt10mx, image steadycut:mt10-l2, seeds 1..20",
+       "margin": 0.8159
       }
      ],
      "not_numeric": [
@@ -30553,33 +30644,35 @@
      "mt07-l2"
     ],
     "tree_docs": [
+     "k19-mt09-l1",
      "mt05-l1",
      "mt06-l",
      "mt06-l1",
      "mt06-l2",
      "mt07-l1",
-     "mt07-l2"
+     "mt07-l2",
+     "mt10-l1"
     ],
     "recovered_runs": []
    },
    "on_disk": [
     {
-     "tag": "mt07-l1",
+     "tag": "mt10-l1",
      "level": "1",
-     "built_from": "9b1108e300ed4291771bde02df3669d701630917",
-     "built_from_how": "recorded by lab build",
+     "built_from": "a27a6d8619ef5ffbccc24c17c3b5a71eec4b1373",
+     "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:fbf9cc2146820c90c4e413ad9ae265e2257d9f1264017313cea15f1c93e0116f",
-     "build_log": "/home/ultra/lab-runs/_builds/steadycut-mt07-l1-20261228T175833Z.json",
+     "digest": "sha256:a602e933b22d0f66ff36adcc01a86fceb8a4c42b804a36b2d68c35199cd32244",
+     "build_log": "/home/ultra/lab-runs/mt10mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 25,
+      "passed": 21,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 2,
+      "matrix_only": 0,
       "passed_ids": [
        [
         "build",
@@ -30597,9 +30690,9 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 4,
+      "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/mt07/graded-l1/output/batch/starter@a",
+      "failed_run": "/home/ultra/lab-runs/mt10mx/l1-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -30612,8 +30705,8 @@
       "same": [
        {
         "pair": [
-         "mt08/margins-l1 reference@s1",
-         "mt08/margins-l1 reference@s1-again"
+         "mt10mx/l1-first reference@s1",
+         "mt10mx/l1-first reference@s1-again"
         ],
         "files": [
          "motor.log"
@@ -30625,8 +30718,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 15,
-      "judged": 15,
+      "expected": 16,
+      "judged": 16,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -30635,8 +30728,8 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 1,
-       "judged": 1,
+       "expected": 3,
+       "judged": 3,
        "not_run": [],
        "partial": [],
        "one_setting": [],
@@ -30671,22 +30764,22 @@
      }
     },
     {
-     "tag": "mt07-l2",
+     "tag": "mt10-l2",
      "level": "2",
-     "built_from": "9b1108e300ed4291771bde02df3669d701630917",
-     "built_from_how": "recorded by lab build",
+     "built_from": "a27a6d8619ef5ffbccc24c17c3b5a71eec4b1373",
+     "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:d11eeace7d50e620b2280dded7eeda9dd536856751ee7e9e8e31ad839e286df1",
-     "build_log": "/home/ultra/lab-runs/_builds/steadycut-mt07-l2-20261228T180414Z.json",
+     "digest": "sha256:dbcced4dee4e60e0db6babffe9c22f87eb27c7f944d518e749c05530387a833c",
+     "build_log": "/home/ultra/lab-runs/mt10mx/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 25,
+      "passed": 21,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 2,
+      "matrix_only": 0,
       "passed_ids": [
        [
         "build",
@@ -30709,9 +30802,9 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 4,
+      "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/mt07/graded-l2/output/batch/starter@a",
+      "failed_run": "/home/ultra/lab-runs/mt10mx/l2-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -30724,8 +30817,8 @@
       "same": [
        {
         "pair": [
-         "mt08/margins-l2 reference@s1",
-         "mt08/margins-l2 reference@s1-again"
+         "mt10mx/l2-first reference@s1",
+         "mt10mx/l2-first reference@s1-again"
         ],
         "files": [
          "motor.log"
@@ -30737,8 +30830,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 26,
-      "judged": 26,
+      "expected": 27,
+      "judged": 27,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -30747,8 +30840,8 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 1,
-       "judged": 1,
+       "expected": 3,
+       "judged": 3,
        "not_run": [],
        "partial": [],
        "one_setting": [],

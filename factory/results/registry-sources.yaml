@@ -179,7 +179,7 @@ scenarios:
     personas: steadycut
     image: steadycut
     replay:    {past_red_suite: SC_RUN_ANYWAY=1, seed: SC_SEED}
-    record:    {worktree: steadycut-scn, ref: 2e8f6779, images: {1: mt07-l1, 2: mt07-l2}}
+    record:    {worktree: steadycut-scn, ref: 027a8e3f, images: {1: mt10-l1, 2: mt10-l2}}   # mt07 (2e8f6779) until 1 Jan 23:44
   cargolog:
     title: CargoLog
     personas: cargolog

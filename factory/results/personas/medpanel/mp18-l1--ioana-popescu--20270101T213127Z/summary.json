@@ -1,0 +1,200 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp18-l1--ioana-popescu--20270101T213127Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/medpanel:mp18-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 40.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 378136,
+        "output": 4912,
+        "reasoning": 2982
+      },
+      "wall_seconds": 371.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 1,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 111306,
+        "output": 1150,
+        "reasoning": 50
+      },
+      "wall_seconds": 70.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T21:35:40Z",
+      "minute": 40.0,
+      "image_digest": "sha256:62073e799505f4f9c7f37f732f40d2281ad641f4c46595b3edd708fcd87f9d8d",
+      "wall_seconds": 53.6,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 9,
+      "node": "k8s-worker2",
+      "cmd_seconds": 47.385,
+      "memory_peak_bytes": 1072734208,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T21:37:49Z",
+      "minute": 40.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:62073e799505f4f9c7f37f732f40d2281ad641f4c46595b3edd708fcd87f9d8d",
+      "wall_seconds": 55.8,
+      "queue_seconds": 6.6,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "node": "k8s-worker1",
+      "cmd_seconds": 49.241,
+      "memory_peak_bytes": 929472512,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T21:33:03Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp18-l1",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "af815112f4caf43079560e32f2892f6f18430a3a",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:62073e799505f4f9c7f37f732f40d2281ad641f4c46595b3edd708fcd87f9d8d",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on mp16-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp18-l1, mp18-l2); mp16-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp18-l1, mp18-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp18mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp18mx/l1-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:62073e799505f4f9c7f37f732f40d2281ad641f4c46595b3edd708fcd87f9d8d"
+  ],
+  "tokens_total": {
+    "input": 489442,
+    "output": 6062,
+    "reasoning": 3032
+  },
+  "wall_seconds": 441.7,
+  "queue_seconds_total": 12.8,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Push switch toggled the step on release too, so both step and encoder rate were wrong after the first press",
+        "minutes": 25,
+        "resolved_by": "reading panel.log IN 4 lines and fixing the toggle condition myself"
+      }
+    ],
+    "confusing_terms": [
+      "quarter step vs detent wording",
+      "push bit is '1 high or pressed' \u2014 I wasn't sure whether pressed meant 0 or 1 at first",
+      "the phrase 'bounce not counted' and where bounce belongs to a turn"
+    ],
+    "best_moment": "Seeing 17/17 and all 9 checks green after changing one line on the push toggle.",
+    "worst_moment": "Typing my first block's code was refused by run-twin for being 1 line over the limit and I had to delete lines.",
+    "suggestions": [
+      "Say clearly in the statement whether the push input reads 1 when pressed and what value it has at rest.",
+      "Show a sample panel.log excerpt with the push bounce in the statement, not only in the runtime log."
+    ],
+    "session_rules": [
+      "The typing pace of 25 lines per block was tight; my compact single-line style still counted as 50 lines and made my first block cost 40 minutes.",
+      "It was helpful that check was free and separate from the twin runs, and that run-twin --last exists."
+    ],
+    "quote": "It's a good lab once you read the tables carefully, but watch out for the push switch toggling on release and the line-typing limit."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

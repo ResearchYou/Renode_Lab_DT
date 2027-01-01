@@ -1,0 +1,200 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp18-l2--darius-stan--20270101T213453Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/medpanel:mp18-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 67.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 32,
+      "minutes": 32.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 158015,
+        "output": 1529,
+        "reasoning": 2794
+      },
+      "wall_seconds": 229.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 35,
+      "minutes": 35.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 175628,
+        "output": 1448,
+        "reasoning": 1465
+      },
+      "wall_seconds": 99.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T21:37:24Z",
+      "minute": 32.0,
+      "image_digest": "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5",
+      "wall_seconds": 49.5,
+      "queue_seconds": 6.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 10,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 43.224,
+      "memory_peak_bytes": 914321408,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T21:39:11Z",
+      "minute": 67.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5",
+      "wall_seconds": 49.5,
+      "queue_seconds": 5.8,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 43.742,
+      "memory_peak_bytes": 938426368,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp18-l2",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "af815112f4caf43079560e32f2892f6f18430a3a",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on mp16-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp18-l1, mp18-l2); mp16-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp18-l1, mp18-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp18mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp18mx/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5"
+  ],
+  "tokens_total": {
+    "input": 333643,
+    "output": 2977,
+    "reasoning": 4259
+  },
+  "wall_seconds": 328.6,
+  "queue_seconds_total": 12.1,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 67,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Didn't understand C types/pointers in medpanel.c and where the alarm state should go",
+        "minutes": 10,
+        "resolved_by": "reading the TODO comments and copying patterns from starter code"
+      },
+      {
+        "what": "Understanding hysteresis, latch and silence wording in the statement",
+        "minutes": 10,
+        "resolved_by": "reading the rules and examples E5/E6 in problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "annunciated",
+      "quarter step",
+      "hysteresis",
+      "latch",
+      "debounce",
+      "mp_debounce_step arguments",
+      "raw vs active condition"
+    ],
+    "best_moment": "The first run where hysteresis and spike went green after adding the 100 ms timer, that felt like getting an accepted solution on the first submit.",
+    "worst_moment": "Not knowing what to do with the buzzer/lamp until I reread R8-R13 and realized everything hangs off the annunciated flag.",
+    "suggestions": [
+      "More C-friendly comments in the starter, I know Python not pointers.",
+      "The report FAIL text could say directly which variable or line to look at.",
+      "Give a tiny pseudo-code sketch of the condition state machine in the statement."
+    ],
+    "session_rules": [
+      "The typing line limit per block felt weird, I don't type in lines when I code. Runs and checks limits were fine."
+    ],
+    "quote": "It's like Codeforces but the judge takes 2 minutes and you have to know C first."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

@@ -1,0 +1,161 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "mp18-l2--ana-georgescu--20270101T214116Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/medpanel:mp18-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 32.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 129,
+      "minutes": 32.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 171986,
+        "output": 3335,
+        "reasoning": 5455
+      },
+      "wall_seconds": 194.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T21:43:30Z",
+      "minute": 32.25,
+      "image_digest": "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5",
+      "wall_seconds": 48.4,
+      "queue_seconds": 5.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 42.705,
+      "memory_peak_bytes": 908009472,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/medpanel:mp18-l2",
+    "scenario": "medpanel",
+    "gate": {
+      "commit": "af815112f4caf43079560e32f2892f6f18430a3a",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on mp16-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp18-l1, mp18-l2); mp16-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now mp18-l1, mp18-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/mp18mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/mp18mx/l2-first/output/batch/starter"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5"
+  ],
+  "tokens_total": {
+    "input": 171986,
+    "output": 3335,
+    "reasoning": 5455
+  },
+  "wall_seconds": 194.5,
+  "queue_seconds_total": 5.7,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 32,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      1,
+      4,
+      1,
+      4,
+      1,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Keeping active, latched and annunciated separate took a careful second pass over the defs: ack clears latches but an active condition must stay shown and leave only when it clears, while silence mutes only the buzzer.",
+        "minutes": 5,
+        "resolved_by": "re-reading problem.md Terms and R8/R9"
+      }
+    ],
+    "confusing_terms": [
+      "annunciated vs sounding vs sounding/toggling",
+      "hover-off / hover-on naming",
+      "stretch vs episode vs window",
+      "silenced vs sounding"
+    ],
+    "best_moment": "The first twin run came back 17/17 and 36/36 with no debugging loop at all; the starter and pure-function contract were clean.",
+    "worst_moment": "Nothing actually blocked me; the most friction was deciding how to phase the buzzer with a 10 ms poll without drifting the half-period edges.",
+    "suggestions": [
+      "Add one small state-transition table or diagram for active/latched/annunciated across trip, clear, ack and silence; the prose is correct but easy to misread under time pressure.",
+      "Point out in the starter comment that debouncing the 2-bit encoder state as a whole is a simplification that would miss quarter steps on real hardware at fast turn speeds.",
+      "Keep the per-check report; it is much more useful than a single pass/fail and makes it obvious which rule failed.",
+      "For realism, consider adding slight plant timing jitter or a note in renode/README about what the twin idealises."
+    ],
+    "session_rules": [
+      "The typing-pace accounting is harsh for this lab: the level 2 work is about 100-130 new or rewritten lines in medpanel.c, so a one-shot correct solution was charged 32.2 minutes for a 20-minute block. Rewriting the whole 144-line file would have cost even more; targeted edits were needed to stay under the 160-line allowance.",
+      "Six checks per block is plenty; I used none because the host suite and twin were sufficient.",
+      "The block clock did not affect the engineering, but it does discourage iterative small fixes if each edit is counted as rewritten lines."
+    ],
+    "quote": "Crisp, realistic firmware exercise: it reads like a real alarm-state machine and the twin grades exactly the edges you care about, though real hardware would be less forgiving."
+  },
+  "feedback_problems": [],
+  "sus": 82.5
+}

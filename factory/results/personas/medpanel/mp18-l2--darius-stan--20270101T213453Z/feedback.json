@@ -1,0 +1,31 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 67,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 3, 4, 2, 4, 2, 4, 4],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Didn't understand C types/pointers in medpanel.c and where the alarm state should go", "minutes": 10, "resolved_by": "reading the TODO comments and copying patterns from starter code"},
+    {"what": "Understanding hysteresis, latch and silence wording in the statement", "minutes": 10, "resolved_by": "reading the rules and examples E5/E6 in problem.md"}
+  ],
+  "confusing_terms": ["annunciated", "quarter step", "hysteresis", "latch", "debounce", "mp_debounce_step arguments", "raw vs active condition"],
+  "best_moment": "The first run where hysteresis and spike went green after adding the 100 ms timer, that felt like getting an accepted solution on the first submit.",
+  "worst_moment": "Not knowing what to do with the buzzer/lamp until I reread R8-R13 and realized everything hangs off the annunciated flag.",
+  "suggestions": [
+    "More C-friendly comments in the starter, I know Python not pointers.",
+    "The report FAIL text could say directly which variable or line to look at.",
+    "Give a tiny pseudo-code sketch of the condition state machine in the statement."
+  ],
+  "session_rules": ["The typing line limit per block felt weird, I don't type in lines when I code. Runs and checks limits were fine."],
+  "quote": "It's like Codeforces but the judge takes 2 minutes and you have to know C first."
+}

@@ -293,7 +293,7 @@ scenarios:
   MedPanel:
     worktree: ~/lab-wt/medpanel-scn
     commit: 8041ff6acbbe28347156d8e6d437cfc070302f1e
-    generator: 'python3 -B tests/pack_rows.py --level {level} --part matrix --out {out}'
+    generator: 'python3 -B tests/pack_rows.py --level {level} --part record --out {out}'
     note: 'levels 1-2, one pack a level; labkit 1.14.0, busy limit 60 %; four of the designs are whole files under reference/independent-l<level>/'
     levels:
       1:
@@ -329,7 +329,7 @@ scenarios:
   PartiSafe:
     worktree: ~/lab-wt/partisafe-scn
     commit: 34595e025b1d655591e3898f560762238c7aa1ed
-    generator: 'python3 -B tests/pack_rows.py --level {level} --part matrix --out {out}'
+    generator: 'python3 -B tests/pack_rows.py --level {level} --part record --out {out}'
     note: 'levels 1-2, one pack a level; level 2 with version 2 of the plugin'
     levels:
       1:
@@ -347,7 +347,7 @@ scenarios:
   MeterLink:
     worktree: ~/lab-wt/meterlink-scn
     commit: b1831cfe94f7edf8e2532df00e60180b486f648e
-    generator: 'python3 -B tests/pack_rows.py --level {level} --part matrix --out {out}'
+    generator: 'python3 -B tests/pack_rows.py --level {level} --part record --out {out}'
     note: 'levels 1-2, one pack a level'
     levels:
       1:
@@ -430,71 +430,22 @@ scenarios:
         image: renode-lab/stackwatch:sw19-l2
   SteadyCut:
     worktree: ~/lab-wt/steadycut-scn
-    commit: 2e8f6779
-    generator: 'python3 -B tests/pack_rows.py --level {level} --part matrix --out {out}'
-    note: 'levels 1-2; tests/pack_rows.py parts matrix, margins, graded, named; mt07 matrix/graded, mt08 margins/named; matrix primary, the others supplementary'
+    commit: 027a8e3f2e959f9e42c3b03526e0cd966a13ba3a
+    generator: 'python3 -B tests/pack_rows.py --level {level} --part record --out {out}'
+    note: 'levels 1-2, one pack a level; labkit 1.10.0; images from a27a6d86, after it only documents and a note in EXPECTED'
     levels:
       1:
-        pack: ~/lab-scratch/mt07/packs/m1
+        pack: ~/lab-runs/mt10mxp/pack/l1
         rows: ['ROWS.tsv']
         given: ['src/sc_pure.c', 'src/steadycut.c']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/steadycut:mt07-l1
+        image: renode-lab/steadycut:mt10-l1
       2:
-        pack: ~/lab-scratch/mt07/packs/m2
+        pack: ~/lab-runs/mt10mxp/pack/l2
         rows: ['ROWS.tsv']
         given: ['src/sc_pure.c', 'src/steadycut.c']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/steadycut:mt07-l2
-    supplementary:
-      - level: 1
-        name: margins-l1
-        generator: 'python3 -B tests/pack_rows.py --level {level} --part margins --out {out}'
-        pack: ~/lab-scratch/mt08/m1-pack
-        rows: ['ROWS.tsv']
-        given: ['src/sc_pure.c', 'src/steadycut.c']
-        expected: []
-        image: renode-lab/steadycut:mt07-l1
-      - level: 1
-        name: graded-l1
-        generator: 'python3 -B tests/pack_rows.py --level {level} --part graded --out {out}'
-        pack: ~/lab-scratch/mt07/packs/gl1
-        rows: ['ROWS.tsv']
-        given: ['src/sc_pure.c', 'src/steadycut.c']
-        expected: []
-        image: renode-lab/steadycut:mt07-l1
-      - level: 1
-        name: named-l1
-        generator: 'python3 -B tests/pack_rows.py --level {level} --part named --names table_one_wrong_on_target unit_wrong_by_pole_pairs_on_target --out {out}'
-        pack: ~/lab-scratch/mt08/t1-pack
-        rows: ['ROWS.tsv']
-        given: ['src/sc_pure.c', 'src/steadycut.c']
-        expected: []
-        image: renode-lab/steadycut:mt07-l1
-      - level: 2
-        name: margins-l2
-        generator: 'python3 -B tests/pack_rows.py --level {level} --part margins --out {out}'
-        pack: ~/lab-scratch/mt08/m2-pack
-        rows: ['ROWS.tsv']
-        given: ['src/sc_pure.c', 'src/steadycut.c']
-        expected: []
-        image: renode-lab/steadycut:mt07-l2
-      - level: 2
-        name: graded-l2
-        generator: 'python3 -B tests/pack_rows.py --level {level} --part graded --out {out}'
-        pack: ~/lab-scratch/mt07/packs/gl2
-        rows: ['ROWS.tsv']
-        given: ['src/sc_pure.c', 'src/steadycut.c']
-        expected: []
-        image: renode-lab/steadycut:mt07-l2
-      - level: 2
-        name: named-l2
-        generator: 'python3 -B tests/pack_rows.py --level {level} --part named --names table_one_wrong_on_target unit_wrong_by_pole_pairs_on_target --out {out}'
-        pack: ~/lab-scratch/mt08/t2-pack
-        rows: ['ROWS.tsv']
-        given: ['src/sc_pure.c', 'src/steadycut.c']
-        expected: []
-        image: renode-lab/steadycut:mt07-l2
+        image: renode-lab/steadycut:mt10-l2
   TimeCage:
     worktree: ~/lab-wt/timecage-marks
     commit: 5e9e70fb

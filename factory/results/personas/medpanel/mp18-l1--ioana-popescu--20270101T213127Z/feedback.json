@@ -1,0 +1,40 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Push switch toggled the step on release too, so both step and encoder rate were wrong after the first press",
+      "minutes": 25,
+      "resolved_by": "reading panel.log IN 4 lines and fixing the toggle condition myself"
+    }
+  ],
+  "confusing_terms": [
+    "quarter step vs detent wording",
+    "push bit is '1 high or pressed' — I wasn't sure whether pressed meant 0 or 1 at first",
+    "the phrase 'bounce not counted' and where bounce belongs to a turn"
+  ],
+  "best_moment": "Seeing 17/17 and all 9 checks green after changing one line on the push toggle.",
+  "worst_moment": "Typing my first block's code was refused by run-twin for being 1 line over the limit and I had to delete lines.",
+  "suggestions": [
+    "Say clearly in the statement whether the push input reads 1 when pressed and what value it has at rest.",
+    "Show a sample panel.log excerpt with the push bounce in the statement, not only in the runtime log."
+  ],
+  "session_rules": [
+    "The typing pace of 25 lines per block was tight; my compact single-line style still counted as 50 lines and made my first block cost 40 minutes.",
+    "It was helpful that check was free and separate from the twin runs, and that run-twin --last exists."
+  ],
+  "quote": "It's a good lab once you read the tables carefully, but watch out for the push switch toggling on release and the line-typing limit."
+}

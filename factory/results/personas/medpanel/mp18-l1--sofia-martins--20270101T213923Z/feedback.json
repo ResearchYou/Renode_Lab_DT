@@ -1,0 +1,24 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 54,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "The air unit 'uL' and the silence/ack input bits were not defined, so I re-read the Terms table and mp_pure.h comments to be sure they did not matter at level 1", "minutes": 3, "resolved_by": "problem.md Terms table and medpanel.h comments"}],
+  "confusing_terms": ["uL (microlitre, never written out)", "silence and ack keys (named in mp_input_read but not explained for level 1)", "STAMP/BZ/LAMP log tags only partly explained", "trip threshold wording alternates between 'at or past' and 'at or beyond'"],
+  "best_moment": "Writing the quadrature transition table from the states 0,2,3,1,0 and seeing the sample cases go green on the first check.",
+  "worst_moment": "Realising the push debouncer had to toggle the step only on the accepted press and not on the accepted release, and having to double-check the debounce timing table to be sure.",
+  "suggestions": ["Define uL and state explicitly that silence and ack do not matter at level 1.", "Add a short note explaining the log tags STAMP, BZ and LAMP, or say they are not graded at level 1."],
+  "session_rules": ["The 20-minute blocks made me stop in the middle of thinking, but writing the plan in the journal helped me resume.", "The typing pace of 30 lines per block was generous for two small source files; my second block of about 50 lines counted as 34 minutes, which felt fair but I did not expect it until the tool reported it."],
+  "quote": "The maths is clean and the examples are good, but bring a dictionary for the abbreviations."
+}
