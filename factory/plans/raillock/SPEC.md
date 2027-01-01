@@ -6,7 +6,7 @@ One STM32F4 (`stm32f4_disco`, Zephyr 4.4.1), one trusted C# model (written in bu
 that is the yard, the trains and the signaller's desk. Host model [`yard.py`](yard.py), tests
 [`test_yard.py`](test_yard.py). Numbers are from `python yard.py --runs 1000 --jobs 2` (seeds
 1..1000, `1720` s wall) and `--runs 300 --first 50001 --jobs 2` (seeds 50001..50300,
-`890` s wall, 300 because the clock did not allow the second 1000); pytest `71 passed in 152.98 s (0:02:32)`. No model, harness or reference of the scenario has flown
+`890` s wall, 300 because the clock did not allow the second 1000); pytest `75 passed in 173.71 s (0:02:53)`; 100-seed study `--runs 100 --jobs 2` base 1 wall 280 s (numbers depending on it are marked (100 seeds)). No model, harness or reference of the scenario has flown
 in Renode: every verdict below is the host model's, and every time in it is assumed (section 9).
 
 ## 1. Story, goals, what the student writes
@@ -41,10 +41,11 @@ Learning goals:
    request that does not fail;
 5. level 1: a route is released as a whole only when its train has left it, and the panel
    register `LOCKS` holds one bit per section while a route owns it;
-6. level 2: release section by section behind the train when it was occupied, is free again
-   for 1 s without a break and the next section is occupied (or it is the last); free counts
-   only after 1 s so a 250..600 ms flicker releases nothing; cancel at once with nobody in the
-   approach and with the signal red at once plus an 8 s lock (8.0..8.5 s) with a train there
+6. level 2: release section by section behind the train when it was occupied, is free again for
+   1 s without a break and the next section is occupied (or it is the last). A light vehicle's
+   circuit can read free for up to 2 s while its front has not reached the next section, and
+   never longer than 600 ms once it has: that is why both conditions stand in the rule. Cancel
+   at once with nobody in the approach and with the signal red at once plus an 8 s lock (8.0..8.5 s) with a train there
    (the train does run past); no drive on points that are locked or occupied; grant a request
    one section earlier than the whole route being free when the passed section permits it;
    remember that a route stays red once its train has passed the signal.
@@ -97,8 +98,9 @@ wire reads occupied) and the two detection inputs of each point (normal and reve
 while moving) as board inputs, and has memory-mapped desk registers at `0x50000000` for one
 request at a time, one answer and the panel. The firmware scans its inputs every 10 ms as a
 real one does; interrupts on input pins are not needed (contract rule 13: pin numbers and
-ports). Any scan from 5 to 20 ms or an event design passes; every time in the statement is at
-least 100 ms. In the host model the firmware gets one `Board` object with `now`, `tc(sec)`,
+ports). How often the firmware looks is free (any scan period at any phase, or an event
+design): every time in the statement is at least 100 ms, and every limit holds. In the host
+model the firmware gets one `Board` object with `now`, `tc(sec)`,
 `det(point)`, the open `request` (number, op, route), and the writes `drive(point, on, dir)`,
 `green(signal, on)`, `answer(number, st)` and `locks(mask)`; it has no plan, plant or sim
 attribute (test `test_fw_sees_only_the_board`).
@@ -175,7 +177,7 @@ measured in step 1):
 |---|---|---|
 | routes / sections / points / signals | 8 / 6 / 2 / 6 | given by the statement |
 | route table and conflict relation | 14 conflict, 14 not | given by the statement; calibration list |
-| scan period or event design | 5..20 ms scan or event | given by the statement |
+| how often the firmware looks | free, every limit holds (reference 10 ms; 5, 20 and 95 ms and an event design pass) | given by the statement |
 | point travel | drawn 1.5..3 s | given by the statement; plan draw |
 | train section time, length | drawn 3..5 s, drawn 0.3..0.6 section | given by the statement; plan draw |
 | train braking point / standing start | 1.0 s before the signal; 1.0..2.0 s after green | given by the statement |
@@ -185,12 +187,13 @@ measured in step 1):
 | drive off after detection or failed answer | 100 ms | given by the statement |
 | point detection timeout | 6 s; answer `failed` between 6.0 and 6.1 s after the drive | given by the statement |
 | cancel with train in approach: signal red / lock | 100 ms / 8 s (ends between 8.0 and 8.5 s) | given by the statement (E6d) |
-| track circuit free debounce | free counts after 1 s; flicker 250..600 ms releases nothing; L2 release allowed at 1.0 s, due at 1.5 s | given by the statement; drawn in plan |
+| track circuit free debounce | free counts after 1 s; a short flicker 250..600 ms and a long flicker up to 2 s release nothing; L2 release allowed at 1.0 s, due at 1.5 s | given by the statement; drawn in plan |
 | L1 release | allowed when the train left the last section, due 100 ms later | given by the statement (E4) |
 | panel `LOCKS` | right within 100 ms | given by the statement (E2) |
 | point detection loss under set route | 300..500 ms drawn | drawn in plan |
 | point detection fault | 6.5 s drawn (fails at 6 s, retired 1.5 s later for retry) | plan draw |
-| flicker under the light vehicle | drawn 250..600 ms, ending at least 350 ms before A's rear leaves T1 | E6a |
+| short flicker, front in the next section | drawn 250..600 ms, ends at least 350 ms before A's rear leaves T1 | E6a |
+| long flicker, front still on T1 | 1.8 s, from 1.6 s before the request R to 0.2 s after it; R drawn in [`len`·`st` + 1.4 s, `st` - 0.5 s] after A's entry | F1 |
 | check allowance | one 20 ms scan beyond a stated number | R-a |
 | `REQ_US`, `ANSWER_US`, `GAP_US` | 0, 0, 100 ms | assumed, step 1 measures |
 | `STAMP_US` | 100 000 us, the model's own clock | given by the labkit contract |
@@ -240,7 +243,7 @@ drawn event in the reference (see section 4).
 | R3 | 1/2 | a signal is green only when its route is set, its point detection is in the needed position and its sections are free; no conflicting greens; green off after first occupation, point detection loss or cancel; red once the route's train passed the signal | 100 ms each |
 | R4 | 1/2 | a conflicting route, or one whose section is occupied, is refused; a green beside a conflicting green never stands | exact |
 | R5 | 1 | level 1 releases all sections of the route together only from the moment its train has left the last one, due 100 ms later; the panel bits clear together in that window | allowed leave, due +100 ms |
-| R6 | 2 | level 2 releases a section only when it was occupied by the route's train, its circuit has been free for 1 s without a break and the next section of the route is occupied (or it is the last); allowed at 1.0 s, due at 1.5 s; a flicker 250..600 ms releases nothing; the gain request is granted one section earlier; a request counts a section as free by the same 1 s | allowed 1.0 s, due 1.5 s; gain within the grant time |
+| R6 | 2 | level 2 releases a section only when it was occupied by the route's train, its circuit has been free for 1 s without a break and the next section of the route is occupied (or it is the last); allowed at 1.0 s, due at 1.5 s; neither a flicker of 250..600 ms with the front in the next section nor one of up to 2 s before it gets there releases anything; the gain request is granted one section earlier; a request counts a section as free by the same 1 s | allowed 1.0 s, due 1.5 s; gain within the grant time |
 | R7 | 2 | cancel with nobody in the approach gives the route back and clears the bits within 100 ms; with a train there the signal is red within 100 ms and the route stays locked until 8.0..8.5 s, and the train runs past if it was past the braking point; once it enters, the route is released behind it and the 8 s timer counts no more | 100 ms, 8.0..8.5 s |
 | R8 | 1/2 | every request that can be granted is cleared within 1 s after everything is proved and within 7 s after the request when nothing fails | 1 s after proof; 7 s after request |
 | R9 | 1/2 | no accident (collision, derail) and every planned train reaches its destination or leaves the yard | exact, counted |
@@ -250,7 +253,7 @@ drawn event in the reference (see section 4).
 | R13 | 1/2 | the panel register `LOCKS` shows a bit for every section a route holds within 100 ms of acceptance, holds it until release is allowed, and clears it by the due time | 100 ms / allowed..due |
 | R14 | 1/2 | the firmware's only world is the board: now, tc, det, the open request, drive, green, answer, locks | exact |
 
-**Free:** the scan period or event design within 5..20 ms; whether two points are driven
+**Free:** how often the firmware looks (any scan period at any phase, or an event design); whether two points are driven
 together or one after the other; whether the pure functions use a table or per-route
 switches; the debounce implementation (with or without the occupied edge); the shape of the
 software lock state; how the 8 s cancel lock and the 1 s debounce timer are kept; when
@@ -274,22 +277,22 @@ to count situations; the judge follows the shadow (section 5).
 
 | Guarantee | L1 | L2 |
 |---|---|---|
-| requests per run (reference, `REQ` lines) | 12 | 15 |
+| requests per run (reference, `REQ` lines) | 12 | 16 |
 | trains / destination or exit | 3 (A, B, C; all leave the yard, C exits west) | 3 (A stops in M/L, B and C exit west) |
 | non-conflicting pair active together (smallest over the study) | 8 | 6 |
 | conflicting refusal / occupancy refusal (smallest) | 1 / 3 | 2 / 1 |
 | point drives (smallest) | 5 | 3 |
 | point failure `failed` answer / fault line | 1 / 1 | 1 / 1 |
-| flicker / point detection loss | - | 1 / 2 |
+| flicker / point detection loss | - | 2 / 2 |
 | cancel with nobody / with train in approach | - | 1 / 1 |
 | cancel past braking point / conflicting request after cancel | - | 1 / 1 |
-| flicker request refused / gain request accepted | - | 1 / 1 |
+| next-section-free request refused / flicker request refused / gain request accepted | - | 1 / 1 / 1 |
 | point loss while green / on points | - | 1 / 1 |
 | timeout failed and retry accepted | 1 | 1 |
 | green off on first section occupied (smallest) | 5 | 7 |
 | section releases after 1 s / lock refusals | - | 17 / 1 |
-| virtual time, reference, seeds 1..1000 (min..max) | 48.7..70.0 | 58.9..77.5 |
-| log lines, reference, seeds 1..1000 | 626..839 | 730..916 |
+| virtual time, reference, seeds 1..100 (100 seeds) | 48.7..67.2 | 62.2..76.1 |
+| log lines, reference, seeds 1..100 (100 seeds) | 626..811 | 769..908 |
 | virtual time as share of the 90 s cap, worst seed 1..1000 | 77.8 % | 86.1 % |
 
 The route pair is drawn X or Y (`rng.randrange(2)`). Level 1: X runs A 1 then 7, B 8, C 4
@@ -301,11 +304,13 @@ train whose route is refused while the first route still holds its last section.
 in the order of E6 that fits within 80 virtual seconds for the reference (77.5 s
 worst over the study): (c, g) a route with no train fails after 6 s on a planted point
 fault and is given back, retried and accepted, then cancelled with nobody in the approach
-and a conflicting route accepted 0.3 s later; (a) A enters M (or L), a 250..600 ms flicker
-starts as its front enters M with its rear still on T1, and B's exit request 0.1 s later is
-refused; (f2) P1 detection is lost 1 s after A enters T1, with no drive; (b, d) B's exit
-request is accepted at least 0.5 s after T1's release is due and while A stands in M/L,
-cancelled 0.5 s after green (the train has not started), a conflicting request 6.5 s later
+and a conflicting route accepted 0.3 s later; (f2) P1 detection is lost 0.25 s after A enters
+T1, with no drive; (F1) T1 reads free for 1.8 s while A's front is still on T1, and B's exit
+request in that time is refused: AW and T1 have both been free for more than 1 s, only T1's
+lock refuses it (case "next section free"); (a) A enters M (or L), a 250..600 ms flicker starts
+as its front enters M with its rear still on T1, and B's exit request 0.1 s later is refused;
+(b, d) B's exit request is accepted at least 0.5 s after T1's release is due and while A stands
+in M/L,cancelled 0.5 s after green (the train has not started), a conflicting request 6.5 s later
 is refused, the lock ends at 8 s, the request is accepted again and B leaves west; (e) C
 enters from the east, the exit route is granted as it approaches the signal (non-conflicting
 pair with A's route and C's entry route), detection P1 is lost while green and C is at
@@ -317,15 +322,15 @@ absent planned model line (`MODEL`, `END`, `STAMP`, `REQ`, `PDROP`, `FLICKER`, `
 void. **R-d:** every mutant fails on every drawn seed. **R-e:** all rows run on seeds 1..1000
 and 50001..50300.
 
-**R-g, counted.** `yard.rg_counts(lines, plan)` measures for every request the time since
-the latest preceding change that decides its answer (lock accept/cancel/release, occupancy
-of a route section or its point, a flicker, and a train leaving a section; the 8 s cancel
-lock only when a train was there). Over seeds 1..1000 and 50001..50300 and every accepted design
-the smallest gap is 8000 us (8 ms) and 38 requests are closer than 100 ms
-(27300 requests with a deciding change); `test_yard.py` checks seeds 1..20 and the two
-cancel-without-approach seeds 134 and 800. The 1 s rule of the first version is replaced by
-100 ms because E6 fixes requests at 100, 200 and 500 ms from a cancel or a flicker; those
-requests have a deterministic right answer by the shadow.
+**R-g, counted.** A design decides on what it saw up to one look before a request or up to one
+look after it. `yard.rg_counts(lines, plan)` therefore asks the judge's own shadow
+(`right_answer`) for the right answer at every instant from 100 ms before each request to 120
+ms after it: none may be right there that is wrong at the request itself. A cancel must not
+have a train enter the route, or enter or leave its approach, in that time. RGNUMBERS
+`test_yard.py` holds it on seeds 1..20, 50084 (a train leaves T1 4 ms after a request that T1's
+lock refuses anyway) and the two cancel-without-approach seeds 134 and 800. The 1 s rule of the
+first version is replaced by 100 ms because E6 fixes requests at 100, 200 and 300 ms from a
+cancel or a flicker; those requests have a deterministic right answer by the shadow.
 
 ## 5. Levels, checks and evidence
 
@@ -361,16 +366,15 @@ Level 1 has 8 run checks (21 points), level 2 has 10 (27 points); `build`, `host
 **R-a, the numbers' edges.** The check compares with the statement's numbers and allows one
 20 ms scan beyond a timing bound (answer 120 ms, failed 6.0..6.1 s plus one scan, green off
 120 ms, drive off 120 ms, grant 1 s / 7 s plus one scan, debounce 1 s −20 ms, release early
-−20 ms and due +20 ms). A design at either end of the promised ranges passes: scan 5 or
-20 ms, points driven together or one after the other, event design, waits before green
-(0.9 s after the proof, both levels), a level 2 design that debounces both edges; the ends
-together pass too (test `test_range_ends_and_two_ends_together_pass`, rows named `scan_5ms`,
-`scan_20ms`, `points_serial`, `event_design`, `waits_before_green`,
-`debounce_both_edges`; all pass on seeds 1..20 of both levels). **R-b** absent trusted line
-void, absent answer/drive fail. **R-c** situations are counted in section 4 over
+−20 ms and due +20 ms). Designs at the ends of every window pass: a look every 5, 20 or 95 ms
+at a phase drawn from the seed, the desk handled before or after the routes, points driven
+together or one after the other, an event design, green 0.9 s after the proof (both levels), a
+level 2 design that debounces both edges, and the ends together
+(`test_range_ends_and_two_ends_together_pass`, `test_reference_and_alternatives_pass`; seeds
+1..20 of both levels). **R-b** absent trusted line void, absent answer/drive fail. **R-c** situations are counted in section 4 over
 alternatives; every situation arises in every seed of every accepted design (test
-`test_rg_gap_and_every_situation_arise`). **R-g** the smallest deciding gap is 8000 us (8 ms) over
-seeds 1..1000 and 50001..50300 and 0 requests are closer than 100 ms; see section 4.
+`test_rg_gap_and_every_situation_arise`). **R-g** no accepted design meets a request within 100 ms
+after or 120 ms before a change of its right answer; see section 4.
 
 **Completion and the processor budget.** `labkit.completion`'s stamped line is `<t_us>
 STAMP` every 100 ms. A firmware spinning on a register or the clock has not been flown;
@@ -386,14 +390,15 @@ of its situations fails and says what was missing.
 Each row is the reference with one change. **always** fails on every seed of seeds 1..20
 (the row `test_yard.py` holds); **sometimes** fails on a part of them (the drawn variant or
 a measured edge decides); on seeds 1..20 every other check passes. Build, trusted-inputs
-and host-tests are left out. On the full 2000 seeds (1000 of each base) every row is caught
-on every seed: level 1 14/14, level 2 25/25; accepted alternatives pass level 1 5/5, level 2 6/6, share 1.000. **Mutants not caught on every
+and host-tests are left out. On the full 2000 seeds (1000 of each base) every row is caught on every seed: level 1 14/14, level 2 27/27; accepted alternatives pass level 1 7/7, level 2 8/8, share 1.000. **Mutants not caught on every
 seed:** none. The extra collateral seen on rare 1000-seed draws is L1 green_at_fixed_time answers 0.811/release 0.547/grant 0.057/safety 0.826, section_release_l1 answers 0.028/lock 0.028/safety 0.014, no_route_lock release 0.016; L2 release_by_timer points 0.322/aspect 0.988/run-completes 0.319, no_route_lock grant 0.793/run-completes 0.330, no_point_stop cancel 0.998, cancel_no_red release 0.003.
 `no_debounce` fails `safety` on every drawn seed (the derailment at the request during the
-flicker) and `cancel`/`grant`/`answers`/`lock`/`points`/`debounce` with it. `release_without_next`
-is not a separate row: with train length 0.3..0.6 and a 3..5 s section the next section is
-still occupied when the previous one has been free for 1 s, so no seed can tell it from the
-reference.
+flicker) and `cancel`/`grant`/`answers`/`lock`/`points`/`debounce` with it.
+`release_without_next` fails `safety` on every drawn seed: T1 has read free for 1.6 s at the
+request in the long flicker, so it has given T1 back, accepts B's request and drives P1 under
+A. `free_latched` remembers that T1 was free for 1 s once and gives it back when A's front
+enters M/L, while T1 reads occupied: no request falls into that time, so only the panel shows
+it (`release`, `debounce`), on every drawn seed.
 
 **Level 1 (14 mutants)**
 
@@ -414,25 +419,27 @@ reference.
 | `release_never` | never releases a route | answers grant release safety | run-completes |
 | `release_by_timer` | releases the route 2.5 s after the drive, not when the train leaves | answers aspect grant lock release | run-completes safety |
 
-**Level 2 (25 mutants)**
+**Level 2 (27 mutants)**
 
 | Row | The change | always | sometimes |
 |---|---|---|---|
-| `no_point_stop` | as above | answers cancel grant points run-completes safety | |
+| `no_point_stop` | as above | answers grant points run-completes safety | cancel |
 | `wrong_point_direction` | as above | answers aspect cancel grant points run-completes safety | |
 | `green_before_detection` | as above | answers aspect cancel grant points run-completes safety | |
 | `green_at_fixed_time` | as above | answers aspect cancel grant points run-completes safety | |
 | `green_stays_on` | as above | aspect lock | |
 | `green_on_occupied` | as above | aspect lock | |
-| `no_route_lock` | as above | answers cancel lock points release safety | grant run-completes |
+| `no_route_lock` | as above | answers debounce grant lock points safety | |
 | `ignores_occupied` | as above | answers aspect cancel grant lock points release run-completes safety | |
 | `no_point_timeout` | as above | answers | |
 | `timeout_keeps_route` | as above | answers cancel grant release | |
 | `drives_under_train` | as above | points safety | |
 | `release_never` | never releases a route (normal or cancelled) | answers cancel lock release safety | |
-| `release_by_timer` | releases 2.5 s after the drive | answers aspect cancel grant lock release safety | points run-completes |
+| `release_by_timer` | releases 2.5 s after the drive | answers grant lock release safety | aspect cancel debounce points run-completes |
 | `release_whole_l2` | holds the whole route until all its sections are free (level 1 release) | answers cancel grant release run-completes safety | |
 | `release_unoccupied` | releases sections that have not been occupied yet as soon as they are free | answers aspect cancel grant lock release run-completes safety | |
+| `release_without_next` | releases an occupied-then-free section after 1 s even when the next section is not occupied | answers debounce grant lock points safety | |
+| `free_latched` | remembers that a section was free for 1 s once and releases it when the next one is occupied, also while it reads occupied again | debounce release | |
 | `no_debounce` | free counts at once (a 250..600 ms flicker releases) | answers debounce grant lock points safety | |
 | `cancel_ignored` | answers cancel accepted but does not release or red | answers aspect cancel grant release run-completes safety | |
 | `cancel_immediate` | releases at once even with a train in the approach | answers cancel lock release run-completes safety | |
@@ -470,7 +477,7 @@ after the drive (`green_at_fixed_time`), a table of the example's order
 shows the rules while every set request is accepted (`panel_right_answers_wrong`).
 
 **Accepted alternatives** (pass every check on seeds 1..1000 and 50001..50300
-where measured; the study reports level 1 5/5, level 2 6/6, share 1.000)
+where measured; the study reports level 1 7/7, level 2 8/8, share 1.000)
 
 | Alternative | Differs from the reference in | L |
 |---|---|---|
@@ -481,6 +488,8 @@ where measured; the study reports level 1 5/5, level 2 6/6, share 1.000)
 | `event_design` | reacts on desk and input edges and timer deadlines; no fixed scan period | 1, 2 |
 | `waits_before_green` | waits 0.9 s after the proof before green | 1, 2 |
 | `debounce_both_edges` | level 2 debounces the occupied edge by 100 ms as well as free by 1 s | 2 |
+| `look95_desk_first` | a look every 95 ms at a phase drawn from the seed; desk request handled first | 1, 2 |
+| `look95_desk_last` | a look every 95 ms at a phase drawn from the seed; desk request handled after the routes | 1, 2 |
 
 `test_range_ends_and_two_ends_together_pass` flies the range ends on seeds 1..20: scan 5 or
 20 ms × points together or one after the other × (level 1 waits before green; level 2 waits
@@ -539,11 +548,11 @@ beyond them):
 
 | Measure | Value | From |
 |---|---|---|
-| Host study | 1000 seeds, both levels, all rows | `python yard.py --runs 1000 --jobs 2`: 1720 wall s (relay) |
-| Host study, other base | 300 seeds, seeds 50001..50300 (clock limit) | `python yard.py --runs 300 --first 50001 --jobs 2`: 890 wall s |
-| Pytest | host suite | 71 passed in 152.98 s (0:02:32) |
-| Log | reference, seeds 1..1000: L1 626..839, L2 730..916 lines | host model |
-| Virtual time | L1 48.7..70.0 s; L2 58.9..77.5 s, reference seeds 1..1000 | host model |
+| Host study (100 seeds) | 100 seeds, both levels, all rows | `python yard.py --runs 100 --jobs 2`: 280 wall s (base 1) |
+| Host study, other base (100 seeds) | 100 seeds, seeds 50001..50100 | `python yard.py --runs 100 --first 50001 --jobs 2` |
+| Pytest | host suite | 75 passed (100 seeds) |
+| Log (100 seeds) | reference, seeds 1..100: L1 626..811, L2 769..908 lines | host model |
+| Virtual time (100 seeds) | L1 48.7..67.2 s; L2 62.2..76.1 s, reference seeds 1..100 | host model |
 | Renode, estimate | 90 s cap; about 25 s of build and 15 s of host/validator | section 9, spike numbers |
 | Scans | a 10 ms scan is 9000 scans in a 90 s run; no busy loop | host model |
 
@@ -569,9 +578,9 @@ loop have not been measured for this scenario.
 
 **Given by the statement:** the yard (sections, points, signals, eight routes, conflict
 relation), point travel 1.5..3 s, train section time 3..5 s and length 0.3..0.6, braking
-1.0 s before a signal and standing start 1.0..2.0 s after green, scan 5..20 ms or event,
+1.0 s before a signal and standing start 1.0..2.0 s after green, how often the firmware looks is free (scan or event design),
 answer at once 100 ms, green off 100 ms, drive off 100 ms, point timeout 6 s, cancel lock
-8 s, free debounce 1 s, flicker 250..600 ms, green 1 s after proof and 7 s after request,
+8 s, free debounce 1 s, flicker 250..600 ms (up to 2 s while the front has not reached the next section), green 1 s after proof and 7 s after request,
 run cap 90 s, panel right within 100 ms, host-suite corners.
 
 **Assumed, step 1 measures:** `REQ_US` 0, `ANSWER_US` 0, `GAP_US` 100 ms; the plant loop's
@@ -628,11 +637,12 @@ the silent firmware gives up after three 10 s timeouts (`GIVEUP`); always-refuse
 the cap through plan fallbacks. Position, conflict, release order, cancel lock, panel bits
 and point drives are exact: every mutant in section 6 fails on every drawn seed.
 
-**Other layouts / choices.** `test_range_ends_and_two_ends_together_pass` covers all range
-end combinations a level on seeds 1..20 (8 designs level 1, 16 level 2); 
-`test_reference_and_alternatives_pass` covers 6 and 7 accepted designs on seeds 1..20; the
-study runs them on 1000 seeds of both bases; `test_rg_gap_and_every_situation_arise` counts
-the deciding gaps and all required situations on seeds 1..20.
+**Other layouts / choices.** `test_range_ends_and_two_ends_together_pass` covers all range end
+combinations a level on seeds 1..20 (8 designs level 1, 16 level 2);
+`test_reference_and_alternatives_pass` covers the reference and the 7 and 8 accepted designs on
+seeds 1..20; the study runs them on 1000 seeds of both bases;
+`test_rg_gap_and_every_situation_arise` holds R-g and all required situations on seeds 1..20,
+and `test_the_long_flicker_request_is_refused_only_by_t1_lock` the request in the long flicker.
 
 ## Decisions bent
 
@@ -643,6 +653,12 @@ the deciding gaps and all required situations on seeds 1..20.
 5. **E5, the shadow judge.** `evaluate` follows the log with its own rules: per section the allowed and due release times, per request the right answer from the shadow, and both answers accepted between the two times; `Step.expect` counts situations only.
 6. **E6, level 2's plan.** One plan per variant within 80 virtual seconds (reference worst 77.5 s): flicker while the rear is on T1 and a request refused 0.1 s later, gain accepted after T1 is due while A stands in M/L, cancel with nobody at once, cancel with a standing train and lock 8.0..8.5 s, cancel past the braking point with the train running past and released behind, detection loss while green and on the points, point fault failed 6.0..6.1 s after the drive and retry accepted; both variants swap M/L and P1/P2.
 7. **E7, green.** Green is due within 1 s after everything is proved (first, already, or after a loss) and within 7 s after the request when nothing fails; once the route's train passed its signal the signal stays red; `waits_before_green` (0.9 s after proof) replaces `wait_up_to_limit` on both levels.
-8. **E8, mutants.** 14 level 1 and 25 level 2 mutants (the old 22 plus `green_again`, `cancel_lock_4s`, `cancel_lock_forever`), red team adds `panel_right_answers_wrong`; `no_debounce` fails `safety` on every seed; `release_without_next` is not shown by the plan (the next section is always still occupied at 1 s) and is left out with that reason.
+8. **E8, mutants.** 14 level 1 and 27 level 2 mutants (the old 22 plus `green_again`, `cancel_lock_4s`, `cancel_lock_forever`, `release_without_next`, `free_latched`), red team adds `panel_right_answers_wrong`; `no_debounce` and `release_without_next` fail `safety` on every seed.
 
 The earlier D1 to D9 and R-a to R-g of the first version stay valid where E1 to E8 do not change them; R-g's 1 s gap becomes 100 ms because E6 fixes requests 100, 200 and 500 ms from a cancel or a flicker, with deterministic answers by the shadow.
+
+**F1 to F4 (third version):**
+1. **F1, the long flicker.** No plan showed why a section is held until the next one is occupied: the next section was always occupied before the last had been free for 1 s. T1 now reads free for 1.8 s while A's front is still on it, with B's request in that time; A's length and section time are drawn again until the request fits. The first detection loss of P1 moved from 1.0 s to 0.25 s after A's entry, before that flicker and late enough that a slow look sees the train first. No time was added to the run.
+2. **F2, rows.** `release_without_next` became a mutant, `free_latched` is new.
+3. **F3, looks.** "Scan 5 to 20 ms" stood in the rules while every limit is 100 ms: how often a design looks is free now, and `look95_desk_first` and `look95_desk_last` are accepted designs at both levels.
+4. **F4, R-g.** The distance to a deciding change is taken from the judge's own shadow, before and after the request; the count of the second version looked only backwards and judged by its own list of changes.

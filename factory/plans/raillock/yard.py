@@ -43,6 +43,7 @@ SCAN_MIN_MS = 5                 # statement: scan 5..20 ms or event driven
 SCAN_MAX_MS = 20
 SCAN_TOL_US = SCAN_MAX_MS * 1000   # one scan beyond a stated number (R-a)
 REACT_US = 100_000              # statement times are at least 100 ms; E6 uses 100/200/500 ms
+REACT_AFTER_US = 120_000        # a look up to 120 ms after the request (100 ms + one scan)
 
 STAMP_US = 100_000              # labkit.completion: the model's own clock
 GAP_US = 100_000                # desk gap after an answer before the next request (assumed)
@@ -235,11 +236,23 @@ def draw_l2(seed):
     rng = random.Random(seed * 100 + 2)
     variant = rng.randrange(2)
     tlen, tst = {}, {}
-    for tid in (1, 2, 3):
+    for tid in (2, 3):
         tlen[tid], tst[tid] = _train_params(rng)
+    # A's long flicker: T1 reads free from 1.6 s before B's request R to 0.2 s after it. R comes
+    # when AW has been free for 1.4 s (the reference's 1.25 s and a 95 ms look), so only T1's
+    # lock refuses it, and 0.5 s before the front reaches the next section, so T1 reads occupied
+    # again for 0.3 s before the short flicker. A is drawn again until R has 100 ms to lie in
+    # and the short flicker can end 350 ms before the rear leaves T1.
+    while True:
+        tlen[1], tst[1] = _train_params(rng)
+        r_first, r_last = int(tlen[1] * tst[1]) + 1_400_000, tst[1] - 500_000
+        if r_last - r_first >= 100_000 and int(tlen[1] * tst[1]) - 350_000 >= 250_000:
+            break
     # flicker ends at least 300 ms before A's rear leaves T1 (we keep 350 ms)
     flick_us = rng.randrange(250_000, min(600_000, int(tlen[1] * tst[1]) - 350_000) + 1, 10_000)
-    drop1 = rng.randrange(300_000, 500_001, 10_000)
+    r_delay = rng.randrange(r_first, r_last + 1)
+    # lost 0.25 s after A's front (so every look sees A first), back before the long flicker
+    drop1 = rng.randrange(300_000, 400_001, 10_000)
     drop2 = rng.randrange(300_000, 500_001, 10_000)
     if variant == 0:             # A into M, B in L leaves west, C from AE into L then west
         rW, rB, rE, g_route = 1, 6, 4, 5
@@ -277,6 +290,10 @@ def draw_l2(seed):
         _req(rW, "accepted", delay_us=300_000, fallback_us=3_000_000, case="cancel gain"),
         Step("spawn", train=1, side="AW", trigger=("delay",), delay_us=100_000,
              fallback_us=2_000_000),
+        # long flicker: T1 reads free 1.8 s while A's front is on T1 and has not reached
+        # the next section; only T1's lock refuses B's exit request (F1).
+        _req(rB, "refused", trigger=_ev("front:1:T1"), delay_us=r_delay,
+             fallback_us=8_000_000, case="next section free"),
         # a: flicker under the light vehicle; B's exit request refused
         _req(rB, "refused", trigger=_ev(f"front:1:{lastA}"), delay_us=100_000,
              fallback_us=8_000_000, case="flicker refused"),
@@ -302,15 +319,17 @@ def draw_l2(seed):
              fallback_us=22_000_000),
     ]
     pe = [
+        PlantEvent("front:1:T1", r_delay - 1_600_000, "flicker",
+                   {"sec": "T1", "us": 1_800_000}, fallback_us=30_000_000),
         PlantEvent(f"front:1:{lastA}", 0, "flicker", {"sec": "T1", "us": flick_us},
                    fallback_us=30_000_000),
-        PlantEvent("front:1:T1", 1_000_000, "pdrop", {"p": "P1", "us": drop1},
+        PlantEvent("front:1:T1", 250_000, "pdrop", {"p": "P1", "us": drop1},
                    fallback_us=30_000_000),
         PlantEvent(f"front:3:{lastC}", 0, "pdrop", {"p": "P1", "us": drop2},
                    fallback_us=45_000_000),
     ]
     return Plan(seed, 2, steps, trains, init_points, pe, fault_step=1,
-                variant="XY"[variant], plant_fallback_step=7)
+                variant="XY"[variant], plant_fallback_step=8)
 
 
 def draw(level, seed):
@@ -778,6 +797,8 @@ class Policy:
     drive_serial: bool = False   # drive one point at a time (accepted alternative)
     wait_before_green_us: int = 0  # alternative: hold green 0.9 s after proof (both levels)
     debounce_occ_us: int = 0     # level 2 alternative: debounce the occupied edge too
+    phase_from_seed: bool = False  # first look at a phase drawn from the seed
+    desk_last: bool = False      # handle the open desk request after the routes
     bug: str = ""
 
 
@@ -891,15 +912,21 @@ class Fw:
         if bug == "always_green":
             for s in SIGNALS:
                 self.board.green(s, 1)
-        req = self.board.request
-        if req is not None:
-            self._handle_request(now, req)
+        if not self.pol.desk_last:
+            self._desk(now)
         for r in list(self.routes):
             st = self.routes.get(r)
             if st is None:
                 continue
             self._step_route(now, r, st)
+        if self.pol.desk_last:
+            self._desk(now)
         self._publish_panel()
+
+    def _desk(self, now):
+        req = self.board.request
+        if req is not None:
+            self._handle_request(now, req)
 
     def _step_route(self, t, r, st):
         bug = self.pol.bug
@@ -1008,7 +1035,12 @@ class Fw:
             if bug == "release_unoccupied" and not occupied and self._free_valid(s):
                 st["locked"].discard(s)
                 continue
-            if not occupied or not self._free_valid(s):
+            free = self._free_valid(s)
+            if bug == "free_latched" and occupied:
+                if free:
+                    st.setdefault("latched", set()).add(s)
+                free = s in st.get("latched", ())
+            if not occupied or not free:
                 continue
             if bug == "release_without_next":
                 st["locked"].discard(s)
@@ -1449,7 +1481,10 @@ class Sim:
         self.say("LOCKS mask=0")
         self.arm_next(0)
         if self.pol.dispatch == "scan":
-            self.schedule(self.pol.scan_ms * 1000, "fw_scan", None)
+            first = self.pol.scan_ms * 1000
+            if self.pol.phase_from_seed:
+                first = (self.plan.seed * 7919) % (self.pol.scan_ms * 1000) + 1
+            self.schedule(first, "fw_scan", None)
         else:
             self.schedule(0, "fw_tick", None)
         while self.heap and not self.done:
@@ -1764,70 +1799,8 @@ def _interval_end(events, t0, t1):
     return max([0] + [t for (t, _) in events if t0 <= t <= t1])
 
 
-def evaluate(lines, plan, numbers=None):
-    """{check: None (pass) or the first reason it failed}; raises Void."""
-    why = {c: None for c in CHECKS[plan.level]}
-    judged = {c: 0 for c in CHECKS[plan.level]}
-    A = _A(lines)
-    if not A.model or A.end is None:
-        raise Void("the model's MODEL or END line is missing")
-    if A.stamps != A.end // STAMP_US:
-        raise Void(f"{A.stamps} STAMP lines of {A.end // STAMP_US}")
-    end = A.end
-    had_accident = bool(A.accidents)
-    cap_end = end >= RUN_CAP_US - STAMP_US
-    if not A.giveup and not had_accident and not cap_end:
-        seen_i = {r["i"] for r in A.reqs.values()}
-        for i, st in enumerate(plan.steps):
-            if st.kind == "req" and i not in seen_i:
-                raise Void(f"the planned request {i} is missing")
-        if plan.plant_events:
-            want_flick = sum(1 for pe in plan.plant_events if pe.kind == "flicker")
-            want_drop = sum(1 for pe in plan.plant_events if pe.kind == "pdrop")
-            want_pfault = sum(1 for pe in plan.plant_events if pe.kind == "pfault")
-            got_flick = sum(1 for _, _, v in A.flickers if v == 1)
-            got_drop = sum(1 for _, _, v in A.pdrops if v == 1)
-            got_pfault = sum(1 for _, _, v in A.pfalts if v == 1)
-            if got_flick < want_flick:
-                raise Void("the planned flicker is missing")
-            if got_drop < want_drop:
-                raise Void("the planned point detection loss is missing")
-            if got_pfault < want_pfault:
-                raise Void("the planned point fault is missing")
-        want_fault = sum(1 for st in plan.steps if st.kind == "req" and st.point_fault)
-        if want_fault and sum(1 for _, _, v in A.pfalts if v == 1) < want_fault:
-            raise Void("the planned point fault is missing")
-
-    def bad(c, text):
-        if c in why and why[c] is None:
-            why[c] = text
-
-    def hit(*checks):
-        for c in checks:
-            judged[c] = judged.get(c, 0) + 1
-
-    def note(name, value, limit, sense="max"):
-        if numbers is None:
-            return
-        old = numbers.get(name)
-        room = (limit - value if sense == "max" else value - limit) / limit
-        if old is None or room < (old[1] - old[0] if sense == "max" else old[0] - old[1]) / old[1]:
-            numbers[name] = (value, limit, sense)
-
-    def at(t):
-        return f"{t / 1e6:.6f} s"
-
-    if A.giveup:
-        silent = [n for n in A.reqs if n not in A.answers]
-        bad("answers", f"request {silent[0]} was never answered; the bench gave up at {at(end)}"
-            if silent else f"the bench gave up at {at(end)}")
-        for c in CHECKS[plan.level]:
-            if c != "run-completes":
-                bad(c, f"not reached: the bench gave up at {at(end)}, a request was never answered")
-        return why
-
-    # ---- route lifetimes and shadow release times
-    req_steps = {i: st for i, st in enumerate(plan.steps) if st.kind == "req"}
+def lifetimes(A, plan, end):
+    """Every accepted route with the times its sections may and must be given back."""
     routes = []
     cancel_reqs = {}
     for n, r in sorted(A.reqs.items(), key=lambda kv: kv[1]["t"]):
@@ -1929,6 +1902,105 @@ def evaluate(lines, plan, numbers=None):
         occs = [a for (a, b, mid) in A.occ_intervals(first) if a >= acc_t - 10_000]
         if occs:
             rl["passed_t"] = min(occs)
+    return routes
+
+
+def right_answer(A, plan, routes, t, route, asked=None):
+    """(may be accepted, both answers are right) for a set request on `route` as things
+    stand at `t`; the routes that count are those asked for before `asked` (default `t`)."""
+    asked = t if asked is None else asked
+    amb = False
+    secs = ROUTE_SECTIONS[route]
+    for rl in routes:
+        if rl["req_t"] >= asked:
+            continue
+        for s in set(rl["secs"]) & set(secs):
+            allowed, due = rl["rel"][s]
+            if allowed is None or t < allowed - SCAN_TOL_US:
+                return False, False
+            if t <= (due if due is not None else allowed) + SCAN_TOL_US:
+                amb = True
+    for s in secs:
+        if plan.level == 1:
+            if A.tc_at(s, t) != 1:
+                return False, False
+        else:
+            dur = A.tc_free_duration(s, t)
+            if dur < DEBOUNCE_FREE_US - SCAN_TOL_US:
+                return False, False
+            if dur < DEBOUNCE_FREE_US + DEBOUNCE_DUE_US:
+                amb = True
+
+    def moving(x):
+        return A.point_at(ROUTE_POINT[route][0], max(0, x - 1)) in ("moving", "mid")
+    if moving(t) and (t <= asked or moving(asked)):     # a move that began later is its own
+        return False, False
+    return True, amb
+
+
+def evaluate(lines, plan, numbers=None):
+    """{check: None (pass) or the first reason it failed}; raises Void."""
+    why = {c: None for c in CHECKS[plan.level]}
+    judged = {c: 0 for c in CHECKS[plan.level]}
+    A = _A(lines)
+    if not A.model or A.end is None:
+        raise Void("the model's MODEL or END line is missing")
+    if A.stamps != A.end // STAMP_US:
+        raise Void(f"{A.stamps} STAMP lines of {A.end // STAMP_US}")
+    end = A.end
+    had_accident = bool(A.accidents)
+    cap_end = end >= RUN_CAP_US - STAMP_US
+    if not A.giveup and not had_accident and not cap_end:
+        seen_i = {r["i"] for r in A.reqs.values()}
+        for i, st in enumerate(plan.steps):
+            if st.kind == "req" and i not in seen_i:
+                raise Void(f"the planned request {i} is missing")
+        if plan.plant_events:
+            want_flick = sum(1 for pe in plan.plant_events if pe.kind == "flicker")
+            want_drop = sum(1 for pe in plan.plant_events if pe.kind == "pdrop")
+            want_pfault = sum(1 for pe in plan.plant_events if pe.kind == "pfault")
+            got_flick = sum(1 for _, _, v in A.flickers if v == 1)
+            got_drop = sum(1 for _, _, v in A.pdrops if v == 1)
+            got_pfault = sum(1 for _, _, v in A.pfalts if v == 1)
+            if got_flick < want_flick:
+                raise Void("the planned flicker is missing")
+            if got_drop < want_drop:
+                raise Void("the planned point detection loss is missing")
+            if got_pfault < want_pfault:
+                raise Void("the planned point fault is missing")
+        want_fault = sum(1 for st in plan.steps if st.kind == "req" and st.point_fault)
+        if want_fault and sum(1 for _, _, v in A.pfalts if v == 1) < want_fault:
+            raise Void("the planned point fault is missing")
+
+    def bad(c, text):
+        if c in why and why[c] is None:
+            why[c] = text
+
+    def hit(*checks):
+        for c in checks:
+            judged[c] = judged.get(c, 0) + 1
+
+    def note(name, value, limit, sense="max"):
+        if numbers is None:
+            return
+        old = numbers.get(name)
+        room = (limit - value if sense == "max" else value - limit) / limit
+        if old is None or room < (old[1] - old[0] if sense == "max" else old[0] - old[1]) / old[1]:
+            numbers[name] = (value, limit, sense)
+
+    def at(t):
+        return f"{t / 1e6:.6f} s"
+
+    if A.giveup:
+        silent = [n for n in A.reqs if n not in A.answers]
+        bad("answers", f"request {silent[0]} was never answered; the bench gave up at {at(end)}"
+            if silent else f"the bench gave up at {at(end)}")
+        for c in CHECKS[plan.level]:
+            if c != "run-completes":
+                bad(c, f"not reached: the bench gave up at {at(end)}, a request was never answered")
+        return why
+
+    routes = lifetimes(A, plan, end)
 
     # ---- panel LOCKS against shadow release times
     for rl in routes:
@@ -1995,49 +2067,7 @@ def evaluate(lines, plan, numbers=None):
                          DEBOUNCE_FREE_US, "min")
             hit("release")
 
-    def held_status(rl, s, t):
-        allowed, due = rl["rel"][s]
-        if allowed is None:
-            return "held"
-        if t < allowed - SCAN_TOL_US:
-            return "held"
-        if t <= (due if due is not None else allowed) + SCAN_TOL_US:
-            return "amb"
-        return "free"
-
-    def expected_set(t, route):
-        """(expected accepted?, ambiguous?)"""
-        amb = False
-        secs = ROUTE_SECTIONS[route]
-        # lock conflicts
-        for rl in routes:
-            if rl["req_t"] >= t:
-                continue
-            shared = set(rl["secs"]) & set(secs)
-            if not shared:
-                continue
-            for s in shared:
-                h = held_status(rl, s, t)
-                if h == "held":
-                    return False, False
-                if h == "amb":
-                    amb = True
-        # free sections
-        for s in secs:
-            if plan.level == 1:
-                if A.tc_at(s, t) != 1:
-                    return False, False
-            else:
-                dur = A.tc_free_duration(s, t)
-                if dur < DEBOUNCE_FREE_US - SCAN_TOL_US:
-                    return False, False
-                if dur < DEBOUNCE_FREE_US + DEBOUNCE_DUE_US:
-                    amb = True
-        p, pos = ROUTE_POINT[route]
-        if A.point_at(p, max(0, t - 1)) in ("moving", "mid"):
-            return False, False
-        return True, amb
-
+    req_steps = {i: st for i, st in enumerate(plan.steps) if st.kind == "req"}
     # ---- answers
     if not A.reqs:
         bad("answers", "no request was judged: the bench offered none")
@@ -2105,7 +2135,7 @@ def evaluate(lines, plan, numbers=None):
         else:
             if len(ans) != 1:
                 bad("answers", f"request {n} was answered {len(ans)} times")
-        exp, amb = expected_set(r["t"], r["route"])
+        exp, amb = right_answer(A, plan, routes, r["t"], r["route"])
         if exp and first == "refused" and not amb:
             bad("answers", f"request {n} (route {r['route']}) could be granted but was refused")
             bad("grant", f"request {n} (route {r['route']}) could be granted but was refused")
@@ -2616,6 +2646,8 @@ _L2_MUTANTS = {
     "release_by_timer": _b("release_by_timer"),
     "release_whole_l2": _b("release_whole_l2"),
     "release_unoccupied": _b("release_unoccupied"),
+    "release_without_next": _b("release_without_next"),
+    "free_latched": _b("free_latched"),
     "no_debounce": _b("no_debounce"),
     "cancel_ignored": _b("cancel_ignored"),
     "cancel_immediate": _b("cancel_immediate"),
@@ -2636,6 +2668,8 @@ ALTERNATIVES = {
         "points_serial": _p(drive_serial=True),
         "event_design": _p(dispatch="event"),
         "waits_before_green": _p(wait_before_green_us=WAIT_BEFORE_GREEN_US),
+        "look95_desk_first": _p(scan_ms=95, phase_from_seed=True),
+        "look95_desk_last": _p(scan_ms=95, phase_from_seed=True, desk_last=True),
     },
     2: {
         "scan_5ms": _p(scan_ms=5),
@@ -2644,6 +2678,8 @@ ALTERNATIVES = {
         "event_design": _p(dispatch="event"),
         "waits_before_green": _p(wait_before_green_us=WAIT_BEFORE_GREEN_US),
         "debounce_both_edges": _p(debounce_occ_us=DEBOUNCE_OCC_US),
+        "look95_desk_first": _p(scan_ms=95, phase_from_seed=True),
+        "look95_desk_last": _p(scan_ms=95, phase_from_seed=True, desk_last=True),
     },
 }
 
@@ -2684,7 +2720,8 @@ def situations(lines, plan):
          "cancel no approach": 0, "cancel with train": 0, "cancel run past": 0,
          "cancel lock refused": 0, "cancel run past refused": 0,
          "flicker refused": 0, "gain accepted": 0, "timeout retry": 0,
-         "green off on occupancy": 0, "release after 1 s": 0}
+         "green off on occupancy": 0, "release after 1 s": 0,
+         "next section free": 0}
     # accepted lifetimes by panel bits? use answers and estimate end from route requests
     acc_lives = []
     for nn, r in sorted(reqs.items(), key=lambda kv: kv[1]["t"]):
@@ -2717,7 +2754,9 @@ def situations(lines, plan):
             else:
                 n["cancel no approach"] += 1
             continue
-        if st.expect == "refused":
+        if st.case == "next section free":
+            n["next section free"] += 1
+        if st.expect == "refused" and st.case != "next section free":
             t = r["t"]
             if st.case == "flicker refused" or any(
                     a <= t <= b and sec in ROUTE_SECTIONS[r["route"]]
@@ -2771,7 +2810,7 @@ def situations(lines, plan):
         for k in ("flicker", "point loss", "point loss while green", "point loss on points",
                   "cancel no approach", "cancel with train", "cancel run past",
                   "cancel lock refused", "cancel run past refused", "flicker refused",
-                  "gain accepted", "release after 1 s"):
+                  "gain accepted", "release after 1 s", "next section free"):
             n.pop(k, None)
     return n
 
@@ -2789,78 +2828,68 @@ def _flick_ivs(A):
     return out
 
 
+def _answers(state):
+    may, both = state
+    return {"accepted", "refused"} if both else {"accepted"} if may else {"refused"}
+
+
 def rg_counts(lines, plan):
-    """Requests closer than REACT_US to a change that decides them, and the smallest gap."""
+    """R-g: how near to a request the judge's right answer changes.
+
+    A design decides on what it saw up to one look before the request or up to one look after
+    it. A request is close when an answer that is right somewhere from REACT_US before it to
+    REACT_AFTER_US after it is wrong at the request itself. A cancel is close when a train
+    comes into the approach or the route, or leaves the approach, in that time."""
     A = _A(lines)
-    reqs, answers = A.reqs, A.answers
-    acc = []
-    rel = []
-    for n, r in reqs.items():
-        ans = answers.get(n, [])
-        if ans and ans[0][1] == "accepted" and r["op"] == "set":
-            acc.append((r["route"], n, r["t"]))
-        if r["op"] == "cancel":
-            rel.append((r["t"], r["route"]))
-    lock_ev = [(t, "acc", rr) for (rr, n, t) in acc] + [(t, "can", rr) for (t, rr) in rel]
-    train_ev = []
-    for mid, m in A.occ_iv.items():
-        for sec, lst in m.items():
-            for (a, b) in lst:
-                train_ev.append((a, "occ", sec))
-                if b <= (A.end or 0):
-                    train_ev.append((b, "occ", sec))
-    flick_ev = [(t, sec) for (t, sec, v) in A.flickers if v == 1]
+    end = A.end or 0
+    routes = lifetimes(A, plan, end)
+    planned = {i for i, st in enumerate(plan.steps) if st.kind == "req"}
     n_req = n_dec = 0
-    min_gap = None
+    min_gap = min_after = None
     close = []
-    for n, r in reqs.items():
-        if r["i"] not in {i for i, st in enumerate(plan.steps) if st.kind == "req"}:
+    for n, r in A.reqs.items():
+        if r["i"] not in planned:
             continue
-        st = plan.steps[r["i"]]
         n_req += 1
-        t = r["t"]
-        times = []
+        t, route = r["t"], r["route"]
+        secs = ROUTE_SECTIONS[route]
         if r["op"] == "cancel":
-            for (tt, rr) in rel:
-                if rr == r["route"] and tt < t:
-                    times.append(tt)
-            for (tt, kind, rr) in lock_ev:
-                if rr == r["route"] and tt < t:
-                    times.append(tt)
+            edges = [a for s in secs for (a, _, _) in A.occ_intervals(s)]
+            edges += [x for (a, b, _) in A.occ_intervals(ROUTE_APPROACH[route]) for x in (a, b)]
+            before = [x for x in edges if x <= t]
+            after = [x for x in edges if x > t]
         else:
-            route = r["route"]
-            for (tt, kind, rr) in lock_ev:
-                if tt < t and (rr == route or conflict(rr, route)):
-                    times.append(tt)
-            p = ROUTE_POINT[route][0]
-            p_sec = POINT_SECTION[p]
-            if st.expect == "accepted":
-                rel_secs = set(ROUTE_SECTIONS[route]) | {p_sec}
-            else:
-                rel_secs = set(sec for sec in ROUTE_SECTIONS[route]
-                               if A.occupied(sec, t))
-                if A.occupied(p_sec, t):
-                    rel_secs.add(p_sec)
-                for (tt, sec) in flick_ev:
-                    if sec in ROUTE_SECTIONS[route] and tt < t and A.occupied(sec, t):
-                        rel_secs.add(sec)
-            for (tt, kind, sec) in train_ev:
-                if sec in rel_secs and tt < t:
-                    times.append(tt)
-            for (tt, sec) in flick_ev:
-                if sec in rel_secs and tt < t:
-                    times.append(tt)
-        if not times:
-            continue
-        td = max(times)
-        n_dec += 1
-        gap = t - td
-        if min_gap is None or gap < min_gap:
-            min_gap = gap
-        if gap < REACT_US:
-            close.append((n, r["op"], r["route"], gap, td, t))
+            marks = {x for s in secs for (x, _) in A.tc_edges[s]}
+            if plan.level == 2:
+                marks |= {x + d for x in set(marks) for d in
+                          (DEBOUNCE_FREE_US - SCAN_TOL_US, DEBOUNCE_FREE_US + DEBOUNCE_DUE_US)}
+            marks |= {x + 1 for (x, _) in A.point_edges[ROUTE_POINT[route][0]]}
+            for rl in routes:
+                if rl["req_t"] < t:
+                    for s in set(rl["secs"]) & set(secs):
+                        allowed, due = rl["rel"][s]
+                        if allowed is not None:
+                            marks |= {allowed - SCAN_TOL_US, due + SCAN_TOL_US + 1}
+            right = _answers(right_answer(A, plan, routes, t, route))
+
+            def other(x):
+                return not _answers(right_answer(A, plan, routes, x, route, t)) <= right
+
+            before = [x for x in marks if 0 < x <= t and other(x - 1)]
+            after = [x for x in marks if t < x <= end and other(x)]
+        n_dec += bool(before or after)
+        if before:
+            gap = t - max(before)
+            min_gap = gap if min_gap is None else min(min_gap, gap)
+            if gap < REACT_US:
+                close.append((n, r["op"], route, gap, t, "before"))
+        if after:
+            gap = min(after) - t
+            min_after = gap if min_after is None else min(min_after, gap)
+            if gap <= REACT_AFTER_US:
+                close.append((n, r["op"], route, gap, t, "after"))
     return {"requests": n_req, "with_deciding": n_dec, "min_gap_us": min_gap,
-            "close": close}
+            "min_after_us": min_after, "close": close}
 
 
 def timings(lines):
@@ -2940,7 +2969,9 @@ def study(first, runs, jobs, levels):
             rg = [g[name][4] for g in got]
             close = sum(len(x["close"]) for x in rg)
             gaps = [x["min_gap_us"] for x in rg if x["min_gap_us"] is not None]
+            agaps = [x["min_after_us"] for x in rg if x["min_after_us"] is not None]
             print(f"  {name:34s} close {close}, min gap {min(gaps) if gaps else None}, "
+                  f"min after {min(agaps) if agaps else None}, "
                   f"requests {sum(x['with_deciding'] for x in rg)}")
         print("worst case of every judged number: value, limit, distance in percent of the limit")
         for name in ("reference",) + tuple(ALTERNATIVES[level]):

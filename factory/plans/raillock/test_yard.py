@@ -180,25 +180,26 @@ ROWS = {
         "panel_right_answers_wrong": ("answers grant lock points safety", ""),
     },
     2: {
-        "no_point_stop": ("answers cancel grant points run-completes safety", ""),
+        "no_point_stop": ("answers grant points run-completes safety", "cancel"),
         "wrong_point_direction": ("answers aspect cancel grant points run-completes safety", ""),
         "green_before_detection": ("answers aspect cancel grant points run-completes safety", ""),
         "green_at_fixed_time": ("answers aspect cancel grant points run-completes safety", ""),
         "green_stays_on": ("aspect lock", ""),
         "green_on_occupied": ("aspect lock", ""),
-        "no_route_lock": ("answers cancel lock points release safety",
-                          "grant run-completes"),
+        "no_route_lock": ("answers debounce grant lock points safety", ""),
         "ignores_occupied": ("answers aspect cancel grant lock points release "
                              "run-completes safety", ""),
         "no_point_timeout": ("answers", ""),
         "timeout_keeps_route": ("answers cancel grant release", ""),
         "drives_under_train": ("points safety", ""),
         "release_never": ("answers cancel lock release safety", ""),
-        "release_by_timer": ("answers aspect cancel grant lock release safety",
-                             "points run-completes"),
+        "release_by_timer": ("answers grant lock release safety",
+                             "aspect cancel debounce points run-completes"),
         "release_whole_l2": ("answers cancel grant release run-completes safety", ""),
         "release_unoccupied": ("answers aspect cancel grant lock release "
                                "run-completes safety", ""),
+        "release_without_next": ("answers debounce grant lock points safety", ""),
+        "free_latched": ("debounce release", ""),
         "no_debounce": ("answers debounce grant lock points safety", ""),
         "cancel_ignored": ("answers aspect cancel grant release run-completes safety", ""),
         "cancel_immediate": ("answers cancel lock release run-completes safety", ""),
@@ -292,6 +293,34 @@ def test_no_debounce_fails_safety_on_every_seed():
         assert "safety" in yard.failed(yard.fly(plan, "no_debounce"), plan), seed
 
 
+def test_release_without_next_fails_safety_on_every_seed():
+    for seed in SEEDS:
+        plan = yard.draw(2, seed)
+        assert "safety" in yard.failed(yard.fly(plan, "release_without_next"), plan), seed
+
+
+def test_the_long_flicker_request_is_refused_only_by_t1_lock():
+    # At the long-flicker request R, AW and T1 have been free more than 1.4 s and every
+    # other section and point is as the route needs: only T1's lock refuses it.
+    for seed in SEEDS:
+        plan = yard.draw(2, seed)
+        step = next((i, st) for i, st in enumerate(plan.steps) if st.case == "next section free")
+        i, st = step
+        assert st.expect == "refused"
+        for name in ["reference"] + list(yard.ALTERNATIVES[2]):
+            lines = yard.fly(plan, name)
+            A = yard._A(lines)
+            req = next(r for r in A.reqs.values() if r["i"] == i)
+            assert A.tc_at("T1", req["t"]) == 1
+            assert A.tc_at("AW", req["t"]) == 1
+            assert A.tc_free_duration("AW", req["t"]) >= 1_400_000
+            assert A.tc_free_duration("T1", req["t"]) >= 1_400_000
+            # T1 reads occupied again for 0.3 s at least before the short flicker
+            edges = [(t, v) for (t, v) in A.tc_edges["T1"] if t > req["t"]]
+            assert edges[0][1] == 0 and edges[1][1] == 1
+            assert edges[1][0] - edges[0][0] >= 300_000
+
+
 # --- the validator ---------------------------------------------------------------------------
 @pytest.mark.parametrize("level,drops", (
     (1, ("MODEL", "END", "STAMP", "REQ")),
@@ -323,8 +352,10 @@ def test_a_headless_log_is_void():
 
 
 def test_rg_gap_and_every_situation_arise():
+    # Seed 50084: a train leaves T1 4 ms after a request that T1's lock refuses anyway, so
+    # the right answer does not change.
     for level in (1, 2):
-        for seed in SEEDS:
+        for seed in SEEDS + (50084,):
             plan = yard.draw(level, seed)
             for name in ["reference"] + list(yard.ALTERNATIVES[level]):
                 lines = yard.fly(plan, name)
@@ -332,6 +363,8 @@ def test_rg_gap_and_every_situation_arise():
                 assert rg["close"] == [], (level, seed, name, rg["close"])
                 if rg["min_gap_us"] is not None:
                     assert rg["min_gap_us"] >= yard.REACT_US, (level, seed, name)
+                if rg["min_after_us"] is not None:
+                    assert rg["min_after_us"] >= yard.REACT_AFTER_US, (level, seed, name)
                 sit = yard.situations(lines, plan)
                 assert all(v > 0 for v in sit.values()), (level, seed, name, sit)
 
@@ -345,3 +378,5 @@ def test_rg_cancel_without_approach_has_no_8s_lock():
         rg = yard.rg_counts(lines, plan)
         assert rg["close"] == [], (seed, rg["close"])
         assert rg["min_gap_us"] >= yard.REACT_US, (seed, rg["min_gap_us"])
+        if rg["min_after_us"] is not None:
+            assert rg["min_after_us"] >= yard.REACT_AFTER_US, (seed, rg["min_after_us"])
