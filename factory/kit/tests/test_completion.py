@@ -427,6 +427,21 @@ def test_where_a_run_turned_dear(slices, open_cpu, expected) -> None:
     assert turned_dear(slices, open_cpu, 50.0) == expected
 
 
+def test_the_slice_a_loop_began_in_does_not_hide_it(tmp_path) -> None:
+    """VoltChain's resets 200 ms apart from 27.3 s on (bms18-reset2, labkit 1.14.0: void). Each reset clears the count of
+    executed instructions, so no share tells them, and 213 s is not five times the 90 s of the slice they began in."""
+    slices = [31.6, 23.68, 24.06, 22.01, 23.57, 22.15, 89.99, 213.47, 221.66]
+    assert turned_dear(slices, 187.87, 860.0) == 6
+    assert turned_dear(slices[:7], 530.0, 860.0) == 7   # nothing finished after it, and the open stretch is dear enough alone
+    assert turned_dear(slices[:7], 440.0, 660.0) == 6
+    assert turned_dear([*slices[:7], 24.0, 23.0], 187.87, 860.0) is None  # one dear slice, then the old pace
+    ending = judge(overdue(planned_seconds=41.0, cpu_seconds=860.1, cpu_budget_seconds=860.0, slice_cpu=slices, open_cpu=187.87,
+                           last_mark_s=36.9, reached_seconds=36.9, busy={"n0": 0.014}, busy_last={"n0": 0.02}, busy_limit=0.6,
+                           slice_busy={"n0": [0.013] * 6 + [0.037, 0.008, 0.02]}), [flat_log(tmp_path)])
+    assert ending.cause == "firmware" and "until 24.6 s it had used 147 s" in ending.text
+    assert "it resets itself again and again" in ending.text
+
+
 def asleep_then_awake(**extra) -> dict:
     """UndaVerde's shape: a loop from 40 of 60 s on, an awake slice two and a half times as dear as a sleeping one."""
     return overdue(**{"planned_seconds": 60.0, "cpu_seconds": 315.2, "cpu_budget_seconds": 315.0, "reached_seconds": 54.0,

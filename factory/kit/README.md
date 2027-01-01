@@ -79,7 +79,7 @@ each trusted log ends; `stop` returns `None` (judge the run), 3 or 1:
 |---|---|
 | the processor budget (three times what the reference needs), before half of the planned time, or with no time known | failed check `run-completes` |
 | the processor budget, at half of the planned time or later (`pace`) | void |
-| the processor budget, when from some slice on every slice cost more than `LATE_FACTOR` (5.0) times the dearest one before it, together at least half the budget (`turned_dear`, 1.11.0; 1.10.0 looked at the open stretch alone) | failed check `run-completes`: the firmware loops without letting virtual time pass |
+| the processor budget, when from some slice on every slice cost more than `LATE_FACTOR` (5.0) times the dearest one before it, together at least half the budget (`turned_dear`, 1.11.0; 1.10.0 looked at the open stretch alone; since 1.15.0 the slice the loop began in may cost anything) | failed check `run-completes`: the firmware loops without letting virtual time pass |
 | the processor budget, with a participant machine busy above `AWAKE` (0.5) at the last mark (1.10.0) | failed check `run-completes`: the firmware was awake and used the budget itself |
 | the processor budget, with a participant machine above `awake` in every slice from some slice on, which cost at least half the budget (1.12.0) | failed check `run-completes`, with the moment from which it no longer slept |
 | the output limit (64 MiB of logs, since 1.6.1) | failed check `run-completes` |
@@ -170,6 +170,12 @@ script without marks. What a scenario does, and what was measured: [RUNTIME.md](
 processes, and a correct run could not start its next command (void, twice in our flights). `Sandbox(uid=...)`
 still overrides it. The name `PARTICIPANT_UID` is gone: a harness that imports it (only AquaLine did) leaves
 `uid` out, and a test that expects 61234 reads the number from the run.
+
+**New in 1.15.0.** The slice a loop began in can hide it. VoltChain's resets, 200 ms apart from 27.3 s of 41 on, took the slices
+from 24 to 90 to 213 processor seconds: the last ones are nine times as dear as before, but not five times the 90, and a reset
+clears the count of executed instructions, so the shares stayed at 2 %. The run was void each time. `completion.turned_dear` now
+leaves that one slice out of both sides. Read again with it: none of 351 complete flights of AquaLine and 178 of TurnKeeper turns
+dear at any point it could have been stopped at; of eleven of VoltChain only the row that resets for ever does.
 
 **New in 1.14.0.** A check can have nothing to judge: RailLock's rule "a route is given back behind its train" holds in a
 run without a train, and the starter of its level 2 had 20 of 30 points that way. `results.not_shown(id, title, detail)`
