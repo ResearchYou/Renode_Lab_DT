@@ -130,23 +130,23 @@ show that, however complete: it took right programs by another hand, readers who
 
 ## 2. The scenario contract
 
-A scenario is done when a written contract holds and the evidence is in its branch (C:3-5). The
-contract asks for a starter that builds, boots and fails with readable reasons (C:30-32); a
-harness outside the participant's paths (C:42-43); a run within 4 CPUs, 4 GiB and 5 minutes
-(C:62); a reference that passes; at least six mutants, each failing the check it targets
-(C:111-112); and at least four persona sessions (C:120).
+A scenario is done when a written contract holds and the evidence is in its branch
+([SCENARIO_CONTRACT.md](../SCENARIO_CONTRACT.md)). It asks for a starter that builds, boots and fails with readable reasons; a
+harness outside the participant's paths; a run within 4 CPUs, 4 GiB and 5 minutes; a reference that passes; wrong programs, each failing
+the check it targets; and persona sessions. A program, `factory/bin/gate`, reads thirteen items of it from the repository and from the records of
+the flights, so that "done" is not a matter of opinion (section 8 lists them).
 
-Two clauses need a remark in the thesis.
+The contract was not designed, it grew. Its first version had 73 lines, today's has 448, and most of what was added names the incident that caused it. Two
+clauses need a remark.
 
-- *Determinism* (C:67, "the same firmware gives the same check results on every run") was
-  written before fault plans and start phases were drawn per run. It now holds for a fixed seed
-  and phase, which each run prints for replay. The clause has not been updated.
-- *Five minutes* is not kept everywhere. SkyPatch took 288 s alone and 361 to 399 s on a shared
-  node (L:2338-2339); a QuakeNet reference run took 437 s (L:1416).
+- *Determinism* ("the same firmware gives the same check results on every run") was written before fault plans and start phases were
+  drawn per run. It holds for a fixed seed and phase, which each run prints for replay. Since 31 December every tag's first pack has two equal reference
+  rows whose trusted logs are compared byte for byte (item m).
+- *Five minutes* is not kept everywhere. A run is bounded by processor seconds, because wall time depends on the node; the budget is three
+  times the dearest accepted program.
 
-The starter's score is a measurement of its own. Untouched starters had 90 % of the points on
-YubiKey and 73 % on AquaLine, but 10 % on GhostTag (L:1199-1208). A raw score therefore says
-little about progress, and the report shows progress beyond the starter beside it (L:1216-1222).
+The starter's score is a measurement of its own. Untouched starters had 90 % of the points on YubiKey and 73 % on AquaLine, but 10 % on GhostTag
+(L:1199-1208). A raw score therefore says little about progress, and the report shows progress beyond the starter beside it (L:1216-1222).
 
 ## 3. Mutants and what counts as a kill
 
@@ -210,8 +210,7 @@ outside the participant's process (L:1356-1358).
 Row 16 is the reverse case. The emulated run itself was believed, but its journal checks read
 lines the tag printed. The repair reads trusted dumps of the emulated flash instead (L:2576-2578),
 and the same attack then failed (L:2617-2618). The *evidence audit* asks this question for every
-check. On 24 December it existed for GhostTag only (L:2359-2361). Nine of ten scenarios now have the table;
-SkyPatch has none ([GATE.md](../results/GATE.md), item b).
+check. On 24 December it existed for GhostTag only (L:2359-2361); all 27 scenarios have the table now ([GATE.md](../results/GATE.md), item b).
 
 Row 23 passed on the audited image because the split was used the other way round: honest code on
 ARM, hostile code on x86. All fleet checks were earned; the suite check was not. What was missing
@@ -223,11 +222,12 @@ would not have been enough, because it leaves no such line. The repair is struct
 runs as another user in its own process and returns raw values; a judge that contains no participant code
 compares them; every process of that user is dead before the emulated run starts (C:222-238). A reading of all
 ten graders had found 22 paths to an unearned pass in 50 cells (L:2717). The kit contains each attack of its own
-corpus in tests (Q/K1, attack corpus). Seven of the ten judged trees pass the gate's sandbox item, which sees that
-the kit is used and not that it is used correctly (C:154-156).
+corpus in tests (Q/K1, attack corpus). All graders use it. The gate's sandbox item sees that the kit is used and not that it is used
+correctly (rows 42 and 43 are such cases).
 
-The split is now a standard attack. Eight scenarios carry mutants that are right on the host and wrong on the
-target; HALO has no host suite and SkyPatch has none of these mutants (GATE.md, item d).
+The split is now a standard attack: every scenario with a host suite carries mutants that are right on the host and wrong on the target
+(GATE.md, item d). What it is worth shows in the sessions: of 669 refused runs on scenarios with a host suite, 422 (63 %) had built and
+passed every host test and were refused by the emulated run alone ([results-personas.md](results-personas.md), T7).
 
 ## 5. Limits: from a requirement, with a failure rate
 
@@ -248,6 +248,10 @@ Zero failures in *n* draws is not proof of a zero rate. With 129 passes and no f
 are independent. With 20 draws the bound is about 14 % (1 - 0.05^(1/20)). So the 20-draw rule
 finds gross defects; it does not show that a grader is fair to one student in a hundred.
 The rule of three and the exact bound are from [@hanley1983nothing].
+
+The rule that came of it has two parts. A limit that is measured keeps 25 % of itself from the worst reference run over the drawn range; a limit
+where noise decides is given in standard deviations, with at least 2,000 draws (item h). And a limit admits every design the statement does not
+forbid: the slowest one that it allows flies as a right program (rows 49, 51, 52).
 
 ## 6. Phase and seed sweeps
 
@@ -274,6 +278,10 @@ Since 25 December a run must also have come to its end (row 33). Who ended it de
 makes it void, the firmware makes it fail. Otherwise a firmware that is losing could end the run and have it
 refunded. The same holds for our own bookkeeping: a row that did not run is neither a kill nor a survivor
 (rows 25, 29, 35).
+
+The opposite mistake took longer to see. "Void" tells an honest participant to run it again, and for some faults of the firmware that was the
+answer each time (row 42). The kit now asks who used the time up: a processor awake for more than half of it, a slice that cost five times the
+dearest before it, resets that do not end. Only when none of these holds is the machine blamed.
 
 ## 8. Persona sessions
 
@@ -305,10 +313,9 @@ passed without a hint (L:656-659). [results-personas.md](results-personas.md) gi
 ### What a persona round is allowed to mean
 
 A round can support a statement about the lab only when its image could not be passed without the work and
-when the run could be judged. The twelve gate items (C:139-152) state this. The contract says that no round starts
-while an item says FAIL (C:130-132). The program that starts a session enforces less: it stops on
-items (b), (c), (i), (j), (k) and (l) and on missing control runs, and warns on the rest (`personas/preflight.py`,
-line 58; C:132-136). It also accepts only the image of record, so a
+when the run could be judged. The thirteen gate items state this. The contract says that no round starts
+while an item says FAIL. The program that starts a session enforces less: it stops on
+items (b), (c), (i), (j), (k) and (l) and on missing control runs, and warns on the rest (`personas/preflight.py`). It also accepts only the image of record, so a
 candidate must be promoted first (H:37-43).
 
 | Item | Question | Stops a round? | Without it the round must not be read as |
@@ -325,54 +332,21 @@ candidate must be promoted first (H:37-43).
 | (j) end of the run | Is an unfinished run refused? | **FAIL**; UNKNOWN warns | an earned pass |
 | (k) image = commit | Was the image built from the judged tree? | **FAIL**; UNKNOWN warns | a result about that commit |
 | (l) runs on this image | Did reference, starter and mutants behave as predicted on this build? | **FAIL**; UNKNOWN warns, but a passing reference and a failing starter of the same build must be on disk | a result about this grader |
+| (m) repeatable | Do two flights of one seed leave the same evidence? | warns | a result somebody else can repeat |
 
 A round that runs in spite of a refusal is a *pilot*. The reason is stored in every session, and its numbers are not
-a result (H:45-46). Even a round with all twelve items passed says nothing about people
+a result (H:45-46). Even a round with all items passed says nothing about people
 ([results-personas.md](results-personas.md), section 5).
 
-**State of the eleven scenarios** in [GATE.md](../results/GATE.md) at commit 27d41db (trees judged at 02:50 on
-25 December). P is PASS, **F** is FAIL, ? is UNKNOWN (evidence missing). Levels are in brackets where only some are
-affected.
+**State on 1 January 2027** ([GATE.md](../results/GATE.md), written by the gate). Of 27 scenarios, 24 pass all thirteen items; UnderDeck,
+TurnKeeper and SlideStage lack only the persona round on their newest image (item g). On 25 December the same table had eleven scenarios, each
+with at least one FAIL, and none of the 165 sessions flown until then had run on a grader that passed it. Those sessions stay evidence of defects
+that were checked in the code; their pass counts are not evidence that the work was done. Two lessons of that week changed the process:
 
-| Scenario, judged tree | a | b | c | d | e | f | g | h | i | j | k | l | Stops a round |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AquaLine, bf6bae5 | **F** (2) | P | **F** (1) | P | P | ? (2) | ? | ? | P | P | P | ? | c |
-| VoltChain, b32c7b9 | **F** (2) | P | **F** | P | P | ? (1) | ? | ? | P | P | ? | ? | c |
-| GhostTag, 64a4110 | **F** (3) | P | **F** (2, 3) | P | P | ? (1, 2) | ? | ? | P | P | P | ? | c |
-| HALO, 8d7da6b | P | P | **F** (2) | ? | P | ? (1) | ? | ? | ? | P | P | ? | c |
-| PressGuard, cc9d52f | P | P | **F** (1, 2) | P | P | P | ? | ? | P | P | **F** | ? | c, k |
-| UnderDeck, bd21757 | P | P | P | P | P | P | ? | ? | P | P | P | ? | runs |
-| QuakeNet, 65be7de | P | P | **F** | P | P | ? (2) | ? | ? | P | P | P | ? | c |
-| SkyPatch, 6a17709 | ? | ? | **F** | ? | **F** | **F** | ? | ? | **F** | **F** | ? | ? | b, c, i, j |
-| VanGate, a4c1afa | **F** (2) | P | **F** | P | ? | ? (1) | ? | ? | ? | **F** | ? | ? | c, j |
-| YubiKey, 6226191 | P | P | P | P | P | P | ? | ? | P | P | P | ? | runs |
-| GridSync, 9f85981 | not in the table: its branch is new and `registry-sources.yaml` has no entry | | | | | | | | | | | | no verdict |
-
-"Runs" means that no item stops the round, and that the reference and starter runs of that build were not on disk yet.
-The table shows the worst state over the levels. In AquaLine, GhostTag, HALO and PressGuard the levels that do
-not fail (c) are UNKNOWN there, or have no image, so they are stopped too.
-
-So **no persona round was allowed to mean anything on a current grader** at that time. All 165 sessions of
-[results-personas.md](results-personas.md) ran on older images, and the program refused each of the nine persona
-images of record it was asked about (Q/P1, first table). They stay evidence of defects that were checked in the code. Their pass
-counts are not evidence that the work was done, although the only unearned passes known are the red team's.
-
-**The state at 04:33**, from running the same gate again on the trees as they were:
-
-- *UnderDeck and YubiKey now fail (k)*: both branches have commits after their images were built. Every one of the
-  ten scenarios then has at least one FAIL.
-- *YubiKey's matrix has run on `yk15`*, both levels, two seeds: 60 of the 62 trees in its lists did exactly what had
-  been written down, among them three other correct designs, which passed. Two were not run (`busy_after_done` on
-  each level). Reference and
-  starter behaved as declared. This was compared by a script for this chapter, because the pack was split over
-  two pods and the kit's comparison treats a row of one pod as missing in the other (`runs/yk15/a`, `b1`,
-  `b2`).
-- *AquaLine* has a reference that passed eight of eight finished level 1 runs and three of three at level 2 on `aql17`; its baseline now fails
-  at level 2, because one list is declared for two different starters. 13 of the 26 rows of the first pack were lost to row 35.
-- *QuakeNet* has references that pass at three and four seeds on `qn10` and `qn10-l2`, and starters that fail. No
-  mutant has run there.
-- *GridSync* has two levels, an evidence table, a file of margins and mutants with predictions, all from a host
-  simulation. On the cluster only level 1 has been judged: reference 11 of 11, starter 2 of 11 (`runs/gs02/ref1a`, `start1a`).
+- *A passed gate does not last* (row 37). An image counts only while nothing that goes into it has changed in its branch (item k).
+- *A round does not last either, but need not be thrown away.* A session is what the participant read and what the grader answered. When the
+  surface is the same byte for byte and every judged submission, flown again at its own seeds on the new image, gets the same verdict and the
+  same failed checks, the round counts there. 399 of 403 such runs repeated; the other four had been refused by a check that was wrong.
 
 Simulated students have been used to test task descriptions [@nguyen2025synthesizing], and simulated
 users to rehearse usability studies [@lu2025uxagent]. The criticism concerns exactly the technique used
