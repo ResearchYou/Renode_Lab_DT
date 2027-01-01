@@ -1,0 +1,31 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 62,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 2, 4, 3, 2, 3, 3, 2, 5],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "No idea how C timer registers or interrupts work; copied addresses from renode notes and hoped", "minutes": 12, "resolved_by": "renode README and the 'Where to start' section"}
+  ],
+  "confusing_terms": ["TIM2 registers and addresses", "tick", "ENABLE rising edge starts the first interval", "pure function vs target side"],
+  "best_moment": "The pure functions passed 24/24 on the first try like a Codeforces submission.",
+  "worst_moment": "Staring at slidestage.c with zero idea what k_sem or TIM2 meant before guessing the register addresses.",
+  "suggestions": [
+    "Give a tiny timer example in the starter comments so people who never saw a register can start.",
+    "Cut some of the wall of text in the statement; the formulas and examples are the useful part."
+  ],
+  "session_rules": [
+    "Typing line allowance is weird for a programming lab; I write code in big chunks, not line by line per block."
+  ],
+  "quote": "Legit gave me 25/25 in two submits, the stage simulator is cool, just too much text at the start."
+}

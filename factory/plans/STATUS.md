@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-01 17:16
+Last update: 2027-01-01 17:20
 
 ## Clock
 
@@ -26,16 +26,17 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | `factory-rlstudy3` | RailLock's host study with the repaired judge, 2000 seeds a level (`~/lab-runs/rlstudy3`); then `rlfill.py`, commit of `~/lab-wt/raillock-spec`, merge | about 17:35 |
 | `factory-heliostudya`, `-b` | HelioCharge's repaired draw, 300 draws a level on three bases (`~/lab-runs/heliostudy`); then the shares and margins of its SPEC (`~/lab-wt/mppt-probe`, `a9ed56d7`), merge | about 19:30 |
 | `bms18` | DeepSeek on `w347`: VoltChain's next image, tree `~/lab-audit/bms` | 21:15 |
+| `mp17` | DeepSeek on `w357`: MedPanel's next image, tree `~/lab-wt/medpanel-scn` | 21:15 |
 | `sg05` | Sonnet on `w355`: StreamGate's host model repaired, every accepted design flown; trees `~/lab-wt/stream-spec` and `~/lab-wt/streamgate-scn` | 20:20 |
 | `rl08` | Sonnet on `w360`: RailLock's two images, budget, late rows, IDE; tree `~/lab-wt/raillock-scn` | 20:15 |
 
-Briefs `~/lab-reports/20261226/briefs/` (next number `w363`; `w357` to `w359` go out as memory allows; `w361-rl09` and `w362-rl10` follow the review of `rl08`), reports `~/lab-reports/20261226/<id>.md`.
+Briefs `~/lab-reports/20261226/briefs/` (next number `w364`; `w358`, `w359`, `w363` go out as memory allows; `w361-rl09` and `w362-rl10` follow the review of `rl08`), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.1 GB available. Two test suites at most (`pt-wait.sh`), no builds here. **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB).
 
 ## Next, in this order
 
-1. **Workers**: `mp17` on `w357` (MedPanel), `lk20` on `w358` (MeterLink), `cs20` on `w359` (CarpatSat) as soon as 2.3 GB of memory are free on the relay (RailLock's study frees 1.3 GB); six streams at most with the two sessions.
+1. **Workers**: `lk20` on `w358` (MeterLink), `cs20` on `w359` (CarpatSat), then `fk01` on `w363` (wrong programs at their best constant, no pods), each as soon as 2.3 GB of memory are free on the relay (RailLock's study frees 1.3 GB); six streams at most with the two sessions.
 2. **Review `rl08` and `sg05`** when they end (about 20:00): duties counted from the firmware's answer, checks that pass without their situation, looks on one grid with the plan, **wrong designs whose constant was never scanned** (rule 10c). Then side by side `rl09` on `w361` (RailLock's rows as patches, pack, EXPECTED; own tree `~/lab-wt/raillock-rows`, to be cut from the commit of `rl08`) and `rl10` on `w362` (its two statements). After `sg05`: StreamGate's plan writer, validator and host suite.
 3. **Flights as they end**: `pv13b` (compare level 1 from `pv13mx`, level 2 from `pv13b`), `aql29`, `ps23`, then the rest. A flight whose matrix holds a loop of resets asks for 2560 MiB a pod. Record steps: compare, margins, documents, `record-image`, `pack-check`, surfaces, `PROMOTED`, carry or round lines, gate, `ide-check`.
 4. Of record since 1 January: TideMark `tm15`, PartiSafe `pt05`, GaraVoce `gv08`, TurnKeeper `bn11`, GhostTag `gt28`, UndaVerde `uv21`, VoltChain `bms17`, SkyPatch `sp22`, SlideStage `ss10`, UnderDeck `ud20`.
