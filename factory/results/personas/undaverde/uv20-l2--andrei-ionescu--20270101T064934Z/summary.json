@@ -1,0 +1,168 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv20-l2--andrei-ionescu--20270101T064934Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/undaverde:uv20-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 32.86,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 115,
+      "minutes": 32.9,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 440271,
+        "output": 4818,
+        "reasoning": 24124
+      },
+      "wall_seconds": 559.1,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T06:55:15Z",
+      "minute": 32.86,
+      "image_digest": "sha256:f5bb7625b47faa88d98c60686a223da7aa952618f2c1c6dca486130daeadd783",
+      "wall_seconds": 211.2,
+      "queue_seconds": 6.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 204.931,
+      "memory_peak_bytes": 1112494080,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T06:54:00Z",
+      "exit_code": 0,
+      "wall_seconds": 7.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv20-l2",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "9ede10d6230581c1b0e2d55a2182f65c9167d60e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f5bb7625b47faa88d98c60686a223da7aa952618f2c1c6dca486130daeadd783",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on uv18-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3); uv18-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3); uv18-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv20s/l2/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv20mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f5bb7625b47faa88d98c60686a223da7aa952618f2c1c6dca486130daeadd783"
+  ],
+  "tokens_total": {
+    "input": 440271,
+    "output": 4818,
+    "reasoning": 24124
+  },
+  "wall_seconds": 559.1,
+  "queue_seconds_total": 6.3,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 37,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      3,
+      4,
+      3,
+      3,
+      4,
+      5,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Working out how the SYNC corridor time relates to receive time and how the all-red wait fits inside the cycle without breaking R5",
+        "minutes": 10,
+        "resolved_by": "reading problem.md R5/R9 again"
+      }
+    ],
+    "confusing_terms": [
+      "PH_WAIT_ALIGN - it is declared but the rules never clearly say when it should be used instead of PH_ALLRED_START/PH_AR_CROSS",
+      "R5 says there is no spare time in a cycle, but R5/R1 also say an all-red may be longer while waiting for the grid",
+      "plan_decode is declared in corridor.h and PLAN is described, but the run section says the centre sends no PLAN frames in level 2, so it is unclear what cross_ms should be derived as"
+    ],
+    "best_moment": "The first twin run came back 34/34 with the grid within 1.8 ms and the green wave band at 0.999, so the timing design was right without a second debug cycle.",
+    "worst_moment": "Opening the starter code and finding Zephyr plus Renode instead of something like CubeIDE, then discovering plan_decode was missing while the problem says the run sends no PLAN frames.",
+    "suggestions": [
+      "Say explicitly whether a SYNC payload time is the corridor time at the moment the bytes arrive or at the moment the centre sent them",
+      "Either give a level-2 PLAN scenario or document how plan_decode derives cross_ms and whether it is graded",
+      "State which phase should absorb the grid wait (AR_CROSS vs AR_MAIN vs PH_WAIT_ALIGN) instead of discussing it only in the table",
+      "Make the host test error output show expected vs actual like a real unit-test framework"
+    ],
+    "session_rules": [
+      "The typing pace is strange for a code lab: 70 lines per block is tight for a level-2 rewrite, and 115 lines made block 1 cost 32.9 minutes instead of 20.",
+      "The session clock and block accounting were not visible anywhere in the problem statement; I only saw them in the start-of-block message and typing-left."
+    ],
+    "quote": "It is a solid CAN-style timing and fail-safe problem, and if you already know bare-metal control loops it will pass on the first run, but you have to put up with Zephyr and Renode to get there."
+  },
+  "feedback_problems": [],
+  "sus": 50.0
+}

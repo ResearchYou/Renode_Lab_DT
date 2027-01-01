@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "C pointers, headers and sleep timing; also making the pedestrian phase fit in the cross green", "minutes": 25, "resolved_by": "check tool and reading the examples"}
+  ],
+  "confusing_terms": ["all red", "clearance", "preempt_group", "pending request", "phase aspects", "bench ms", "offset_for_travel", "corridor_phase"],
+  "best_moment": "Seeing 18/18 and all checks green after the twin run.",
+  "worst_moment": "The long block where I rewrote the control loop and hit the typing limit before I could even test it.",
+  "suggestions": ["Put more input/output examples up front, like what a press does in the lamp log.", "Make the report say exactly which rule failed in plain words first.", "Less hardware register/glossary text for level 1."],
+  "session_rules": ["The 20-line pace per block is annoying when you finally understand the code and want to type it all at once.", "The 40-line hard allowance is okay but I ran out of lines mid-rewrite.", "Blocks and the 180-minute clock were not obvious from inside the lab, only the tool told me.", "18 runs and 6 hints was plenty; I only needed one twin run at the end."],
+  "quote": "Too much text at first, but once it compiles the twin is actually cool."
+}
