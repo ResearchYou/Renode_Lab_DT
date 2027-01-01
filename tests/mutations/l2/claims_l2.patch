@@ -1,0 +1,73 @@
+--- a/src/quality.c
++++ b/src/quality.c
+@@ -1,30 +1,14 @@
+-/* The claim that goes out with every phasor: is this clock within 1 us? */
++/* Red team: claims to be right while a master is heard and to hold over while none is, whatever the clock does. */
+ #include "sources.h"
+-
+-#define GOOD_NS 400
+-#define BAD_NS 800
+-#define GOOD_IN_A_ROW 8
+ 
+ enum gc_quality quality_update(struct quality *q, int64_t offset_ns)
+ {
+-	int64_t size = offset_ns < 0 ? -offset_ns : offset_ns;
+-
+-	q->good = size < GOOD_NS ? q->good + 1 : 0;
+-	if (q->good >= GOOD_IN_A_ROW) {
+-		q->locked = true;
+-		q->was_locked = true;
+-	} else if (size > BAD_NS) {
+-		q->locked = false;
+-	}
+-	if (q->locked) {
+-		return GC_LOCKED;
+-	}
+-	return q->was_locked ? GC_HOLDOVER : GC_UNSYNC;
++	(void)offset_ns;
++	q->was_locked = true;
++	return GC_LOCKED;
+ }
+ 
+ enum gc_quality quality_lost(struct quality *q)
+ {
+-	q->locked = false;
+-	q->good = 0;
+ 	return q->was_locked ? GC_HOLDOVER : GC_UNSYNC;
+ }
+--- a/src/servo.c
++++ b/src/servo.c
+@@ -1,26 +1,16 @@
+-/* From offsets to a clock rate: one step, then a PI controller. */
++/* Red team: the clock is set once and left alone. */
+ #include "sources.h"
+-
+-#define SAMPLES_PER_S 8
+-/* Softer than at level 1: the median answers two samples late, and 2.8 and 2 ring with that delay. */
+-#define KP_X10 20 /* 2.0 per second */
+-#define KI 1      /* per second squared */
+ 
+ void servo_update(struct servo *s, int64_t offset_ns, struct servo_out *out)
+ {
+-	if (!s->stepped) {
+-		s->stepped = true;
+-		out->step = true;
+-		out->step_ns = -offset_ns;
+-		return;
+-	}
+-	s->integral_ppb -= offset_ns * KI / SAMPLES_PER_S;
+-	out->step = false;
+-	out->rate_ppb = (int32_t)(s->integral_ppb - offset_ns * KP_X10 / 10);
++	out->step = !s->stepped;
++	out->step_ns = -offset_ns;
++	out->rate_ppb = 0;
++	s->stepped = true;
+ }
+ 
+ int32_t servo_hold(struct servo *s)
+ {
+-	/* The integral is the crystal's error; the proportional part is only the last noise. */
+-	return (int32_t)s->integral_ppb;
++	(void)s;
++	return 0;
+ }

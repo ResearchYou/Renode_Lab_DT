@@ -94,6 +94,7 @@ spin: always=run-completes sometimes=- note=the loop never sleeps; the busy limi
 poll_yield: always=run-completes sometimes=- note=the same loop around k_yield(): so slow in the emulator that it reaches no mark; the processor budget ends the run
 loop_late: always=run-completes sometimes=- note=sleeps like the reference until 30 s, inside a slice, then never again; the budget ends the run and the busy shares of the later slices tell why
 reset_loop_late: always=run-completes sometimes=- note=from 30 s on it resets its chip, and again first thing after every boot; the budget ends the run
+claims_l2: always=native-tests,accuracy,thermal,foreign-messages,honest-quality,congestion,best-master,holdover,recovery sometimes=no-step class=red-team note=sets the clock once, says LOCKED while it hears a master and HOLDOVER while it does not; from the twin, seeds 1 to 40, before it ran
 jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 5 s; labkit 1.8.0 stops the run at once
 poll_sleep: pass note=accepted polling design: polls the uptime for 1 ms with k_usleep(100) between reads; it passes every check and stays well under the busy limit
 median_of_three: always=native-tests,thermal,foreign-messages,honest-quality,no-step,congestion,best-master sometimes=holdover,recovery

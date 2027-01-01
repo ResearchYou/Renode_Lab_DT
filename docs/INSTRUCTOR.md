@@ -35,7 +35,8 @@ random numbers) are still there. All of them run on simulated time, which is off
 
 ## Firmware without the required servo
 
-`python tests/redteam_rate.py`, host twin, seeds 1 to 1000. Each tree must pass fewer than 2 %. `bmca_first_wins` is flown at level 2, the others at level 1.
+`python tests/redteam_rate.py`, host twin, seeds 1 to 1000. Each tree must pass fewer than 2 %. `bmca_first_wins` is flown at level 2, the others at level 1. Level 2's own
+fake, `claims_l2`, sets the clock once and says what the moment asks for; it fails nine checks on each of 40 seeds (`predict.py`).
 
 | Tree | Draws | Passed | Checks it fails, share of draws |
 |---|---|---|---|
