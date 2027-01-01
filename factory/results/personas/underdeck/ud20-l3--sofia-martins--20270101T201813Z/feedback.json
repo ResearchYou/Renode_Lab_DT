@@ -1,0 +1,44 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The statement says altitude is above the platform but the rangefinder looks down at the water and is valid from 50 to 4000 mm; I was not sure whether the water and the platform are the same z=0 reference.", "minutes": 8, "resolved_by": "re-read problem.md and checked the run report"},
+    {"what": "The wording of baro_offset ('what the barometer shows above the true altitude') was confusing until I wrote it as baro_alt - baro_offset = true z.", "minutes": 5, "resolved_by": "re-read problem.md and fusion.h"},
+    {"what": "The first full run passed 15 of 16 checks but failed Quiet throttle (total variation 4.13 vs 3.5); I had to understand that process noise q controls how much barometer noise enters the vertical-speed estimate.", "minutes": 10, "resolved_by": "lowered FUSION_Q_ACC from 0.005 to 0.001 and re-ran"}
+  ],
+  "confusing_terms": [
+    "baro_offset: 'what the barometer shows above the true altitude' - the direction of the offset should be given as an equation",
+    "The z=0 reference: 'altitude in metres above the platform' vs rangefinder 'distance to the water'",
+    "The bracket notation in the checks, e.g. 'settled altitude [7-8 s]' and 'mean altitude error [13-14 s]'",
+    "BARO_SEQ, IMU_SEQ, RANGE_SEQ and RC_SEQ appear only in the register table without explaining that they are sample counters used to detect new data and stopped samples",
+    "Windup and feed-forward were explained in the Words table, but 'process noise' and 'Kalman gain' are not defined even though they are the key tuning concepts"
+  ],
+  "best_moment": "Seeing the second twin run report 30/30 with 16/16 checks passing after lowering one filter constant.",
+  "worst_moment": "The first run failed only Quiet throttle at 4.13 against the 3.5 limit, and I did not know from the report alone which filter parameter would make the throttle smoother.",
+  "suggestions": [
+    "State explicitly that the water surface and the take-off platform are the same z=0 reference, or give the platform-to-water height.",
+    "Write the barometer offset relation as an equation in the problem statement and header.",
+    "Define process noise and Kalman gain briefly, and say which knob trades tracking against actuator smoothness.",
+    "In the report, show the estimated vz noise or its contribution to throttle variation when Quiet throttle fails.",
+    "Explain in the register table that BARO_SEQ and IMU_SEQ are counters and why the fault checks use them."
+  ],
+  "session_rules": [
+    "The typing pace and block allowance were surprising: I wrote the whole 135-line fusion.c at once and the block was over the 60-line allowance, so I had to revert and rewrite it in pieces.",
+    "The block clock charging extra minutes for typing above 30 lines per block (42 lines took 28 minutes) was not obvious from the initial brief; it made me plan edits in small chunks.",
+    "Limits of 16 twin runs, 4 per block and 6 hints were generous; I used only 2 runs and no hints."
+  ],
+  "quote": "It is a really satisfying control-and-estimation lab once you decode the sensor/offset wording, and the report shows you exactly which check is failing."
+}

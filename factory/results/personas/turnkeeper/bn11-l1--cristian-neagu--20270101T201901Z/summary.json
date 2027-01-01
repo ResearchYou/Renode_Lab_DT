@@ -1,0 +1,184 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn11-l1--cristian-neagu--20270101T201901Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/turnkeeper:bn11-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 60.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 60,
+      "minutes": 24.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 369468,
+        "output": 6487,
+        "reasoning": 7731
+      },
+      "wall_seconds": 168.5,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 91,
+      "minutes": 36.4,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 183983,
+        "output": 1941,
+        "reasoning": 261
+      },
+      "wall_seconds": 77.0,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T20:22:15Z",
+      "minute": 60.4,
+      "image_digest": "sha256:97567b5603a4ad27be6a8b951f36d6715a6bd57e1034f64b2c2ca749e06e845f",
+      "wall_seconds": 48.6,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 42.759,
+      "memory_peak_bytes": 926437376,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T20:21:35Z",
+      "exit_code": 0,
+      "wall_seconds": 8.4,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn11-l1",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "ee2ac56292df308c32168b204c0b645ec9b05cbd",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:97567b5603a4ad27be6a8b951f36d6715a6bd57e1034f64b2c2ca749e06e845f",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 1 (bn11-l1); bn10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now bn11-l1, bn11-l2); bn11-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions.",
+      "The tag was pushed more than once (2 builds have runs on disk); only runs of the newest, 97567b5603a4, count."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn11mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/bn11mx/l1-first/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:97567b5603a4ad27be6a8b951f36d6715a6bd57e1034f64b2c2ca749e06e845f"
+  ],
+  "tokens_total": {
+    "input": 553451,
+    "output": 8428,
+    "reasoning": 7992
+  },
+  "wall_seconds": 245.5,
+  "queue_seconds_total": 5.8,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "hit the typing line allowance after writing the codec and node in one go and had to shrink and revert the node",
+        "minutes": 12,
+        "resolved_by": "rewrote compactly in the next block"
+      }
+    ],
+    "confusing_terms": [
+      "reflected CRC wording",
+      "Reply Postponed vs deferred data",
+      "the six-token count for reports and slow answers"
+    ],
+    "best_moment": "Seeing all 16 checks go green on the very first twin run after the codec tests passed.",
+    "worst_moment": "The tool refusing to even run check because I had typed 293 lines and I had to delete work I had just written.",
+    "suggestions": [
+      "Show the typing budget before I start editing and let check run with a warning instead of blocking outright.",
+      "Put the exact report/answer data layout next to the frame format table so I do not have to scan the whole statement."
+    ],
+    "session_rules": [
+      "The 100-line hard allowance per block is frustrating when the starter is stubby and the solution naturally takes 200-300 lines; blocking check and run-twin until I delete code is harsher than the actual lab.",
+      "Counting new/rewritten lines is opaque while editing; a live line counter next to typing-left would help.",
+      "The 20-minute blocks and 4-runs-per-block cap were fine and the 22-run total was plenty."
+    ],
+    "quote": "The protocol part is actually fun once the codec tests go green, just do not write the whole node in one block or the harness makes you throw it away."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

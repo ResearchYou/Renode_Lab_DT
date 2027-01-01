@@ -1,0 +1,221 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud20-l3--cristian-neagu--20270101T200701Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:ud20-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 39.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 99,
+      "minutes": 39.6,
+      "runs": 1,
+      "checks": 3,
+      "tokens": {
+        "input": 488301,
+        "output": 5143,
+        "reasoning": 6672
+      },
+      "wall_seconds": 275.7,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 123990,
+        "output": 780,
+        "reasoning": 116
+      },
+      "wall_seconds": 125.2,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T20:09:11Z",
+      "minute": 39.2,
+      "image_digest": "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d",
+      "wall_seconds": 134.6,
+      "queue_seconds": 6.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 128.307,
+      "memory_peak_bytes": 916258816,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T20:11:40Z",
+      "minute": 39.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d",
+      "wall_seconds": 113.9,
+      "queue_seconds": 6.7,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 107.173,
+      "memory_peak_bytes": 931934208,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T20:08:13Z",
+      "exit_code": 1,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2027-01-01T20:08:32Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "started": "2027-01-01T20:08:58Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud20-l3",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "1f48af2cd0ff87c80fc96d39b0e3c9245cd70964",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 3 (ud20-l3); ud20-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions; ud20-l2: 5 of 5 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 5 sessions; ud16-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 2, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud20mx/l3-first/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/ud20mx/l3-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d"
+  ],
+  "tokens_total": {
+    "input": 612291,
+    "output": 5923,
+    "reasoning": 6788
+  },
+  "wall_seconds": 400.9,
+  "queue_seconds_total": 13.0,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 44,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "the 6 m barometer-only RMS check stayed red after two tuning attempts because I had the Kalman process noise scaled by dt squared; the check output gave no measured RMS value, just FAIL",
+        "minutes": 15,
+        "resolved_by": "re-reading my own covariance math and switching to q*dt"
+      },
+      {
+        "what": "failsafe descent on flight 1 hit 0.813 m/s, just over the 0.8 limit, while everything else was green",
+        "minutes": 5,
+        "resolved_by": "lowered DESCENT_HIGH_VZ in health.c from -0.42 to -0.38"
+      }
+    ],
+    "confusing_terms": [
+      "barometer offset wording in fusion.h",
+      "the bracketed times like [7-8 s] in the check table took a bit to parse",
+      "process noise / covariance update details"
+    ],
+    "best_moment": "Seeing 16/16 on the host suite after fixing the q*dt bug, then 30/30 on the twin.",
+    "worst_moment": "The same barometer RMS check failing twice with only PASS/FAIL and no numeric RMS in the log.",
+    "suggestions": [
+      "Print the measured value next to each failing sample-suite check, not just FAIL.",
+      "Give the starter fusion.c a few commented hints about filter tuning so people do not guess q units."
+    ],
+    "session_rules": [
+      "The typing pace allowance is harsh when writing a ~100-line file from scratch in one block; 99 lines charged 40 minutes.",
+      "The block timer is not visible except through tool output, so it is easy to overshoot a block without noticing."
+    ],
+    "quote": "Solid little drone-fusion lab if you like tuning filters, just remember to pack your covariance math."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

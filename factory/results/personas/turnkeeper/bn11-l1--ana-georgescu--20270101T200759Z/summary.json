@@ -1,0 +1,205 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn11-l1--ana-georgescu--20270101T200759Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/turnkeeper:bn11-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 61.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 125,
+      "minutes": 31.2,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 213351,
+        "output": 3859,
+        "reasoning": 10845
+      },
+      "wall_seconds": 164.4,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 121,
+      "minutes": 30.2,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 194714,
+        "output": 2558,
+        "reasoning": 2814
+      },
+      "wall_seconds": 114.6,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T20:11:31Z",
+      "minute": 61.5,
+      "image_digest": "sha256:97567b5603a4ad27be6a8b951f36d6715a6bd57e1034f64b2c2ca749e06e845f",
+      "wall_seconds": 57.9,
+      "queue_seconds": 7.0,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 50.941,
+      "memory_peak_bytes": 939593728,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T20:10:19Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2027-01-01T20:10:28Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2027-01-01T20:11:15Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn11-l1",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "ee2ac56292df308c32168b204c0b645ec9b05cbd",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:97567b5603a4ad27be6a8b951f36d6715a6bd57e1034f64b2c2ca749e06e845f",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 1 (bn11-l1); bn10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now bn11-l1, bn11-l2); bn11-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions.",
+      "The tag was pushed more than once (2 builds have runs on disk); only runs of the newest, 97567b5603a4, count."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn11mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/bn11mx/l1-first/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:97567b5603a4ad27be6a8b951f36d6715a6bd57e1034f64b2c2ca749e06e845f"
+  ],
+  "tokens_total": {
+    "input": 408065,
+    "output": 6417,
+    "reasoning": 13659
+  },
+  "wall_seconds": 279.0,
+  "queue_seconds_total": 7.0,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 62,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "tk_slot_us is declared in turnkeeper.h as taking one parameter named self, but test_frame.c passes the address and expects 500000 + 10000*a; the compiler error caught it, but the header name is misleading.",
+        "minutes": 2,
+        "resolved_by": "compiler error"
+      }
+    ],
+    "confusing_terms": [
+      "tk_outbox_get is described as 'takes the oldest report out' but reads like a peek; pulling a report and then choosing to send a deferred answer instead means you must hold it locally",
+      "tk_slot_us(uint8_t self): the parameter is named self but the test passes the station address a",
+      "Reply Postponed frame vs the postponed data value that follows"
+    ],
+    "best_moment": "The first run-twin came back with all 16 checks green, 38/38 points and 2% processor busy.",
+    "worst_moment": "Realising that calling tk_point_read directly in the bus loop would freeze the node for 300.5 ms and miss token and poll deadlines, so I had to restructure around worker threads before even running the twin.",
+    "suggestions": [
+      "Fix the tk_slot_us declaration in turnkeeper.h so its parameter name matches what the test passes, or drop it from level 1's header.",
+      "Add one sentence to the statement saying a slow point read blocks for 300.5 ms and that the node must keep serving the bus while it runs; this is the main architectural hurdle.",
+      "Rename or document tk_outbox_get as destructive (it removes the report from the queue when called).",
+      "The twin gives a whole frame to the UART in about 5 us, so students can pass without any RS-485 driver-enable or turnaround timing; add a realism note telling mentors what is intentionally hidden.",
+      "The report is clean on pass but gives little timing detail (worst reply latency, token hold time, max queued-report wait) that would help a mentor judge the margin."
+    ],
+    "session_rules": [
+      "The typing-pace accounting is artificial: writing 121 lines in block 2 was charged as 30.2 minutes, nearly two 20-minute blocks, even though the work itself was a single focused implementation step.",
+      "Having to stop at a block boundary mid-task (after only the codec in block 1) interrupts an expert's natural flow; I would rather batch the codec and node in one sitting.",
+      "The block cost is charged on lines typed even if deleting and moving code is free, so a rewrite-heavy style is penalised more than the final code size suggests.",
+      "Six native checks per block and 10 twin runs were generous for this task; I used one check per block and a single run.",
+      "The 180-minute session clock measured my effort time, not the 8-second simulated run, which is fine, but the 62-minute total is far below the character's 75-minute budget because the task is short for an experienced engineer."
+    ],
+    "quote": "A well-built MS/TP-flavoured token-passing exercise: the codec and bus rules are honest, but the instant UART hides the real RS-485 timing and the slow-read threading trap deserves a clearer warning in the statement."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

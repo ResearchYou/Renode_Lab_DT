@@ -1,0 +1,38 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 62,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The hidden host suite said rangefinder values 50 and 4000 were ignored even though my code accepted them; the covariance started at zero after memset so a fresh filter had zero Kalman gain.", "minutes": 12, "resolved_by": "own debugging of fusion.c covariance initialization"}
+  ],
+  "confusing_terms": [
+    "Kalman covariance update terms p00/p01/p11",
+    "barometer ground-reference offset vs pressure drift",
+    "brownout and anti-windup wording",
+    "why the barometer pauses and repeats four values are called not a fault"
+  ],
+  "best_moment": "Seeing the report turn all green 30/30 on both flights after fixing the covariance.",
+  "worst_moment": "The first twin run failing the hidden host suite on rangefinder value 50 with only a cryptic '0 (limit 1)' line even though my native sample tests passed 16/16.",
+  "suggestions": [
+    "In the sample tests, include a rangefinder boundary check on a freshly initialized filter so the zero-covariance pitfall shows up before the twin.",
+    "Make the hidden host check message say what 'used' means (estimate changed vs counter incremented)."
+  ],
+  "session_rules": [
+    "The 25-line typing pace per 20-minute block felt okay, but typing more than the pace made the block cost extra minutes and that was a little stressful while writing the filter.",
+    "The hard 50-line allowance and the block snapshot restore were explained clearly; I stayed under it but worried about the line count.",
+    "One check per minute and 18 runs total were plenty for this task."
+  ],
+  "quote": "The lab is hard but fair, and once the covariance clicked the whole altitude filter made sense."
+}

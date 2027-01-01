@@ -250,6 +250,14 @@ are independent. With 20 draws the bound is about 14 % (1 - 0.05^(1/20)). So the
 finds gross defects; it does not show that a grader is fair to one student in a hundred.
 The rule of three and the exact bound are from [@hanley1983nothing].
 
+One level has the 300 draws that the bound of 1 % needs. GaraVoce's level 2 reference flew at 300 seeds nobody had used
+(`factory/results/gvr300/`, prediction written before): 300 passes. The same runs say what a margin from few draws is worth. Its
+`margins.json` had rested on 26 draws, 16 of them chosen because the host model was worst there. Three of the eleven measured
+quantities do not vary. Of the other eight, seven are worse in 300 draws than in the 26, and one is not.
+Most of that is small beside the limit. The tightest is not: the hum that is left grew from 111.5 to 129.0 steps against a limit of
+184.3, and its margin shrank from 39 % to 30 %. So a margin of 25 % measured on a few dozen draws (item h) is a safety distance that
+further draws do eat into, by about a tenth of the limit here; a margin of 10 % from as many draws would promise little.
+
 The rule that came of it has two parts. A limit that is measured keeps 25 % of itself from the worst reference run over the drawn range; a limit
 where noise decides is given in standard deviations, with at least 2,000 draws (item h). And a limit admits every design the statement does not
 forbid: the slowest one that it allows flies as a right program (rows 49, 51, 52).

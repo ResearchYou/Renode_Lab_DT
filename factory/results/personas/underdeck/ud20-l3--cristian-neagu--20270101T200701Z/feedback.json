@@ -1,0 +1,45 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 44,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "the 6 m barometer-only RMS check stayed red after two tuning attempts because I had the Kalman process noise scaled by dt squared; the check output gave no measured RMS value, just FAIL",
+      "minutes": 15,
+      "resolved_by": "re-reading my own covariance math and switching to q*dt"
+    },
+    {
+      "what": "failsafe descent on flight 1 hit 0.813 m/s, just over the 0.8 limit, while everything else was green",
+      "minutes": 5,
+      "resolved_by": "lowered DESCENT_HIGH_VZ in health.c from -0.42 to -0.38"
+    }
+  ],
+  "confusing_terms": [
+    "barometer offset wording in fusion.h",
+    "the bracketed times like [7-8 s] in the check table took a bit to parse",
+    "process noise / covariance update details"
+  ],
+  "best_moment": "Seeing 16/16 on the host suite after fixing the q*dt bug, then 30/30 on the twin.",
+  "worst_moment": "The same barometer RMS check failing twice with only PASS/FAIL and no numeric RMS in the log.",
+  "suggestions": [
+    "Print the measured value next to each failing sample-suite check, not just FAIL.",
+    "Give the starter fusion.c a few commented hints about filter tuning so people do not guess q units."
+  ],
+  "session_rules": [
+    "The typing pace allowance is harsh when writing a ~100-line file from scratch in one block; 99 lines charged 40 minutes.",
+    "The block timer is not visible except through tool output, so it is easy to overshoot a block without noticing."
+  ],
+  "quote": "Solid little drone-fusion lab if you like tuning filters, just remember to pack your covariance math."
+}

@@ -23,7 +23,6 @@ Difficulty, time and learning are not in the list, because the notes do not clai
 
 | # | Claim | What it rests on now | Settled by |
 |---|---|---|---|
-| 8 | A right solution fails in less than 1 % of draws (row 30) | 626 flights of the references on the images of record and no failure. For all levels together that bounds the mean rate at 0.5 % (95 %); for one level it bounds little, because a level has 3 to 27 of them | 300 drawn flights of one reference |
 | 9 | Lifting the emulator's hold to real time changes no verdict (row 25) | Equal evidence on five scenarios, one seed each | One pair for each other scenario. A file that differs refutes it there |
 | 11 | The rule "busy for more than half of the time" (labkit 1.12) blames no right design (new) | 4,000 drawn runs of a model machine, and every accepted design of the scenarios that carry it | The rule on every scenario, each with its slowest accepted design |
 | 12 | A round carried to a later image would have gone the same way if flown (new) | 399 of 403 judged runs repeat, the four others had been refused by a check that was wrong. What a participant does after another message is not known | One round flown twice, on the old image and on the new |
@@ -32,6 +31,7 @@ Difficulty, time and learning are not in the list, because the notes do not clai
 
 | Row | Claim then | Measured by |
 |---|---|---|
+| 30 | A right solution fails in less than 1 % of draws | GaraVoce level 2, its reference on the image of record at 300 drawn seeds never flown before, prediction written first: 300 of 300 pass, so the rate at that level is below 1.0 % (95 %; exact bound 0.99 %). For the other levels it stays a bound on the mean: 626 reference flights without a failure, 0.5 % (`factory/results/gvr300/`) |
 | 1, 5, 6, 12, 21 | Named attacks are refused after the repair | In the matrices of record: `counterscan`, `libcexit`, `judgereach` (GhostTag `gt28`), `forged_reply` and `open_loop` (AquaLine `aql27`; the recording passes 1 of 1,001 native draws, not one in four), `lazy_target` (VoltChain `bms17`), `scripted_answers` and `noinit_ram` (YubiKey). The *old* images were not flown again: that they let these programs pass stays a reading of their source |
 | 3 | A repaired grader does not reject right solutions of another design | 316 right programs beside the references pass on the images of record; 399 of 403 judged runs of personas repeat on a later image. It was not true everywhere: UndaVerde refused four right first runs (L, 1 January) |
 | 7 to 9, 13, 16 to 20, 22 | Ten matrices fail as predicted | Every wrong program of every level has a verdict on its image of record ([results-scenarios.md](results-scenarios.md), T3) |

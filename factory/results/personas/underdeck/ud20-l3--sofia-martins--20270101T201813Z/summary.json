@@ -1,0 +1,214 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud20-l3--sofia-martins--20270101T201813Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/underdeck:ud20-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 53.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 42,
+      "minutes": 28.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 498911,
+        "output": 5943,
+        "reasoning": 18207
+      },
+      "wall_seconds": 262.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 38,
+      "minutes": 25.3,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 497414,
+        "output": 2639,
+        "reasoning": 2422
+      },
+      "wall_seconds": 288.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T20:22:59Z",
+      "minute": 52.67,
+      "image_digest": "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d",
+      "wall_seconds": 125.4,
+      "queue_seconds": 9.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 115.996,
+      "memory_peak_bytes": 1019068416,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T20:25:28Z",
+      "minute": 53.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d",
+      "wall_seconds": 102.8,
+      "queue_seconds": 5.0,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 97.83,
+      "memory_peak_bytes": 919007232,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 2,
+      "started": "2027-01-01T20:22:48Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud20-l3",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "1f48af2cd0ff87c80fc96d39b0e3c9245cd70964",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud20mx/l3-first/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/ud20mx/l3-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d"
+  ],
+  "tokens_total": {
+    "input": 996325,
+    "output": 8582,
+    "reasoning": 20629
+  },
+  "wall_seconds": 550.5,
+  "queue_seconds_total": 14.4,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The statement says altitude is above the platform but the rangefinder looks down at the water and is valid from 50 to 4000 mm; I was not sure whether the water and the platform are the same z=0 reference.",
+        "minutes": 8,
+        "resolved_by": "re-read problem.md and checked the run report"
+      },
+      {
+        "what": "The wording of baro_offset ('what the barometer shows above the true altitude') was confusing until I wrote it as baro_alt - baro_offset = true z.",
+        "minutes": 5,
+        "resolved_by": "re-read problem.md and fusion.h"
+      },
+      {
+        "what": "The first full run passed 15 of 16 checks but failed Quiet throttle (total variation 4.13 vs 3.5); I had to understand that process noise q controls how much barometer noise enters the vertical-speed estimate.",
+        "minutes": 10,
+        "resolved_by": "lowered FUSION_Q_ACC from 0.005 to 0.001 and re-ran"
+      }
+    ],
+    "confusing_terms": [
+      "baro_offset: 'what the barometer shows above the true altitude' - the direction of the offset should be given as an equation",
+      "The z=0 reference: 'altitude in metres above the platform' vs rangefinder 'distance to the water'",
+      "The bracket notation in the checks, e.g. 'settled altitude [7-8 s]' and 'mean altitude error [13-14 s]'",
+      "BARO_SEQ, IMU_SEQ, RANGE_SEQ and RC_SEQ appear only in the register table without explaining that they are sample counters used to detect new data and stopped samples",
+      "Windup and feed-forward were explained in the Words table, but 'process noise' and 'Kalman gain' are not defined even though they are the key tuning concepts"
+    ],
+    "best_moment": "Seeing the second twin run report 30/30 with 16/16 checks passing after lowering one filter constant.",
+    "worst_moment": "The first run failed only Quiet throttle at 4.13 against the 3.5 limit, and I did not know from the report alone which filter parameter would make the throttle smoother.",
+    "suggestions": [
+      "State explicitly that the water surface and the take-off platform are the same z=0 reference, or give the platform-to-water height.",
+      "Write the barometer offset relation as an equation in the problem statement and header.",
+      "Define process noise and Kalman gain briefly, and say which knob trades tracking against actuator smoothness.",
+      "In the report, show the estimated vz noise or its contribution to throttle variation when Quiet throttle fails.",
+      "Explain in the register table that BARO_SEQ and IMU_SEQ are counters and why the fault checks use them."
+    ],
+    "session_rules": [
+      "The typing pace and block allowance were surprising: I wrote the whole 135-line fusion.c at once and the block was over the 60-line allowance, so I had to revert and rewrite it in pieces.",
+      "The block clock charging extra minutes for typing above 30 lines per block (42 lines took 28 minutes) was not obvious from the initial brief; it made me plan edits in small chunks.",
+      "Limits of 16 twin runs, 4 per block and 6 hints were generous; I used only 2 runs and no hints."
+    ],
+    "quote": "It is a really satisfying control-and-estimation lab once you decode the sensor/offset wording, and the report shows you exactly which check is failing."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

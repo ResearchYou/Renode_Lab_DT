@@ -1,0 +1,200 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud20-l3--ioana-popescu--20270101T201309Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:ud20-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 54.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 33,
+      "minutes": 26.4,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 275331,
+        "output": 2660,
+        "reasoning": 7020
+      },
+      "wall_seconds": 102.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 35,
+      "minutes": 28.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 448919,
+        "output": 2115,
+        "reasoning": 4065
+      },
+      "wall_seconds": 228.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T20:15:18Z",
+      "minute": 50.4,
+      "image_digest": "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d",
+      "wall_seconds": 39.1,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 33.016,
+      "memory_peak_bytes": 756617216,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T20:16:40Z",
+      "minute": 54.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d",
+      "wall_seconds": 112.8,
+      "queue_seconds": 6.2,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 106.585,
+      "memory_peak_bytes": 953503744,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 2,
+      "started": "2027-01-01T20:15:08Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud20-l3",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "1f48af2cd0ff87c80fc96d39b0e3c9245cd70964",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud20mx/l3-first/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/ud20mx/l3-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d"
+  ],
+  "tokens_total": {
+    "input": 724250,
+    "output": 4775,
+    "reasoning": 11085
+  },
+  "wall_seconds": 330.4,
+  "queue_seconds_total": 12.3,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 62,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The hidden host suite said rangefinder values 50 and 4000 were ignored even though my code accepted them; the covariance started at zero after memset so a fresh filter had zero Kalman gain.",
+        "minutes": 12,
+        "resolved_by": "own debugging of fusion.c covariance initialization"
+      }
+    ],
+    "confusing_terms": [
+      "Kalman covariance update terms p00/p01/p11",
+      "barometer ground-reference offset vs pressure drift",
+      "brownout and anti-windup wording",
+      "why the barometer pauses and repeats four values are called not a fault"
+    ],
+    "best_moment": "Seeing the report turn all green 30/30 on both flights after fixing the covariance.",
+    "worst_moment": "The first twin run failing the hidden host suite on rangefinder value 50 with only a cryptic '0 (limit 1)' line even though my native sample tests passed 16/16.",
+    "suggestions": [
+      "In the sample tests, include a rangefinder boundary check on a freshly initialized filter so the zero-covariance pitfall shows up before the twin.",
+      "Make the hidden host check message say what 'used' means (estimate changed vs counter incremented)."
+    ],
+    "session_rules": [
+      "The 25-line typing pace per 20-minute block felt okay, but typing more than the pace made the block cost extra minutes and that was a little stressful while writing the filter.",
+      "The hard 50-line allowance and the block snapshot restore were explained clearly; I stayed under it but worried about the line count.",
+      "One check per minute and 18 runs total were plenty for this task."
+    ],
+    "quote": "The lab is hard but fair, and once the covariance clicked the whole altitude filter made sense."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

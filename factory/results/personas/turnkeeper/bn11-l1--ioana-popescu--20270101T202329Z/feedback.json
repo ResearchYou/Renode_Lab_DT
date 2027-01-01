@@ -1,0 +1,24 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 132,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 2, 3, 4],
+  "nps": 8,
+  "stuck_points": [{"what": "The first run failed the slow-point checks (postponed and deferred) because I had not handled slow points yet; I had to figure out that tk_point_read sleeps for 300 ms and must run in a helper thread instead of blocking the bus loop.", "minutes": 12, "resolved_by": "re-reading the problem statement and the header comment about tk_point_read"}],
+  "confusing_terms": ["reflected CRC", "Reply Postponed vs deferred answer", "token usage delay", "the difference between a request and a poll"],
+  "best_moment": "When the second run-twin printed PASS on all 16 checks, including postponed and deferred, after I added the worker thread.",
+  "worst_moment": "My first check in block 2 was rejected because my edit was over the 50-line allowance and I had to compact the whole tk_rx_byte function before anything would run.",
+  "suggestions": ["The problem statement is long; a short summary table mapping each requirement to the frame types involved would help beginners.", "It would be nice if the check error for the typing limit came before I started editing the file, or showed a live line counter."],
+  "session_rules": ["The 25-line pace per block is hard to judge while writing C: my first block of 46 lines cost 37 minutes instead of 20, so I was always behind the planned clock.", "The hard 50-line allowance rejected my check once; I had to delete whitespace/blank lines to fit, which felt more like gaming the counter than programming.", "Having 18 runs and 6 hints was generous, and the check command was useful because it compiled and ran the codec tests without costing a twin run."],
+  "quote": "It is a hard lab if you have never seen CRCs or token passing, but the statement gives you every rule and the report tells you exactly which check is red, so it is very satisfying when it finally passes."
+}

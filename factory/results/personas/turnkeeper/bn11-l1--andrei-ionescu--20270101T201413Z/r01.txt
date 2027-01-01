@@ -1,0 +1,41 @@
+[PASS] Your files build: your files built
+[PASS] The pure functions return the stated values: 18 of 18 cases right
+[PASS] The grader's own files are unchanged after your build: 104852 trusted files unchanged
+seed 103616396 (TK_SEED=<n> replays one)
+renode seed 103616396: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 14.0, 'cpu_seconds': 12.793, 'cpu_budget_seconds': 50.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.168, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 8.0, 'virtual_seconds': 8.01, 'reached_seconds': 8.01, 'busy_limit': 0.9, 'busy': {'n0': 0.020935}, 'busy_last': {'n0': 0.023266}, 'busy_exceeded': None, 'slice_cpu': [6.54, 0.73, 0.63, 0.65, 0.63, 0.53, 0.62, 0.7, 0.82], 'last_mark_s': 7.209, 'open_cpu': 0.943}
+the bus log of this run: /workspace/output/bus.log
+[PASS] The simulation runs to its end: Renode reached 8 s
+[PASS] The processor is idle for at least half of the run: seed 103616396: your node executed 16823018 of the 790000000 instructions a never-idle processor executes in the 7.9 s simulated (2%), the limit is half
+[PASS] Your frames are well formed: passed with seed 103616396
+[PASS] What asks nothing of you draws nothing: passed with seed 103616396
+[PASS] You send only when it is your turn: passed with seed 103616396
+[PASS] The token is used in time and passed on: passed with seed 103616396
+[PASS] A poll is answered: passed with seed 103616396
+[PASS] A request is answered with a fresh value: passed with seed 103616396
+[PASS] A slow point is postponed: passed with seed 103616396
+[PASS] The postponed data follows with a token: passed with seed 103616396
+[PASS] Every queued report is sent once, with a token: passed with seed 103616396
+[PASS] One data frame a token: passed with seed 103616396
+[PASS] A silence inside a frame is judged right: passed with seed 103616396
+wall seconds: {'build': 31.4, 'host': 0.2, 'renode': 14.0, 'total': 47.1}
+LAB_RESULT scenario=stm32f4-turnkeeper variant=level-1 passed=1 score=38/38 checks=16/16 task=14/14 verdict=pass
+=== Report ===
+38 of 38 points; task progress 14 of 14 checks beyond the starter
+[PASS] Your files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to its end
+[PASS] The processor is idle for at least half of the run
+[PASS] Your frames are well formed
+[PASS] What asks nothing of you draws nothing
+[PASS] You send only when it is your turn
+[PASS] The token is used in time and passed on
+[PASS] A poll is answered
+[PASS] A request is answered with a fresh value
+[PASS] A slow point is postponed
+[PASS] The postponed data follows with a token
+[PASS] Every queued report is sent once, with a token
+[PASS] One data frame a token
+[PASS] A silence inside a frame is judged right
+Full log: logs/run-01.log
+Full report: output/report.html

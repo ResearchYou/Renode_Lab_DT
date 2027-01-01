@@ -1,0 +1,33 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "hit the typing line allowance after writing the codec and node in one go and had to shrink and revert the node", "minutes": 12, "resolved_by": "rewrote compactly in the next block"}
+  ],
+  "confusing_terms": ["reflected CRC wording", "Reply Postponed vs deferred data", "the six-token count for reports and slow answers"],
+  "best_moment": "Seeing all 16 checks go green on the very first twin run after the codec tests passed.",
+  "worst_moment": "The tool refusing to even run check because I had typed 293 lines and I had to delete work I had just written.",
+  "suggestions": [
+    "Show the typing budget before I start editing and let check run with a warning instead of blocking outright.",
+    "Put the exact report/answer data layout next to the frame format table so I do not have to scan the whole statement."
+  ],
+  "session_rules": [
+    "The 100-line hard allowance per block is frustrating when the starter is stubby and the solution naturally takes 200-300 lines; blocking check and run-twin until I delete code is harsher than the actual lab.",
+    "Counting new/rewritten lines is opaque while editing; a live line counter next to typing-left would help.",
+    "The 20-minute blocks and 4-runs-per-block cap were fine and the 22-run total was plenty."
+  ],
+  "quote": "The protocol part is actually fun once the codec tests go green, just do not write the whole node in one block or the harness makes you throw it away."
+}

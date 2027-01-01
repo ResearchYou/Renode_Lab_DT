@@ -1,0 +1,101 @@
+[
+ {
+  "name": "stream-order.error against the signal",
+  "median": -58.5368,
+  "worst": -57.1179,
+  "seed": 1300,
+  "worst_margins_json": -57.2172,
+  "limit": -10.0,
+  "unit": "dB"
+ },
+ {
+  "name": "block-deadline.longest time to codec_done",
+  "median": 3.7142,
+  "worst": 3.7142,
+  "seed": 1300,
+  "worst_margins_json": 3.7142,
+  "limit": 8.0,
+  "unit": "ms"
+ },
+ {
+  "name": "filter-accuracy.largest error",
+  "median": 0.6738,
+  "worst": 0.8818,
+  "seed": 1059,
+  "worst_margins_json": 0.8543,
+  "limit": 3.2768,
+  "unit": "steps rms"
+ },
+ {
+  "name": "whine-rejection.whine left",
+  "median": 0.5415,
+  "worst": 1.1606,
+  "seed": 1246,
+  "worst_margins_json": 1.0304,
+  "limit": 184.268005,
+  "unit": "steps rms"
+ },
+ {
+  "name": "whine-rejection.speech level off by",
+  "median": 0.0,
+  "worst": 0.0001,
+  "seed": 1299,
+  "worst_margins_json": 0.0001,
+  "limit": 1.0,
+  "unit": "dB"
+ },
+ {
+  "name": "hum-rejection.hum left",
+  "median": 52.5865,
+  "worst": 129.0164,
+  "seed": 1132,
+  "worst_margins_json": 111.5308,
+  "limit": 184.268005,
+  "unit": "steps rms"
+ },
+ {
+  "name": "hum-rejection.speech level off by",
+  "median": 0.0076,
+  "worst": 0.0334,
+  "seed": 1110,
+  "worst_margins_json": 0.0369,
+  "limit": 1.0,
+  "unit": "dB"
+ },
+ {
+  "name": "idle-noise.largest error",
+  "median": 0.0,
+  "worst": 0.0,
+  "seed": 1300,
+  "worst_margins_json": 0.0,
+  "limit": 3.2768,
+  "unit": "steps rms"
+ },
+ {
+  "name": "loud-passage.largest error",
+  "median": 0.4199,
+  "worst": 0.4942,
+  "seed": 1149,
+  "worst_margins_json": 0.4743,
+  "limit": 3.2768,
+  "unit": "steps rms"
+ },
+ {
+  "name": "gain-ramp.largest error in such a block",
+  "median": 0.9043,
+  "worst": 1.1296,
+  "seed": 1038,
+  "worst_margins_json": 1.0666,
+  "limit": 58.27066,
+  "unit": "steps rms"
+ },
+ {
+  "name": "clock-loss.error from 250 ms after the return",
+  "median": 0.5744,
+  "worst": 0.5861,
+  "seed": 1064,
+  "worst_margins_json": 0.5832,
+  "limit": 3.2768,
+  "unit": "steps rms"
+ }
+]

@@ -1,0 +1,46 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 62,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "tk_slot_us is declared in turnkeeper.h as taking one parameter named self, but test_frame.c passes the address and expects 500000 + 10000*a; the compiler error caught it, but the header name is misleading.",
+      "minutes": 2,
+      "resolved_by": "compiler error"
+    }
+  ],
+  "confusing_terms": [
+    "tk_outbox_get is described as 'takes the oldest report out' but reads like a peek; pulling a report and then choosing to send a deferred answer instead means you must hold it locally",
+    "tk_slot_us(uint8_t self): the parameter is named self but the test passes the station address a",
+    "Reply Postponed frame vs the postponed data value that follows"
+  ],
+  "best_moment": "The first run-twin came back with all 16 checks green, 38/38 points and 2% processor busy.",
+  "worst_moment": "Realising that calling tk_point_read directly in the bus loop would freeze the node for 300.5 ms and miss token and poll deadlines, so I had to restructure around worker threads before even running the twin.",
+  "suggestions": [
+    "Fix the tk_slot_us declaration in turnkeeper.h so its parameter name matches what the test passes, or drop it from level 1's header.",
+    "Add one sentence to the statement saying a slow point read blocks for 300.5 ms and that the node must keep serving the bus while it runs; this is the main architectural hurdle.",
+    "Rename or document tk_outbox_get as destructive (it removes the report from the queue when called).",
+    "The twin gives a whole frame to the UART in about 5 us, so students can pass without any RS-485 driver-enable or turnaround timing; add a realism note telling mentors what is intentionally hidden.",
+    "The report is clean on pass but gives little timing detail (worst reply latency, token hold time, max queued-report wait) that would help a mentor judge the margin."
+  ],
+  "session_rules": [
+    "The typing-pace accounting is artificial: writing 121 lines in block 2 was charged as 30.2 minutes, nearly two 20-minute blocks, even though the work itself was a single focused implementation step.",
+    "Having to stop at a block boundary mid-task (after only the codec in block 1) interrupts an expert's natural flow; I would rather batch the codec and node in one sitting.",
+    "The block cost is charged on lines typed even if deleting and moving code is free, so a rewrite-heavy style is penalised more than the final code size suggests.",
+    "Six native checks per block and 10 twin runs were generous for this task; I used one check per block and a single run.",
+    "The 180-minute session clock measured my effort time, not the 8-second simulated run, which is fine, but the 62-minute total is far below the character's 75-minute budget because the task is short for an experienced engineer."
+  ],
+  "quote": "A well-built MS/TP-flavoured token-passing exercise: the codec and bus rules are honest, but the instant UART hides the real RS-485 timing and the slow-read threading trap deserves a clearer warning in the statement."
+}
