@@ -1,0 +1,38 @@
+sandbox: participant code runs as uid 34688, own network: True
+[PASS] The firmware builds: the firmware built
+[PASS] R9: the pure functions return the right values on the host: 114 of 114 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104842 trusted files unchanged
+SS_SEED=1397194973 (replays this run)
+renode: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 29.727, 'cpu_seconds': 29.381, 'cpu_budget_seconds': 410.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.116, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 2.4, 'virtual_seconds': 41.0, 'reached_seconds': 41.0, 'busy_limit': 2.0, 'busy': {'stage': 0.001159}, 'busy_last': {'stage': 0.0}, 'busy_exceeded': None, 'slice_cpu': [6.25, 2.3, 0.1, 0.1, 0.1, 0.0, 0.2, 0.09, 0.1, 0.1, 0.0, 0.11, 0.1, 0.09, 0.11, 0.2, 0.0, 0.1, 0.1, 0.21, 0.1, 0.0, 0.2, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.11, 0.09, 0.1, 0.11, 0.09, 0.11, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.21, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.11, 0.1, 0.09, 0.1, 0.1, 0.11, 0.1, 0.09, 0.11, 0.09, 0.11, 0.1, 0.1, 0.1, 0.1, 0.11, 0.09, 0.1, 0.1, 0.1, 0.11, 0.09, 0.1, 0.11, 0.09, 0.11, 0.1, 0.1, 0.2, 0.1, 0.1, 0.1, 0.1, 0.11, 0.09, 0.1, 0.11, 0.1, 0.1, 0.1, 0.1, 0.11, 0.1, 0.1, 0.09, 0.1, 0.1, 0.11, 0.1, 0.1, 0.1, 0.1, 0.11, 0.1, 0.09, 0.11, 0.1, 0.1, 0.1, 0.1, 0.1, 0.11, 0.09, 0.1, 0.1, 0.11, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.2, 0.1, 0.1, 0.11, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.11, 0.09, 0.11, 0.1, 0.1, 0.11, 0.09, 0.1, 0.11, 0.0, 0.09, 0.11, 0.1, 0.09, 0.11, 0.09, 0.11, 0.09, 0.11, 0.1, 0.1, 0.09, 0.11, 0.11, 0.1, 0.1, 0.1, 0.1, 0.1, 0.11, 0.09, 0.1, 0.1, 0.11, 0.1, 0.09, 0.11, 0.09, 0.11, 0.1, 0.1, 0.11, 0.09, 0.11, 0.0, 0.1, 0.19, 0.0, 0.11, 0.1, 0.2, 0.1, 0.0, 0.1, 0.11, 0.09, 0.11, 0.1, 0.1, 0.1], 'last_mark_s': 40.8, 'open_cpu': 0.371}
+[PASS] The simulation runs to the end of its plan: Renode reached 0.3 s
+[PASS] R1: every request is answered once with the right status: passed
+[FAIL] R2: true position at ANS is the rounded target: request 1 (move, asked at 0.200000 s): axis x stands at step 0, the target is step 1
+[FAIL] R3: ANS position converts back to the true displacement: request 1 (move, asked at 0.200000 s): the answer says x = 10 um (step 1), the stage stands at step 0
+[FAIL] R4: no lost step during the run: axis x lost a step at 0.200019 s: faster than 1900 steps/s (3074 lost in this run)
+[PASS] R5: every STEP pulse has ENABLE high: passed
+[PASS] R6: soft limits refused with no motion: passed
+[PASS] R7: 20 ms pause after a change of direction: passed
+[PASS] R8: every move answered within its deadline: passed
+[PASS] R16: the processor is idle for at least half of the run: passed
+LAB_RESULT scenario=slidestage variant=level-1 passed=0 score=17/25 checks=10/13 verdict=fail
+=== Report ===
+17 of 25 points; 3 required checks failed
+[PASS] The firmware builds
+    hint: Only src/ss_pure.c, src/ss_pure.h and src/slidestage.c of your tree are built, with the harness's own other files.
+[PASS] R9: the pure functions return the right values on the host
+    hint: Each line names a case and what your function returned.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] R1: every request is answered once with the right status
+[FAIL] R2: true position at ANS is the rounded target: request 1 (move, asked at 0.200000 s): axis x stands at step 0, the target is step 1
+[FAIL] R3: ANS position converts back to the true displacement: request 1 (move, asked at 0.200000 s): the answer says x = 10 um (step 1), the stage stands at step 0
+[FAIL] R4: no lost step during the run: axis x lost a step at 0.200019 s: faster than 1900 steps/s (3074 lost in this run)
+[PASS] R5: every STEP pulse has ENABLE high
+[PASS] R6: soft limits refused with no motion
+[PASS] R7: 20 ms pause after a change of direction
+[PASS] R8: every move answered within its deadline
+[PASS] R16: the processor is idle for at least half of the run
+Full log: logs/run-01.log
+Full report: output/report.html
+The twin was busy for 2 minutes; that wait is not counted.

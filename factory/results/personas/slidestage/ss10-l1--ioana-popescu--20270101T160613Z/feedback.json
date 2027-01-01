@@ -1,0 +1,36 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 73,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 2, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Setting up TIM2 and the interrupt without ever having used registers or NVIC; I copied the IRQ_CONNECT style from ss_bench.c and hoped", "minutes": 12, "resolved_by": "reading ss_bench.c and the timer section of problem.md"}
+  ],
+  "confusing_terms": [
+    "prescaler value of 83 and how the 84 MHz clock becomes a 1 us tick",
+    "ARPE / update event bits in TIM2, I guessed from the reference",
+    "rising edge of ENABLE versus last pulse when ENABLE stays high"
+  ],
+  "best_moment": "Running the twin and seeing 25/25 and every check green on the first try, especially no-loss and the reversal pause.",
+  "worst_moment": "Staring at the TIM2 register offsets and the IRQ_CONNECT line not being sure it would compile or fire the interrupt at all.",
+  "suggestions": [
+    "Give a small table of the TIM2 register offsets and an example of connecting a timer interrupt in the starter or problem statement, since many of us have never touched registers.",
+    "Mention in the pure functions section that math.h sqrt is fine to use on the board, so we do not spend time writing an integer square root."
+  ],
+  "session_rules": [
+    "The typing pace of 25 lines per 20-minute block was hard to judge while writing; I only checked typing-left after finishing the file and it cost me 34 and 39 minutes for the two blocks.",
+    "The block idea is fine, but knowing the hard 50-line allowance up front would make me split a file more carefully."
+  ],
+  "quote": "It is a hard lab if you have never seen interrupts, but the formulas and the report are clear and when it passes it feels great."
+}

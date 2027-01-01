@@ -1,0 +1,47 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 42,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 1, 4, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Making ss_interval_us accurate without libm on the device; used a 16.16 fixed-point integer sqrt instead of sqrt().",
+      "minutes": 8,
+      "resolved_by": "problem.md formulas and integer arithmetic"
+    },
+    {
+      "what": "Checking the first interval counted from ENABLE and the 20 ms pause measured from the previous move's last pulse, not from the new REQ.",
+      "minutes": 6,
+      "resolved_by": "problem.md example E6"
+    }
+  ],
+  "confusing_terms": [
+    "hint topic 'position or reported' — 'reported' is the check name R3, not a term defined in the Terms list",
+    "trusted-inputs (check name) has no explanation in the statement's checks table",
+    "'tick' is used both for the timer count (1 to 10 us) and the emulator's 20 us quantum"
+  ],
+  "best_moment": "The first twin run came back 25/25 with 13/13 checks and no LOST steps, confirming the waveform model was right on the first attempt.",
+  "worst_moment": "Realising my initial draft was 167 typed lines and trimming defines to fit the 160-line block allowance before I could run the twin.",
+  "suggestions": [
+    "Add a sentence to the statement that the twin ignores STEP falling-edge timing and DIR setup time, so students know what is safe on emulated hardware versus a real driver.",
+    "Explain the check name 'trusted-inputs' briefly in the checks table.",
+    "Include a sample host test for the negative tie in ss_steps_to_um (-4 -> -42) and for total=1 in ss_interval_us, since those corners are easy to miss."
+  ],
+  "session_rules": [
+    "Typing pace counts non-blank new/rewritten lines: deleting blank lines did not reduce the count, and writing both files in one go hit the 160-line hard allowance; I had to trim code to 160 lines exactly before the run. Counting net added lines or allowing small carryover would be friendlier to fast solvers.",
+    "A block charged 40 minutes for 160 typed lines despite the planned 20-minute block; the 2-minute twin wait was not counted, which is reasonable.",
+    "Runs: 1 of 10 used, no hints needed; the 4-runs-per-block limit was plenty."
+  ],
+  "quote": "A well-specified stepper-trapezoid lab that is real embedded work, though a real driver would not forgive the zero-width STEP pulse the twin accepts."
+}

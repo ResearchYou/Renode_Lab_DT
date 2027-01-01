@@ -1,0 +1,189 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ss10-l1--cristian-neagu--20270101T155543Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/slidestage:ss10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 55.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 59,
+      "minutes": 23.6,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 197719,
+        "output": 2659,
+        "reasoning": 1095
+      },
+      "wall_seconds": 73.3,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 79,
+      "minutes": 31.6,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 190460,
+        "output": 1551,
+        "reasoning": 4449
+      },
+      "wall_seconds": 564.8,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T15:59:20Z",
+      "minute": 55.2,
+      "image_digest": "sha256:aefd70fb64ae6f9acfc0fcafd72bf581e38e67f2ca54d3f986da2cd014317900",
+      "wall_seconds": 399.2,
+      "queue_seconds": 336.5,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 13,
+      "checks_total": 13,
+      "node": "k8s-worker2",
+      "cmd_seconds": 62.691,
+      "memory_peak_bytes": 942407680,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T15:56:38Z",
+      "exit_code": 0,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T15:59:10Z",
+      "exit_code": 0,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/slidestage:ss10-l1",
+    "scenario": "slidestage",
+    "gate": {
+      "commit": "9f91d5b3cc69f7e1a236f960fdb35a64fe1d7068",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:aefd70fb64ae6f9acfc0fcafd72bf581e38e67f2ca54d3f986da2cd014317900",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ss09-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now ss10-l1, ss10-l2); ss09-l2: 5 of 6 passed in budget, 1 on the first run, hints taken: 2, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now ss10-l1, ss10-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ss10mx/l1-first/output/batch/reference@s977",
+    "starter_run": "/home/ultra/lab-runs/ss10mx/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:aefd70fb64ae6f9acfc0fcafd72bf581e38e67f2ca54d3f986da2cd014317900"
+  ],
+  "tokens_total": {
+    "input": 388179,
+    "output": 4210,
+    "reasoning": 5544
+  },
+  "wall_seconds": 638.1,
+  "queue_seconds_total": 336.5,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 56,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Typing the five pure functions from the formulas took a while before anything ran on the twin, and the 59 typed lines ate extra time in the first block",
+        "minutes": 12,
+        "resolved_by": "copied formulas from problem.md and ran check"
+      }
+    ],
+    "confusing_terms": [
+      "trapezoid ramp vs S-curve",
+      "interrupt woken thread vs timer interrupt",
+      "ideal move deadline formula"
+    ],
+    "best_moment": "First twin run came back 25/25 with all 13 checks green, no debugging needed.",
+    "worst_moment": "Typing the pure-function formulas took longer than the 20-minute block pace allowed and pushed block 1 over.",
+    "suggestions": [
+      "Put the five pure-function formulas in the starter file as comments so participants do not have to transcribe them.",
+      "Let people run the twin before all five pure functions are finished, or show partial check results sooner."
+    ],
+    "session_rules": [
+      "The typing pace of 50 lines per 20-minute block is tight when implementing five pure functions from scratch; I hit 59 lines and got charged 24 minutes."
+    ],
+    "quote": "The emulated hardware and grader are smooth, and I got 25/25 in one run, but you have to type a wall of formulas before the fun part starts."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

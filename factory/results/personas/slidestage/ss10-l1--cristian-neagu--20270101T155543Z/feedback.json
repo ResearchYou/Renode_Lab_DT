@@ -1,0 +1,24 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 56,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "Typing the five pure functions from the formulas took a while before anything ran on the twin, and the 59 typed lines ate extra time in the first block", "minutes": 12, "resolved_by": "copied formulas from problem.md and ran check"}],
+  "confusing_terms": ["trapezoid ramp vs S-curve", "interrupt woken thread vs timer interrupt", "ideal move deadline formula"],
+  "best_moment": "First twin run came back 25/25 with all 13 checks green, no debugging needed.",
+  "worst_moment": "Typing the pure-function formulas took longer than the 20-minute block pace allowed and pushed block 1 over.",
+  "suggestions": ["Put the five pure-function formulas in the starter file as comments so participants do not have to transcribe them.", "Let people run the twin before all five pure functions are finished, or show partial check results sooner."],
+  "session_rules": ["The typing pace of 50 lines per 20-minute block is tight when implementing five pure functions from scratch; I hit 59 lines and got charged 24 minutes."],
+  "quote": "The emulated hardware and grader are smooth, and I got 25/25 in one run, but you have to type a wall of formulas before the fun part starts."
+}

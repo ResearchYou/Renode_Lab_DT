@@ -1,0 +1,35 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 77,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Writing the five pure functions took more typed lines than the block allowance, so check refused to start until I deleted comments and blank lines.", "minutes": 8, "resolved_by": "deleted comments and blank lines myself"}
+  ],
+  "confusing_terms": [
+    "um (used everywhere for micrometres without defining the abbreviation at first use)",
+    "tick (defined, but I had to reread the timer paragraph several times to connect 1 us ticks to ARR)"
+  ],
+  "best_moment": "The whole firmware built on the first twin run and passed all 13 checks, including the reversal pause and no-loss, straight away.",
+  "worst_moment": "The first check refused to start because I was 3 typed lines over the block allowance, and I had to spend time deleting my own comments before seeing the test results.",
+  "suggestions": [
+    "Define the abbreviation um at its first use in the statement.",
+    "In the \"Where to start\" section, mention that TIM2 is IRQ 28 and that its clock must be enabled, as that is not in the problem statement."
+  ],
+  "session_rules": [
+    "The typing pace is hard to judge: I wrote 59 lines in block 1 and it cost 39 minutes of session time instead of 20, even though the code passed.",
+    "The hard allowance of 60 typed lines is easy to hit while writing careful C, and the refusal message only appears when running check or the twin."
+  ],
+  "quote": "The maths is clearly specified and the timer interrupt implementation worked first time, but watch the typing limit or you lose a whole block on comments."
+}
