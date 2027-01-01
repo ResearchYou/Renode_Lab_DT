@@ -1,0 +1,219 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud20-l1--sofia-martins--20270101T174755Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/underdeck:ud20-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 57.34,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 21,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 318339,
+        "output": 2595,
+        "reasoning": 13844
+      },
+      "wall_seconds": 187.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 55,
+      "minutes": 36.7,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 277019,
+        "output": 1592,
+        "reasoning": 2378
+      },
+      "wall_seconds": 49.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 1,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 354553,
+        "output": 1348,
+        "reasoning": 822
+      },
+      "wall_seconds": 190.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T17:51:59Z",
+      "minute": 56.67,
+      "image_digest": "sha256:ee2e03ca5f6a81866659421bff166be38e7429766edbe18652773e09a64e6ff4",
+      "wall_seconds": 41.2,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 34.991,
+      "memory_peak_bytes": 658325504,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T17:52:55Z",
+      "minute": 57.34,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ee2e03ca5f6a81866659421bff166be38e7429766edbe18652773e09a64e6ff4",
+      "wall_seconds": 120.0,
+      "queue_seconds": 6.4,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 113.563,
+      "memory_peak_bytes": 977076224,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 2,
+      "started": "2027-01-01T17:51:35Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud20-l1",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "1f48af2cd0ff87c80fc96d39b0e3c9245cd70964",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ee2e03ca5f6a81866659421bff166be38e7429766edbe18652773e09a64e6ff4",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: ud20-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; ud16-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3); ud16-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 2, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud20mx/l1-first/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/ud20mx/l1-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ee2e03ca5f6a81866659421bff166be38e7429766edbe18652773e09a64e6ff4"
+  ],
+  "tokens_total": {
+    "input": 949911,
+    "output": 5535,
+    "reasoning": 17044
+  },
+  "wall_seconds": 428.0,
+  "queue_seconds_total": 12.6,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 72,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The sample suite passed 16/16, but run-twin said the hidden host suite failed with 'largest sink speed: 1.591 m/s (limit at most 1.2 m/s)' and ran none of the flight checks. The sample suite never showed a true-speed sink test, so I did not know the real speed overshot my -1.0 m/s command by so much.",
+        "minutes": 8,
+        "resolved_by": "read the run report, lowered VZ_DOWN from -1.0 to -0.65 m/s, reran"
+      }
+    ],
+    "confusing_terms": [
+      "RC_ARM / RC_ALT_MM / RC_SEQ: the abbreviation RC is never expanded in the statement or the Words table",
+      "HOLD wording: 'HOLD follows when z first comes within 0.05 m of the set point' does not say whether HOLD is latched or switches back to TAKEOFF when the error grows",
+      "'loop-timing' wording: 'median time from a sample to its LOOP write' is clear only after reading hub.c",
+      "BARO_SEQ vs BARO_P: the table explains them, but 'stuck' and 'missing' faults use very similar names and it is easy to mix up which register freezes"
+    ],
+    "best_moment": "Seeing all 16 checks pass with 30/30 points after only lowering the sink command limit, with both barometer faults and the brownout handled cleanly.",
+    "worst_moment": "The first flight run not starting at all because of one hidden host-suite sink-speed check that was absent from the sample suite.",
+    "suggestions": [
+      "Include the true sink-speed check (and the other hidden host checks) in the sample suite, or list its exact test model in the statement.",
+      "Expand RC (remote control) in the Words table and define the register abbreviations there.",
+      "Say explicitly whether HOLD latches once entered and whether FAILSAFE_LAND overrides HOLD.",
+      "Show the frozen integral value or anti-windup state in the report so tuning is less guesswork."
+    ],
+    "session_rules": [
+      "The 20-minute blocks, the 30-line typing pace and 60-line allowance are not part of the lab itself; typing 55 lines in block 2 was charged 37 minutes, which surprised me because I wrote the whole controller in one careful pass.",
+      "The limit of 4 twin runs per block and 16 runs total was enough, but the block clock advanced while I was reading the long report."
+    ],
+    "quote": "Write the two control equations first, use feed-forward plus a clamped integral, and do not trust the sample suite alone for the speed limits."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

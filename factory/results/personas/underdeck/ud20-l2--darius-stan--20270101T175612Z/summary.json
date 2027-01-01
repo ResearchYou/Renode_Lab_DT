@@ -1,0 +1,235 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud20-l2--darius-stan--20270101T175612Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:ud20-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 61.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 19,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 183429,
+        "output": 2046,
+        "reasoning": 10691
+      },
+      "wall_seconds": 127.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 21,
+      "minutes": 21.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 164728,
+        "output": 1481,
+        "reasoning": 1437
+      },
+      "wall_seconds": 32.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 1,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 220879,
+        "output": 1052,
+        "reasoning": 329
+      },
+      "wall_seconds": 321.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 144687,
+        "output": 532,
+        "reasoning": 208
+      },
+      "wall_seconds": 163.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T17:59:00Z",
+      "minute": 41.0,
+      "image_digest": "sha256:1e28cbdfb6f50dd0935803441e0ca4c3b77efccd693570585da379e018d77add",
+      "wall_seconds": 301.0,
+      "queue_seconds": 264.7,
+      "n": 1,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 36.266,
+      "memory_peak_bytes": 693723136,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T18:04:18Z",
+      "minute": 61.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:1e28cbdfb6f50dd0935803441e0ca4c3b77efccd693570585da379e018d77add",
+      "wall_seconds": 155.1,
+      "queue_seconds": 11.0,
+      "n": 2,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 144.093,
+      "memory_peak_bytes": 973344768,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 2,
+      "started": "2027-01-01T17:58:38Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud20-l2",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "1f48af2cd0ff87c80fc96d39b0e3c9245cd70964",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:1e28cbdfb6f50dd0935803441e0ca4c3b77efccd693570585da379e018d77add",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: ud20-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; ud16-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3); ud16-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 2, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud20mx/l2-first/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/ud20mx/l2-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:1e28cbdfb6f50dd0935803441e0ca4c3b77efccd693570585da379e018d77add"
+  ],
+  "tokens_total": {
+    "input": 713723,
+    "output": 5111,
+    "reasoning": 12665
+  },
+  "wall_seconds": 645.0,
+  "queue_seconds_total": 275.7,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 81,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "my touchdown code also required baro_fault, so the host suite touchdown test failed with a number blob; found it from the run-twin message",
+        "minutes": 20,
+        "resolved_by": "run-twin report"
+      }
+    ],
+    "confusing_terms": [
+      "BARO_SEQ",
+      "latched",
+      "fused altitude",
+      "windup",
+      "failsafe"
+    ],
+    "best_moment": "Second twin run came back 30/30 all green, no hints used.",
+    "worst_moment": "Four-minute twin wait just to see a one-line host suite fail on touchdown.",
+    "suggestions": [
+      "The host suite failure line should say in plain words which condition was wrong, not just the measured numbers.",
+      "Show a tiny example of the health_out_t fields in the starter."
+    ],
+    "session_rules": [
+      "Typing 21 lines made the block take 21 minutes, slightly annoying for one line over.",
+      "The 4-minute twin wait not counting toward the clock is fair.",
+      "Bounds on runs and checks were plenty for me."
+    ],
+    "quote": "You write one small C file and the drone lands itself, the sim is actually cool."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

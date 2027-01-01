@@ -1,0 +1,43 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 72,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "The sample suite passed 16/16, but run-twin said the hidden host suite failed with 'largest sink speed: 1.591 m/s (limit at most 1.2 m/s)' and ran none of the flight checks. The sample suite never showed a true-speed sink test, so I did not know the real speed overshot my -1.0 m/s command by so much.",
+      "minutes": 8,
+      "resolved_by": "read the run report, lowered VZ_DOWN from -1.0 to -0.65 m/s, reran"
+    }
+  ],
+  "confusing_terms": [
+    "RC_ARM / RC_ALT_MM / RC_SEQ: the abbreviation RC is never expanded in the statement or the Words table",
+    "HOLD wording: 'HOLD follows when z first comes within 0.05 m of the set point' does not say whether HOLD is latched or switches back to TAKEOFF when the error grows",
+    "'loop-timing' wording: 'median time from a sample to its LOOP write' is clear only after reading hub.c",
+    "BARO_SEQ vs BARO_P: the table explains them, but 'stuck' and 'missing' faults use very similar names and it is easy to mix up which register freezes"
+  ],
+  "best_moment": "Seeing all 16 checks pass with 30/30 points after only lowering the sink command limit, with both barometer faults and the brownout handled cleanly.",
+  "worst_moment": "The first flight run not starting at all because of one hidden host-suite sink-speed check that was absent from the sample suite.",
+  "suggestions": [
+    "Include the true sink-speed check (and the other hidden host checks) in the sample suite, or list its exact test model in the statement.",
+    "Expand RC (remote control) in the Words table and define the register abbreviations there.",
+    "Say explicitly whether HOLD latches once entered and whether FAILSAFE_LAND overrides HOLD.",
+    "Show the frozen integral value or anti-windup state in the report so tuning is less guesswork."
+  ],
+  "session_rules": [
+    "The 20-minute blocks, the 30-line typing pace and 60-line allowance are not part of the lab itself; typing 55 lines in block 2 was charged 37 minutes, which surprised me because I wrote the whole controller in one careful pass.",
+    "The limit of 4 twin runs per block and 16 runs total was enough, but the block clock advanced while I was reading the long report."
+  ],
+  "quote": "Write the two control equations first, use feed-forward plus a clamped integral, and do not trust the sample suite alone for the speed limits."
+}

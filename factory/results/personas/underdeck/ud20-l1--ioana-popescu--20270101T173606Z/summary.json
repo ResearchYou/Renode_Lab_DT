@@ -1,0 +1,331 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud20-l1--ioana-popescu--20270101T173606Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:ud20-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 53.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 37,
+      "minutes": 29.6,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 414228,
+        "output": 5036,
+        "reasoning": 5598
+      },
+      "wall_seconds": 225.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 10,
+      "minutes": 20.0,
+      "runs": 4,
+      "checks": 1,
+      "tokens": {
+        "input": 437917,
+        "output": 2960,
+        "reasoning": 2266
+      },
+      "wall_seconds": 322.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 5,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 684850,
+        "output": 2307,
+        "reasoning": 2471
+      },
+      "wall_seconds": 310.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T17:39:05Z",
+      "minute": 29.6,
+      "image_digest": "sha256:ee2e03ca5f6a81866659421bff166be38e7429766edbe18652773e09a64e6ff4",
+      "wall_seconds": 38.1,
+      "queue_seconds": 5.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 32.691,
+      "memory_peak_bytes": 813735936,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T17:40:06Z",
+      "minute": 30.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ee2e03ca5f6a81866659421bff166be38e7429766edbe18652773e09a64e6ff4",
+      "wall_seconds": 39.2,
+      "queue_seconds": 6.2,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 32.969,
+      "memory_peak_bytes": 726278144,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T17:40:49Z",
+      "minute": 30.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ee2e03ca5f6a81866659421bff166be38e7429766edbe18652773e09a64e6ff4",
+      "wall_seconds": 109.7,
+      "queue_seconds": 7.3,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 102.411,
+      "memory_peak_bytes": 934928384,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T17:42:53Z",
+      "minute": 32.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ee2e03ca5f6a81866659421bff166be38e7429766edbe18652773e09a64e6ff4",
+      "wall_seconds": 43.3,
+      "queue_seconds": 7.5,
+      "n": 4,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 35.829,
+      "memory_peak_bytes": 837308416,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T17:44:25Z",
+      "minute": 37.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ee2e03ca5f6a81866659421bff166be38e7429766edbe18652773e09a64e6ff4",
+      "wall_seconds": 38.3,
+      "queue_seconds": 4.8,
+      "n": 5,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 33.521,
+      "memory_peak_bytes": 634044416,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T17:45:22Z",
+      "minute": 49.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ee2e03ca5f6a81866659421bff166be38e7429766edbe18652773e09a64e6ff4",
+      "wall_seconds": 116.9,
+      "queue_seconds": 6.0,
+      "n": 6,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 110.946,
+      "memory_peak_bytes": 976588800,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T17:48:22Z",
+      "minute": 53.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ee2e03ca5f6a81866659421bff166be38e7429766edbe18652773e09a64e6ff4",
+      "wall_seconds": 115.9,
+      "queue_seconds": 6.8,
+      "n": 7,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 109.127,
+      "memory_peak_bytes": 966041600,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T17:38:52Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T17:44:15Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2027-01-01T17:48:12Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 7,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud20-l1",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "1f48af2cd0ff87c80fc96d39b0e3c9245cd70964",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ee2e03ca5f6a81866659421bff166be38e7429766edbe18652773e09a64e6ff4",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: ud20-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; ud16-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3); ud16-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 2, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud20mx/l1-first/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/ud20mx/l1-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ee2e03ca5f6a81866659421bff166be38e7429766edbe18652773e09a64e6ff4"
+  ],
+  "tokens_total": {
+    "input": 1536995,
+    "output": 10303,
+    "reasoning": 10335
+  },
+  "wall_seconds": 858.8,
+  "queue_seconds_total": 44.0,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 70,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Choosing and writing the whole cascade controller in one block; the hidden host suite kept failing on the largest sink speed (1.33, then 1.21, then 1.25 m/s vs 1.2 limit) because the real speed overshoots my commanded speed",
+        "minutes": 30,
+        "resolved_by": "lowering the sink speed clamp to -0.60 m/s"
+      },
+      {
+        "what": "Quiet throttle check kept failing (3.764 and then 32.7 with a low-pass filter) because the filter interacted badly with the motor and barometer delays",
+        "minutes": 20,
+        "resolved_by": "removing the filter and lowering the inner proportional gain to 0.80"
+      }
+    ],
+    "confusing_terms": [
+      "cascade",
+      "anti-windup / windup",
+      "total variation of the throttle",
+      "feed-forward",
+      "settled altitude"
+    ],
+    "best_moment": "When the twin finally printed 16 of 16 checks green and 30/30 points after the last gain change.",
+    "worst_moment": "When my low-pass filter made the quiet-throttle number jump from 3.7 to 32.7 and I did not understand why at first.",
+    "suggestions": [
+      "Show the margin to the limit in the report for passing checks too, so I can see that 3.464 is close to 3.5.",
+      "Make the hidden host suite error messages say which test and what the controller could change, not only the measured sink speed.",
+      "Give a slightly bigger typing allowance for the first block since the starter file is almost empty."
+    ],
+    "session_rules": [
+      "The 50-line hard allowance with a 25-line pace was tight in the first block; compacting my code to fit changed my style.",
+      "I would have liked to know that each run draws fresh noise, so a restructured controller can pass one check on one seed and fail by 0.004 on the next.",
+      "The block cost growing from 20 to 30 minutes when I typed 37 lines felt surprising."
+    ],
+    "quote": "It is a hard but fair controller lab: the sample tests pass easily, but the real flights teach you about overshoot, saturation and sensor noise."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

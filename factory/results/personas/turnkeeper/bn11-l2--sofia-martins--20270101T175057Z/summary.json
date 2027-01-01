@@ -1,0 +1,250 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn11-l2--sofia-martins--20270101T175057Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/turnkeeper:bn11-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 100.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 6,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 159713,
+        "output": 2918,
+        "reasoning": 5124
+      },
+      "wall_seconds": 103.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 46,
+      "minutes": 30.7,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 168521,
+        "output": 1258,
+        "reasoning": 6038
+      },
+      "wall_seconds": 86.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 54,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 149648,
+        "output": 1071,
+        "reasoning": 1004
+      },
+      "wall_seconds": 23.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 21,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 335750,
+        "output": 2196,
+        "reasoning": 1151
+      },
+      "wall_seconds": 598.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T17:55:00Z",
+      "minute": 100.67,
+      "image_digest": "sha256:b5ef43227ea62029fca69aaf8c49af089b5097463eca00ee8e2bceaeeb142e81",
+      "wall_seconds": 65.0,
+      "queue_seconds": 4.1,
+      "n": 1,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 20,
+      "checks_total": 22,
+      "node": "k8s-worker2",
+      "cmd_seconds": 60.888,
+      "memory_peak_bytes": 942108672,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T17:56:12Z",
+      "minute": 100.67,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b5ef43227ea62029fca69aaf8c49af089b5097463eca00ee8e2bceaeeb142e81",
+      "wall_seconds": 490.7,
+      "queue_seconds": 427.2,
+      "n": 2,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 22,
+      "checks_total": 22,
+      "node": "k8s-worker2",
+      "cmd_seconds": 63.454,
+      "memory_peak_bytes": 946270208,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T17:51:24Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 4,
+      "started": "2027-01-01T17:54:45Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn11-l2",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "ee2ac56292df308c32168b204c0b645ec9b05cbd",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:b5ef43227ea62029fca69aaf8c49af089b5097463eca00ee8e2bceaeeb142e81",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 1 (bn11-l1); bn10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now bn11-l1, bn11-l2); bn11-l2: 2 of 2 passed in budget, 0 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 2 sessions."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn11mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/bn11mx/l2-first/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:b5ef43227ea62029fca69aaf8c49af089b5097463eca00ee8e2bceaeeb142e81"
+  ],
+  "tokens_total": {
+    "input": 813632,
+    "output": 7443,
+    "reasoning": 13317
+  },
+  "wall_seconds": 811.7,
+  "queue_seconds_total": 431.3,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 107,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "poll_reply only updated successor for search and alone modes, so a new master answering a normal poll was polled but then the token went to the old successor",
+        "minutes": 20,
+        "resolved_by": "run report (new-master and turn both pointed at the exact bus.log event)"
+      },
+      {
+        "what": "statement refers to level-1 definitions (CRC, reflected polynomial, MS/TP, BACnet) that were not present in the workspace",
+        "minutes": 10,
+        "resolved_by": "trusted the given level-1 codec and inferred the timing rules from the R10-R16 tables"
+      }
+    ],
+    "confusing_terms": [
+      "MS/TP",
+      "BACnet",
+      "CRC",
+      "reflected polynomial",
+      "successor",
+      "slot time",
+      "poll",
+      "R14/R15 abbreviated wording"
+    ],
+    "best_moment": "Seeing retry, search, lost-token and sole all turn green on the first full simulation run because the timer equations matched the table.",
+    "worst_moment": "The first full run failed new-master and turn for a tiny misplaced if in poll_reply that I could only see by reading bus.log at the reported timestamp.",
+    "suggestions": [
+      "Include the level-1 definitions (CRC, MS/TP terms) in the level-2 workspace or repeat them briefly.",
+      "Define successor, poll and slot explicitly near the R10-R13 table for students coming from outside the course."
+    ],
+    "session_rules": [
+      "The 30-line typing pace felt a bit tight for writing a whole state machine in C; typing 54 lines in one block cost 36 minutes, so careful C plumbing gets expensive.",
+      "The block clock counting typing over pace as extra minutes was clear, but it made me split one edit across blocks while the code did not compile as a working state machine yet."
+    ],
+    "quote": "The timing rules are very precise and the run report points straight at the bad event in bus.log, but bring the level-1 terms with you because the statement assumes them."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}

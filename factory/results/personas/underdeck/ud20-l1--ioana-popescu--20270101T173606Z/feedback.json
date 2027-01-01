@@ -1,0 +1,27 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 70,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Choosing and writing the whole cascade controller in one block; the hidden host suite kept failing on the largest sink speed (1.33, then 1.21, then 1.25 m/s vs 1.2 limit) because the real speed overshoots my commanded speed", "minutes": 30, "resolved_by": "lowering the sink speed clamp to -0.60 m/s"},
+    {"what": "Quiet throttle check kept failing (3.764 and then 32.7 with a low-pass filter) because the filter interacted badly with the motor and barometer delays", "minutes": 20, "resolved_by": "removing the filter and lowering the inner proportional gain to 0.80"}
+  ],
+  "confusing_terms": ["cascade", "anti-windup / windup", "total variation of the throttle", "feed-forward", "settled altitude"],
+  "best_moment": "When the twin finally printed 16 of 16 checks green and 30/30 points after the last gain change.",
+  "worst_moment": "When my low-pass filter made the quiet-throttle number jump from 3.7 to 32.7 and I did not understand why at first.",
+  "suggestions": ["Show the margin to the limit in the report for passing checks too, so I can see that 3.464 is close to 3.5.", "Make the hidden host suite error messages say which test and what the controller could change, not only the measured sink speed.", "Give a slightly bigger typing allowance for the first block since the starter file is almost empty."],
+  "session_rules": ["The 50-line hard allowance with a 25-line pace was tight in the first block; compacting my code to fit changed my style.", "I would have liked to know that each run draws fresh noise, so a restructured controller can pass one check on one seed and fail by 0.004 on the next.", "The block cost growing from 20 to 30 minutes when I typed 37 lines felt surprising."],
+  "quote": "It is a hard but fair controller lab: the sample tests pass easily, but the real flights teach you about overshoot, saturation and sensor noise."
+}

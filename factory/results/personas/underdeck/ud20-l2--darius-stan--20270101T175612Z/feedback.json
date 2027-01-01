@@ -1,0 +1,33 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 81,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "my touchdown code also required baro_fault, so the host suite touchdown test failed with a number blob; found it from the run-twin message", "minutes": 20, "resolved_by": "run-twin report"}
+  ],
+  "confusing_terms": ["BARO_SEQ", "latched", "fused altitude", "windup", "failsafe"],
+  "best_moment": "Second twin run came back 30/30 all green, no hints used.",
+  "worst_moment": "Four-minute twin wait just to see a one-line host suite fail on touchdown.",
+  "suggestions": [
+    "The host suite failure line should say in plain words which condition was wrong, not just the measured numbers.",
+    "Show a tiny example of the health_out_t fields in the starter."
+  ],
+  "session_rules": [
+    "Typing 21 lines made the block take 21 minutes, slightly annoying for one line over.",
+    "The 4-minute twin wait not counting toward the clock is fair.",
+    "Bounds on runs and checks were plenty for me."
+  ],
+  "quote": "You write one small C file and the drone lands itself, the sim is actually cool."
+}

@@ -1,0 +1,42 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 107,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "poll_reply only updated successor for search and alone modes, so a new master answering a normal poll was polled but then the token went to the old successor", "minutes": 20, "resolved_by": "run report (new-master and turn both pointed at the exact bus.log event)"},
+    {"what": "statement refers to level-1 definitions (CRC, reflected polynomial, MS/TP, BACnet) that were not present in the workspace", "minutes": 10, "resolved_by": "trusted the given level-1 codec and inferred the timing rules from the R10-R16 tables"}
+  ],
+  "confusing_terms": [
+    "MS/TP",
+    "BACnet",
+    "CRC",
+    "reflected polynomial",
+    "successor",
+    "slot time",
+    "poll",
+    "R14/R15 abbreviated wording"
+  ],
+  "best_moment": "Seeing retry, search, lost-token and sole all turn green on the first full simulation run because the timer equations matched the table.",
+  "worst_moment": "The first full run failed new-master and turn for a tiny misplaced if in poll_reply that I could only see by reading bus.log at the reported timestamp.",
+  "suggestions": [
+    "Include the level-1 definitions (CRC, MS/TP terms) in the level-2 workspace or repeat them briefly.",
+    "Define successor, poll and slot explicitly near the R10-R13 table for students coming from outside the course."
+  ],
+  "session_rules": [
+    "The 30-line typing pace felt a bit tight for writing a whole state machine in C; typing 54 lines in one block cost 36 minutes, so careful C plumbing gets expensive.",
+    "The block clock counting typing over pace as extra minutes was clear, but it made me split one edit across blocks while the code did not compile as a working state machine yet."
+  ],
+  "quote": "The timing rules are very precise and the run report points straight at the bad event in bus.log, but bring the level-1 terms with you because the statement assumes them."
+}
