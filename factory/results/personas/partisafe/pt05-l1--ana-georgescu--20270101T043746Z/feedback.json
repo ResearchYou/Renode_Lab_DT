@@ -1,0 +1,34 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 29,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "The level-1 statement mentions level-2 concepts (TOCTOU, TIMEOUT, REJECT, QUAR, kobj, hang, late) in the header, glue and README without clearly separating what level 1 actually draws."
+  ],
+  "best_moment": "Watching all 12 checks go green on the first twin run because the domain partition boundaries (scratch 256 B, whole 1024 B stack) were right the first time.",
+  "worst_moment": "Realizing that writing both files in one block counted 116 typed lines and pushed the block past its 80-line pace.",
+  "suggestions": [
+    "Make the level-1 job list and status table explicit about which plugin kinds and statuses are out of scope at level 1.",
+    "Show the measured region boundaries and partition attributes in the report, not just pass/fail, so students can debug MPU setup.",
+    "Mention in the statement that K_MEM_DOMAIN_INIT in this Zephyr version takes an array of partition pointers, since older examples use a different signature."
+  ],
+  "session_rules": [
+    "The pacing rule is harsh for a mentor-style solve: writing the pure functions and the supervisor in one go is natural, but 116 typed lines exceed the 80-line pace and charged the 20-minute block as 29 minutes; deleting and moving code being free helps only if you write first and reorganize later.",
+    "The 160-line hard allowance and the block-start snapshot are reasonable once you know the count, but the line counter only becomes visible when you run check, run-twin or typing-left, so it is easy to overshoot while editing files.",
+    "The 4 runs per block, 10 runs total, 2 hints and 6 checks per block were more than enough for level 1."
+  ],
+  "quote": "It is a well-built little Zephyr userspace/MPU lab: realistic enough for students to trip over the same partition and fault-handler mistakes they would hit on nRF hardware, and I passed it on the first run."
+}

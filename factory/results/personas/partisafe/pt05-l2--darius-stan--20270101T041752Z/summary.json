@@ -1,0 +1,189 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt05-l2--darius-stan--20270101T041752Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/partisafe:pt05-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 36.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 36,
+      "minutes": 36.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 583623,
+        "output": 4539,
+        "reasoning": 3894
+      },
+      "wall_seconds": 241.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T04:19:10Z",
+      "minute": 35.0,
+      "image_digest": "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695",
+      "wall_seconds": 72.3,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 17,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 67.145,
+      "memory_peak_bytes": 933150720,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T04:20:35Z",
+      "minute": 36.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695",
+      "wall_seconds": 73.3,
+      "queue_seconds": 5.3,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 67.951,
+      "memory_peak_bytes": 925913088,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T04:19:01Z",
+      "exit_code": 0,
+      "wall_seconds": 7.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt05-l2",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "60f4525d4450c2849d87c28f99720bb0799ee27e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on pt02-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2); pt02-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt05mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt05mx/l2-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695"
+  ],
+  "tokens_total": {
+    "input": 583623,
+    "output": 4539,
+    "reasoning": 3894
+  },
+  "wall_seconds": 241.0,
+  "queue_seconds_total": 10.5,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 36,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Honest job after a fault got the wrong curve value; the plugin's table in scratch was stale",
+        "minutes": 8,
+        "resolved_by": "reading plugin.c and the run report"
+      }
+    ],
+    "confusing_terms": [
+      "MPU",
+      "memory domain",
+      "partition",
+      "MMFAR",
+      "TOCTOU",
+      "quarantine"
+    ],
+    "best_moment": "Seeing 39/39 and all 18 checks green after clearing the table magic.",
+    "worst_moment": "The typing limit blocked check and forced me to squash my code onto weird one-liners.",
+    "suggestions": [
+      "Less text in the statement, put the answer table first",
+      "Show the exact scratch layout in one small diagram",
+      "Make the typing limit less strict or explain it before I code"
+    ],
+    "session_rules": [
+      "The typing pace limit is annoying: I was over 40 lines after a normal first edit and check refused to run, so I had to squash lines together.",
+      "Cost jumped from 20 to 36 minutes because I typed 36 lines in one block.",
+      "Blocks are fine but the 40-line hard allowance feels like a Codeforces line limit, not a real lab."
+    ],
+    "quote": "It looked scary like hardware stuff but the report told me exactly what was red and the sim was actually cool."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

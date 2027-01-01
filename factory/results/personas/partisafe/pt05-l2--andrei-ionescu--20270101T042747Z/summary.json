@@ -1,0 +1,184 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt05-l2--andrei-ionescu--20270101T042747Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/partisafe:pt05-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 13.14,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 46,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 369224,
+        "output": 4748,
+        "reasoning": 7437
+      },
+      "wall_seconds": 252.0,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T04:29:10Z",
+      "minute": 12.29,
+      "image_digest": "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695",
+      "wall_seconds": 76.4,
+      "queue_seconds": 7.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 17,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 69.338,
+      "memory_peak_bytes": 917393408,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T04:30:40Z",
+      "minute": 13.14,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695",
+      "wall_seconds": 74.6,
+      "queue_seconds": 7.9,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 66.678,
+      "memory_peak_bytes": 926285824,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T04:29:01Z",
+      "exit_code": 0,
+      "wall_seconds": 8.2,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt05-l2",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "60f4525d4450c2849d87c28f99720bb0799ee27e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on pt02-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2); pt02-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt05mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt05mx/l2-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695"
+  ],
+  "tokens_total": {
+    "input": 369224,
+    "output": 4748,
+    "reasoning": 7437
+  },
+  "wall_seconds": 252.0,
+  "queue_seconds_total": 15.0,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 25,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      3,
+      3,
+      3,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "After a faulting job the next honest job gave the wrong curve (991 vs 884) because the plugin's cached table in ps_scratch was half-refreshed; I had to read plugin.c again to see it.",
+        "minutes": 10,
+        "resolved_by": "myself, from plugin.c"
+      }
+    ],
+    "confusing_terms": [
+      "ps_box's own memory overlapping the plugin's peek/work/table offsets inside ps_scratch",
+      "whether the job that triggers the quarantine gets FAULT or QUAR (the table reads as if it could be QUAR)",
+      "MPU region legality rules and the 'no design needs a region that forbids inside one that permits' note"
+    ],
+    "best_moment": "The first run came back 36/39 with the wall, quarantine and back-off already green, so the design was right and only one cache bug was left.",
+    "worst_moment": "Seeing R1 fail on job 4 after a FAULT job with no obvious clue that the plugin caches state in shared scratch between runs.",
+    "suggestions": [
+      "Make it explicit in the problem statement that ps_scratch keeps its contents across runs and is the supervisor's to clear between jobs.",
+      "Say clearly which status the third faulting job itself gets (FAULT, then later jobs QUAR).",
+      "In the report, name the scratch-table staleness when an honest result is wrong right after a fault, not just the numbers."
+    ],
+    "session_rules": [
+      "The typing-line accounting is fine, but the 20-minute block clock and the run/check caps feel artificial compared to a normal coding session; I'd rather have one wall-clock budget and a total run cap."
+    ],
+    "quote": "It's a proper embedded sandbox and the wall actually works, but you need to read the vendor's plugin carefully because the emulator punishes stale state between jobs."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

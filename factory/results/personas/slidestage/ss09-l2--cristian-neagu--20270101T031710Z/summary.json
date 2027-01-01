@@ -1,0 +1,365 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ss09-l2--cristian-neagu--20270101T031710Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/slidestage:ss09-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 90.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 83,
+      "minutes": 33.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 734778,
+        "output": 5231,
+        "reasoning": 11303
+      },
+      "wall_seconds": 1220.7,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 88,
+      "minutes": 35.2,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 3576892,
+        "output": 6286,
+        "reasoning": 41706
+      },
+      "wall_seconds": 1454.9,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 55,
+      "minutes": 22.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 3222329,
+        "output": 5576,
+        "reasoning": 24344
+      },
+      "wall_seconds": 938.8,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T03:19:57Z",
+      "minute": 32.0,
+      "retried": true,
+      "void_attempts": [
+        {
+          "firmware": "31fdcfba5a9bc0da2cc7d37a7ef6e27cb4c72a4fcf7892ff0f90a1bbfd40f8e7",
+          "tree": "c7d0f25fcb42219b55b963371a9fff78e3d1e08d699f04e4a684f3c578c1e7ad",
+          "text": "the simulation was stopped at about 19.3 s of 8.8 s: with this firmware it used 430 s of processor time, the limit is 430 s. It had come 50% of its plan or further, so the grading machine was probably busy: run it again. If this happens every time, your firmware keeps the processor busy somewhere."
+        },
+        {
+          "firmware": "8b4c3f8d599734eff61782b9d68bdb8ca43b19ebe4f4a599e35881421b319342",
+          "tree": "c7d0f25fcb42219b55b963371a9fff78e3d1e08d699f04e4a684f3c578c1e7ad",
+          "text": "the simulation was stopped at about 20.7 s of 8.8 s: with this firmware it used 430 s of processor time, the limit is 430 s. It had come 50% of its plan or further, so the grading machine was probably busy: run it again. If this happens every time, your firmware keeps the processor busy somewhere."
+        }
+      ],
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 955.4,
+      "queue_seconds": 484.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "infra_error": true,
+      "infra_reason": "the simulation was stopped at about 20.7 s of 8.8 s: with this firmware it used 430 s of processor time, the limit is 430 s. It had come 50% of its plan or further, so the grading machine was probably busy: run it again. If this happens every time, your firmware keeps the processor busy somewhere.",
+      "void": true
+    },
+    {
+      "started": "2027-01-01T03:36:15Z",
+      "minute": 33.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 71.2,
+      "queue_seconds": 5.3,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 65.913,
+      "memory_peak_bytes": 924835840,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T03:40:55Z",
+      "minute": 67.2,
+      "retried": true,
+      "void_attempts": [
+        {
+          "firmware": "6fc6ebfada0d4cde0d517480cb520155eb84a70537e66a10c595040fdaf5d2c7",
+          "tree": "34f391bb4893258bf2c5fcbb2a5ebc38f5d2d0aa61cdeecde3949f092dd58a37",
+          "text": "the bench end did not log its end, and this firmware cannot reach it"
+        }
+      ],
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 176.8,
+      "queue_seconds": 98.3,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 78.485,
+      "memory_peak_bytes": 928956416,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T03:51:23Z",
+      "minute": 67.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 90.9,
+      "queue_seconds": 5.2,
+      "n": 4,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 85.717,
+      "memory_peak_bytes": 920485888,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T03:53:56Z",
+      "minute": 68.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 205.5,
+      "queue_seconds": 121.7,
+      "n": 5,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 83.753,
+      "memory_peak_bytes": 934858752,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T03:57:41Z",
+      "minute": 68.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 214.1,
+      "queue_seconds": 150.9,
+      "n": 6,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 11,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 63.235,
+      "memory_peak_bytes": 921931776,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T04:11:09Z",
+      "minute": 89.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 59.8,
+      "queue_seconds": 5.7,
+      "n": 7,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 54.059,
+      "memory_peak_bytes": 917811200,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T04:13:15Z",
+      "minute": 90.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 61.9,
+      "queue_seconds": 5.9,
+      "n": 8,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 55.96,
+      "memory_peak_bytes": 929447936,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T04:16:17Z",
+      "minute": 90.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 61.9,
+      "queue_seconds": 6.3,
+      "n": 9,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 55.552,
+      "memory_peak_bytes": 922767360,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 9,
+  "void_runs": 1,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/slidestage:ss09-l2",
+    "scenario": "slidestage",
+    "gate": {
+      "commit": "30ad0f051815fe07963afc0e76ca152243b30eb9",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (ss09-l2); ss09-l1: 3 of 3 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 3 sessions."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ss09mx/l2-first/output/batch/reference@s977",
+    "starter_run": "/home/ultra/lab-runs/ss09mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe"
+  ],
+  "tokens_total": {
+    "input": 7533999,
+    "output": 17093,
+    "reasoning": 77353
+  },
+  "wall_seconds": 3614.4,
+  "queue_seconds_total": 883.8,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 91,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "timer interrupt fired 1 us early, ARR became 0 and the emulator hung with no answer",
+        "minutes": 20,
+        "resolved_by": "added printk in the ISR and clamped the reload to at least 2 us"
+      },
+      {
+        "what": "mark pin and slip answer were off by one step; normal crossing faulted falsely while a real slip reported one step too far back",
+        "minutes": 15,
+        "resolved_by": "realised the pin read reflects the position before the last pulse (pos - cur_dir)"
+      },
+      {
+        "what": "first run spent 430 s CPU because ss_move busy-waited",
+        "minutes": 12,
+        "resolved_by": "replaced the spin loop with a semaphore given from the ISR"
+      }
+    ],
+    "confusing_terms": [
+      "reference mark at 6,000 um = step 578 (rounding makes those not quite agree)",
+      "minor axis",
+      "start-stop speed",
+      "ideal stop distance",
+      "ties away from zero"
+    ],
+    "best_moment": "Seeing 35/35 go green after fixing the one-step pin-read lag was great.",
+    "worst_moment": "The timer silently stopped pulsing after a couple of steps and the twin gave up on request 2 with no useful error.",
+    "suggestions": [
+      "Make the report say when the firmware stops producing pulses or answers instead of only 'request was never answered'.",
+      "Spell out in the statement that reading the mark/home pins right after a STEP can reflect the previous step, or make the pin update visible immediately.",
+      "Show the failure reason for the first unanswered request inline in the check line so I do not have to open stage.log."
+    ],
+    "session_rules": [
+      "The typing line count punishes rewriting a large function even when the change is simple; I would rather be judged on runs and time.",
+      "The 20-minute block with a hard 100-line allowance is fine, but the run timeout plus busy emulator made some blocks feel twice as long.",
+      "Checks being free to run is good; the per-block limit of 4 twin runs is tight when each run only tells you the first red check."
+    ],
+    "quote": "It is a fun, fast embedded puzzle once the tooling stops hiding mistakes, but be ready to debug the timer and pin timing the hard way."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

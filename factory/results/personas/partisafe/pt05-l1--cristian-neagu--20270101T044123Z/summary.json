@@ -1,0 +1,200 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt05-l1--cristian-neagu--20270101T044123Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/partisafe:pt05-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 48.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 35,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 319579,
+        "output": 5028,
+        "reasoning": 8136
+      },
+      "wall_seconds": 142.1,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 70,
+      "minutes": 28.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 340217,
+        "output": 2200,
+        "reasoning": 490
+      },
+      "wall_seconds": 118.0,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T04:43:58Z",
+      "minute": 48.8,
+      "image_digest": "sha256:533b91a1d7180c3de3d74c5a4137748a5bdc56413e65eba38e2b8f4f1fb3db53",
+      "wall_seconds": 38.1,
+      "queue_seconds": 4.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker2",
+      "cmd_seconds": 33.727,
+      "memory_peak_bytes": 873603072,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T04:44:46Z",
+      "minute": 48.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:533b91a1d7180c3de3d74c5a4137748a5bdc56413e65eba38e2b8f4f1fb3db53",
+      "wall_seconds": 51.8,
+      "queue_seconds": 5.5,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 46.342,
+      "memory_peak_bytes": 927322112,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T04:43:08Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt05-l1",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "60f4525d4450c2849d87c28f99720bb0799ee27e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:533b91a1d7180c3de3d74c5a4137748a5bdc56413e65eba38e2b8f4f1fb3db53",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on pt02-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2); pt02-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt05mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt05mx/l1-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:533b91a1d7180c3de3d74c5a4137748a5bdc56413e65eba38e2b8f4f1fb3db53"
+  ],
+  "tokens_total": {
+    "input": 659796,
+    "output": 7228,
+    "reasoning": 8626
+  },
+  "wall_seconds": 260.1,
+  "queue_seconds_total": 9.9,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 49,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "build failed with 'Too many thread objects (37)' because I made a static array of 32 k_thread structs",
+        "minutes": 4,
+        "resolved_by": "build error message: reuse one k_thread"
+      }
+    ],
+    "confusing_terms": [
+      "MMFAR",
+      "memory domain partition attributes",
+      "CONFIG_MAX_THREAD_BYTES kobject accounting"
+    ],
+    "best_moment": "The whole bench lit up 25/25 on the second twin run right after swapping the 32-thread array for one reused thread.",
+    "worst_moment": "The build failed at the kobject-hash step because my perfectly working C array of k_thread structs exceeded Zephyr's CONFIG_MAX_THREAD_BYTES.",
+    "suggestions": [
+      "Mention in the starter or problem that static k_thread arrays count against CONFIG_MAX_THREAD_BYTES, or raise the limit in the given config.",
+      "Show the failing build log directly in the run-twin summary instead of only saying exit code 1."
+    ],
+    "session_rules": [
+      "The per-block typing allowance made me revert a working supervisor in block 1 just to run check, which felt odd.",
+      "One line of build error would have saved a twin run if the summary included the actual compiler error."
+    ],
+    "quote": "Honestly the wall/MPU part clicked fast with Go bits-and-bytes instincts, just watch out for Zephyr counting every static thread struct against a tiny budget."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

@@ -1,0 +1,40 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 25,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 3, 3, 3, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "After a faulting job the next honest job gave the wrong curve (991 vs 884) because the plugin's cached table in ps_scratch was half-refreshed; I had to read plugin.c again to see it.",
+      "minutes": 10,
+      "resolved_by": "myself, from plugin.c"
+    }
+  ],
+  "confusing_terms": [
+    "ps_box's own memory overlapping the plugin's peek/work/table offsets inside ps_scratch",
+    "whether the job that triggers the quarantine gets FAULT or QUAR (the table reads as if it could be QUAR)",
+    "MPU region legality rules and the 'no design needs a region that forbids inside one that permits' note"
+  ],
+  "best_moment": "The first run came back 36/39 with the wall, quarantine and back-off already green, so the design was right and only one cache bug was left.",
+  "worst_moment": "Seeing R1 fail on job 4 after a FAULT job with no obvious clue that the plugin caches state in shared scratch between runs.",
+  "suggestions": [
+    "Make it explicit in the problem statement that ps_scratch keeps its contents across runs and is the supervisor's to clear between jobs.",
+    "Say clearly which status the third faulting job itself gets (FAULT, then later jobs QUAR).",
+    "In the report, name the scratch-table staleness when an honest result is wrong right after a fault, not just the numbers."
+  ],
+  "session_rules": [
+    "The typing-line accounting is fine, but the 20-minute block clock and the run/check caps feel artificial compared to a normal coding session; I'd rather have one wall-clock budget and a total run cap."
+  ],
+  "quote": "It's a proper embedded sandbox and the wall actually works, but you need to read the vendor's plugin carefully because the emulator punishes stale state between jobs."
+}

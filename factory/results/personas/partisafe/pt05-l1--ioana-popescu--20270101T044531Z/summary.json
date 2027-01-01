@@ -1,0 +1,159 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt05-l1--ioana-popescu--20270101T044531Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/partisafe:pt05-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 40.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 654446,
+        "output": 6071,
+        "reasoning": 10632
+      },
+      "wall_seconds": 262.6,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T04:48:58Z",
+      "minute": 40.0,
+      "image_digest": "sha256:533b91a1d7180c3de3d74c5a4137748a5bdc56413e65eba38e2b8f4f1fb3db53",
+      "wall_seconds": 52.6,
+      "queue_seconds": 4.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 47.792,
+      "memory_peak_bytes": 918433792,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt05-l1",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "60f4525d4450c2849d87c28f99720bb0799ee27e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:533b91a1d7180c3de3d74c5a4137748a5bdc56413e65eba38e2b8f4f1fb3db53",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on pt02-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2); pt02-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt05mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt05mx/l1-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:533b91a1d7180c3de3d74c5a4137748a5bdc56413e65eba38e2b8f4f1fb3db53"
+  ],
+  "tokens_total": {
+    "input": 654446,
+    "output": 6071,
+    "reasoning": 10632
+  },
+  "wall_seconds": 262.6,
+  "queue_seconds_total": 4.8,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Figuring out exactly which memory partitions the plugin's domain needed (scratch, its stack, z_libc_partition) and whether the semaphore also needed an access grant.",
+        "minutes": 15,
+        "resolved_by": "problem.md section 'Kernel calls you need' and 'What the plugin may reach'"
+      }
+    ],
+    "confusing_terms": [
+      "memory domain vs. partition vs. grant",
+      "K_INHERIT_PERMS",
+      "MMFAR",
+      "TOCTOU"
+    ],
+    "best_moment": "Seeing all 12 checks turn green on my first run after I was so nervous about the MPU setup.",
+    "worst_moment": "Re-reading the domain and partition rules several times because I had never configured an MPU or used volatile/uint8_t deliberately before.",
+    "suggestions": [
+      "Add a small diagram showing ps_scratch, ps_neighbour, ps_plugin_stack and the guard block relative to each other.",
+      "Show a tiny example of k_mem_partition initialization with a linker-resolved address."
+    ],
+    "session_rules": [
+      "The typing pace of about 25 lines per block and the hard allowance of 50 lines were tight; my first draft exceeded 50 lines, so I had to compress code and revert parts to fit.",
+      "Because I went over the pace, the block cost 40 minutes instead of 20.",
+      "The block clock and typed-line counter are not visible in the lab itself; I had to ask typing-left to see them."
+    ],
+    "quote": "It looks scary with the MPU and memory domains, but the problem statement gives you the exact Zephyr calls, and it is very satisfying when the whole wall works."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

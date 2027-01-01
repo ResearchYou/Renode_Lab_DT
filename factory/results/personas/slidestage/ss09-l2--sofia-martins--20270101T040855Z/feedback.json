@@ -1,0 +1,44 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 251,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 3, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Not really stuck on code, but I re-read the wording 'both axes start and end together' and 'closed without a break for 5 ms' several times because no numeric tolerance is given.",
+      "minutes": 10,
+      "resolved_by": "re-reading the statement and example E7/E8, then aiming for exact/continuous behavior"
+    }
+  ],
+  "confusing_terms": [
+    "'both axes start and end together' - no tolerance is stated (same microsecond? same millisecond?)",
+    "'closed without a break for 5 ms' - unclear how it is measured against the 2 ms bounce edges",
+    "'STAMP', 'END', 'ANS', 'REQ' are only explained in the log section, not at first use in the tables",
+    "'start-stop speed' and 'the last step back (LOST ... back=1)' took a careful second reading of the Terms"
+  ],
+  "best_moment": "Seeing 35 of 35 points and all 16 checks pass on my very first run-twin after typing the whole two-axis, homing, stop and slip design in pieces.",
+  "worst_moment": "The long stretch before the first build where I could not compile slidestage.c at all, so every timer and homing mistake would only show up after the slow twin run.",
+  "suggestions": [
+    "Give a numeric tolerance for 'start and end together' and for the 5 ms closed/debounce rule, or say explicitly that exact continuous closed is required.",
+    "Let `check` compile slidestage.c too (or provide a quick build-only check), so students catch C mistakes before a long run-twin.",
+    "Mention in the statement that busy-wait homing can use a lot of emulator CPU; my run used 291 of the 430 cpu_seconds budget even though it passed.",
+    "Define abbreviations like STAMP, REQ, ANS and END before first use, not only after the examples."
+  ],
+  "session_rules": [
+    "The clock and block structure were clear, but the 30-line pace per 20-minute block was tight for a rewrite of about 250 lines; writing 40-50 lines in a block cost me more minutes.",
+    "I did not need any of my 16 runs or 6 hints because the first run passed, so the budgets felt generous, but the typing allowance is the main pressure.",
+    "The rule that deleting and moving code is free while rewriting counts as typed lines is not obvious at first; I only understood it from the block-start message."
+  ],
+  "quote": "It is a hard but very satisfying lab: once the equations for the trapezoid, braking and the mark check are written down, the emulator actually rewards careful maths."
+}

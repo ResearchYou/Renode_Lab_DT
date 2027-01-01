@@ -1,0 +1,32 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 43,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 3, 4, 2, 3, 2, 4, 4],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Honest job after a fault returned the wrong curve command; I did not realize the plugin reused its curve table from scratch between jobs, so I kept looking at the fault path and the back-off instead.", "minutes": 15, "resolved_by": "re-reading plugin.c myself, not a hint"}
+  ],
+  "confusing_terms": ["TOCTOU", "MMFAR", "memory domain partition", "kernel object grant"],
+  "best_moment": "Seeing all 18 checks turn green at once after clearing the scratch and adding the quarantine and range checks.",
+  "worst_moment": "The run where the honest curve was wrong right after a fault and I could not see why from the statement alone.",
+  "suggestions": [
+    "The statement could mention more clearly that the plugin keeps state in scratch between runs, since that is easy to miss.",
+    "The report lists each failed rule but a short pointer to the relevant log line or job would make debugging faster."
+  ],
+  "session_rules": [
+    "The typing pace and the 20-minute blocks made me nervous about typing too much, especially since a small edit plus a run already went over the block length.",
+    "Having only 18 runs total was fine for me, but being unable to experiment as freely as in a real terminal felt restrictive."
+  ],
+  "quote": "It was hard and the plugin is sneaky, but once I understood the memory wall and the scratch table it was actually a really interesting lab."
+}

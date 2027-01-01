@@ -1,0 +1,160 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt05-l1--ana-georgescu--20270101T043746Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/partisafe:pt05-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 29.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 116,
+      "minutes": 29.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 388478,
+        "output": 4290,
+        "reasoning": 14261
+      },
+      "wall_seconds": 192.2,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T04:39:55Z",
+      "minute": 29.0,
+      "image_digest": "sha256:533b91a1d7180c3de3d74c5a4137748a5bdc56413e65eba38e2b8f4f1fb3db53",
+      "wall_seconds": 55.8,
+      "queue_seconds": 6.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 49.109,
+      "memory_peak_bytes": 952983552,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T04:39:45Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt05-l1",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "60f4525d4450c2849d87c28f99720bb0799ee27e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:533b91a1d7180c3de3d74c5a4137748a5bdc56413e65eba38e2b8f4f1fb3db53",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on pt02-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2); pt02-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt05mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt05mx/l1-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:533b91a1d7180c3de3d74c5a4137748a5bdc56413e65eba38e2b8f4f1fb3db53"
+  ],
+  "tokens_total": {
+    "input": 388478,
+    "output": 4290,
+    "reasoning": 14261
+  },
+  "wall_seconds": 192.2,
+  "queue_seconds_total": 6.7,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 29,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "The level-1 statement mentions level-2 concepts (TOCTOU, TIMEOUT, REJECT, QUAR, kobj, hang, late) in the header, glue and README without clearly separating what level 1 actually draws."
+    ],
+    "best_moment": "Watching all 12 checks go green on the first twin run because the domain partition boundaries (scratch 256 B, whole 1024 B stack) were right the first time.",
+    "worst_moment": "Realizing that writing both files in one block counted 116 typed lines and pushed the block past its 80-line pace.",
+    "suggestions": [
+      "Make the level-1 job list and status table explicit about which plugin kinds and statuses are out of scope at level 1.",
+      "Show the measured region boundaries and partition attributes in the report, not just pass/fail, so students can debug MPU setup.",
+      "Mention in the statement that K_MEM_DOMAIN_INIT in this Zephyr version takes an array of partition pointers, since older examples use a different signature."
+    ],
+    "session_rules": [
+      "The pacing rule is harsh for a mentor-style solve: writing the pure functions and the supervisor in one go is natural, but 116 typed lines exceed the 80-line pace and charged the 20-minute block as 29 minutes; deleting and moving code being free helps only if you write first and reorganize later.",
+      "The 160-line hard allowance and the block-start snapshot are reasonable once you know the count, but the line counter only becomes visible when you run check, run-twin or typing-left, so it is easy to overshoot while editing files.",
+      "The 4 runs per block, 10 runs total, 2 hints and 6 checks per block were more than enough for level 1."
+    ],
+    "quote": "It is a well-built little Zephyr userspace/MPU lab: realistic enough for students to trip over the same partition and fault-handler mistakes they would hit on nRF hardware, and I passed it on the first run."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

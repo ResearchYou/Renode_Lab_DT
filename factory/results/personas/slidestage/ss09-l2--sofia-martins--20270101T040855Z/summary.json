@@ -1,0 +1,314 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ss09-l2--sofia-martins--20270101T040855Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/slidestage:ss09-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 231.34,
+  "passed_in_budget": true,
+  "overrun_minutes": 11.34,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 188002,
+        "output": 2322,
+        "reasoning": 11686
+      },
+      "wall_seconds": 278.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 23,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 228867,
+        "output": 1358,
+        "reasoning": 35400
+      },
+      "wall_seconds": 406.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 43,
+      "minutes": 28.7,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 151431,
+        "output": 870,
+        "reasoning": 692
+      },
+      "wall_seconds": 16.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 27,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 154493,
+        "output": 584,
+        "reasoning": 492
+      },
+      "wall_seconds": 11.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 48,
+      "minutes": 32.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 157581,
+        "output": 843,
+        "reasoning": 934
+      },
+      "wall_seconds": 18.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 6,
+      "lines_changed": 44,
+      "minutes": 29.3,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 161872,
+        "output": 976,
+        "reasoning": 1267
+      },
+      "wall_seconds": 22.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 7,
+      "lines_changed": 40,
+      "minutes": 26.7,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 165817,
+        "output": 852,
+        "reasoning": 576
+      },
+      "wall_seconds": 13.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 8,
+      "lines_changed": 31,
+      "minutes": 20.7,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 168908,
+        "output": 727,
+        "reasoning": 659
+      },
+      "wall_seconds": 14.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 9,
+      "lines_changed": 51,
+      "minutes": 34.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 172680,
+        "output": 834,
+        "reasoning": 1302
+      },
+      "wall_seconds": 22.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 10,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 265612,
+        "output": 596,
+        "reasoning": 228
+      },
+      "wall_seconds": 357.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T04:22:25Z",
+      "minute": 231.34,
+      "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+      "wall_seconds": 344.3,
+      "queue_seconds": 5.5,
+      "n": 1,
+      "block": 10,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 338.77,
+      "memory_peak_bytes": 911228928,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T04:13:20Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/slidestage:ss09-l2",
+    "scenario": "slidestage",
+    "gate": {
+      "commit": "30ad0f051815fe07963afc0e76ca152243b30eb9",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (ss09-l2); ss09-l1: 3 of 3 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 3 sessions."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ss09mx/l2-first/output/batch/reference@s977",
+    "starter_run": "/home/ultra/lab-runs/ss09mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6c8bb3684da3ebe4225f08a6bcb1bdc70f46286c3d3061126c92d0afd5093cbe"
+  ],
+  "tokens_total": {
+    "input": 1815263,
+    "output": 9962,
+    "reasoning": 53236
+  },
+  "wall_seconds": 1161.3,
+  "queue_seconds_total": 5.5,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 251,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Not really stuck on code, but I re-read the wording 'both axes start and end together' and 'closed without a break for 5 ms' several times because no numeric tolerance is given.",
+        "minutes": 10,
+        "resolved_by": "re-reading the statement and example E7/E8, then aiming for exact/continuous behavior"
+      }
+    ],
+    "confusing_terms": [
+      "'both axes start and end together' - no tolerance is stated (same microsecond? same millisecond?)",
+      "'closed without a break for 5 ms' - unclear how it is measured against the 2 ms bounce edges",
+      "'STAMP', 'END', 'ANS', 'REQ' are only explained in the log section, not at first use in the tables",
+      "'start-stop speed' and 'the last step back (LOST ... back=1)' took a careful second reading of the Terms"
+    ],
+    "best_moment": "Seeing 35 of 35 points and all 16 checks pass on my very first run-twin after typing the whole two-axis, homing, stop and slip design in pieces.",
+    "worst_moment": "The long stretch before the first build where I could not compile slidestage.c at all, so every timer and homing mistake would only show up after the slow twin run.",
+    "suggestions": [
+      "Give a numeric tolerance for 'start and end together' and for the 5 ms closed/debounce rule, or say explicitly that exact continuous closed is required.",
+      "Let `check` compile slidestage.c too (or provide a quick build-only check), so students catch C mistakes before a long run-twin.",
+      "Mention in the statement that busy-wait homing can use a lot of emulator CPU; my run used 291 of the 430 cpu_seconds budget even though it passed.",
+      "Define abbreviations like STAMP, REQ, ANS and END before first use, not only after the examples."
+    ],
+    "session_rules": [
+      "The clock and block structure were clear, but the 30-line pace per 20-minute block was tight for a rewrite of about 250 lines; writing 40-50 lines in a block cost me more minutes.",
+      "I did not need any of my 16 runs or 6 hints because the first run passed, so the budgets felt generous, but the typing allowance is the main pressure.",
+      "The rule that deleting and moving code is free while rewriting counts as typed lines is not obvious at first; I only understood it from the block-start message."
+    ],
+    "quote": "It is a hard but very satisfying lab: once the equations for the trapezoid, braking and the mark check are written down, the emulator actually rewards careful maths."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

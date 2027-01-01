@@ -1,0 +1,34 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The first honest job after a fault returned 439 instead of 388 because the plugin's cached curve table in scratch was left half-refreshed by the aborted run.", "minutes": 5, "resolved_by": "reading the problem note that a run which rebuilds the table still fits R1"}
+  ],
+  "confusing_terms": ["kernel objects and access grants", "ps_scratch table layout in plugin.c", "quarantine window wording"],
+  "best_moment": "Seeing 39/39 on the second run after a one-line scratch fix cleared the only red check.",
+  "worst_moment": "Staring at 439 vs 388 for job 4 and realizing the plugin's scratch table survived the previous fault.",
+  "suggestions": [
+    "Mention in the starter or problem that scratch state persists across aborted runs and may need clearing.",
+    "The report could show the expected curve calculation for a mismatched honest job.",
+    "Make the timeout/back-off and quarantine constants easier to find in one place."
+  ],
+  "session_rules": [
+    "The 20-minute block clock and typed-line allowance were fine, but the per-block run cap is annoying when you want to iterate quickly.",
+    "The 100-line hard allowance is generous compared to the 50-line pace, though tracking typed lines while editing is a bit distracting.",
+    "The hint counter is visible and fair, but I solved it without hints so I cannot judge the ladder."
+  ],
+  "quote": "Two twin runs and one scratch-table gotcha later, I had full points; quick loop, nice pace for a hackathon."
+}

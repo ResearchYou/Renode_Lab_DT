@@ -1,0 +1,151 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt05-l1--andrei-ionescu--20270101T044115Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/partisafe:pt05-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 28.86,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 101,
+      "minutes": 28.9,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 272657,
+        "output": 3597,
+        "reasoning": 15357
+      },
+      "wall_seconds": 238.5,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T04:44:11Z",
+      "minute": 28.86,
+      "image_digest": "sha256:533b91a1d7180c3de3d74c5a4137748a5bdc56413e65eba38e2b8f4f1fb3db53",
+      "wall_seconds": 53.7,
+      "queue_seconds": 7.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 46.433,
+      "memory_peak_bytes": 927309824,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt05-l1",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "60f4525d4450c2849d87c28f99720bb0799ee27e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:533b91a1d7180c3de3d74c5a4137748a5bdc56413e65eba38e2b8f4f1fb3db53",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on pt02-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2); pt02-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt05mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt05mx/l1-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:533b91a1d7180c3de3d74c5a4137748a5bdc56413e65eba38e2b8f4f1fb3db53"
+  ],
+  "tokens_total": {
+    "input": 272657,
+    "output": 3597,
+    "reasoning": 15357
+  },
+  "wall_seconds": 238.5,
+  "queue_seconds_total": 7.3,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 33,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "K_INHERIT_PERMS: what exactly it inherits from a privileged parent thread",
+      "how the plugin's code is executable in user mode without an explicit code partition in the domain"
+    ],
+    "best_moment": "Seeing 25/25 and all twelve checks green on the very first twin run after writing the whole supervisor in one go.",
+    "worst_moment": "Watching the typing-pace meter charge me almost 29 minutes for one large first edit before I had even pressed Run.",
+    "suggestions": [
+      "Name the exact command to run the host suite natively in the problem statement instead of only bash firmware/tests/run.sh, since the lab terminal restricts shell commands.",
+      "Show the plugin's memory domain partitions and fault causes in the report so a real debugging session does not rely only on grepping bench.log."
+    ],
+    "session_rules": [
+      "The typing pace and hard allowance are artificial: writing the whole supervisor in one confident chunk is how I work, and being told that block costs 28.9 minutes instead of 20 is annoying.",
+      "Keeping the session clock and run/hint budgets hidden inside the block messages but counting typed lines from the first edit made me hesitate before editing rather than just coding.",
+      "The restriction to only run-twin, hint, check and typing-left in the terminal is strange for an embedded lab; I wanted ls, grep and a compiler command."
+    ],
+    "quote": "It is basically an STM32 MPU-isolation problem with a Zephyr API hiding the register writes; the Zephyr domain calls were new to me, but the actual wall was straightforward and the first run was green."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

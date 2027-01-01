@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 36,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 3, 4, 2, 3, 3, 3, 4],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Honest job after a fault got the wrong curve value; the plugin's table in scratch was stale", "minutes": 8, "resolved_by": "reading plugin.c and the run report"}
+  ],
+  "confusing_terms": ["MPU", "memory domain", "partition", "MMFAR", "TOCTOU", "quarantine"],
+  "best_moment": "Seeing 39/39 and all 18 checks green after clearing the table magic.",
+  "worst_moment": "The typing limit blocked check and forced me to squash my code onto weird one-liners.",
+  "suggestions": ["Less text in the statement, put the answer table first", "Show the exact scratch layout in one small diagram", "Make the typing limit less strict or explain it before I code"],
+  "session_rules": ["The typing pace limit is annoying: I was over 40 lines after a normal first edit and check refused to run, so I had to squash lines together.", "Cost jumped from 20 to 36 minutes because I typed 36 lines in one block.", "Blocks are fine but the 40-line hard allowance feels like a Codeforces line limit, not a real lab."],
+  "quote": "It looked scary like hardware stuff but the report told me exactly what was red and the sim was actually cool."
+}

@@ -1,0 +1,42 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 91,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "timer interrupt fired 1 us early, ARR became 0 and the emulator hung with no answer", "minutes": 20, "resolved_by": "added printk in the ISR and clamped the reload to at least 2 us"},
+    {"what": "mark pin and slip answer were off by one step; normal crossing faulted falsely while a real slip reported one step too far back", "minutes": 15, "resolved_by": "realised the pin read reflects the position before the last pulse (pos - cur_dir)"},
+    {"what": "first run spent 430 s CPU because ss_move busy-waited", "minutes": 12, "resolved_by": "replaced the spin loop with a semaphore given from the ISR"}
+  ],
+  "confusing_terms": [
+    "reference mark at 6,000 um = step 578 (rounding makes those not quite agree)",
+    "minor axis",
+    "start-stop speed",
+    "ideal stop distance",
+    "ties away from zero"
+  ],
+  "best_moment": "Seeing 35/35 go green after fixing the one-step pin-read lag was great.",
+  "worst_moment": "The timer silently stopped pulsing after a couple of steps and the twin gave up on request 2 with no useful error.",
+  "suggestions": [
+    "Make the report say when the firmware stops producing pulses or answers instead of only 'request was never answered'.",
+    "Spell out in the statement that reading the mark/home pins right after a STEP can reflect the previous step, or make the pin update visible immediately.",
+    "Show the failure reason for the first unanswered request inline in the check line so I do not have to open stage.log."
+  ],
+  "session_rules": [
+    "The typing line count punishes rewriting a large function even when the change is simple; I would rather be judged on runs and time.",
+    "The 20-minute block with a hard 100-line allowance is fine, but the run timeout plus busy emulator made some blocks feel twice as long.",
+    "Checks being free to run is good; the per-block limit of 4 twin runs is tight when each run only tells you the first red check."
+  ],
+  "quote": "It is a fun, fast embedded puzzle once the tooling stops hiding mistakes, but be ready to debug the timer and pin timing the hard way."
+}

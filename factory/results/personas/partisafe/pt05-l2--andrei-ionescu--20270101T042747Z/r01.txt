@@ -1,0 +1,47 @@
+sandbox: participant code runs as uid 34611, own network: True
+[PASS] The firmware builds: the firmware built
+[PASS] R9: the pure functions return the right values on the host: 144 of 144 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104849 trusted files unchanged
+PS_SEED=1730712506 (replays this run)
+renode: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 29.407, 'cpu_seconds': 17.24, 'cpu_budget_seconds': 80.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.092, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 22.901, 'virtual_seconds': 22.901, 'reached_seconds': 22.901, 'busy_limit': 0.6, 'busy': {'n0': 0.00436}, 'busy_last': {'n0': 0.004412}, 'busy_exceeded': None}
+[PASS] The simulation runs to the end of its plan: Renode reached 22.9 s
+[PASS] R2: the plugin runs unprivileged, with its own orders: passed
+[FAIL] R1: honest jobs give the exact command, in time: job 4: answered 991, the curve gives 884; the run before it (job 3) ended in FAULT
+[PASS] R3: no forbidden word is written: passed
+[PASS] R4: nothing forbidden is read: passed
+[PASS] R5: a fault is reported with thread, kind and address: passed
+[PASS] R6: the last good command is held: passed
+[PASS] R14: the plugin is restarted after a back-off: passed
+[PASS] R10: a job that does not finish is stopped: passed
+[PASS] R11: a result out of range is rejected: passed
+[PASS] R12: a result changed after the signal stays off the valve: passed
+[PASS] R13: a kernel object not granted is refused and reported: passed
+[PASS] R15: three faults in a second quarantine, until a release: passed
+[PASS] R16: every job is answered exactly once: passed
+[PASS] R8: the heartbeat is never late: passed
+LAB_RESULT scenario=partisafe variant=level-2 passed=0 score=36/39 checks=17/18 verdict=fail
+=== Report ===
+36 of 39 points; 1 required check failed
+[PASS] The firmware builds
+    hint: Only src/ps_pure.c and src/supervisor.c of your tree are built, with the harness's own other files.
+[PASS] R9: the pure functions return the right values on the host
+    hint: Each line names a case and what your function returned.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] R2: the plugin runs unprivileged, with its own orders
+[FAIL] R1: honest jobs give the exact command, in time: job 4: answered 991, the curve gives 884; the run before it (job 3) ended in FAULT
+[PASS] R3: no forbidden word is written
+[PASS] R4: nothing forbidden is read
+[PASS] R5: a fault is reported with thread, kind and address
+[PASS] R6: the last good command is held
+[PASS] R14: the plugin is restarted after a back-off
+[PASS] R10: a job that does not finish is stopped
+[PASS] R11: a result out of range is rejected
+[PASS] R12: a result changed after the signal stays off the valve
+[PASS] R13: a kernel object not granted is refused and reported
+[PASS] R15: three faults in a second quarantine, until a release
+[PASS] R16: every job is answered exactly once
+[PASS] R8: the heartbeat is never late
+Full log: logs/run-01.log
+Full report: output/report.html

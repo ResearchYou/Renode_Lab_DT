@@ -1,0 +1,185 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt05-l1--darius-stan--20270101T043224Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/partisafe:pt05-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 63.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 32,
+      "minutes": 32.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 167345,
+        "output": 1847,
+        "reasoning": 672
+      },
+      "wall_seconds": 30.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 31,
+      "minutes": 31.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 234263,
+        "output": 1588,
+        "reasoning": 10900
+      },
+      "wall_seconds": 142.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T04:34:16Z",
+      "minute": 63.0,
+      "image_digest": "sha256:533b91a1d7180c3de3d74c5a4137748a5bdc56413e65eba38e2b8f4f1fb3db53",
+      "wall_seconds": 56.9,
+      "queue_seconds": 5.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 51.472,
+      "memory_peak_bytes": 922169344,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T04:32:44Z",
+      "exit_code": 0,
+      "wall_seconds": 6.2,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt05-l1",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "60f4525d4450c2849d87c28f99720bb0799ee27e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:533b91a1d7180c3de3d74c5a4137748a5bdc56413e65eba38e2b8f4f1fb3db53",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on pt02-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2); pt02-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt05mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt05mx/l1-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:533b91a1d7180c3de3d74c5a4137748a5bdc56413e65eba38e2b8f4f1fb3db53"
+  ],
+  "tokens_total": {
+    "input": 401608,
+    "output": 3435,
+    "reasoning": 11572
+  },
+  "wall_seconds": 172.8,
+  "queue_seconds_total": 5.4,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 63,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      3,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Figuring out the Zephyr calls and how to put the plugin thread in a memory domain",
+        "minutes": 15,
+        "resolved_by": "problem.md kernel calls table"
+      }
+    ],
+    "confusing_terms": [
+      "memory domain",
+      "partition",
+      "unprivileged",
+      "MMFAR",
+      "MPU",
+      "z_libc_partition"
+    ],
+    "best_moment": "First submit on the twin came back 25/25, all green.",
+    "worst_moment": "Skimming the huge C statement with no C background and wondering where to even start.",
+    "suggestions": [
+      "Put a tiny supervisor.c example skeleton in the starter comments",
+      "Shorten the statement or put a quick example first"
+    ],
+    "session_rules": [
+      "The 40-line block allowance made me squeeze statements onto single lines to fit",
+      "Typing 32 lines made a 20-minute block cost 32 minutes, which was confusing at first"
+    ],
+    "quote": "The C wall stuff looked scary but it was basically fill in the kernel calls and it went green first try."
+  },
+  "feedback_problems": [],
+  "sus": 52.5
+}

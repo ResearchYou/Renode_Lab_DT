@@ -1,0 +1,186 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt05-l2--cristian-neagu--20270101T042857Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/partisafe:pt05-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 16.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 41,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 327116,
+        "output": 4215,
+        "reasoning": 3830
+      },
+      "wall_seconds": 226.1,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T04:29:42Z",
+      "minute": 14.8,
+      "image_digest": "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695",
+      "wall_seconds": 74.7,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 17,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 68.865,
+      "memory_peak_bytes": 922726400,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T04:31:26Z",
+      "minute": 16.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695",
+      "wall_seconds": 72.6,
+      "queue_seconds": 5.6,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 67.021,
+      "memory_peak_bytes": 913473536,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T04:29:35Z",
+      "exit_code": 0,
+      "wall_seconds": 5.2,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt05-l2",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "60f4525d4450c2849d87c28f99720bb0799ee27e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on pt02-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2); pt02-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt05mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt05mx/l2-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695"
+  ],
+  "tokens_total": {
+    "input": 327116,
+    "output": 4215,
+    "reasoning": 3830
+  },
+  "wall_seconds": 226.1,
+  "queue_seconds_total": 11.4,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The first honest job after a fault returned 439 instead of 388 because the plugin's cached curve table in scratch was left half-refreshed by the aborted run.",
+        "minutes": 5,
+        "resolved_by": "reading the problem note that a run which rebuilds the table still fits R1"
+      }
+    ],
+    "confusing_terms": [
+      "kernel objects and access grants",
+      "ps_scratch table layout in plugin.c",
+      "quarantine window wording"
+    ],
+    "best_moment": "Seeing 39/39 on the second run after a one-line scratch fix cleared the only red check.",
+    "worst_moment": "Staring at 439 vs 388 for job 4 and realizing the plugin's scratch table survived the previous fault.",
+    "suggestions": [
+      "Mention in the starter or problem that scratch state persists across aborted runs and may need clearing.",
+      "The report could show the expected curve calculation for a mismatched honest job.",
+      "Make the timeout/back-off and quarantine constants easier to find in one place."
+    ],
+    "session_rules": [
+      "The 20-minute block clock and typed-line allowance were fine, but the per-block run cap is annoying when you want to iterate quickly.",
+      "The 100-line hard allowance is generous compared to the 50-line pace, though tracking typed lines while editing is a bit distracting.",
+      "The hint counter is visible and fair, but I solved it without hints so I cannot judge the ladder."
+    ],
+    "quote": "Two twin runs and one scratch-table gotcha later, I had full points; quick loop, nice pace for a hackathon."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

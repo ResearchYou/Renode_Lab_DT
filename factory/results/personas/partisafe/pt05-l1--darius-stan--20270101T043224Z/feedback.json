@@ -1,0 +1,32 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 63,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 3, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Figuring out the Zephyr calls and how to put the plugin thread in a memory domain", "minutes": 15, "resolved_by": "problem.md kernel calls table"}
+  ],
+  "confusing_terms": ["memory domain", "partition", "unprivileged", "MMFAR", "MPU", "z_libc_partition"],
+  "best_moment": "First submit on the twin came back 25/25, all green.",
+  "worst_moment": "Skimming the huge C statement with no C background and wondering where to even start.",
+  "suggestions": [
+    "Put a tiny supervisor.c example skeleton in the starter comments",
+    "Shorten the statement or put a quick example first"
+  ],
+  "session_rules": [
+    "The 40-line block allowance made me squeeze statements onto single lines to fit",
+    "Typing 32 lines made a 20-minute block cost 32 minutes, which was confusing at first"
+  ],
+  "quote": "The C wall stuff looked scary but it was basically fill in the kernel calls and it went green first try."
+}

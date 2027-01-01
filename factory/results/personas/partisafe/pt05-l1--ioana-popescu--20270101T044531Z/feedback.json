@@ -1,0 +1,42 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Figuring out exactly which memory partitions the plugin's domain needed (scratch, its stack, z_libc_partition) and whether the semaphore also needed an access grant.",
+      "minutes": 15,
+      "resolved_by": "problem.md section 'Kernel calls you need' and 'What the plugin may reach'"
+    }
+  ],
+  "confusing_terms": [
+    "memory domain vs. partition vs. grant",
+    "K_INHERIT_PERMS",
+    "MMFAR",
+    "TOCTOU"
+  ],
+  "best_moment": "Seeing all 12 checks turn green on my first run after I was so nervous about the MPU setup.",
+  "worst_moment": "Re-reading the domain and partition rules several times because I had never configured an MPU or used volatile/uint8_t deliberately before.",
+  "suggestions": [
+    "Add a small diagram showing ps_scratch, ps_neighbour, ps_plugin_stack and the guard block relative to each other.",
+    "Show a tiny example of k_mem_partition initialization with a linker-resolved address."
+  ],
+  "session_rules": [
+    "The typing pace of about 25 lines per block and the hard allowance of 50 lines were tight; my first draft exceeded 50 lines, so I had to compress code and revert parts to fit.",
+    "Because I went over the pace, the block cost 40 minutes instead of 20.",
+    "The block clock and typed-line counter are not visible in the lab itself; I had to ask typing-left to see them."
+  ],
+  "quote": "It looks scary with the MPU and memory domains, but the problem statement gives you the exact Zephyr calls, and it is very satisfying when the whole wall works."
+}

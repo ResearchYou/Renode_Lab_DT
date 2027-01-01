@@ -1,0 +1,185 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt05-l2--ana-georgescu--20270101T042223Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/partisafe:pt05-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 13.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 54,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 558444,
+        "output": 4222,
+        "reasoning": 11692
+      },
+      "wall_seconds": 288.9,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T04:24:05Z",
+      "minute": 12.75,
+      "image_digest": "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695",
+      "wall_seconds": 76.4,
+      "queue_seconds": 5.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 17,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 70.798,
+      "memory_peak_bytes": 916119552,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T04:25:49Z",
+      "minute": 13.5,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695",
+      "wall_seconds": 75.7,
+      "queue_seconds": 4.8,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 70.902,
+      "memory_peak_bytes": 920383488,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T04:23:56Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt05-l2",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "60f4525d4450c2849d87c28f99720bb0799ee27e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on pt02-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2); pt02-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt05mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt05mx/l2-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695"
+  ],
+  "tokens_total": {
+    "input": 558444,
+    "output": 4222,
+    "reasoning": 11692
+  },
+  "wall_seconds": 288.9,
+  "queue_seconds_total": 10.4,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      1,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "First twin run failed only R1: the honest job after a faulting job got a wrong curve. The plugin v2 caches a curve table in ps_scratch; a fault stops that run before the second half of the table is refreshed, and the next job reused the half-updated table. Took reading bench.log and plugin.c to see it.",
+        "minutes": 10,
+        "resolved_by": "reading plugin.c and bench.log, then clearing ps_scratch before every run"
+      }
+    ],
+    "confusing_terms": [
+      "'twin' for the emulated target is unusual wording; Renode is the clearer name",
+      "R15 says a timeout counts as a fault, while the answer table still calls the status TIMEOUT; easy to read twice"
+    ],
+    "best_moment": "Finding the half-refreshed curve table in shared scratch after a fault by correlating the R1 failure with the FAULT line and the plugin's refresh order.",
+    "worst_moment": "Seeing 39-point lab fail only on one honest-job value with no hint that the plugin keeps state in scratch between runs.",
+    "suggestions": [
+      "Say explicitly in the problem that version 2 persists state in ps_scratch across runs (already implied, but students will lose time on the half-refresh corner).",
+      "State whether a release job arriving outside quarantine should also reset fault history (the current wording implies yes, but it is easy to miss).",
+      "In the R1 failure message, naming the expected curve is good; keep that style."
+    ],
+    "session_rules": [
+      "The block clock charged the full 20 minutes even though I passed well before the block was over.",
+      "An 80-line pace per block is generous for this two-file fix; I typed ~54 lines across both attempts.",
+      "Ten twin runs, two hints and six checks per block were more than enough; the check command is useful for the pure functions without spending a run."
+    ],
+    "quote": "A solid Zephyr userspace/MPU exercise; the one real trap is that the vendor plugin's cached scratch table survives a fault, so clear scratch before every run."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

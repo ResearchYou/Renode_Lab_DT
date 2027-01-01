@@ -1,0 +1,41 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 1, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "First twin run failed only R1: the honest job after a faulting job got a wrong curve. The plugin v2 caches a curve table in ps_scratch; a fault stops that run before the second half of the table is refreshed, and the next job reused the half-updated table. Took reading bench.log and plugin.c to see it.",
+      "minutes": 10,
+      "resolved_by": "reading plugin.c and bench.log, then clearing ps_scratch before every run"
+    }
+  ],
+  "confusing_terms": [
+    "'twin' for the emulated target is unusual wording; Renode is the clearer name",
+    "R15 says a timeout counts as a fault, while the answer table still calls the status TIMEOUT; easy to read twice"
+  ],
+  "best_moment": "Finding the half-refreshed curve table in shared scratch after a fault by correlating the R1 failure with the FAULT line and the plugin's refresh order.",
+  "worst_moment": "Seeing 39-point lab fail only on one honest-job value with no hint that the plugin keeps state in scratch between runs.",
+  "suggestions": [
+    "Say explicitly in the problem that version 2 persists state in ps_scratch across runs (already implied, but students will lose time on the half-refresh corner).",
+    "State whether a release job arriving outside quarantine should also reset fault history (the current wording implies yes, but it is easy to miss).",
+    "In the R1 failure message, naming the expected curve is good; keep that style."
+  ],
+  "session_rules": [
+    "The block clock charged the full 20 minutes even though I passed well before the block was over.",
+    "An 80-line pace per block is generous for this two-file fix; I typed ~54 lines across both attempts.",
+    "Ten twin runs, two hints and six checks per block were more than enough; the check command is useful for the pure functions without spending a run."
+  ],
+  "quote": "A solid Zephyr userspace/MPU exercise; the one real trap is that the vendor plugin's cached scratch table survives a fault, so clear scratch before every run."
+}

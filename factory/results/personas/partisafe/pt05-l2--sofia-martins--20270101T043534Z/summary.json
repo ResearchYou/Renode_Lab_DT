@@ -1,0 +1,207 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt05-l2--sofia-martins--20270101T043534Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/partisafe:pt05-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 48.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 20,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 185365,
+        "output": 2338,
+        "reasoning": 5493
+      },
+      "wall_seconds": 63.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 43,
+      "minutes": 28.7,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 374297,
+        "output": 3927,
+        "reasoning": 10663
+      },
+      "wall_seconds": 251.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T04:37:08Z",
+      "minute": 27.33,
+      "image_digest": "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695",
+      "wall_seconds": 73.2,
+      "queue_seconds": 5.6,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 67.584,
+      "memory_peak_bytes": 970113024,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T04:39:31Z",
+      "minute": 48.67,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695",
+      "wall_seconds": 72.3,
+      "queue_seconds": 5.0,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 67.325,
+      "memory_peak_bytes": 1010352128,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T04:36:24Z",
+      "exit_code": 0,
+      "wall_seconds": 6.2,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt05-l2",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "60f4525d4450c2849d87c28f99720bb0799ee27e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on pt02-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2); pt02-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt05mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt05mx/l2-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695"
+  ],
+  "tokens_total": {
+    "input": 559662,
+    "output": 6265,
+    "reasoning": 16156
+  },
+  "wall_seconds": 314.4,
+  "queue_seconds_total": 10.6,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 49,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "After the wr_stack fault, the next honest job gave 570 instead of 453; the plugin's curve table in ps_scratch was left half-updated by the fault and reused on the next run.",
+        "minutes": 10,
+        "resolved_by": "reading src/plugin.c and output/bench.log, then clearing ps_scratch after a fault or timeout"
+      }
+    ],
+    "confusing_terms": [
+      "QUAR (defined in the Terms table but easy to misread as the answer of the third fault itself)",
+      "kobj (very compressed name)",
+      "npriv (only explained in the Terms table)",
+      "TOCTOU (only an abbreviation until the Terms table)",
+      "\"a job with the release flag (kind release)\" mixes a flag with a job kind",
+      "\"the third fault within 1000 ms: answer QUAR without running it\" conflicts at first reading with R5 requiring FAULT for the faulting job"
+    ],
+    "best_moment": "Seeing all 39/39 points turn green after clearing the stale curve table and implementing quarantine and the release job.",
+    "worst_moment": "Realising that the first twin run had an honest job answered with the wrong curve because the plugin had faulted before refreshing its table, and not immediately understanding why the answer depended on the previous job.",
+    "suggestions": [
+      "In the answers table, say explicitly that the job that causes the third fault is answered FAULT and the jobs after it are answered QUAR.",
+      "Say clearly that the scratch memory may be cleared between runs and that a table rebuild takes 8 ms but is allowed by R1.",
+      "Spell out the release job as a separate kind and flag instead of writing \"a job with the release flag (kind release)\".",
+      "Add a short note that the plugin keeps state in ps_scratch across runs and can leave it inconsistent after a fault or timeout."
+    ],
+    "session_rules": [
+      "The block clock and typing allowance are a bit surprising: typing 43 lines in block 2 charged 28.7 minutes, while block 1 with 20 lines charged the full 20 minutes.",
+      "The task says check takes about a minute and can be used 6 times per block; that was clear and useful.",
+      "The limit of 4 twin runs per block and the 16-run total was enough for this lab, since the report explains each failing check well.",
+      "Session time is measured in the character's blocks rather than wall time, which is fine but the 20-minute minimum charge per block was not obvious."
+    ],
+    "quote": "The lab makes the maths and the implementation connect, but read the plugin source and the Terms table carefully because a half-written table in scratch memory can make the next honest job answer look like nonsense."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

@@ -1,0 +1,201 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "pt05-l2--ioana-popescu--20270101T043311Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/partisafe:pt05-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 36.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 29,
+      "minutes": 23.2,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 390716,
+        "output": 4193,
+        "reasoning": 5126
+      },
+      "wall_seconds": 160.1,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 17,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 215090,
+        "output": 1367,
+        "reasoning": 774
+      },
+      "wall_seconds": 93.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T04:33:58Z",
+      "minute": 23.2,
+      "image_digest": "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695",
+      "wall_seconds": 74.7,
+      "queue_seconds": 7.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 67.22,
+      "memory_peak_bytes": 918900736,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T04:36:07Z",
+      "minute": 36.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695",
+      "wall_seconds": 72.3,
+      "queue_seconds": 6.1,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 66.235,
+      "memory_peak_bytes": 923717632,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T04:33:34Z",
+      "exit_code": 0,
+      "wall_seconds": 5.2,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/partisafe:pt05-l2",
+    "scenario": "partisafe",
+    "gate": {
+      "commit": "60f4525d4450c2849d87c28f99720bb0799ee27e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, FAIL-EASY/PASS on pt02-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2); pt02-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now pt05-l1, pt05-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/pt05mx/l2-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/pt05mx/l2-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:060aac99eb8729fc76f0dbc4175d31b1fa7cec4c745c80dc151b47ed3fc9d695"
+  ],
+  "tokens_total": {
+    "input": 605806,
+    "output": 5560,
+    "reasoning": 5900
+  },
+  "wall_seconds": 253.6,
+  "queue_seconds_total": 13.6,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 43,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Honest job after a fault returned the wrong curve command; I did not realize the plugin reused its curve table from scratch between jobs, so I kept looking at the fault path and the back-off instead.",
+        "minutes": 15,
+        "resolved_by": "re-reading plugin.c myself, not a hint"
+      }
+    ],
+    "confusing_terms": [
+      "TOCTOU",
+      "MMFAR",
+      "memory domain partition",
+      "kernel object grant"
+    ],
+    "best_moment": "Seeing all 18 checks turn green at once after clearing the scratch and adding the quarantine and range checks.",
+    "worst_moment": "The run where the honest curve was wrong right after a fault and I could not see why from the statement alone.",
+    "suggestions": [
+      "The statement could mention more clearly that the plugin keeps state in scratch between runs, since that is easy to miss.",
+      "The report lists each failed rule but a short pointer to the relevant log line or job would make debugging faster."
+    ],
+    "session_rules": [
+      "The typing pace and the 20-minute blocks made me nervous about typing too much, especially since a small edit plus a run already went over the block length.",
+      "Having only 18 runs total was fine for me, but being unable to experiment as freely as in a real terminal felt restrictive."
+    ],
+    "quote": "It was hard and the plugin is sneaky, but once I understood the memory wall and the scratch table it was actually a really interesting lab."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}
