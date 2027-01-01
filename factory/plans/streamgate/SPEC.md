@@ -211,7 +211,7 @@ Each row is the reference with one change. **always** fails on every seed of bot
 
 **Range ends and two ends together:** queue depth 16 or 64 × loop on events or looking every 40 ms × silent threshold 3.0 s in whole milliseconds or 3.9 s (8 designs) pass on seeds 1..30 of both levels (`test_range_ends_and_two_ends_together_pass`); the reference and its seven alternatives pass on seeds 1..20 in the tests and 1000/1000 seeds of both bases in the study. **Designs that fail, and should:** `queue_unbounded`, `queue_drop_newest`, `queue_depth_8` (catch-up), `lost_count_wrong` and `mask_after_count` (loss-report), `serve_fifth` (full), `silent_too_early` (silent), `blocking_send_one_loop` (latency and its collateral row), `looks_every_100ms` (latency and collateral), each on every seed.
 
-**Situations, smallest count in a run over 1000 seeds, reference and every alternative:**
+**Situations, smallest count in a run over 1000 seeds of each base, reference and every alternative:**
 
 | Situation | L1 smallest | L2 smallest |
 |---|---:|---:|
@@ -224,9 +224,9 @@ Each row is the reference with one change. **always** fails on every seed of bot
 | silent stop | - | 1 |
 | fifth connection | - | 1 |
 | connections served | 16 | 13 |
-| optional records (F1/R-g) | 69 (69..73 across designs) | 39 (39..42 across designs) |
+| optional records (F1/R-g) | 56 (56..64 across designs) | 33 (33..36 across designs) |
 
-**R-g's count:** the optional-record count is the smallest over 1000 seeds of each accepted design of the sum over connections of good records within REACT_US of a HELLO completion (old or new mask holds the source) or before a close or the run end while subscribed; the optional share of a long connection is counted separately in Margins (worst/mean) and in LOST the optional records may count either way. Every other timed situation has a single right answer. The forced spoiled records give at least one of each kind per seed (drawn spoiled slots add about 2.5 % more).
+**R-g's count:** the optional-record count is the smallest over 1000 seeds of each base, for each accepted design, of the sum over connections of good records within REACT_US of a HELLO completion (old or new mask holds the source) or before a close or the run end while subscribed; the optional share of a long connection is counted separately in Margins (worst/mean) and in LOST the optional records may count either way. Every other timed situation has a single right answer. The forced spoiled records give at least one of each kind per seed (drawn spoiled slots add about 2.5 % more).
 
 ## 7. Interface the student must not change
 
@@ -286,8 +286,7 @@ void sg_loop_or_threads(void);       /* serves clients until reset */
 
 | Measure | Value | From |
 |---|---|---|
-| Host study | 1000 seeds, both levels, all rows | `gate.py --runs 1000 --jobs 2`: wall 1835 s CLI (wrapper 1834 s, seeds 1..1000); `--first 50001 --jobs 2`: wall 2133 s CLI (wrapper 2133 s, seeds 50001..51000) |
-| Wall per level, 1000 seeds | both levels in one run: total wall 1834 s base 1 / 2133 s base 2 (no separate per-level timing log) | `gate.py` wall lines |
+| Host study | 1000 seeds, both levels, all rows | `gate.py --runs 1000 --jobs 2`: wall 1450 s (seeds 1..1000); `--first 50001 --jobs 2`: wall 1643 s (seeds 50001..51000) |
 | Log lines, reference | capture 1067 (L1) / 1909 (L2) entries; P log 1067 / 1912 entries | host model, seed 1 |
 | Virtual time | L1 9.6 s; L2 12.5..16.0 s (cap 25 / 45 s) | host model |
 | Renode, estimate | 30 virtual s two F746 on two clients cost 45.6 processor s (probe README:18); L2 ~18 s virtual with P and four clients + build 25 s + host/validator 20 s ≈ 100-140 s wall, under the 180 s default | section 9 |
@@ -313,7 +312,7 @@ void sg_loop_or_threads(void);       /* serves clients until reset */
 
 ## Margins
 
-Limits from the statement, reference worst over seeds 1..1000 and 50001..51000 of both levels; margin is `(limit - worst) / limit` for a max and `(worst - limit) / limit` for a min, against the limit `evaluate` actually judges (shown beside the statement's number where a reaction allowance was added). The complete numbers are printed by `gate.py --runs 1000`; the table below is filled from the study.
+Limits from the statement, reference worst over seeds 1..1000 and 50001..51000 of both levels; margin is `(limit - worst) / limit` for a max and `(worst - limit) / limit` for a min, against the limit `evaluate` actually judges (shown beside the statement's number where a reaction allowance was added). The complete numbers are printed by `gate.py --runs 1000`; the table below is from the study, and no worst value of the two bases differs but the run time of level 2 (15.992 and 15.997 s).
 
 | Quantity | Limit | Reference worst | Margin | Accepted design nearest to it | Its margin | Nearest natural design outside |
 |---|---:|---:|---:|---|---:|---|
@@ -346,4 +345,4 @@ The silent window 3.0..4.0 s cannot hold 25 % of both bounds at once: the best p
 14. **F5, TASKERR not judged.** `evaluate` no longer reads `TASKERR`; a design that raises is a server that stopped whose owed DATA/LOST/closes are absent; `test_gate.py` asserts no accepted design raised.
 15. **F6, latency on the capture.** For healthy and transient clients every DATA frame on the switch is checked against its sensor UDP frame; for the slow client only DATA from 500 ms after its resume; P `RECV` lines are not judged.
 16. **F7, accepted designs and range ends.** Accepted designs are `reference`, `queue64`, `lost_on_take`, `thread_block`, `look10_udp_first`, `look10_clients_first`, `look40_udp_first`, `look40_clients_first`; range ends and two ends together (queue 16/64 x loop event/look40 x silent 3.0 ms/3.9 s, 8 designs) pass 30 seeds a level in `test_gate.py`.
-17. **One fault, one check (review of `sg03`).** A record from a source outside the mask fails `selection` alone, a spoiled or repeated one `bad-records`, a missing or doubled one `complete`; a record sent again is not timed by `latency`. Before, a server that ignores the mask lost 8 of 20 points in three checks for one mistake. Test `test_one_fault_turns_one_check_red`. The change only takes failures away, so a design that passed before passes now; that every mutant is still caught on every seed is shown anew: 14 of 14 and 15 of 15 on 300 seeds of base 1 with this judge (`gate.py --runs 300`, 601 s). The checks of sections 5 and 6 are from that run; the counts over 2 x 1000 seeds are from the judge before it.
+17. **One fault, one check (review of `sg03`).** A record from a source outside the mask fails `selection` alone, a spoiled or repeated one `bad-records`, a missing or doubled one `complete`; a record sent again is not timed by `latency`. Before, a server that ignores the mask lost 8 of 20 points in three checks for one mistake. Test `test_one_fault_turns_one_check_red`. The change only takes failures away, so a design that passed before passes now; that every mutant is still caught on every seed is shown anew: 14 of 14 and 15 of 15 on 1000 seeds of each base with this judge (1 January 2027), the reference and the seven alternatives pass all of them, and both bases give the checks of section 6.
