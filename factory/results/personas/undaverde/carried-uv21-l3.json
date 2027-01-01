@@ -1,0 +1,130 @@
+{
+ "schema": "persona.carried/1",
+ "image": "renode-lab/undaverde",
+ "from": "uv20-l3",
+ "to": "uv21-l3",
+ "surface_sha256": "40bf36dab631fe2c3bdb438e3ed9996979239bb5fda12266539f5bb9ead32dd4",
+ "surface_files": 15,
+ "judged_runs": 12,
+ "same": 10,
+ "carried": true,
+ "repaired": {
+  "min-green": "a green cut at exactly 1000 ms measures 999.3 to 999.6 ms with a crystal 300 ppm fast and the loop's millisecond; R1 and R14 already had 5 ms for it, R4 had none"
+ },
+ "ended_sooner": [
+  {
+   "session": "uv20-l3--ana-georgescu--20270101T075014Z",
+   "run": "ana-georgescu-r01",
+   "failed_then": [
+    "min-green"
+   ]
+  },
+  {
+   "session": "uv20-l3--cristian-neagu--20270101T080631Z",
+   "run": "cristian-neagu-r01",
+   "failed_then": [
+    "min-green"
+   ]
+  }
+ ],
+ "left_out": 2,
+ "differs": [],
+ "runs": [
+  {
+   "run": "ana-georgescu-r01",
+   "seeds": [
+    697150829
+   ],
+   "then": "fail",
+   "now": "pass"
+  },
+  {
+   "run": "andrei-ionescu-r01",
+   "seeds": [
+    970036421
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "andrei-ionescu-r02",
+   "seeds": [
+    1515152735
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "cristian-neagu-r01",
+   "seeds": [
+    1052883701
+   ],
+   "then": "fail",
+   "now": "pass"
+  },
+  {
+   "run": "darius-stan-r01",
+   "seeds": [
+    990333024
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r02",
+   "seeds": [
+    1809442367
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r03",
+   "seeds": [
+    905322208
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r04",
+   "seeds": [
+    849311445
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ioana-popescu-r01",
+   "seeds": [
+    734952233
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ioana-popescu-r02",
+   "seeds": [],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ioana-popescu-r03",
+   "seeds": [
+    1921563130
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "sofia-martins-r01",
+   "seeds": [
+    1503899556
+   ],
+   "then": "pass",
+   "now": "pass"
+  }
+ ],
+ "flown_in": "~/lab-runs/carry/undaverde-uv21-l3",
+ "written": "2027-01-01T14:00"
+}

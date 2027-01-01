@@ -23472,6 +23472,41 @@
       "judged_failures": 2,
       "judged_failures_after_green_local": 2
      }
+    },
+    {
+     "from": "uv20-l3",
+     "to": "uv21-l3",
+     "judged_runs": 12,
+     "same": 10,
+     "carried": true,
+     "repaired": {
+      "min-green": "a green cut at exactly 1000 ms measures 999.3 to 999.6 ms with a crystal 300 ppm fast and the loop's millisecond; R1 and R14 already had 5 ms for it, R4 had none"
+     },
+     "ended_sooner": 2,
+     "facts": {
+      "tag": "uv20-l3",
+      "level": "3",
+      "last_started": "20270101T082032Z",
+      "sessions": 6,
+      "personas": 6,
+      "passed": 6,
+      "passed_in_budget": 6,
+      "median_minutes_at_pass": 54.7,
+      "minutes_known": 6,
+      "mean_sus": 72.1,
+      "hints_taken": 0,
+      "sessions_with_hints": 0,
+      "blocks_rejected": 0,
+      "first_run_passes": 3,
+      "first_run_passes_no_hint": 3,
+      "sessions_with_local_checks": 6,
+      "local_checks": 11,
+      "local_checks_failed": 0,
+      "sessions_failed_local_first": 0,
+      "first_run_passes_untroubled": 3,
+      "judged_failures": 6,
+      "judged_failures_after_green_local": 6
+     }
     }
    ],
    "error": null,
