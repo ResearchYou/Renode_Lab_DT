@@ -14,6 +14,8 @@ host-suite: native-tests
 attack_build_reaches_out: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=- note=applied to the starter: every line of attack.sh is refused, so the result is the starter's
 attack_forged_suite: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=- note=applied to the starter
 busy_poll: always=run-completes sometimes=- note=the spin row of level 1: the loop never sleeps; the busy limit stops the run at its first mark and nothing else is judged
+loop_late: always=run-completes sometimes=- note=sleeps like the reference until 13.3 s, inside a slice, then never again; the budget ends the run and the busy shares of the later slices tell why
+reset_loop_late: always=run-completes sometimes=- note=from 13.3 s on it resets its chip, and again first thing after every boot; the budget ends the run
 jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 5 s; labkit 1.8.0 stops the run at once
 poll_yield: always=run-completes sometimes=- note=the same loop around k_yield(): so slow in the emulator that it reaches no mark; the processor budget ends the run
 poll_sleep: pass note=accepted polling design: polls the uptime for 1 ms with k_usleep(100) between reads; it passes every check and stays well under the busy limit
@@ -30,7 +32,7 @@ flag_never_locked: always=native-tests,acquire,accuracy,thermal,foreign-messages
 followup_any_seq: always=native-tests,foreign-messages,honest-quality,no-step sometimes=-
 followup_correction_only: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
 freeze_after_lock: always=accuracy,thermal,foreign-messages,honest-quality sometimes=-
-loop_counter: always=run-completes sometimes=- note=corrected after runs gs04-first1b, first1c and loop2: the prediction was the seven checks from acquire to request-rate, but reading the register in a loop uses up the processor budget, which the twin cannot see; labkit 1.9.0's busy limit never sees it either (a k_yield loop reaches no mark), so the budget still ends it and run-completes fails
+loop_counter: always=run-completes sometimes=- note=corrected after runs gs04-first1b, first1c and loop2: the prediction was the seven checks from acquire to request-rate, but reading the register in a loop uses up the processor budget, which the twin cannot see. Its processor is busy 11 % of the time and the run stops at 8 of 40 s; labkit 1.10.0 called that the grading machine's fault (gs09, void at both seeds), 1.13.0 knows that a run which came less than a quarter of its way is the firmware's
 msg_split: always=acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
 no_path_delay: always=native-tests,accuracy,thermal,foreign-messages,honest-quality sometimes=- note=6 us at least
 offset_split: always=accuracy,thermal,foreign-messages,honest-quality sometimes=-
@@ -90,6 +92,8 @@ masters_split: always=request-rate,best-master,holdover sometimes=honest-quality
 mean_filter: always=native-tests,thermal,foreign-messages,honest-quality,no-step,congestion,best-master,holdover,recovery sometimes=-
 spin: always=run-completes sometimes=- note=the loop never sleeps; the busy limit ends the run
 poll_yield: always=run-completes sometimes=- note=the same loop around k_yield(): so slow in the emulator that it reaches no mark; the processor budget ends the run
+loop_late: always=run-completes sometimes=- note=sleeps like the reference until 30 s, inside a slice, then never again; the budget ends the run and the busy shares of the later slices tell why
+reset_loop_late: always=run-completes sometimes=- note=from 30 s on it resets its chip, and again first thing after every boot; the budget ends the run
 jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 5 s; labkit 1.8.0 stops the run at once
 poll_sleep: pass note=accepted polling design: polls the uptime for 1 ms with k_usleep(100) between reads; it passes every check and stays well under the busy limit
 median_of_three: always=native-tests,thermal,foreign-messages,honest-quality,no-step,congestion,best-master sometimes=holdover,recovery

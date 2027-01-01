@@ -135,7 +135,7 @@ def test_a_statement_names_the_busy_limit_the_budget_and_a_bad_jump(level):
     text = " ".join(STATEMENTS[level].read_text().split())
     assert f"busy more than {grade.BUSY_LIMIT:.0%}".replace("%", " %") in text
     assert f"may use {grade.CPU_BUDGET_S[level]:.0f} s of processor time" in text
-    assert "fails when your firmware used it up: no look was reached" in text
+    assert "fails when your firmware used it up: less than a quarter of the run was reached" in text
     assert "busy for more than half of the time, or the run got stuck later in a loop that never sleeps" in text
     assert "Otherwise it is not judged" in text
     assert "half of its virtual time" not in text

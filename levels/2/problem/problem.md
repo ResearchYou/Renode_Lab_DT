@@ -121,11 +121,14 @@ A node that never says `LOCKED` fails every check from `acquire` on: a clock tha
 A run is stopped and fails when your processor has been busy more than 60 % of the virtual time so far (looked at
 every tenth of the run). Firmware that sleeps between events stays far below that: the reference is busy about 0.4 %
 of the time. A run may use 240 s of processor time of the emulator (the reference has needed up to 80 s). A run
-stopped at this limit fails when your firmware used it up: no look was reached (some loops that never sleep slow the
-emulation that much), your processor was found busy for more than half of the time, or the run got stuck later in a
-loop that never sleeps, for example one of resets. Otherwise it is not judged: the grading machine was probably busy,
-so run it again. A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM
-nor flash; the report names the address.
+stopped at this limit fails when your firmware used it up: less than a quarter of the run was reached (a loop that
+reads a register or the clock again and again slows the emulation that much, also when it is short), your processor was
+found busy for more than half of the time, or the run got stuck later in a loop that never sleeps, for example one of
+resets. Otherwise it is not judged: the grading machine was probably busy, so run it again. A run also ends at once,
+and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address.
+
+When your program resets the chip, it starts again from the beginning. The hardware clock and its rate, the quality you
+last wrote and the network go on meanwhile, as they do on the real node.
 
 If the report says **void**, the platform failed, not you. Run again.
 

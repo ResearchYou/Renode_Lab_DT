@@ -141,9 +141,29 @@ def test_the_new_mutants_have_their_rows_and_the_twin_does_not_predict_them():
         assert rows["poll_yield"].always == {"run-completes"} and not rows["poll_yield"].sometimes
         assert rows["jump_to_nowhere"].always == {"run-completes"} and not rows["jump_to_nowhere"].sometimes
         assert rows["poll_sleep"].declared == "solution"
-    assert {"busy_poll", "spin", "poll_yield", "jump_to_nowhere", "poll_sleep"} <= predict.NOT_PREDICTABLE
+        for late in ("loop_late", "reset_loop_late"):
+            assert rows[late].always == {"run-completes"} and not rows[late].sometimes
+    assert {"busy_poll", "spin", "poll_yield", "jump_to_nowhere", "poll_sleep",
+            "loop_late", "reset_loop_late"} <= predict.NOT_PREDICTABLE
     assert "while (k_uptime_get() < 1000000)" in (ROOT / "tests/mutations/l1/busy_poll.patch").read_text()
     assert "k_yield();" in (ROOT / "tests/mutations/l1/poll_yield.patch").read_text()
     assert "k_yield();" in (ROOT / "tests/mutations/l2/poll_yield.patch").read_text()
     assert "0x60000001u" in (ROOT / "tests/mutations/l1/jump_to_nowhere.patch").read_text()
     assert "k_usleep(100);" in (ROOT / "tests/mutations/l1/poll_sleep.patch").read_text()
+
+
+@pytest.mark.parametrize("level, plan_s, at_ms", [(1, 40.02, 13300), (2, 85.02, 30000)])
+def test_the_late_loops_begin_inside_a_slice_after_a_quarter_of_the_run(level, plan_s, at_ms):
+    for name in ("loop_late", "reset_loop_late"):
+        patch = (ROOT / f"tests/mutations/l{level}/{name}.patch").read_text()
+        assert f">= {at_ms}" in patch, name
+    slices = at_ms / 1000 / (plan_s / gen_resc.MARKS)
+    assert slices > 2.5 and 0.2 < slices % 1 < 0.8
+
+
+def test_every_node_starts_from_flash_again_after_a_reset(tmp_path):
+    text, _, plans = _script(tmp_path)
+    for plan in plans:
+        block = text.split(f'mach create "pmu{plan.node + 1}"')[1].split("mach clear")[0]
+        line = f'macro reset "sysbus.cpu VectorTableOffset 0x08000000; sysbus.nvic Frequency {plan.nvic_hz}"'
+        assert block.count(line) == 1 and block.index("LoadELF") < block.index(line)

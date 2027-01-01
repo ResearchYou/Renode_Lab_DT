@@ -52,6 +52,9 @@ def write_run(plans: list[Plan], elf: Path, model: Path, renode: Path, work: Pat
         # SysTick has its own error, drawn: it cannot serve as a reference either.
         script.raw(f"sysbus.nvic Frequency {plan.nvic_hz}")
         script.load_elf(str(elf))
+        # A reset of the chip starts the firmware from flash again. Without this line Renode would leave the
+        # processor at address 0 and the node dead; the board starts again. The RAM keeps what it held.
+        script.raw(f'macro reset "sysbus.cpu VectorTableOffset 0x08000000; sysbus.nvic Frequency {plan.nvic_hz}"')
         script.uart_file("usart2", str(logs / "uart.log"))
         script.raw(f'sysbus.gridclock Logs "{logs}"')
         script.raw(f'sysbus.gridclock Plan "{logs / "plan.txt"}"')

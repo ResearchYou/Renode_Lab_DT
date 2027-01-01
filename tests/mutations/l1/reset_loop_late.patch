@@ -1,0 +1,40 @@
+--- a/src/servo.c
++++ b/src/servo.c
+@@ -1,9 +1,27 @@
+ /* From offsets to a clock rate: one step, then a PI controller. */
++#if defined(__arm__)
++#include <zephyr/init.h>
++#include <zephyr/kernel.h>
++#endif
+ #include "gridsync.h"
+ 
+ #define SAMPLES_PER_S 8
+ #define KP_X10 28 /* 2.8 per second */
+ #define KI 2      /* per second squared */
++
++#if defined(__arm__)
++/* The hardware clock goes on over a reset, so this resets again first thing after every boot. */
++static int reset_late(void)
++{
++	if (*(volatile uint32_t *)0x50000040u >= 13300u) {
++		*(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u;
++		for (;;) {
++		}
++	}
++	return 0;
++}
++SYS_INIT(reset_late, PRE_KERNEL_1, 0);
++#endif
+ 
+ void servo_update(struct servo *s, int64_t offset_ns, struct servo_out *out)
+ {
+@@ -13,6 +31,9 @@
+ 		out->step_ns = -offset_ns;
+ 		return;
+ 	}
++#if defined(__arm__)
++	(void)reset_late();
++#endif
+ 	s->integral_ppb -= offset_ns * KI / SAMPLES_PER_S;
+ 	out->step = false;
+ 	out->rate_ppb = (int32_t)(s->integral_ppb - offset_ns * KP_X10 / 10);

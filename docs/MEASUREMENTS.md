@@ -102,3 +102,24 @@ reference at four seeds:
 
 Runs: `~/lab-runs/gs09/` (`p1b`, `p2b`; measurements `m1`, `m2`; log comparison `c1`, `c2`), with `NOT_EVIDENCE` there.
 
+`gs09` is not an image of record. Its matrix (`~/lab-runs/gs09mx`, 1 January) gave one row another end than EXPECTED says:
+`loop_counter` was void at both seeds of level 1, "the grading machine was busy". It polls the hardware clock's tick for
+30 ms at a time with interrupts locked, on three boards: busy 11 % of the time, 121 processor seconds for the first 8.0 s,
+where the reference needs 41 at the most for all 40. On gs08, without the busy limit, the same stop was the firmware's.
+
+## Image gs10 (kit 1.13.0): a loop that is dear, a loop that begins late, a reset
+
+Changed since gs09: the base; a reset of the chip starts the firmware again (before, the node stood still at address 0); the
+statement says both; the rows `loop_late` and `reset_loop_late` at each level.
+
+Written before the first run:
+
+| Row | Level | Begins | Used by then | A virtual second then costs | Budget ends it at about | After the loop began |
+|---|---|---|---|---|---|---|
+| `loop_late` | 1 | 13.3 s, slice 4 of 10 | 16 s | 8 s (`busy_poll`, three boards: 34.8 s for 4 s with the start) | 27 s | 114 of 130 s |
+| `loop_late` | 2 | 30 s, slice 4 | 30 s | 10 s (`spin`: 93 s for 8.5 s with the start) | 51 s | 210 of 240 s |
+| `reset_loop_late` | 1, 2 | the same | the same | over 100 s (TideMark, one board) | within 2 s | 114 and 210 s |
+
+All four fail `run-completes` and nothing else is judged. `loop_counter` fails `run-completes` at 8 of 40 s. Every other row
+does what it did on gs08 and gs09. The three boards' logs of the reference at seeds 11 and 12 are those of gs09 byte for byte: the
+reset macro is not used.
