@@ -231,22 +231,22 @@ scenarios:
         image: renode-lab/skypatch:sp22-l1
   AquaLine:
     worktree: ~/lab-wt/aqualine-sched
-    commit: e9c63996369f63ffcfeabeb9a794bb7e2f4a2b8f
+    commit: 0fa687ce35a5ec46c6c48e5f820083df16895059
     generator: 'python3 tests/pack.py {level} {out}'
-    note: 'levels 1-2, one pack a level; flown in four parts a level (first, rest, rest2, rest3), the last two by park-flight'
+    note: 'levels 1-2, one pack a level; aql27 until 1 Jan 20:10: a firmware that never sleeps had no verdict'
     levels:
       1:
-        pack: ~/lab-runs/aql27/pack/l1
+        pack: ~/lab-runs/aql29/pack/l1
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/aqualine:aql27-l1
+        image: renode-lab/aqualine:aql29-l1
       2:
-        pack: ~/lab-runs/aql27/pack/l2
-        rows: ['ROWS.tsv', 'ROWS-seed.tsv']
+        pack: ~/lab-runs/aql29/pack/l2
+        rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/aqualine:aql27-l2
+        image: renode-lab/aqualine:aql29-l2
   PinVault:
     worktree: ~/lab-wt/pinvault-scn
     commit: 495c78b6661d7cc16b4f9f24238daa1a9dc0418d
