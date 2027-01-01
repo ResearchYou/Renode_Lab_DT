@@ -1,0 +1,42 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 103,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 3, 3, 2, 3, 2, 4, 4],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "MAIN green was seconds off the corridor grid; had to figure out SYNC corridor time and corridor_phase", "minutes": 30, "resolved_by": "report message + problem section 2/3"},
+    {"what": "Fail-safe RESET reset the startup but I first restart timing from local now instead of corridor clock", "minutes": 5, "resolved_by": "fixed before run"}
+  ],
+  "confusing_terms": [
+    "slew_ppm / ppm",
+    "holdover",
+    "CRC-16/CCITT-FALSE bit order",
+    "corridor time vs uptime",
+    "black half of pedestrian clearance"
+  ],
+  "best_moment": "The third run came back 34/34 and all 17 checks were green.",
+  "worst_moment": "Reading the wall of text in the problem and seeing four checks red without knowing which line of control.c caused it.",
+  "suggestions": [
+    "Put a small input/output example of a failing MAIN green timing next to the corridor rules.",
+    "Make the failure report one line per controller instead of repeating the same long sentence.",
+    "Show the expected and actual corridor grid time in the report so I can check my clock math."
+  ],
+  "session_rules": [
+    "The typing line cap per block is annoying; I write code faster than 20 lines when I finally understand the fix.",
+    "Block boundaries cut me mid-edit; luckily I finished each change before the block ended.",
+    "One twin run takes 2-3 minutes, so 4 runs per block is plenty.",
+    "check being free and fast is good; I used it twice."
+  ],
+  "quote": "It starts as a wall of text but the report is like an online judge verdict, and it felt good to go 22 -> 25 -> 34 points."
+}

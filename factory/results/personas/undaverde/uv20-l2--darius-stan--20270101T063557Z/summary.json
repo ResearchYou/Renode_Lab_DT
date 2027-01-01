@@ -1,0 +1,252 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv20-l2--darius-stan--20270101T063557Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv20-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 103.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 35,
+      "minutes": 35.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 154461,
+        "output": 2196,
+        "reasoning": 1172
+      },
+      "wall_seconds": 245.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 34,
+      "minutes": 34.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 161769,
+        "output": 1287,
+        "reasoning": 8810
+      },
+      "wall_seconds": 286.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 34,
+      "minutes": 34.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 329385,
+        "output": 2543,
+        "reasoning": 1692
+      },
+      "wall_seconds": 264.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T06:36:29Z",
+      "minute": 35.0,
+      "image_digest": "sha256:f5bb7625b47faa88d98c60686a223da7aa952618f2c1c6dca486130daeadd783",
+      "wall_seconds": 206.7,
+      "queue_seconds": 6.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 199.809,
+      "memory_peak_bytes": 1024958464,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T06:41:19Z",
+      "minute": 69.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:f5bb7625b47faa88d98c60686a223da7aa952618f2c1c6dca486130daeadd783",
+      "wall_seconds": 200.8,
+      "queue_seconds": 5.5,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 195.27,
+      "memory_peak_bytes": 1017192448,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T06:45:27Z",
+      "minute": 103.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:f5bb7625b47faa88d98c60686a223da7aa952618f2c1c6dca486130daeadd783",
+      "wall_seconds": 214.3,
+      "queue_seconds": 5.7,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 208.603,
+      "memory_peak_bytes": 1013899264,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T06:36:17Z",
+      "exit_code": 0,
+      "wall_seconds": 8.3,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 3,
+      "started": "2027-01-01T06:45:21Z",
+      "exit_code": 0,
+      "wall_seconds": 5.2,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv20-l2",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "9ede10d6230581c1b0e2d55a2182f65c9167d60e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f5bb7625b47faa88d98c60686a223da7aa952618f2c1c6dca486130daeadd783",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on uv18-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3); uv18-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3); uv18-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv20s/l2/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv20mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f5bb7625b47faa88d98c60686a223da7aa952618f2c1c6dca486130daeadd783"
+  ],
+  "tokens_total": {
+    "input": 645615,
+    "output": 6026,
+    "reasoning": 11674
+  },
+  "wall_seconds": 796.0,
+  "queue_seconds_total": 18.1,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 103,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      3,
+      3,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "MAIN green was seconds off the corridor grid; had to figure out SYNC corridor time and corridor_phase",
+        "minutes": 30,
+        "resolved_by": "report message + problem section 2/3"
+      },
+      {
+        "what": "Fail-safe RESET reset the startup but I first restart timing from local now instead of corridor clock",
+        "minutes": 5,
+        "resolved_by": "fixed before run"
+      }
+    ],
+    "confusing_terms": [
+      "slew_ppm / ppm",
+      "holdover",
+      "CRC-16/CCITT-FALSE bit order",
+      "corridor time vs uptime",
+      "black half of pedestrian clearance"
+    ],
+    "best_moment": "The third run came back 34/34 and all 17 checks were green.",
+    "worst_moment": "Reading the wall of text in the problem and seeing four checks red without knowing which line of control.c caused it.",
+    "suggestions": [
+      "Put a small input/output example of a failing MAIN green timing next to the corridor rules.",
+      "Make the failure report one line per controller instead of repeating the same long sentence.",
+      "Show the expected and actual corridor grid time in the report so I can check my clock math."
+    ],
+    "session_rules": [
+      "The typing line cap per block is annoying; I write code faster than 20 lines when I finally understand the fix.",
+      "Block boundaries cut me mid-edit; luckily I finished each change before the block ended.",
+      "One twin run takes 2-3 minutes, so 4 runs per block is plenty.",
+      "check being free and fast is good; I used it twice."
+    ],
+    "quote": "It starts as a wall of text but the report is like an online judge verdict, and it felt good to go 22 -> 25 -> 34 points."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

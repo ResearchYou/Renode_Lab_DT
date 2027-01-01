@@ -1,0 +1,217 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt28-l2--sofia-martins--20270101T063140Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/ghosttag:gt28-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 84.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 47,
+      "minutes": 31.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 312455,
+        "output": 2416,
+        "reasoning": 8820
+      },
+      "wall_seconds": 74.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 60,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 405268,
+        "output": 1820,
+        "reasoning": 4213
+      },
+      "wall_seconds": 43.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 19,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 388668,
+        "output": 1234,
+        "reasoning": 356
+      },
+      "wall_seconds": 441.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T06:33:58Z",
+      "minute": 84.0,
+      "image_digest": "sha256:2f08ba91ff18b4e579a7c2eff13d95faadb2cb823dd3c4699cdb8c9f9d9406cb",
+      "wall_seconds": 414.3,
+      "queue_seconds": 6.4,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 407.921,
+      "memory_peak_bytes": 1350922240,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T06:31:52Z",
+      "exit_code": 1,
+      "wall_seconds": 8.3,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T06:33:24Z",
+      "exit_code": 1,
+      "wall_seconds": 7.2,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2027-01-01T06:33:46Z",
+      "exit_code": 0,
+      "wall_seconds": 8.3,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt28-l2",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "4a617e9dad3410c1355053553b87884d4a4bc58b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2f08ba91ff18b4e579a7c2eff13d95faadb2cb823dd3c4699cdb8c9f9d9406cb",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (gt28-l2), level 3 (gt28-l3); gt28-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; gt27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now gt28-l1, gt28-l2, gt28-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt28s/l2/output/batch/reference@s12",
+    "starter_run": "/home/ultra/lab-runs/gt28mx/l2-first/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:2f08ba91ff18b4e579a7c2eff13d95faadb2cb823dd3c4699cdb8c9f9d9406cb"
+  ],
+  "tokens_total": {
+    "input": 1106391,
+    "output": 5470,
+    "reasoning": 13389
+  },
+  "wall_seconds": 559.3,
+  "queue_seconds_total": 6.4,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 91,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The uncertain-slot rule (which invalid slots count, especially slot 0 of the other page when the newest record is in slot 101) took several careful rereads before I trusted my scan logic.",
+        "minutes": 15,
+        "resolved_by": "rereading the worked examples and the sample journal dumps"
+      }
+    ],
+    "confusing_terms": [
+      "nRF52840 and Zephyr are never defined in the problem statement",
+      "dump is used as a noun without definition",
+      "the distinction between torn slot, torn body and uncertain slot is only clear after the examples",
+      "resume epoch vs RAM epoch wording is easy to mix up"
+    ],
+    "best_moment": "Seeing the whole sample suite turn green and then the full twin simulation pass 11/11 with energy 75/80 on the first run.",
+    "worst_moment": "The first check printed 39 failures at once and the longest failure explanation was the corrupt-journal dump, which was useful but a little overwhelming.",
+    "suggestions": [
+      "Define nRF52840 and Zephyr at the top of the statement, and define dump.",
+      "Add one more worked example for an uncertain slot in the middle of a page versus the slot-101 rollover case.",
+      "In the failure dump, mark clearly which slot is the newest committed record and which slot was treated as uncertain."
+    ],
+    "session_rules": [
+      "The block typing pace and hard allowance were clear, but typing 47 or 60 lines pushed a 20-minute block to 31 or 40 minutes of session time, which felt surprising when I was trying to finish one function at a time.",
+      "The per-block check limit was generous enough; I used 3 checks and 1 twin run.",
+      "Having the twin run take several minutes and cost a run encouraged me to finish the whole sample suite with check first."
+    ],
+    "quote": "It is a demanding but very satisfying lab: once you survive the terminology, the journal and ratchet rules are exact and the simulator validates every edge case."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}
