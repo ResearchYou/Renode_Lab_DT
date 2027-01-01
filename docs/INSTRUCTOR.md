@@ -229,11 +229,23 @@ flew at seeds 1 and 2; what differed is in [tm10-mismatches.md](tm10-mismatches.
 
 The last two rows are runs `tm11-new-l1` and `tm11-new-l2`, on the same images.
 
-The images of record are `tm15-l1` (`sha256:c37e9cb0d389...`) and `tm15-l2` (`sha256:6f9769590fe2...`),
-built from `89c1dce3` on labkit 1.9.0. The whole matrix flew on them in the night to 1 January 2027 (82
-and 94 rows, no void, no mismatch). The reference's four trusted logs at seed 1 are byte for byte those of
-`tm13` (`2f1a2766`), the images of record before. `uart_flood` comes to 5 of 10 s and to 15 or 18 of 30 s
-before its budget is used up and fails both times: it was awake for more than half of the time.
+The images of record are `tm16-l1` (`sha256:c2ce052720eb...`) and `tm16-l2` (`sha256:bd7eaa090d6e...`),
+built from `ece0b6ec` on labkit 1.12.0. The whole matrix flew on them on 1 January 2027 (86 and 98 rows, no
+void, no mismatch). The reference's four trusted logs at seed 1 are byte for byte those of `tm15`. The rows
+that use their budget up, run A, both seeds:
+
+| Row | Level 1 (10 s, 120 s of processor) | Level 2 (30 s, 310 s) |
+|---|---|---|
+| `poll_yield` | 2 s | 3 and 6 s |
+| `uart_flood` | 4 s | 12 and 15 s |
+| `loop_late`, from 6.7 s and 20 s | 8 s | 24 s |
+| `reset_loop_late`, the same | 7 s | 24 s |
+
+The late loops are what labkit 1.12.0 is for: they come far past half of the plan, and the report says
+from which second on the firmware made no way and what such a firmware does.
+
+The driver that never sleeps (`polling`, accepted) needs up to 39.0 / 13.1 s at level 1 and 111.3 / 12.9 s
+at level 2. Run A of level 2 then has 2.8 times what it needs, not 3 ([NEXT-TAG.md](NEXT-TAG.md)).
 
 The seed 1 pair leaves `tm24-a.log`, `uart-a.log`, `tm24-b.log` and `uart-b.log` byte for byte equal at
 both levels, and the four files equal those of `tm09`'s images.
