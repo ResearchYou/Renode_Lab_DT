@@ -431,8 +431,10 @@ def draw(level, idx, base=1):
                 run.fault = FAULT_SHORT if n == short else FAULT_BATOFF
                 run.f_t0 = x.randrange(6000, 22001, 10) / 1000
                 run.f_t1 = run.f_t0 + x.randrange(1000, 2001, 10) / 1000
-            # a panel on a cold mountain: 0.3 to 0.4 % a degree; the one on good wiring is the colder
-            run.kt = x.uniform(1.0, 1.1) if level == 2 else x.uniform(1.0, 1.05) + (0 if run.full else 0.05)
+            # the panel's voltage, 0.3 to 0.4 % a degree. Level 1: cold, the one on good wiring the colder.
+            # Level 2: warm. Colder ones put the weak shadow's maximum at so low a duty that a step of 1 %
+            # ripples the power over a trigger of 15 %, and right designs swept again and again
+            run.kt = x.uniform(0.95, 1.0) if level == 2 else x.uniform(1.0, 1.05) + (0 if run.full else 0.05)
             run.rc = x.uniform(*(WORN_OHM if run.full else GOOD_OHM))
             runs.append(run)
         if level == 1:
@@ -708,7 +710,7 @@ NO_TRACKER = {
     "duty table over the current, learnt at 0.1 ohm x": (
         lambda v: dict(track=T_TABLE, tab_rc=v), range(0, 90, 10)),
 }
-BEST_FIXED = {1: (420, 420), 2: (645, 450)}     # --tune
+BEST_FIXED = {1: (420, 420), 2: (690, 390)}     # --tune
 BEST_VOC, BEST_VOC_5S, BEST_TABLE = 76, 78, 40
 
 
@@ -764,6 +766,7 @@ def designs(level):
             "voc_fraction_5s": d(track=T_VOCFRAC, voc_pct=BEST_VOC_5S, voc_every_ms=5000),
             "loop_1ms_unsettled": d(track=T_PO, period_ms=1, settle_ms=0, avg_n=1, lag=1),
             "step_10pct": d(track=T_PO, step=100, period_ms=30, settle_ms=15, avg_n=8),
+            "speed_2pct_a_second": d(track=T_PO, step=2, period_ms=100, settle_ms=15, avg_n=8),
             "sign_inverted": d(track=T_PO, invert=1),
             "maximises_current": d(track=T_CURRENT),
             "no_charge_limit": d(cv=CV_NONE),
@@ -814,8 +817,6 @@ def designs(level):
     # the two ends of the promised ranges together: slowest speed with the longest sleep,
     # and the ends of the restart wait with it
     alts["slowest_speed"] = d(**SLOW_LOOP, step=5)
-    # no tracker, but it measures: a sweep when the power has changed by 5 %, the duty held between them
-    alts["sweep_and_hold"] = d(track=T_HOLD, sweep=SW_TRIG, sweep_every_ms=NEVER_MS, trig_pct=5)
     if level == 2:
         alts["restart_1s_loop100"] = d(**SLOW_LOOP, restart_wait_ms=1000)
         alts["restart_2s_loop100"] = d(**SLOW_LOOP, restart_wait_ms=2000)
@@ -835,15 +836,17 @@ def border(level):
         return {
             "step_2pct": d(track=T_INC, step=20, period_ms=20, settle_ms=15, avg_n=5),
             "step_2pct_loop100": d(**SLOW_LOOP, step=20),
-            "speed_2pct_a_second": d(track=T_PO, step=2, period_ms=100, settle_ms=15, avg_n=8),
             "limit_step_wrong_sign": d(cv=CV_SIGN),
             "power_in_int16": d(track=T_PO, power_int16=1),
+            # no tracker, but it measures: a sweep when the power has changed by 5 %, the duty held between
+            "sweep_and_hold": d(track=T_HOLD, sweep=SW_TRIG, sweep_every_ms=NEVER_MS, trig_pct=5),
         }
     return {
         "step_2pct": d(track=T_INC, step=20, period_ms=20, settle_ms=15, avg_n=5),
         "step_1p5pct": d(track=T_INC, step=15, period_ms=20, settle_ms=15, avg_n=5),
         "sweep_also_every_10s": d(sweep_step=40, sweep_every_ms=10000),
         "pnov_sweep_when_steady": d(track=T_PNOV, vstep_mv=1000, sweep=SW_STEADY),
+        "sweep_and_hold": d(track=T_HOLD, trig_pct=5),
     }
 
 
