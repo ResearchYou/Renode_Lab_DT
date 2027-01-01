@@ -427,6 +427,44 @@ def test_where_a_run_turned_dear(slices, open_cpu, expected) -> None:
     assert turned_dear(slices, open_cpu, 50.0) == expected
 
 
+def asleep_then_awake(**extra) -> dict:
+    """UndaVerde's shape: a loop from 40 of 60 s on, an awake slice two and a half times as dear as a sleeping one."""
+    return overdue(**{"planned_seconds": 60.0, "cpu_seconds": 315.2, "cpu_budget_seconds": 315.0, "reached_seconds": 54.0,
+                      "slice_cpu": [24.0] + [20.0] * 5 + [33.0, 52.0, 52.0], "last_mark_s": 54.0, "open_cpu": 54.0,
+                      "busy": {"c0": 0.27}, "busy_last": {"c0": 1.0}, "busy_limit": 0.9,
+                      "slice_busy": {"c0": [0.02] * 6 + [0.35, 1.0, 1.0]}, **extra})
+
+
+def test_a_loop_whose_slices_are_not_five_times_as_dear_is_told_by_its_shares(tmp_path) -> None:
+    ending = judge(asleep_then_awake(), [flat_log(tmp_path)])
+    assert ending.cause == "firmware"
+    assert ending.text.endswith(
+        "Until 42.0 s the firmware slept between its events. From there on the processor of c0 was busy 100 % of the "
+        "time and used 158 s of the budget: something after that moment polls in a loop and never sleeps.")
+
+
+@pytest.mark.parametrize("change", [
+    {"slice_busy": {"c0": [0.02] * 6 + [0.35, 1.0, 0.1]}},       # it sleeps again
+    {"slice_busy": {"c0": [0.02] * 8 + [1.0]}, "open_cpu": 20.0},  # one awake slice, not half of the budget
+    {"slice_busy": {"c0": [0.02] * 3}},                            # not one share a slice
+    {"slice_busy": {}}, {"slice_busy": {"c0": ["x"] * 9}}, {"slice_busy": None}])
+def test_without_shares_that_stay_high_the_run_is_void(tmp_path, change) -> None:
+    assert judge(asleep_then_awake(**change), [flat_log(tmp_path)]).cause == "platform"
+
+
+def test_a_scenario_says_from_which_share_on_a_processor_is_awake(tmp_path) -> None:
+    """TimeCage's own design is awake for 54 % of the time."""
+    run = asleep_then_awake(slice_busy={"c0": [0.54] * 9}, busy={"c0": 0.54}, busy_last={"c0": 0.54})
+    assert judge(run, [flat_log(tmp_path)]).cause == "firmware"
+    assert judge(run, [flat_log(tmp_path)], awake=0.75).cause == "platform"
+
+
+def test_a_trusted_machine_that_stays_awake_is_not_the_participants(tmp_path) -> None:
+    run = asleep_then_awake(slice_busy={"c0": [0.02] * 9, "bench": [0.02] * 6 + [1.0] * 3}, busy={"c0": 0.02, "bench": 0.3})
+    assert judge(run, [flat_log(tmp_path)], participants="c[0-9]").cause == "platform"
+    assert judge(run, [flat_log(tmp_path)], participants="bench").cause == "firmware"
+
+
 def test_a_right_firmware_on_a_loaded_machine_is_never_told_it_loops() -> None:
     """Every slice of a right run, each up to two and a half times as dear as the next, on a machine that takes up
     to twice the seconds from any moment on: stopped anywhere, the run never turned dear."""
@@ -451,6 +489,7 @@ def test_every_run_keeps_what_its_slices_cost(tmp_path) -> None:
         results = Results("demo", "Demo")
         ending.stop(results, [], tmp_path / "out")
         kept = results._run
+        assert "renode_slice_busy" not in kept
         assert kept["renode_slice_cpu"] == [4.5, 4.5] and kept["renode_open_cpu"] == run["open_cpu"]
 
 

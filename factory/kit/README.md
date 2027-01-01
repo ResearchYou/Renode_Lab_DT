@@ -81,6 +81,7 @@ each trusted log ends; `stop` returns `None` (judge the run), 3 or 1:
 | the processor budget, at half of the planned time or later (`pace`) | void |
 | the processor budget, when from some slice on every slice cost more than `LATE_FACTOR` (5.0) times the dearest one before it, together at least half the budget (`turned_dear`, 1.11.0; 1.10.0 looked at the open stretch alone) | failed check `run-completes`: the firmware loops without letting virtual time pass |
 | the processor budget, with a participant machine busy above `AWAKE` (0.5) at the last mark (1.10.0) | failed check `run-completes`: the firmware was awake and used the budget itself |
+| the processor budget, with a participant machine above `awake` in every slice from some slice on, which cost at least half the budget (1.12.0) | failed check `run-completes`, with the moment from which it no longer slept |
 | the output limit (64 MiB of logs, since 1.6.1) | failed check `run-completes` |
 | a busy share above `busy_limit` at a pace mark (1.9.0) | failed check `run-completes` |
 | the processor budget with every `busy` and `busy_last` share at or under the limit (1.9.0) | void (the grading machine was busy: run it again) |
@@ -167,6 +168,14 @@ script without marks. What a scenario does, and what was measured: [RUNTIME.md](
 processes, and a correct run could not start its next command (void, twice in our flights). `Sandbox(uid=...)`
 still overrides it. The name `PARTICIPANT_UID` is gone: a harness that imports it (only AquaLine did) leaves
 `uid` out, and a test that expects 61234 reads the number from the run.
+
+**New in 1.12.0.** An awake slice is not always five times as dear as a sleeping one: in UndaVerde it is two
+and a half times, and a loop from 40 of 60 s on was void each time. `run_renode` now keeps every machine's share
+in every slice (`slice_busy`), and `completion.judge` blames the firmware when a participant machine is above
+`awake` in every finished slice from some slice on, and these with the open stretch cost at least half the
+budget. `awake=` of `judge` replaces the constant 0.5 where an accepted design is busier than that (TimeCage: 54 %);
+[`slice_steps.py`](../bin/slice_steps.py) prints the largest share a slice of an accepted run had. The results keep
+`renode_slice_busy`.
 
 **New in 1.11.0.** The rule of 1.10.0 for a loop that begins late compared only the stretch after the
 last mark, so a loop whose cost was split over two slices or more stayed void each time it was run.

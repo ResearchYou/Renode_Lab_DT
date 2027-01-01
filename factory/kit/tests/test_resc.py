@@ -630,6 +630,7 @@ def test_a_run_below_the_busy_limit_is_not_stopped(tmp_path: Path) -> None:
     info = run_renode(path, tmp_path / "log", timeout_s=30, renode=fake_renode(tmp_path, body), busy_limit=0.6)
     assert info["exit_code"] == 0 and info["busy_exceeded"] is None
     assert info["busy"] == {"c0": 0.283019} and info["busy_last"] == {"c0": 0.466038}
+    assert info["slice_busy"] == {"c0": [0.1, 0.466038]} and len(info["slice_cpu"]) == 2
     (tmp_path / "h.log").write_text("E end\n")
     assert completion.judge(info, [completion.TrustedLog("h", tmp_path / "h.log", end="E")]).complete
 
@@ -683,7 +684,7 @@ def test_busy_option_does_not_change_the_old_calls(tmp_path: Path) -> None:
     assert pace_mark("ab") == pace_mark("ab", busy=())
     path = script.write(tmp_path / "run.resc")
     info = run_renode(path, tmp_path / "log", timeout_s=30, renode=fake_renode(tmp_path, "exit 0\n"))
-    assert "busy" not in info and "busy_limit" not in info and "busy_exceeded" not in info
+    assert not {"busy", "busy_limit", "busy_exceeded", "slice_busy"} & info.keys()
 
 
 def test_what_a_machine_executed_before_its_reset_counts(tmp_path: Path) -> None:
@@ -693,6 +694,7 @@ def test_what_a_machine_executed_before_its_reset_counts(tmp_path: Path) -> None
                    for at, count in counts) + "exit 0\n"
     info = run_renode(path, tmp_path / "log", timeout_s=30, renode=fake_renode(tmp_path, body), busy_limit=1.0)
     assert info["busy"] == {"c0": 0.733333} and info["busy_last"] == {"c0": 1.0}
+    assert info["slice_busy"] == {"c0": [1.0, 0.2, 1.0]}
 
 
 def _cpu_script(tmp_path: Path, steps: list[tuple[str, object]], token: str) -> str:

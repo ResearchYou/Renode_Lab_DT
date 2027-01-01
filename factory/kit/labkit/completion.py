@@ -26,7 +26,8 @@ Who ended an incomplete run (the first row that fits):
       slice cost over LATE_FACTOR times the dearest before it,
       together at least half the budget (``turned_dear``)
     processor budget used up, a participant machine above      the firmware
-      AWAKE at the last mark
+      ``awake`` at the last mark, or in every slice from some
+      slice on, which cost at least half the budget
     processor budget used up before ``pace`` of the plan        the firmware
     processor budget used up, no time known from any log        the firmware
     processor budget used up at ``pace`` of the plan or later   the platform
@@ -60,7 +61,7 @@ CHECK_ID = "run-completes"
 TITLE = "The simulation runs to the end of its plan"
 BECAUSE = "emulated run"
 LATE_FACTOR = 5.0  # a loaded node adds at most a factor of 2 to processor seconds; a late loop adds far more
-AWAKE = 0.5  # a processor busy above this share of the run was awake and used the budget itself
+AWAKE = 0.5  # a processor busy above this share was awake and used the budget itself; a scenario whose own design is says more
 
 
 @dataclass(frozen=True)
@@ -101,6 +102,7 @@ class Completion:
     evidence: list[str] = field(default_factory=list)
     slice_cpu: list[float] = field(default_factory=list)
     open_cpu: float | None = None
+    slice_busy: dict[str, list[float]] = field(default_factory=dict)
 
     @property
     def complete(self) -> bool:
@@ -115,8 +117,9 @@ class Completion:
         """
         facts = {"ended_early_by": self.cause, "last_trusted_event_s": self.reached_s, "planned_s": self.planned_s}
         if self.slice_cpu:
-            facts.update(renode_slice_cpu=self.slice_cpu, renode_open_cpu=self.open_cpu)
-        results.run_info(**{key: value for key, value in facts.items() if value not in ("", None)})
+            facts.update(renode_slice_cpu=self.slice_cpu, renode_open_cpu=self.open_cpu,
+                         renode_slice_busy=self.slice_busy)
+        results.run_info(**{key: value for key, value in facts.items() if value not in ("", None, {})})
         if self.complete:
             results.check(CHECK_ID, TITLE, True, group="robustness", detail=self.text)
             return None
@@ -186,8 +189,22 @@ def turned_dear(slices: list[float], open_cpu: float, budget: float) -> int | No
     return None
 
 
+def fell_awake(shares: list[float], slices: list[float], open_cpu: float, budget: float, awake: float) -> int | None:
+    """After how many finished slices the processor slept no more; ``None`` when it did not stay awake.
+
+    Every later finished slice is above ``awake``, and all of it with the open stretch cost at least half the budget.
+    Where an awake slice is less than ``LATE_FACTOR`` times as dear as a sleeping one, only this tells the loop.
+    """
+    count = len(shares)
+    while count and shares[count - 1] > awake:
+        count -= 1
+    if len(shares) != len(slices) or count == len(shares) or sum(slices[count:]) + open_cpu < 0.5 * budget:
+        return None
+    return count
+
+
 def judge(run: dict[str, Any], trusted: Iterable[TrustedLog], *, planned_s: float | None = None,
-          pace: float = 0.5, participants: str | None = None) -> Completion:
+          pace: float = 0.5, participants: str | None = None, awake: float = AWAKE) -> Completion:
     """Judge the ending of one Renode process.
 
     ``run`` is what ``run_renode`` returned (or its JSON file, loaded); ``reached_seconds``, when the
@@ -196,7 +213,8 @@ def judge(run: dict[str, Any], trusted: Iterable[TrustedLog], *, planned_s: floa
     firmware's when it had reached less than ``pace`` of the planned time. ``participants`` is a
     regular expression (fullmatch) of the machines that run the participant's firmware: a CPU abort
     on one of them, or on the only machine, is the firmware's; on another machine it is the
-    platform's. A run of several flights or segments is judged once per process; stop at the first
+    platform's. ``awake`` is the busy share above which a processor counts as awake: more than any accepted
+    design has in a slice. A run of several flights or segments is judged once per process; stop at the first
     that is not complete.
     """
     trusted = list(trusted)
@@ -217,7 +235,8 @@ def judge(run: dict[str, Any], trusted: Iterable[TrustedLog], *, planned_s: floa
         slices, open_cpu = [], None
 
     def ending(cause: str, text: str, evidence: Iterable[str] = ()) -> Completion:
-        return Completion(cause, text, reached, planned, list(evidence), list(slices), open_cpu)
+        return Completion(cause, text, reached, planned, list(evidence), list(slices), open_cpu,
+                          dict(run.get("slice_busy") or {}))
 
     abort = run.get("cpu_abort")
     if isinstance(abort, dict):
@@ -291,13 +310,28 @@ def judge(run: dict[str, Any], trusted: Iterable[TrustedLog], *, planned_s: floa
                         shares.append((float(value), str(machine)))
                 elif len(busy) == 1:
                     shares.append((float(value), str(machine)))
-            if shares and max(shares)[0] > AWAKE:
+            if shares and max(shares)[0] > awake:
                 share, machine = max(shares)
                 share_pct = f"{round(share * 100, 1):g}"
                 return ending("firmware",
                               f"{used} The firmware was awake and used the budget itself: its processor was busy "
                               f"{share_pct} % of the time. The budget has room for every accepted design on a loaded "
                               "machine, so a run that was awake and used it up is not the machine's fault.")
+        per_slice = run.get("slice_busy")
+        if isinstance(per_slice, dict) and slices and _number(budget) and _number(last_mark):
+            for machine, row in sorted(per_slice.items()):
+                ours = len(per_slice) == 1 if participants is None else re.fullmatch(participants, str(machine))
+                if not ours or not isinstance(row, list) or not all(_number(value) for value in row):
+                    continue
+                count = fell_awake(row, slices, open_cpu, budget, awake)
+                if count is not None:
+                    since = last_mark / len(slices) * count
+                    share_pct = f"{round(sum(row[count:]) / len(row[count:]) * 100, 1):g}"
+                    return ending("firmware",
+                                  f"{used} Until {since:.1f} s the firmware slept between its events. From there on the "
+                                  f"processor of {machine} was busy {share_pct} % of the time and used "
+                                  f"{sum(slices[count:]) + open_cpu:.0f} s of the budget: something after that moment "
+                                  "polls in a loop and never sleeps.")
         if isinstance(busy, dict) and isinstance(limit, (int, float)) and not isinstance(limit, bool):
             values = [value for value in busy.values() if isinstance(value, (int, float)) and not isinstance(value, bool)]
             if isinstance(busy_last, dict):

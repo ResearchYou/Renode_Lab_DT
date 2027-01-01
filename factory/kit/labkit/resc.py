@@ -526,6 +526,21 @@ def _busy_summary(marks: list[tuple[float, dict[str, tuple[int, float]]]]) -> tu
     return busy_at, busy_last
 
 
+def _busy_slices(marks: list[tuple[float, dict[str, tuple[int, float]]]]) -> dict[str, list[float]]:
+    """Each machine's share in every finished slice; a machine that is missing at a mark is left out."""
+    shares: dict[str, list[float]] = {}
+    names = set.intersection(*(set(busy) for _, busy in marks)) if marks else set()
+    for name in sorted(names):
+        row, last_at, last_count = [], 0.0, 0
+        for at, busy in marks:
+            count, mips = busy[name]
+            share = _share((count - last_count, mips), at - last_at)
+            row.append(0.0 if share is None else round(share, 6))
+            last_at, last_count = at, count
+        shares[name] = row
+    return shares
+
+
 def _busy_exceeded(proof: Path, token: str | None, limit: float, after_s: float) -> dict[str, Any] | None:
     """The first mark in file order at or after ``after_s`` with a machine above ``limit``."""
     for at, busy in _proof_marks(proof, token):
@@ -658,6 +673,7 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
         marks = _proof_marks(proof, token)
         has_busy = any(busy for _, busy in marks)
         busy_at, busy_last = _busy_summary(marks)
+        slice_busy = _busy_slices(marks)
     info = {
         "exit_code": {"wall": TIMEOUT_EXIT_CODE, "cpu": CPU_EXIT_CODE,
                       "output": OUTPUT_EXIT_CODE, "abort": ABORT_EXIT_CODE,
@@ -674,7 +690,8 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
         **end,
     }
     if has_busy or busy_limit is not None:
-        info.update(busy_limit=busy_limit, busy=busy_at, busy_last=busy_last, busy_exceeded=busy_exceeded)
+        info.update(busy_limit=busy_limit, busy=busy_at, busy_last=busy_last, slice_busy=slice_busy,
+                    busy_exceeded=busy_exceeded)
     if slice_cpu:
         info.update(slice_cpu=slice_cpu, last_mark_s=last_mark_s,
                     open_cpu=round(max(0.0, final_cpu - last_mark_cpu), 3))
