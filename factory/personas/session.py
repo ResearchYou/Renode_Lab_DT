@@ -167,7 +167,9 @@ def render_brief(persona: dict[str, Any], *, minutes: int, runs: int, hints: int
         "- `run-twin` (a command, like the IDE's Run button): builds and runs your firmware on the emulated "
         "hardware. `hint`: the next hint from the TA, or `hint N` for hint N. Type them exactly like that, "
         "alone: they are on your PATH (there is no `./run-twin` file), and the terminal accepts nothing else "
-        "(no `ls`, `cat`, pipes or `cd`): read and edit files with your file tools.",
+        "(no `ls`, `cat`, pipes or `cd`): read and edit files with your file tools. Any other command is "
+        "answered with `Permission denied: shell`; that is how this terminal is set up, it is not broken, and "
+        "the commands listed here still work.",
         *([f"- `check`: what you would type in the IDE terminal to compile your code and run the sample "
            f"tests in `firmware/tests/` natively, without the twin. It takes about a minute, costs no run, "
            f"and you can use it {max_block_checks} times per block."] if check else []),

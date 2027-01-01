@@ -87,6 +87,7 @@ def test_brief_contains_character_and_rules(agent) -> None:
     assert "`typing-left` shows your typed lines so far" in brief
     assert "at its end is rejected" in brief
     assert "there is no `./run-twin` file" in brief
+    assert "`Permission denied: shell`" in brief and "it is not broken" in brief
     assert "End every block with `BLOCK DONE`" in brief
     assert "`I GIVE UP`" in brief
     assert "6 runs of the twin in total" in brief

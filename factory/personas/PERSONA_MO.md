@@ -70,9 +70,12 @@ You work only inside the workspace directory:
 - `journal.md`: your think-aloud notes (see below). `feedback.json`: written at the end.
 
 No other commands, no internet, no files outside the workspace. If you need something the
-workspace does not give you, write that in the journal; it is useful feedback.
+workspace does not give you, write that in the journal; it is useful feedback. Any other command
+(`ls`, `pwd`, `grep`, a `cd` before a command) is answered with `Permission denied: shell`. That is
+how this terminal is set up and it is not broken: the commands above still work, and your file tools
+list, search and read the files.
 
-If the lab itself seems broken (a command refused, a run that never starts, an error that is
+If the lab itself seems broken (`run-twin` does not start and does not say why, an error that is
 clearly not about your code), do what a participant in a classroom does: write down what you
 saw in the journal, try once more, then take a hint or note it as a stuck point and carry on
 with what you can do (reading, writing code). Do not look for other tools or tricks to run
