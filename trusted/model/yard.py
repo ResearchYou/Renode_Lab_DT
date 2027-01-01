@@ -73,6 +73,7 @@ STATED_TIMES = dict(timeout_us=6_000_000, lock_us=8_000_000, free_us=1_000_000) 
 LATE_TIMES = dict(timeout_us=6_080_000, lock_us=8_450_000, free_us=1_450_000)   # near the end
 WAIT_BEFORE_GREEN_US = 900_000  # alternative waits 0.9 s after proof (E7)
 POINT_FAULT_US = 6_500_000      # drawn point detection fault, > 6 s timeout + 1 s gap
+FAULT_LEAD_US = 20_000          # it begins this much before its request: both look orders meet it
 PANEL_US = 100_000              # panel bits right within 100 ms (E2)
 
 
@@ -1257,6 +1258,7 @@ class Sim:
         self.step_idx = 0
         self.step_active = False
         self.step_fire_scheduled = False
+        self.fault_begun = None      # (step, time) of the drawn detection fault
         self.event_times = {}
         self.plant_fired = set()
         self.lock_mask = 0
@@ -1431,6 +1433,14 @@ class Sim:
             return
         if self.open_n is not None:
             return
+        if st.point_fault:
+            if self.fault_begun is None or self.fault_begun[0] != idx:
+                self.fault_begun = (idx, t)
+                self.plant.force_det(st.point_fault, FAULT_LEAD_US + POINT_FAULT_US, "PFAULT")
+                self.schedule(t + FAULT_LEAD_US, "step_fire", idx)
+                return
+            if t < self.fault_begun[1] + FAULT_LEAD_US:
+                return
         self.req_n += 1
         n = self.req_n
         self.open_n = n
@@ -1438,8 +1448,6 @@ class Sim:
         self.open_step = idx
         self.board.request = {"n": n, "op": st.op, "route": st.route}
         self.say(f"REQ n={n} i={idx} op={st.op} route={st.route}")
-        if st.point_fault:
-            self.plant.force_det(st.point_fault, POINT_FAULT_US, "PFAULT")
         if self.pol.dispatch == "event":
             self.schedule_fw_tick(t)
         if idx == self.plan.plant_fallback_step:

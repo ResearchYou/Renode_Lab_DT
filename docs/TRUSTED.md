@@ -47,7 +47,8 @@ fallback time, counted from the step before it ending, starts it if the event ne
 A request step ends with the firmware's `accepted` or `refused` answer (a step that expects `failed` ends with the
 `failed` answer, or 8 s after the request), and a request unanswered for 10 s is dropped; three in a row end the
 bench (`GIVEUP`). A `spawn` step places a train, a `wait` step only waits. Plant events (`flicker`, `pdrop`) start
-at their key plus delay, with their own fallbacks; a point fault starts with its request (`PFAULT`, 6.5 s).
+at their key plus delay, with their own fallbacks; a point fault starts 20 ms before its request and lasts 6.5 s from it (`PFAULT`; SPEC F8: a design that reads the desk
+last would otherwise miss it by one look).
 The bench ends when the last step does: `END` follows at the next 100 ms; nothing of the plan happens after the
 bench ends. At 120 s the model logs `CAP` and ends.
 

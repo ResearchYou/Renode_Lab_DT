@@ -47,6 +47,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const long StampUs = 100000, TimeoutUs = 10000000, RunCapUs = 120000000;
         private const long PointMinUs = 1500000, PointMaxUs = 3000000, FailedWaitUs = 8000000;
         private const long PointFaultUs = 6500000;
+        private const long FaultLeadUs = 20000;
         private const int GiveUp = 3;
 
         private class Train
@@ -774,6 +775,19 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 return;
             }
             if(openN >= 0) return;
+            if(st.PointFault != "-")
+            {
+                // The detection fails a little before its request: whichever a firmware reads first, it meets the fault.
+                if(faultBegunStep != idx)
+                {
+                    faultBegunStep = idx;
+                    faultBegunAt = t;
+                    ForceDet(st.PointFault, FaultLeadUs + PointFaultUs, "PFAULT");
+                    Schedule(t + FaultLeadUs, "step_fire", n: idx);
+                    return;
+                }
+                if(t < faultBegunAt + FaultLeadUs) return;
+            }
             reqN += 1;
             var n = reqN;
             openN = n;
@@ -786,7 +800,6 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             Changed();
             reqAt = t;
             reqSeen = -1;
-            if(st.PointFault != "-") ForceDet(st.PointFault, PointFaultUs, "PFAULT");
             if(idx == plantFallbackStep)
             {
                 for(var i = 0; i < plantEvents.Count; i++)
@@ -1114,6 +1127,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private int unanswered, opReg, routeReg, reqIdReg, ansSt, ansN, lockMask;
         private string openExpect;
         private long reqAt = -1, reqSeen = -1;
+        private int faultBegunStep = -1;
+        private long faultBegunAt;
         private readonly List<long> seen = new List<long>(), answered = new List<long>();
         private readonly bool[] pin = new bool[10];
         private readonly List<Ev> events = new List<Ev>();

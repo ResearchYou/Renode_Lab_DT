@@ -48,3 +48,15 @@ def test_cut_plan_is_refused():
 
 def test_the_host_model_used_is_the_trees_own_copy():
     assert Path(yard.__file__).resolve() == ROOT / "trusted" / "model" / "yard.py"
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_drawn_fault_begins_before_its_request(level):
+    """Also for a design that reads the inputs first and the desk last in one look."""
+    for seed in range(1, 11):
+        plan = yard.draw(level, seed)
+        step = next(i for i, st in enumerate(plan.steps) if st.point_fault)
+        lines = [line.split() for line in yard.fly(plan, "answer_last")]
+        request = next(int(w[0]) for w in lines if w[1] == "REQ" and f"i={step}" in w)
+        fault = [int(w[0]) for w in lines if w[1] == "PFAULT"]
+        assert fault == [request - 20_000, request + 6_500_000]
