@@ -1,4 +1,5 @@
-/* The pure functions of the interlocking.  Your code goes here. */
+/* The pure functions of the interlocking.  Your code goes here.
+ * Missing: every answer.  No routes conflict, need a point, are admitted or may show green. */
 #include "rl_pure.h"
 
 int rl_conflict(int a, int b)

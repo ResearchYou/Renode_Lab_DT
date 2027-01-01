@@ -66,8 +66,9 @@ board's inputs again (the port's own reset may clear them); the board's output p
 
 ## Running it
 
-`stage.sh DIR` stages firmware, tools, model and plans (seeds 1..3); in the pod
-`run_cluster.sh "label:level:seed:limit_s:variant:defs"` builds and flies each (`variant` is `stub` or `smoke`).
+`stage.sh DIR` stages firmware, references, starters, tools, model and plans (seeds 1..3; with `--level N
+--seeds A-B` those plans instead); in the pod `run_cluster.sh "label:level:seed:limit_s:variant:defs"` builds and
+flies each (`variant`: `stub` or `smoke`; `ref1`, `ref2`, `start1`, `start2`, see [`REFERENCE.md`](REFERENCE.md)).
 The smoke (`trusted/smoke/smoke/`) is the host model's reference policy in C with one `-D` switch per wrong row.
 
 ## Flown
@@ -102,6 +103,8 @@ an answer is offered before the firmware's next write (`SPEC-DELTA-rl04.md`, 3).
 | [`trusted/tools/checks.py`](../trusted/tools/checks.py) | check ids, groups, weights (24 and 30) and the rows of a judged log |
 | [`firmware/tests/run.sh`](../firmware/tests/run.sh), [`test_pure.c`](../firmware/tests/test_pure.c) | the participant's sample suite, 24 known answers |
 | [`tests/data/pure/`](../tests/data/pure) | five accepted designs and sixteen wrong ones, one change each |
+| [`reference/`](../reference), [`levels/`](../levels) | references and starters of both levels ([`REFERENCE.md`](REFERENCE.md)) |
+| [`trusted/tools/typed_lines.py`](../trusted/tools/typed_lines.py), [`flown_margins.py`](../trusted/tools/flown_margins.py) | typed-line count; margins of flown runs |
 | [`trusted/tools/grade.py`](../trusted/tools/grade.py) | the grader: one graded run, exit 0 pass, 1 fail, 3 void; `stage.sh` also stages `trusted/given/` |
 | [`tests/`](../tests) | grader, designs, cases, interface, check table, 1000 plans a level, cut logs |
 

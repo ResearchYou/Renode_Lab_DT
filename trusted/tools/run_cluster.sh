@@ -1,7 +1,9 @@
 #!/bin/bash
 # Inside the pod: build each firmware variant once, then fly each run.
 #   run_cluster.sh "label:level:seed:limit_s:variant:defs" ...
-# variant: "stub" (firmware/ as it is) or "smoke" (trusted/smoke/smoke laid over firmware/src).
+# variant: "stub" or "start1" (firmware/ as it is), "smoke" (trusted/smoke/smoke laid over
+# firmware/src), "ref1", "ref2", "start2" (the three files of a reference or of the level 2
+# starter laid over firmware/src; built with -Wextra).
 # defs: -D macros joined by "+" (RL_LEVEL is added).  A run without a MODEL line failed.
 set -u
 WORK=${RL_WORK:-/work}
@@ -21,14 +23,24 @@ for spec in "$@"; do
     cp -r "$WORK/firmware" "$tree"
     flags="-DRL_LEVEL=$level"
     for d in ${defs//+/ }; do flags="$flags -D$d"; done
-    [ "$variant" = smoke ] && cp "$WORK"/trusted/smoke/smoke/*.c "$tree/src/"
+    case "$variant" in
+      stub) ;;
+      smoke) cp "$WORK"/trusted/smoke/smoke/*.c "$tree/src/" ;;
+      ref1) cp "$WORK"/reference/firmware-l1/src/* "$tree/src/"; flags="$flags -Wextra" ;;
+      ref2) cp "$WORK"/reference/firmware-l2/src/* "$tree/src/"; flags="$flags -Wextra" ;;
+      start1) flags="$flags -Wextra" ;;
+      start2) cp "$WORK"/levels/2/firmware/src/* "$tree/src/"; flags="$flags -Wextra" ;;
+      *) echo "BUILD_FAIL $key: unknown variant $variant"; continue ;;
+    esac
     if ! west build -p always -b stm32f4_disco -d "$dir" "$tree" -- "-DEXTRA_CFLAGS=$flags" \
          > "$OUT/build_$key.log" 2>&1; then
       echo "BUILD_FAIL $key"
       grep -m20 -E 'error|Error' "$OUT/build_$key.log"
       continue
     fi
-    echo "BUILD_OK $key warnings=$(grep -c 'warning:' "$OUT/build_$key.log")"
+    mine='/src/(rl_pure\.[ch]|raillock\.c):[0-9:]* warning:'
+    echo "BUILD_OK $key warnings=$(grep -c 'warning:' "$OUT/build_$key.log")" \
+         "participant_warnings=$(grep -cE "$mine" "$OUT/build_$key.log")"
     grep -m5 'warning:' "$OUT/build_$key.log"
   fi
   d="$OUT/$label"
