@@ -115,10 +115,37 @@ def test_the_platform_banks_the_board_does_not_have_are_taken_away(tmp_path):
 
 def test_cpu_budget_per_level_and_wall_limit():
     import grade
-    assert grade.CPU_BUDGET_S == {1: 80, 2: 140}
-    assert grade.WALL_LIMIT_S == 270.0
+    assert grade.CPU_BUDGET_S == {1: 150, 2: 280}
+    assert grade.WALL_LIMIT_S == 600.0
     for level, budget in grade.CPU_BUDGET_S.items():
         assert 0 < budget < grade.WALL_LIMIT_S, level
+
+
+def test_k14_run_script_reset_macro_whole_quanta_slices_and_no_busy_limit(tmp_path):
+    import gen_resc
+    import grade
+    elf = tmp_path / "fw.elf"
+    elf.write_bytes(b"\x7fELF")
+    plan = tmp_path / "plan.txt"
+    plan.write_text("end 14300000\n")
+    text = grade.write_script(elf, plan, tmp_path, 14_300_000).read_text()
+    out = tmp_path / "gen"
+    out.mkdir()
+    (out / "run.resc").write_text(gen_resc.script(elf=elf, plan=plan, out=out), encoding="ascii")
+    other = (out / "run.resc").read_text()
+    for script in (text, other):
+        lines = script.splitlines()
+        elf_at = next(i for i, line in enumerate(lines) if "LoadELF" in line)
+        assert lines[elf_at + 1] == ('macro reset "sysbus.cpu VectorTableOffset 0x08000000; '
+                                     'sysbus.nvic Frequency 168000000"')
+        runs = [line for line in lines if line.startswith('emulation RunFor')]
+        assert len(runs) == 10, runs
+        assert all("LABKIT-AT" in line for line in lines if "1734" in line or "LABKIT-AT" in line)
+        assert any("ExecutedInstructions" in line and "'n0'" in line for line in lines if "LABKIT_AT" in line or "LABKIT-AT" in line or "ExecutedInstructions" in line)
+        assert "busy_limit" not in script
+        # every slice is a whole number of 100 us quanta; 14310 ms / 10 = 1431 quanta, all 1.431 s here
+        assert runs[0] == 'emulation RunFor "00:00:01.431000"'
+        assert runs[-1] == 'emulation RunFor "00:00:01.431000"'
 
 
 def test_grade_points_the_model_at_the_harness_and_passes_the_level_budget(tmp_path, monkeypatch):
@@ -146,7 +173,7 @@ def test_grade_points_the_model_at_the_harness_and_passes_the_level_budget(tmp_p
         with pytest.raises(Stop):
             grade.emulate(None, 1)
         assert seen["cpu_budget_s"] == grade.CPU_BUDGET_S[level]
-        assert seen["timeout_s"] == 270.0
+        assert seen["timeout_s"] == 600.0
 
 
 # ---- lk13: level 1 has once and idle-end (D4) ----

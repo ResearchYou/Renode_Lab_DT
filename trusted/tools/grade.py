@@ -10,7 +10,7 @@ ReaderPeer.cs; then labkit.completion and judge.judge decide the checks.
 Environment, set by the staff and never by the participant's files: ML_FIRMWARE (default
 /workspace/firmware), ML_OUT (default /workspace/output), ML_LEVEL or the file level/LEVEL
 (default 1), ML_SEED replays a draw, ML_RUN_ANYWAY=1 flies after a red host suite (mutant matrix
-only; results.json then says run_anyway: true), ML_WALL_LIMIT_S overrides the 270 s wall limit.
+only; results.json then says run_anyway: true), ML_WALL_LIMIT_S overrides the 600 s wall limit.
 """
 
 from __future__ import annotations
@@ -45,14 +45,15 @@ LEVEL_FILE = HARNESS / "level" / "LEVEL"
 LEVEL = int(os.environ.get("ML_LEVEL") or (LEVEL_FILE.read_text().strip() if LEVEL_FILE.is_file() else "1"))
 GIVEN = HARNESS / "given"
 QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")
-# Processor seconds on the images lk16 (docs/MEASUREMENTS.md, cluster loaded): the references use at most
-# 11 s (level 1) and 18 s (level 2). ml_byte_get allows a poll, so a correct firmware may never sleep: it
-# needs up to 49 s and about 90 s, and the budgets are one and a half times that. (40 s stopped it in the
-# second half of the plan, which is void every time.) A loop that also reads the clock at every pass costs
-# five times more and is stopped before a third of the plan. The wall limit leaves room for a busy node and
-# keeps one evaluation, build included, near five minutes.
-WALL_LIMIT_S = float(os.environ.get("ML_WALL_LIMIT_S", "270"))
-CPU_BUDGET_S = {1: 80, 2: 140}
+# The budget is three times the dearest accepted row, rounded up to the next 10 s: on lk19mx 47.516 s
+# at level 1 (never_sleeps@s2) and 87.648 s at level 2 (never_sleeps@s1); measured again on lk20-mx
+# the dearest accepted row is 47.45 s at level 1 and 92.245 s at level 2 (never_sleeps), so 150 s and
+# 280 s (docs/lk20-prediction.md's conditional raise; factor 3.04 at level 2). The statement allows
+# waiting awake (a poll with ml_byte_get(b, 0) is an accepted design, never_sleeps), so no busy_limit
+# is passed; the pace marks still carry n0's instruction counts for the share rules. The wall limit
+# stays well above the budget.
+WALL_LIMIT_S = float(os.environ.get("ML_WALL_LIMIT_S", "600"))
+CPU_BUDGET_S = {1: 150, 2: 280}
 
 SHIM = """/* Trusted host shim for include/meterlink.h (only what ml_frame.c needs). */
 #ifndef ML_HOST_ZEPHYR_KERNEL_H
@@ -136,6 +137,7 @@ def write_script(elf: Path, plan_path: Path, work: Path, end_us: int) -> Path:
     resc.raw("sysbus.nvic Frequency 168000000")
     resc.raw('machine LoadPlatformDescriptionFromString "reader: Miscellaneous.ReaderPeer @ sysbus 0x50000000"')
     resc.load_elf(str(elf))
+    resc.raw('macro reset "sysbus.cpu VectorTableOffset 0x08000000; sysbus.nvic Frequency 168000000"')
     resc.uart_file("uart4", str(work / "console.log"))
     resc.raw(f'sysbus.reader LogPath "{work / "reader.log"}"')
     resc.raw(f'sysbus.reader Plan "{plan_path}"')
@@ -143,7 +145,7 @@ def write_script(elf: Path, plan_path: Path, work: Path, end_us: int) -> Path:
     resc.lift_realtime_hold()
     resc.serial_execution()
     planned_s = (end_us + 10_000) / 1_000_000
-    resc.run_for(planned_s)
+    resc.run_for(planned_s, marks=10, busy=("n0",))
     resc.raw("sysbus.reader Finish")
     resc.finish(planned_s=planned_s)
     return resc.write(work / "run.resc")
@@ -161,9 +163,13 @@ def emulate(results: Results, seed: int) -> int | None:
     for name in ("reader.log", "console.log", "renode.log", "plan.txt", "run.resc"):
         if (WORK / name).is_file():
             shutil.copyfile(WORK / name, OUT / name)
+    slices = {"renode_busy": ran.get("busy"), "renode_busy_last": ran.get("busy_last"),
+              "renode_slice_cpu": ran.get("slice_cpu"), "renode_open_cpu": ran.get("open_cpu"),
+              "renode_slice_busy": ran.get("slice_busy")}
     results.run_info(seed=seed, virtual_seconds=int(plan["end"]) / 1_000_000,
                      renode_exit=ran["exit_code"], renode_wall_seconds=ran["wall_seconds"],
-                     renode_cpu_seconds=ran["cpu_seconds"])
+                     renode_cpu_seconds=ran["cpu_seconds"],
+                     **{k: v for k, v in slices.items() if v is not None})
     print(f"renode: {ran}")
     ended = completion.judge(
         ran,

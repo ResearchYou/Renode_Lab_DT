@@ -7,9 +7,9 @@ IGNORE = (ROOT / ".dockerignore").read_text(encoding="ascii")
 ENTRY = (ROOT / "docker" / "scripts" / "entrypoint.sh").read_text(encoding="ascii")
 
 
-def test_base_image_is_the_kit1_8_0_base():
+def test_base_image_is_the_kit1_14_0_base():
     first = DOCKERFILE.splitlines()[0]
-    assert first == "FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0"
+    assert first == "FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.14.0"
     assert "ARG LEVEL=1" in DOCKERFILE
     assert "ARG LEVEL=2" not in DOCKERFILE
 

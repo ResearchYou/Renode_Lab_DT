@@ -8,6 +8,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
+try:
+    from labkit.resc import mark_token, paced_run
+except ImportError:
+    import sys
+    for _p in ("/opt/labkit", str(Path.home() / "Renode_Lab_DT-factory/factory/kit")):
+        if _p not in sys.path:
+            sys.path.append(_p)
+    from labkit.resc import mark_token, paced_run
+
+QUANTUM_S = 0.0001
+MARKS = 10
+RESET_MACRO = 'macro reset "sysbus.cpu VectorTableOffset 0x08000000; sysbus.nvic Frequency 168000000"'
+
 
 def end_us(plan):
     for row in plan.read_text(encoding="ascii").splitlines():
@@ -23,6 +36,7 @@ def span(us):
 
 
 def script(*, elf, plan, out):
+    planned_s = (end_us(plan) + 10_000) / 1_000_000
     return "\n".join([
         f"include @{ROOT / 'trusted/renode/ReaderPeer.cs'}",
         "logLevel 3",
@@ -34,13 +48,14 @@ def script(*, elf, plan, out):
         "sysbus.nvic Frequency 168000000",
         'machine LoadPlatformDescriptionFromString "reader: Miscellaneous.ReaderPeer @ sysbus 0x50000000"',
         f"sysbus LoadELF @{elf}",
+        RESET_MACRO,
         f"sysbus.uart4 CreateFileBackend @{out / 'console.log'} true",
         f'sysbus.reader LogPath "{out / "reader.log"}"',
         f'sysbus.reader Plan "{plan}"',
-        'emulation SetGlobalQuantum "00:00:00.000100"',
+        f'emulation SetGlobalQuantum "{span(100)}"',
         "emulation SetGlobalAdvanceImmediately true",
         "emulation SetGlobalSerialExecution true",
-        f'emulation RunFor "{span(end_us(plan) + 10_000)}"',
+        *paced_run(planned_s, marks=MARKS, quantum_s=QUANTUM_S, token=mark_token(), busy=("n0",)),
         "sysbus.reader Finish",
         "quit",
     ]) + "\n"

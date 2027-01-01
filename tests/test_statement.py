@@ -240,8 +240,15 @@ def test_t8_new_statements_and_text_items(level):
     flat = " ".join(body.split())
     assert ("A run also ends at once, and fails, when your code jumps to an address where the chip "
             "has neither RAM nor flash; the report names the address.") in flat
-    assert ("A run stopped by its processor budget fails only when it had done less than half of "
-            "its planned time; from half on the lab repeats it and nobody is blamed.") in flat
+    assert ("A run stopped at this limit fails when your firmware used it up: less than a quarter "
+            "of the run was reached (a loop that reads a register or the clock again and again "
+            "slows the emulation that much, also when it is short), your processor was found busy "
+            "for more than half of the time, or the run got stuck later in a loop that never "
+            "sleeps, for example one of resets. Otherwise it is not judged: the grading machine "
+            "was probably busy, so run it again.") in flat
+    assert ("A reset of the chip starts your firmware again from flash and keeps the RAM; the "
+            "reader and its log carry on, and the run is not restarted.") in flat
+    assert ("A run is stopped after %d s of processor time." % (150 if level == 1 else 280)) in flat
     assert ("compiles only `src/ml_frame.c`; an error in `src/meterlink.c` shows in the build of "
             "the grader") in flat
     assert "the length of the body in bytes" in flat
@@ -321,6 +328,6 @@ def test_t6_starter_sentence():
 
 
 # T7: statement length limits.
-@pytest.mark.parametrize("level,limit", [(1, 2500), (2, 3500)])
+@pytest.mark.parametrize("level,limit", [(1, 2700), (2, 3800)])
 def test_t7_statement_length(level, limit):
     assert len(text(level).split()) <= limit

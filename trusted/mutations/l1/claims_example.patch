@@ -1,0 +1,29 @@
+Level: 1
+Base: reference
+Why: answers every request with the example answer of statement E4 and its recomputed check; it keeps the reference protocol, only the register is never read
+
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -114,19 +114,10 @@
+ 	if (req[0] != OP_READ || mlen != 4) {
+ 		return;
+ 	}
+-	uint16_t reg = (uint16_t)(req[2] << 8 | req[3]);
+-	uint8_t val[ML_VALUE_MAX];
+-	size_t n = ml_reg_read(reg, val, sizeof(val));
++	static const uint8_t example[] = { OP_DATA, 0x10, 0x42, 0x00, 0x04, 0xDE, 0xAD, 0xBE, 0xEF };
+ 
+-	msg[0] = OP_DATA;
+-	msg[1] = (uint8_t)(reg >> 8);
+-	msg[2] = (uint8_t)(reg & 0xFF);
+-	msg[3] = (uint8_t)(n >> 8);
+-	msg[4] = (uint8_t)(n & 0xFF);
+-	if (n > 0) {
+-		memcpy(msg + 5, val, n);
+-	}
+-	msg_len = 5 + n;
++	memcpy(msg, example, sizeof(example));
++	msg_len = sizeof(example);
+ 	size_t chunk = msg_len > ML_INFO_MAX ? ML_INFO_MAX : msg_len;
+ 
+ 	out(ctrl_i(vs, vr), msg, chunk);

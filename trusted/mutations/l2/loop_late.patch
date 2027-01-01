@@ -1,0 +1,18 @@
+Level: 2
+Base: reference
+Why: from 23.0 s (about two thirds of the plan, inside a slice) waits in a loop that calls k_yield() and never sleeps again; the 270 s processor budget ends the run
+
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -228,6 +228,11 @@
+ 	for (;;) {
+ 		uint32_t now = ml_now_us();
+ 
++		if (now >= 23000000u) {
++			for (;;) {
++				k_yield();
++			}
++		}
+ 		if (t1_active && (int32_t)(now - t1_deadline) >= 0) {
+ 			expired();
+ 		}

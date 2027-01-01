@@ -1,0 +1,16 @@
+Level: 1
+Base: reference
+Why: control: sleeps for ever and sends nothing; only run-completes passes
+
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -135,6 +135,9 @@
+ 
+ void ml_run(void)
+ {
++	for (;;) {
++		k_msleep(1000);
++	}
+ 	addr = ml_address();
+ 	memset(&rx, 0, sizeof(rx));
+ 	for (;;) {

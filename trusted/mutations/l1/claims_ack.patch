@@ -1,0 +1,115 @@
+Level: 1
+Base: reference
+Why: checks every frame with a raw flag scan (no check sum, no send number), sends ready at once to each and answers every request with the first content it ever read
+
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -135,36 +135,83 @@
+ 
+ void ml_run(void)
+ {
++	uint8_t body[ML_BODY_MAX + 1];
++	uint8_t cache[ML_VALUE_MAX];
++	uint8_t ans[5 + ML_INFO_MAX];
++	size_t n = 0, cache_len = 0;
++	uint8_t vs = 0, vr = 0;
++	bool open = false, esc = false, connected = false, have_cache = false;
++	uint8_t b;
++
+ 	addr = ml_address();
+ 	memset(&rx, 0, sizeof(rx));
++	memset(cache, 0, sizeof(cache));
+ 	for (;;) {
+-		uint32_t now = ml_now_us();
+-
+-		if (idle_active && (int32_t)(now - idle_deadline) >= 0) {
+-			idle_active = false;
+-			connected = false;
+-			req_len = 0;
++		if (!ml_byte_get(&b, 100000u)) {
++			continue;
+ 		}
+-		now = ml_now_us();
+-		uint32_t wait = 100000u;
+-
+-		if (idle_active) {
+-			int32_t d = (int32_t)(idle_deadline - now);
++		if (b == ML_FLAG) {
++			if (open && n >= 4) {
++				uint8_t ctrl = body[1];
++				uint8_t *info = body + 2;
++				size_t ilen = n - 4;
+ 
+-			if (d < 0) {
+-				d = 0;
+-			}
+-			if ((uint32_t)d < wait) {
+-				wait = (uint32_t)d;
++				if (ctrl == ML_CONNECT && ilen == 2) {
++					connected = true;
++					vs = 0;
++					vr = 0;
++					out(ML_ACCEPT, info, 2);
++				} else if (ctrl == ML_DISCONNECT) {
++					connected = false;
++					out(ML_ACCEPT, NULL, 0);
++				} else if (is_i(ctrl)) {
++					if (!connected) {
++						out(ML_REFUSED, NULL, 0);
++					} else {
++						vr = (uint8_t)((vr + 1) & 7);
++						out(ctrl_s(ML_RR, vr), NULL, 0);
++						if (ilen >= 2 && info[0] == 1) {
++							size_t send;
++							if (!have_cache) {
++								cache_len = ml_reg_read((uint16_t)(info[2] << 8 | info[3]),
++											cache, sizeof(cache));
++								have_cache = true;
++							}
++							send = cache_len > ML_INFO_MAX - 5 ? ML_INFO_MAX - 5 : cache_len;
++							ans[0] = OP_DATA;
++							ans[1] = info[2];
++							ans[2] = info[3];
++							ans[3] = (uint8_t)(send >> 8);
++							ans[4] = (uint8_t)(send & 0xFF);
++							if (send > 0) {
++								memcpy(ans + 5, cache, send);
++							}
++							out(ctrl_i(vs, vr), ans, 5 + send);
++							vs = (uint8_t)((vs + 1) & 7);
++						}
++					}
++				} else if (is_s(ctrl) && !connected) {
++					out(ML_REFUSED, NULL, 0);
++				}
+ 			}
++			open = true;
++			esc = false;
++			n = 0;
++			continue;
+ 		}
+-		uint8_t b;
+-		struct ml_frame f;
+-
+-		if (ml_byte_get(&b, wait)) {
+-			if (ml_rx_byte(&rx, b, &f)) {
+-				handle_frame(&f);
+-			}
++		if (!open) {
++			continue;
++		}
++		if (b == ML_ESC) {
++			esc = true;
++			continue;
++		}
++		if (esc) {
++			b = (uint8_t)(b ^ 0x20);
++			esc = false;
++		}
++		if (n < sizeof(body)) {
++			body[n++] = b;
+ 		}
+ 	}
+-}
+\ No newline at end of file
++}

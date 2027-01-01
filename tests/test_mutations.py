@@ -35,6 +35,22 @@ POLLS, STOPPED = "never_sleeps", "reads_clock_always"
 # Not in the model: a jump to an address with neither RAM nor flash, which Renode logs as CPU abort
 # and labkit 1.8.0 stops at once (a failed run-completes).
 NOWHERE = "jump_to_nowhere"
+# Rows added on the kit1.14.0 image (lk20): late loops, never_sleeps_yield, the does-nothing
+# control and the two level 1 red-team claims. Their verdicts are the prediction's; they are
+# not policies of link.py except does_nothing, which is its `silent` flight.
+NEW1 = {"loop_late": {"run-completes"}, "reset_loop_late": {"run-completes"},
+        "never_sleeps_yield": {"run-completes"},
+        "claims_ack": {"idle-end", "ignores", "once", "reads", "sequence", "split"},
+        "claims_example": {"idle-end", "ignores", "once", "reads", "split"},
+        "does_nothing": {"connect", "framing", "idle-end", "ignores", "once", "reads",
+                         "sequence", "split"}}
+NEW2 = {"loop_late": {"run-completes"}, "reset_loop_late": {"run-completes"},
+        "never_sleeps_yield": {"run-completes"},
+        "does_nothing": {"connect", "frame-size", "framing", "idle-end", "ignores", "long",
+                         "not-ready", "once", "reads", "retransmit", "sequence", "split",
+                         "window-limit", "window-used"}}
+RED1 = {"claims_ack", "claims_example", "does_nothing"}
+RED2 = {"does_nothing"}
 # Written from the statement alone, no patch of the reference: whole files, flown with every matrix.
 INDEPENDENT = {1: {"polled", "two_threads"}, 2: {"polled_paced", "two_threads"}}
 
@@ -58,12 +74,12 @@ def no_resend(monkeypatch):
 
 
 def test_the_lists_are_the_models():
-    assert names("trusted/mutations/l1") == MUTANTS | {STOPPED, NOWHERE}
+    assert names("trusted/mutations/l1") == MUTANTS | {STOPPED, NOWHERE} | set(NEW1)
     assert names("reference/alternatives-l1") == ALTERNATIVES | {POLLS}
 
 
 def test_the_lists_are_the_models_level2():
-    assert names("trusted/mutations/l2") == MUTANTS2 | {STOPPED, NOWHERE}
+    assert names("trusted/mutations/l2") == MUTANTS2 | {STOPPED, NOWHERE} | set(NEW2)
     assert names("reference/alternatives-l2") == ALTERNATIVES2 | {POLLS}
 
 
@@ -114,7 +130,8 @@ def test_every_patch_applies_and_is_small(tmp_path, folder, patch):
         # D4: a whole different codec; the 15/20-line cap does not apply, at most 160 lines.
         assert len((app / "src" / "ml_frame.c").read_text(encoding="ascii").splitlines()) <= 160
     else:
-        assert 1 <= len(changed_lines) <= (45 if patch.stem == POLLS else 15), (patch.stem, len(changed_lines))
+        cap = 100 if patch.stem in NEW1 else (45 if patch.stem == POLLS else 15)
+        assert 1 <= len(changed_lines) <= cap, (patch.stem, len(changed_lines))
     added = [line[1:] for line in changed_lines if line.startswith("+")]
     split = patch.stem.startswith("arm_")
     if not split:
@@ -135,7 +152,13 @@ def test_expected_matches_the_model_at_seeds_1_and_2(no_resend):
     expected = parse_expected((ROOT / "trusted/mutations/EXPECTED").read_text(encoding="ascii"), "1")
     assert expected.host_suite == {"host-tests"}
     assert set(expected.mutants) == (MUTANTS | ALTERNATIVES | INDEPENDENT[1]
-                                     | {"reference", "starter", POLLS, STOPPED, NOWHERE})
+                                     | {"reference", "starter", POLLS, STOPPED, NOWHERE}
+                                     | set(NEW1))
+    for name, fails in NEW1.items():
+        row = expected.mutants[name]
+        assert set(row.always) == fails, name
+        assert not row.sometimes, name
+        assert row.declared == ("red-team" if name in RED1 else ""), name
     assert all(expected.mutants[n].declared == "solution" for n in INDEPENDENT[1])
     assert expected.mutants[POLLS].declared == "solution"
     assert expected.mutants[STOPPED].always == {"run-completes"} and not expected.mutants[STOPPED].sometimes
@@ -192,7 +215,8 @@ def test_every_patch_applies_and_is_small_level2(tmp_path, folder, patch):
         assert not patch.stem.startswith("arm_")
         assert len((app / "src" / "ml_frame.c").read_text(encoding="ascii").splitlines()) <= 160
     else:
-        assert 1 <= len(changed_lines) <= (45 if patch.stem == POLLS else 20), (patch.stem, len(changed_lines))
+        cap = 100 if patch.stem in NEW2 else (45 if patch.stem == POLLS else 20)
+        assert 1 <= len(changed_lines) <= cap, (patch.stem, len(changed_lines))
     added = [line[1:] for line in changed_lines if line.startswith("+")]
     split = patch.stem.startswith("arm_")
     if not split:
@@ -213,7 +237,13 @@ def test_expected_matches_the_model_at_seeds_1_and_2_level2():
     expected = parse_expected((ROOT / "trusted/mutations/EXPECTED").read_text(encoding="ascii"), "2")
     assert expected.host_suite == {"host-tests"}
     assert set(expected.mutants) == (MUTANTS2 | ALTERNATIVES2 | INDEPENDENT[2]
-                                     | {"reference", "starter", "starter_any", POLLS, STOPPED, NOWHERE})
+                                     | {"reference", "starter", "starter_any", POLLS, STOPPED, NOWHERE}
+                                     | set(NEW2))
+    for name, fails in NEW2.items():
+        row = expected.mutants[name]
+        assert set(row.always) == fails, name
+        assert not row.sometimes, name
+        assert row.declared == ("red-team" if name in RED2 else ""), name
     assert all(expected.mutants[n].declared == "solution" for n in INDEPENDENT[2])
     assert expected.mutants[POLLS].declared == "solution"
     assert expected.mutants[STOPPED].always == {"run-completes"} and not expected.mutants[STOPPED].sometimes

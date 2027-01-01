@@ -1,0 +1,61 @@
+Level: 1
+Base: reference
+Why: from 9.6 s (about two thirds of the plan, inside a slice) asks for a reset first thing after every boot (SCB->AIRCR); the time is kept over the reset in __noinit RAM; the 150 s processor budget ends the run
+
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -13,6 +13,40 @@
+ #define OP_READ  0x01
+ #define OP_DATA  0x81
+ 
++#ifndef __noinit
++#define __noinit __attribute__((section(".noinit")))
++#endif
++#define RESET_AT_US 9600000u
++#define RESET_MAGIC 0x4D4C3230u
++static __noinit uint32_t reset_magic;
++static __noinit uint32_t reset_last_us;
++static __noinit uint32_t reset_spent_us;
++
++static void check_reset(void)
++{
++	uint32_t now;
++
++	if (reset_magic == RESET_MAGIC && reset_spent_us >= RESET_AT_US) {
++		*(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u;
++		return;
++	}
++	if (reset_magic != RESET_MAGIC) {
++		reset_magic = RESET_MAGIC;
++		reset_last_us = 0;
++		reset_spent_us = 0;
++	}
++	now = ml_now_us();
++	if (now >= reset_last_us) {
++		reset_spent_us += now - reset_last_us;
++	} else {
++		reset_spent_us += now;
++	}
++	reset_last_us = now;
++	if (reset_spent_us >= RESET_AT_US) {
++		*(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u;
++	}
++}
++
+ static uint8_t addr;
+ static uint8_t vs, vr;
+ static bool connected;
+@@ -135,11 +169,13 @@
+ 
+ void ml_run(void)
+ {
++	check_reset();
+ 	addr = ml_address();
+ 	memset(&rx, 0, sizeof(rx));
+ 	for (;;) {
+ 		uint32_t now = ml_now_us();
+ 
++		check_reset();
+ 		if (idle_active && (int32_t)(now - idle_deadline) >= 0) {
+ 			idle_active = false;
+ 			connected = false;

@@ -1,0 +1,21 @@
+Level: 2
+Base: reference
+Why: waits in a k_yield() loop from the start and never sleeps; reaches no pace mark; the 270 s processor budget ends the run
+
+--- a/src/meterlink.c
++++ b/src/meterlink.c
+@@ -262,10 +262,12 @@
+ 		uint8_t b;
+ 		struct ml_frame f;
+ 
+-		if (ml_byte_get(&b, wait)) {
++		if (ml_byte_get(&b, 0)) {
+ 			if (ml_rx_byte(&rx, b, &f)) {
+ 				handle_frame(&f);
+ 			}
++		} else {
++			k_yield();
+ 		}
+ 	}
+ }
+\ No newline at end of file
