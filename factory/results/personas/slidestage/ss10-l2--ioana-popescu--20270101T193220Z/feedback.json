@@ -1,0 +1,43 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 308,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "During braking on a line move after a slip, the minor axis (y) fired several steps at once and lost steps; the report only said 'faster than 1900 steps/s', and I found the divisor bug by reading stage.log myself.",
+      "minutes": 12,
+      "resolved_by": "reading stage.log and fixing the minor-step divisor in handle_decel"
+    }
+  ],
+  "confusing_terms": [
+    "major axis / minor axis on a line move",
+    "start-stop speed and why the first interval is 6180 us",
+    "ideal stop distance in the stop and slip limits",
+    "debounce the bounce before debouncing the switch"
+  ],
+  "best_moment": "Seeing 37 of 37 green after changing one divisor in the braking code.",
+  "worst_moment": "The run where request 2 lost 259 y steps and the true y position was nowhere near what I answered.",
+  "suggestions": [
+    "In the report, when a step is lost, mention the request and maybe the first lost step time so it is easier to find in stage.log.",
+    "Add one short example in the statement of a line move that slips, showing what the minor axis should do while braking.",
+    "A tiny worked example of the 100 steps/s constant shape would help, since ss_move_shape handles vmax==v0 as a short move."
+  ],
+  "session_rules": [
+    "The typing pace of 25 lines per block was tight for a problem this large; I often went over it and took 30-40 minutes per block.",
+    "The hard allowance of 50 typed lines per block is okay, but deleting and moving code being free was not obvious at first.",
+    "The 240 planned minutes were not enough for me; I needed about 308 minutes, and I was glad the session could continue to 480."
+  ],
+  "quote": "It was a hard lab and I was scared of all those rules, but once homing and the two axes worked, the level 2 checks went green almost all at once."
+}

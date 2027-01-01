@@ -1,0 +1,307 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ss10-l2--sofia-martins--20270101T193950Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/slidestage:ss10-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 165.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 309687,
+        "output": 2782,
+        "reasoning": 12640
+      },
+      "wall_seconds": 386.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 28,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 333087,
+        "output": 1535,
+        "reasoning": 31976
+      },
+      "wall_seconds": 487.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 26,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 404115,
+        "output": 1278,
+        "reasoning": 849
+      },
+      "wall_seconds": 24.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 24,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 338226,
+        "output": 1109,
+        "reasoning": 2219
+      },
+      "wall_seconds": 32.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 30,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 348379,
+        "output": 1049,
+        "reasoning": 1014
+      },
+      "wall_seconds": 27.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 6,
+      "lines_changed": 27,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 362574,
+        "output": 1704,
+        "reasoning": 2377
+      },
+      "wall_seconds": 52.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 7,
+      "lines_changed": 30,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 384084,
+        "output": 1175,
+        "reasoning": 4244
+      },
+      "wall_seconds": 82.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 8,
+      "lines_changed": 38,
+      "minutes": 25.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 511097,
+        "output": 1420,
+        "reasoning": 3656
+      },
+      "wall_seconds": 151.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T19:43:57Z",
+      "minute": 0.0,
+      "image_digest": "sha256:6d639e045cffc880f09c59bca7fa1983c1134e01f2ad7ad66824c73f9ded26a6",
+      "wall_seconds": 92.9,
+      "queue_seconds": 6.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 86.168,
+      "memory_peak_bytes": 1079255040,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T19:59:04Z",
+      "minute": 165.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6d639e045cffc880f09c59bca7fa1983c1134e01f2ad7ad66824c73f9ded26a6",
+      "wall_seconds": 81.6,
+      "queue_seconds": 5.7,
+      "n": 2,
+      "block": 8,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 75.851,
+      "memory_peak_bytes": 961593344,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/slidestage:ss10-l2",
+    "scenario": "slidestage",
+    "gate": {
+      "commit": "9f91d5b3cc69f7e1a236f960fdb35a64fe1d7068",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6d639e045cffc880f09c59bca7fa1983c1134e01f2ad7ad66824c73f9ded26a6",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (ss10-l2); ss10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions; ss09-l2: 5 of 6 passed in budget, 1 on the first run, hints taken: 2, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now ss10-l1, ss10-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ss10mx/l2-first/output/batch/reference@s977",
+    "starter_run": "/home/ultra/lab-runs/ss10mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6d639e045cffc880f09c59bca7fa1983c1134e01f2ad7ad66824c73f9ded26a6"
+  ],
+  "tokens_total": {
+    "input": 2991249,
+    "output": 12052,
+    "reasoning": 58975
+  },
+  "wall_seconds": 1242.9,
+  "queue_seconds_total": 12.4,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 165,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Reading the statement: many new terms (rotor, lost step, trapezoid, debounce, back-off, minor axis, virtual time) and many abbreviations were only explained in a separate Terms list, and the STM32 timer register names in the starter were not defined at all.",
+        "minutes": 25,
+        "resolved_by": "re-reading the Terms section and the comments in slidestage.c"
+      },
+      {
+        "what": "Working out which way the mark mismatch goes for a negative move: slip moves true x back, so the mark opens at true 577 while commanded is still at or above 578; I had to reason through both directions before coding slip_off.",
+        "minutes": 15,
+        "resolved_by": "reasoning from example E8 and the slip definition (4 to 8 steps, 4 or more is a slip)"
+      },
+      {
+        "what": "Deciding how to sample the home switch during the 5 ms debounce without stepping past the switch; polling once after 5 ms could miss a bounce edge, so I stopped stepping at the first closed step and polled continuously.",
+        "minutes": 10,
+        "resolved_by": "reading the bounce example E7 and the rule 'closed without a break for 5 ms'"
+      }
+    ],
+    "confusing_terms": [
+      "TIM2, PSC, ARR, CNT, CR1, SR, UIF, DIER, EGR, RCC->APB1ENR, NVIC, IRQ_CONNECT (never defined in the statement)",
+      "collapse bounce",
+      "debounce (defined, but how often to sample is not stated)",
+      "tick (1 to 10 us, but 'the timer's tick' in the host test is 10 us; at 1 us timer resolution the tolerance wording is confusing)",
+      "minor axis",
+      "virtual time",
+      "marker",
+      "perpendicular distance formula wording in R11",
+      "deadline of a home request is not explicitly stated"
+    ],
+    "best_moment": "The first run after finishing the homing and two-axis code passed all 37/37 points, including path and slip, without needing a second run.",
+    "worst_moment": "On the untouched starter the report said request 1 home was never answered and the run sat until the 41 s limit, while I was still trying to work out what all the timer registers and bench terms meant.",
+    "suggestions": [
+      "Define the timer register names and NVIC/IRQ_CONNECT abbreviations in the Terms table or a short hardware section.",
+      "State explicitly how often the home switch must be sampled for the 5 ms debounce, or say that pausing the slow approach between steps is allowed.",
+      "Make the 'check' command also compile slidestage.c (or add a separate build-only check), because now it only tests ss_pure.c on the host and cannot catch C errors in the firmware before using a twin run.",
+      "Give an explicit deadline rule for homing requests as R8 only mentions moves."
+    ],
+    "session_rules": [
+      "The block clock and typing pace were clear from the block messages: about 30 typed lines per 20-minute block, hard allowance 60; my Block 8 rewrite was 38 lines and the message said it cost 25.3 minutes.",
+      "I liked that deleting and moving code was free and that journal notes did not count as typed lines.",
+      "Only run-twin, hint, check and typing-left were accepted in the terminal; reading files with the file tools was fine, but not having a free build/compile command before spending a twin run was awkward.",
+      "Budget of 16 runs, 6 hints and 240 planned minutes was plenty; I used 2 runs (baseline plus solution) and no hints."
+    ],
+    "quote": "The maths of the trapezoid and the slip check actually fit together nicely, but you must budget time to learn the lab's vocabulary and the timer register names before writing any code."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

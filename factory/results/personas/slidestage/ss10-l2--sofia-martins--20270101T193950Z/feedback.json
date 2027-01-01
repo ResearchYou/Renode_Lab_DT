@@ -1,0 +1,60 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 165,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 4, 4],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Reading the statement: many new terms (rotor, lost step, trapezoid, debounce, back-off, minor axis, virtual time) and many abbreviations were only explained in a separate Terms list, and the STM32 timer register names in the starter were not defined at all.",
+      "minutes": 25,
+      "resolved_by": "re-reading the Terms section and the comments in slidestage.c"
+    },
+    {
+      "what": "Working out which way the mark mismatch goes for a negative move: slip moves true x back, so the mark opens at true 577 while commanded is still at or above 578; I had to reason through both directions before coding slip_off.",
+      "minutes": 15,
+      "resolved_by": "reasoning from example E8 and the slip definition (4 to 8 steps, 4 or more is a slip)"
+    },
+    {
+      "what": "Deciding how to sample the home switch during the 5 ms debounce without stepping past the switch; polling once after 5 ms could miss a bounce edge, so I stopped stepping at the first closed step and polled continuously.",
+      "minutes": 10,
+      "resolved_by": "reading the bounce example E7 and the rule 'closed without a break for 5 ms'"
+    }
+  ],
+  "confusing_terms": [
+    "TIM2, PSC, ARR, CNT, CR1, SR, UIF, DIER, EGR, RCC->APB1ENR, NVIC, IRQ_CONNECT (never defined in the statement)",
+    "collapse bounce",
+    "debounce (defined, but how often to sample is not stated)",
+    "tick (1 to 10 us, but 'the timer's tick' in the host test is 10 us; at 1 us timer resolution the tolerance wording is confusing)",
+    "minor axis",
+    "virtual time",
+    "marker",
+    "perpendicular distance formula wording in R11",
+    "deadline of a home request is not explicitly stated"
+  ],
+  "best_moment": "The first run after finishing the homing and two-axis code passed all 37/37 points, including path and slip, without needing a second run.",
+  "worst_moment": "On the untouched starter the report said request 1 home was never answered and the run sat until the 41 s limit, while I was still trying to work out what all the timer registers and bench terms meant.",
+  "suggestions": [
+    "Define the timer register names and NVIC/IRQ_CONNECT abbreviations in the Terms table or a short hardware section.",
+    "State explicitly how often the home switch must be sampled for the 5 ms debounce, or say that pausing the slow approach between steps is allowed.",
+    "Make the 'check' command also compile slidestage.c (or add a separate build-only check), because now it only tests ss_pure.c on the host and cannot catch C errors in the firmware before using a twin run.",
+    "Give an explicit deadline rule for homing requests as R8 only mentions moves."
+  ],
+  "session_rules": [
+    "The block clock and typing pace were clear from the block messages: about 30 typed lines per 20-minute block, hard allowance 60; my Block 8 rewrite was 38 lines and the message said it cost 25.3 minutes.",
+    "I liked that deleting and moving code was free and that journal notes did not count as typed lines.",
+    "Only run-twin, hint, check and typing-left were accepted in the terminal; reading files with the file tools was fine, but not having a free build/compile command before spending a twin run was awkward.",
+    "Budget of 16 runs, 6 hints and 240 planned minutes was plenty; I used 2 runs (baseline plus solution) and no hints."
+  ],
+  "quote": "The maths of the trapezoid and the slip check actually fit together nicely, but you must budget time to learn the lab's vocabulary and the timer register names before writing any code."
+}

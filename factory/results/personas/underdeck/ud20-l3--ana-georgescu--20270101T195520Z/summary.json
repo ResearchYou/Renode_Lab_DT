@@ -1,0 +1,167 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud20-l3--ana-georgescu--20270101T195520Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/underdeck:ud20-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 28.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 114,
+      "minutes": 28.5,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 502921,
+        "output": 5323,
+        "reasoning": 10008
+      },
+      "wall_seconds": 371.6,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T19:59:05Z",
+      "minute": 28.5,
+      "image_digest": "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d",
+      "wall_seconds": 126.3,
+      "queue_seconds": 7.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 118.567,
+      "memory_peak_bytes": 950587392,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T19:58:43Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud20-l3",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "1f48af2cd0ff87c80fc96d39b0e3c9245cd70964",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 3 (ud20-l3); ud20-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions; ud20-l2: 5 of 5 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 5 sessions; ud16-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 2, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud20mx/l3-first/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/ud20mx/l3-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d"
+  ],
+  "tokens_total": {
+    "input": 502921,
+    "output": 5323,
+    "reasoning": 10008
+  },
+  "wall_seconds": 371.6,
+  "queue_seconds_total": 7.7,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 29,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      1,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Deciding whether range_mm/1000 is already altitude above the platform or needs a water-to-platform offset; the statement never gives one, so I assumed they are equal",
+        "minutes": 3,
+        "resolved_by": "assumption checked against the host suite and twin"
+      }
+    ],
+    "confusing_terms": [
+      "spike of more than 25 m/s^2: raw specific force or deviation from 1 g?",
+      "baro_offset wording: 'what the barometer shows above the true altitude' requires careful sign handling"
+    ],
+    "best_moment": "The 6 m barometer RMS check and both fault flights went green on the first twin run.",
+    "worst_moment": "Spotting that the stuck detector's 4-sample threshold leaves only one sample of margin against the healthy slow barometer repeating each value four times.",
+    "suggestions": [
+      "State explicitly that the rangefinder distance to the water equals altitude above the platform (platform at water level), or give the fixed offset.",
+      "Make the stuck-fault threshold strictly larger than the healthy repeat count, or document the one-sample margin.",
+      "Clarify whether the 25 m/s^2 accelerometer spike is raw specific force or deviation from gravity.",
+      "Say that fault times are drawn inside the 30.5-52 s / 32-52 s windows rather than fixed at the start."
+    ],
+    "session_rules": [
+      "The 20-minute blocks with a hard 160-line typing allowance and a clock charge proportional to edited lines felt artificial for an expert session that finished in one block; a simpler per-block wall clock would be closer to an IDE.",
+      "The block-start message states the typing pace, allowance and session minutes well, but 114 lines already costing 28.5 minutes was surprising given the 80-line pace."
+    ],
+    "quote": "A well-scoped Kalman-filter exercise that is realistic enough for a teaching lab, with a few datasheet ambiguities worth tightening before students hit them."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

@@ -1,0 +1,45 @@
+sandbox: participant code runs as uid 34185, own network: True
+[PASS] The firmware builds: the firmware built
+[PASS] R9: the pure functions return the right values on the host: 114 of 114 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104847 trusted files unchanged
+SS_SEED=1079379426 (replays this run)
+renode: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 51.345, 'cpu_seconds': 50.167, 'cpu_budget_seconds': 430.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.274, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 8.8, 'virtual_seconds': 41.0, 'reached_seconds': 41.0, 'busy_limit': 2.0, 'busy': {'stage': 0.002748}, 'busy_last': {'stage': 0.0}, 'busy_exceeded': None, 'slice_cpu': [6.84, 0.3, 0.19, 0.2, 0.29, 0.21, 0.2, 0.29, 0.18, 0.3, 0.19, 0.29, 0.21, 0.19, 0.3, 0.19, 0.2, 0.29, 0.2, 0.2, 0.3, 0.2, 0.2, 0.19, 0.31, 0.19, 0.2, 0.2, 0.3, 0.2, 0.29, 0.2, 0.2, 0.28, 0.21, 0.2, 0.28, 0.21, 0.3, 0.2, 0.2, 0.3, 0.2, 0.29, 0.2, 0.3, 0.21, 0.2, 0.2, 0.29, 0.2, 0.19, 0.31, 0.19, 0.21, 0.3, 0.19, 0.21, 0.2, 0.3, 0.2, 0.29, 0.39, 0.3, 0.3, 0.21, 0.19, 0.2, 0.3, 0.2, 0.3, 0.19, 0.21, 0.3, 0.19, 0.28, 0.2, 0.21, 0.29, 0.19, 0.2, 0.3, 0.19, 0.21, 0.19, 0.3, 0.19, 0.2, 0.3, 0.2, 0.19, 0.2, 0.3, 0.2, 0.2, 0.2, 0.3, 0.19, 0.21, 0.29, 0.2, 0.29, 0.2, 0.2, 0.29, 0.2, 0.19, 0.28, 0.21, 0.3, 0.18, 0.2, 0.3, 0.21, 0.2, 0.2, 0.2, 0.29, 0.2, 0.3, 0.2, 0.2, 0.29, 0.2, 0.3, 0.3, 0.39, 0.29, 0.3, 0.3, 0.29, 0.28, 0.4, 0.29, 0.3, 0.3, 0.39, 0.29, 0.39, 0.28, 0.3, 0.3, 0.38, 0.3, 0.38, 0.3, 0.29, 0.11, 0.12, 0.1, 0.2, 0.1, 0.09, 0.12, 0.2, 0.11, 0.09, 0.11, 0.1, 0.2, 0.11, 0.1, 0.09, 0.11, 0.19, 0.11, 0.1, 0.1, 0.1, 0.11, 0.09, 0.21, 0.0, 0.2, 0.1, 0.11, 0.1, 0.1, 0.1, 0.1, 0.1, 0.2, 0.11, 0.1, 0.1, 0.1, 0.11, 0.19, 0.11, 0.09, 0.11, 0.1, 0.2, 0.1, 0.11, 0.09, 0.1, 0.1, 0.21, 0.1, 0.1, 0.1, 0.1, 0.21], 'last_mark_s': 40.8, 'open_cpu': 0.367}
+[PASS] The simulation runs to the end of its plan: Renode reached 29.5 s
+[FAIL] R1: every request is answered once with the right status: request 1 (home, asked at 0.200000 s) was never answered
+[FAIL] R2: true position at ANS is the rounded target: request 2 (move, asked at 12.201000 s): the home before it was never answered
+[FAIL] R3: ANS position converts back to the true displacement: no answer could be judged: the home before it was never answered
+[PASS] R4: no lost step during the run: passed
+[PASS] R5: every STEP pulse has ENABLE high: passed
+[FAIL] R6: soft limits refused with no motion: no soft-limit decision could be judged: the home before it was never answered
+[FAIL] R7: 20 ms pause after a change of direction: no reversal could be judged: the home before it was never answered
+[FAIL] R8: every move answered within its deadline: no move could be judged: the home before it was never answered
+[FAIL] R10: homes on a bouncing switch, back-off and slow approach: request 1 (home, asked at 0.200000 s) was never answered
+[FAIL] R11: straight-line move within 2.0 steps of the line: no line move could be judged: the home before it was never answered
+[FAIL] R12: STOP ramps down within the limits: no stop request could be judged: the home before it was never answered
+[FAIL] R13: drawn slip faults and the next home recovers: no slip move could be judged: the home before it was never answered
+[PASS] R16: the processor is idle for at least half of the run: passed
+LAB_RESULT scenario=slidestage variant=level-2 passed=0 score=11/37 checks=7/17 verdict=fail
+=== Report ===
+11 of 37 points; 10 required checks failed
+[PASS] The firmware builds
+    hint: Only src/ss_pure.c, src/ss_pure.h and src/slidestage.c of your tree are built, with the harness's own other files.
+[PASS] R9: the pure functions return the right values on the host
+    hint: Each line names a case and what your function returned.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[FAIL] R1: every request is answered once with the right status: request 1 (home, asked at 0.200000 s) was never answered
+[FAIL] R2: true position at ANS is the rounded target: request 2 (move, asked at 12.201000 s): the home before it was never answered
+[FAIL] R3: ANS position converts back to the true displacement: no answer could be judged: the home before it was never answered
+[PASS] R4: no lost step during the run
+[PASS] R5: every STEP pulse has ENABLE high
+[FAIL] R6: soft limits refused with no motion: no soft-limit decision could be judged: the home before it was never answered
+[FAIL] R7: 20 ms pause after a change of direction: no reversal could be judged: the home before it was never answered
+[FAIL] R8: every move answered within its deadline: no move could be judged: the home before it was never answered
+[FAIL] R10: homes on a bouncing switch, back-off and slow approach: request 1 (home, asked at 0.200000 s) was never answered
+[FAIL] R11: straight-line move within 2.0 steps of the line: no line move could be judged: the home before it was never answered
+[FAIL] R12: STOP ramps down within the limits: no stop request could be judged: the home before it was never answered
+[FAIL] R13: drawn slip faults and the next home recovers: no slip move could be judged: the home before it was never answered
+[PASS] R16: the processor is idle for at least half of the run
+Full log: logs/run-01.log
+Full report: output/report.html

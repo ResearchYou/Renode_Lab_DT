@@ -1,0 +1,37 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 29,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Deciding whether range_mm/1000 is already altitude above the platform or needs a water-to-platform offset; the statement never gives one, so I assumed they are equal", "minutes": 3, "resolved_by": "assumption checked against the host suite and twin"}
+  ],
+  "confusing_terms": [
+    "spike of more than 25 m/s^2: raw specific force or deviation from 1 g?",
+    "baro_offset wording: 'what the barometer shows above the true altitude' requires careful sign handling"
+  ],
+  "best_moment": "The 6 m barometer RMS check and both fault flights went green on the first twin run.",
+  "worst_moment": "Spotting that the stuck detector's 4-sample threshold leaves only one sample of margin against the healthy slow barometer repeating each value four times.",
+  "suggestions": [
+    "State explicitly that the rangefinder distance to the water equals altitude above the platform (platform at water level), or give the fixed offset.",
+    "Make the stuck-fault threshold strictly larger than the healthy repeat count, or document the one-sample margin.",
+    "Clarify whether the 25 m/s^2 accelerometer spike is raw specific force or deviation from gravity.",
+    "Say that fault times are drawn inside the 30.5-52 s / 32-52 s windows rather than fixed at the start."
+  ],
+  "session_rules": [
+    "The 20-minute blocks with a hard 160-line typing allowance and a clock charge proportional to edited lines felt artificial for an expert session that finished in one block; a simpler per-block wall clock would be closer to an IDE.",
+    "The block-start message states the typing pace, allowance and session minutes well, but 114 lines already costing 28.5 minutes was surprising given the 80-line pace."
+  ],
+  "quote": "A well-scoped Kalman-filter exercise that is realistic enough for a teaching lab, with a few datasheet ambiguities worth tightening before students hit them."
+}
