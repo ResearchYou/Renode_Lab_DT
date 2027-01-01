@@ -226,3 +226,19 @@ interlock-invalid`.
 163:27, 187:26 (margin 6-7 mL/h = 30-35 % of limit, above 15 %).
 Matrix `sh trusted/tools/run_mutations.sh compare ~/lab-runs/aql14` -> exit 0, all 25 mutants
 OK, one survivor `level_no_hysteresis` (all 27 checks pass; level 959..1433 mm, 4 starts).
+
+## The images aql29 (1 January 2027)
+
+`aql29-l1` and `aql29-l2` (commit `0fa687ce`, labkit 1.10.0, busy limit 60 %) flew the whole matrix in `aql29mx`: 184 rows at level 1 and
+199 at level 2, none void, no row differs from `EXPECTED`. 76 and 72 wrong programs fail a check of the run (2 more at each level in the host
+suite alone), the 6 and 3 attacks fail, the accepted designs pass. The bus and plant logs of one seed are the same byte for byte in two
+runs at each level, and no margin moved: the smallest is still 25 % (`response-timeout`).
+
+| Firmware | Renode, processor s, level 1 / 2 |
+|---|---|
+| reference, four rows | 133..137 / 134..138 |
+| dearest accepted design | 162.7 (`darius`) / 193.0 (`waits_short`) |
+| dearest row that is stopped by nothing | 241.9 (`turb_timer_pauses`) / 194.1 (`mirror_stale`) |
+| `bus_flood` | 660.1, the budget, so `run-completes` fails |
+
+The budget of 660 s is 3.4 times the dearest accepted design on this image. Peak memory of a pod: 1,063 MiB.
