@@ -1,0 +1,32 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 59,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "Green-wave check failed by 0.4 ms even though every R9 grid check passed; a proportional-only slew left up to 1.5 ms steady-state phase error per controller at 150-300 ppm crystal error, eating the 2 ms wave lead. Fixed by adding an integral term to the clock correction.", "minutes": 15, "resolved_by": "own diagnosis from lamp logs"}],
+  "confusing_terms": ["slew-limit wording (correction over a 10 s cycle vs cycle_ms 8019)", "green-wave 'band starts ... limit 0 ms' without a stated timing tolerance"],
+  "best_moment": "Seeing the green wave pass with a 1.000 band ratio after fixing clock tracking, while slew, grid and holdover checks all stayed green.",
+  "worst_moment": "Watching a 0.4 ms green-wave miss after all R9 checks reported 1-2 ms accuracy and realising the P-only slew from the statement cannot hold zero phase error.",
+  "suggestions": [
+    "State the green-wave tolerance explicitly or increase the wave lead slightly above achievable SYNC timestamp jitter.",
+    "Mention in the hints or statement that a pure proportional slew can pass R9 while failing green-wave and that the integral/steady-state error matters.",
+    "Note that SYNC arrival timestamps are whole milliseconds, so sub-ms relative phase between controllers is dominated by tick quantization."
+  ],
+  "session_rules": [
+    "The 20-minute blocks and 80-line typing pace are artificial for an expert but I understand the study measures real participant pacing; the 160-line hard allowance forced me to compact lines after writing, and block 1 was charged 39 minutes for 155 lines.",
+    "The 2-4 minute twin run wait matched the feeling of waiting on a build/test cycle.",
+    "Having check for native host tests was useful and did not distort the task."
+  ],
+  "quote": "A solid, realistic corridor-clock and fail-safe exercise, with one sharp timing tolerance that will catch anyone who follows the slew_ppm description too literally."
+}

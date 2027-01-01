@@ -1,0 +1,201 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv20-l2--ana-georgescu--20270101T064126Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/undaverde:uv20-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 40.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 155,
+      "minutes": 38.8,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 1626494,
+        "output": 12952,
+        "reasoning": 33351
+      },
+      "wall_seconds": 720.6,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 5,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 542579,
+        "output": 2157,
+        "reasoning": 671
+      },
+      "wall_seconds": 242.1,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T06:45:58Z",
+      "minute": 38.75,
+      "image_digest": "sha256:f5bb7625b47faa88d98c60686a223da7aa952618f2c1c6dca486130daeadd783",
+      "wall_seconds": 215.5,
+      "queue_seconds": 6.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 16,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 208.743,
+      "memory_peak_bytes": 1109151744,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T06:53:42Z",
+      "minute": 40.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:f5bb7625b47faa88d98c60686a223da7aa952618f2c1c6dca486130daeadd783",
+      "wall_seconds": 207.9,
+      "queue_seconds": 4.8,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 203.051,
+      "memory_peak_bytes": 997445632,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T06:45:46Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv20-l2",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "9ede10d6230581c1b0e2d55a2182f65c9167d60e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f5bb7625b47faa88d98c60686a223da7aa952618f2c1c6dca486130daeadd783",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on uv18-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3); uv18-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3); uv18-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv20s/l2/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv20mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f5bb7625b47faa88d98c60686a223da7aa952618f2c1c6dca486130daeadd783"
+  ],
+  "tokens_total": {
+    "input": 2169073,
+    "output": 15109,
+    "reasoning": 34022
+  },
+  "wall_seconds": 962.7,
+  "queue_seconds_total": 11.6,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 59,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Green-wave check failed by 0.4 ms even though every R9 grid check passed; a proportional-only slew left up to 1.5 ms steady-state phase error per controller at 150-300 ppm crystal error, eating the 2 ms wave lead. Fixed by adding an integral term to the clock correction.",
+        "minutes": 15,
+        "resolved_by": "own diagnosis from lamp logs"
+      }
+    ],
+    "confusing_terms": [
+      "slew-limit wording (correction over a 10 s cycle vs cycle_ms 8019)",
+      "green-wave 'band starts ... limit 0 ms' without a stated timing tolerance"
+    ],
+    "best_moment": "Seeing the green wave pass with a 1.000 band ratio after fixing clock tracking, while slew, grid and holdover checks all stayed green.",
+    "worst_moment": "Watching a 0.4 ms green-wave miss after all R9 checks reported 1-2 ms accuracy and realising the P-only slew from the statement cannot hold zero phase error.",
+    "suggestions": [
+      "State the green-wave tolerance explicitly or increase the wave lead slightly above achievable SYNC timestamp jitter.",
+      "Mention in the hints or statement that a pure proportional slew can pass R9 while failing green-wave and that the integral/steady-state error matters.",
+      "Note that SYNC arrival timestamps are whole milliseconds, so sub-ms relative phase between controllers is dominated by tick quantization."
+    ],
+    "session_rules": [
+      "The 20-minute blocks and 80-line typing pace are artificial for an expert but I understand the study measures real participant pacing; the 160-line hard allowance forced me to compact lines after writing, and block 1 was charged 39 minutes for 155 lines.",
+      "The 2-4 minute twin run wait matched the feeling of waiting on a build/test cycle.",
+      "Having check for native host tests was useful and did not distort the task."
+    ],
+    "quote": "A solid, realistic corridor-clock and fail-safe exercise, with one sharp timing tolerance that will catch anyone who follows the slew_ppm description too literally."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}
