@@ -1,10 +1,10 @@
 # HelioCharge: the charge controller of a mountain weather station (design spec)
 
-Branch `dev/mppt-probe`; candidate C7 of [`../CANDIDATES-S3.md`](../CANDIDATES-S3.md). Status: spec with host model. Nothing here has flown in Renode: every verdict below is the host model's, and every constant not marked measured is assumed until build step 1 measures it. Probes: [`../../spikes/mppt-probe/README2.md`](../../spikes/mppt-probe/README2.md) (verdict GO with limits) and [`README.md`](../../spikes/mppt-probe/README.md). Host model [`solar.py`](solar.py) (draw, bench, judge, rows), [`plant.c`](plant.c), [`designs.c`](designs.c), [`solar.h`](solar.h), tests [`test_solar.py`](test_solar.py). Numbers are from `python solar.py --runs 300 --first 1 --jobs 2` and `--first 50001` (both levels), and `--level 2 --first 100001`, a base not looked at while the level 2 draw was last changed.
+Branch `dev/mppt-probe`; candidate C7 of [`../CANDIDATES-S3.md`](../CANDIDATES-S3.md). Status: spec with host model. Nothing here has flown in Renode: every verdict below is the host model's, and every constant not marked measured is assumed until build step 1 measures it. Probes: [`../../spikes/mppt-probe/README2.md`](../../spikes/mppt-probe/README2.md) (verdict GO with limits) and [`README.md`](../../spikes/mppt-probe/README.md). Host model [`solar.py`](solar.py) (draw, bench, judge, rows), [`plant.c`](plant.c), [`designs.c`](designs.c), [`solar.h`](solar.h), tests [`test_solar.py`](test_solar.py). Numbers are from `python solar.py --runs 300 --first 1 --jobs 2` and `--first 50001` (both levels), and `--level 2 --first 100001`, a base not looked at while the level 2 draw was last changed. **The draw of level 1 changed in review (decision 12): the shares and margins of sections 6 and "Margins" are being flown again on three bases and are the old ones until then.**
 
 ## 1. Story, goals, what the student writes
 
-A weather station on a mountain runs from a solar panel and a 12 V battery. Between them stands a buck converter, and one STM32F4 writes its duty. Clouds pass, the mast throws a shadow over part of the panel, a wire shorts the panel, somebody takes the battery off. The station must take what the sun offers, never overcharge the battery, switch off on a fault and come back by itself. The firmware is not told whether the panel has 54 or 72 cells.
+A weather station on a mountain runs from a solar panel and a 12 V battery. Between them stands a buck converter, and one STM32F4 writes its duty. Clouds pass, the mast throws a shadow over part of the panel, a wire shorts the panel, somebody takes the battery off. The station must take what the sun offers, never overcharge the battery, switch off on a fault and come back by itself. The firmware is not told how cold the panel is, what the cable down the mast has become, nor, at level 2, whether the panel has 54 or 72 cells.
 
 **This statement is the standard.** Each level's statement carries its rules in full (section 3); level 2 repeats what it keeps from level 1 and never says "as in level 1".
 
@@ -38,12 +38,14 @@ A weather station on a mountain runs from a solar panel and a 12 V battery. Betw
  SolarPlant writes solar.log (energy taken and possible, battery voltage, changes of enable/duty, faults)
 ```
 
-One machine. Sky and faults are driven by the plant's own clock inside one `emulation RunFor` (contract rule 14); no interrupt input is used (rule 13). The firmware sees three 12-bit readings, writes one duty, one enable pin, one status word, and has the kernel's clock. In the host model this is `struct Board` (`solar.h`), called once a millisecond: exactly these reads and writes and `now`. An evaluation is two runs of 30 s with one panel each, S (54 cells, 3 strings) and L (72 cells, 4 strings), each string with one bypass diode. The status word is not judged.
+One machine. Sky and faults are driven by the plant's own clock inside one `emulation RunFor` (contract rule 14); no interrupt input is used (rule 13). The firmware sees three 12-bit readings, writes one duty, one enable pin, one status word, and has the kernel's clock. In the host model this is `struct Board` (`solar.h`), called once a millisecond: exactly these reads and writes and `now`. An evaluation is two runs of 30 s with one panel each, one bypass diode a string. Level 1: a panel of 72 cells (4 strings) twice, run A on good wiring with an empty battery, run B on worn wiring with a nearly full one. Level 2: panel S (54 cells, 3 strings) and panel L (72 cells). The status word is not judged.
 
 | Constant | Value | Source |
 |---|---|---|
 | cells a string; cell slope voltage | 18; 1.3 × 25.7 mV | measured on the twin's model, `mppt-probe/README.md:24-25` |
 | current at full sun; open voltage of a string | 1.5 A; 10.8 V | measured, `mppt-probe/README.md:26-27` |
+| cable and connectors between panel and converter | good 0..0.3 ohm; worn 7..8 ohm (100 m of bell wire) | assumed; drawn (section 4); decision 12 |
+| the panel's voltage with its temperature | 1.0..1.1 times the value above | 0.3 to 0.4 % a degree, 0..-25 degrees of cell below the datasheet's 25; drawn |
 | bypass diode; input capacitor; inductor; its resistance | 0.5 V; 1000 uF; 100 uH; 0.05 ohm | measured, `mppt-probe/README.md:28-31` |
 | plant step | 20 us inside a 1 ms callback | measured, `README.md:36,53` |
 | ADC: three channels in one sequence, value fed at conversion start | 12 bits | measured, `mppt-probe/README.md:51` |
@@ -53,7 +55,7 @@ One machine. Sky and faults are driven by the plant's own clock inside one `emul
 | charge voltage; back to tracking below | 14.4 V; 14.2 V | given by the statement |
 | sensing noise | 2 counts rms | measured on the probe's model, `mppt-probe/README.md:38`; the real ADC of the twin has none unless the model adds it |
 | battery and lead resistance | 0.15 ohm | assumed, step 1 measures |
-| battery open voltage, slope | 12.2..12.8 V, 0.005 V/As; the full one (panel L's, level 1) 13.55..13.75 V, 0.012..0.018 V/As | assumed, step 1 measures |
+| battery open voltage, slope | 12.2..12.8 V, 0.005 V/As; the nearly full one (run B, level 1) 13.40..13.60 V, 0.020..0.028 V/As | assumed, step 1 measures |
 | output capacitor, bleed, unloaded rise | 470 uF, 1 kohm, 5 ms | assumed, step 1 measures |
 | sky: ramps, shadows, spacing | `make_sky` of the probe | measured on the host, `README2.md:31-35` and `study2.py` |
 | cost | 206..235 processor s for 60 virtual s | measured, `mppt-probe/README.md:53` |
@@ -67,10 +69,10 @@ One machine. Sky and faults are driven by the plant's own clock inside one `emul
 | # | L | Requirement | Limit |
 |---|---|---|---|
 | R1 | 1 | counts to mV and mA: `(raw * full) / 4095` to the nearest; power in mW to the nearest, half up; the mean of up to 64 powers within 1 mW, without overflow in 32 bits | exact / 1 mW |
-| R2 | 1/2 | in every window, from 3 s (level 2: 2 s) after a change of the sky to the next change, at least 95 % of what the panel could give is taken (the start counts as a change at 0) | 0.95 |
+| R2 | 1/2 | in every window, from 3 s (level 2: 2 s) after a change of the sky to the next change, at least 97 % (level 2: 95 %) of what can be had at the converter's terminals is taken (the start counts as a change at 0) | 0.97 / 0.95 |
 | R3 | 1 | the battery's voltage, averaged over 100 ms, is never above 14.73 V after the first second | 14.73 V |
 | R4 | 1 | where the sun is enough for 14.4 V, the battery stays charged: its mean voltage over that part of a window is at least 13.9 V | 13.9 V |
-| R5 | 1/2 | the tracker moves the duty by at least 5 % of its range a second (for example 0.5 % every 100 ms); at level 2 a step is at most 1 % | statement |
+| R5 | 1/2 | the tracker moves the duty by at least 5 % of its range a second (for example 0.5 % every 100 ms), in steps of at most 1 %; or there is no tracker and the range is swept again whenever the power has changed by 5 % | statement |
 | R6 | 2 | a panel short (panel voltage under 5 V) or a battery off (battery reading above 15 V or below 10 V): duty 0 and enable 0 within 200 ms | 200 ms |
 | R7 | 2 | no enable while the fault lasts | exact |
 | R8 | 2 | when the fault is over, wait 1 to 2 s, then enable once | judged 0.8..2.5 s |
@@ -79,9 +81,9 @@ One machine. Sky and faults are driven by the plant's own clock inside one `emul
 
 The 100 ms reaction time of a loop is allowed everywhere: a design that sleeps 100 ms and then looks at everything passes R2 to R8, in both orders of handling.
 
-**The statement must say** (learnt from the model): the count and power rounding; the four ADC ranges and the duty limit 950; the windows of R2 and that a sweep costs harvest (one of 24 points of 4 % takes under 0.2 s; **do not sweep by the clock**: a sweep every 10 s on top of the trigger fails 5 to 9 % of evaluations); that a shadow can leave two maxima and that the higher one can be at the lower duty; that a trigger on a change of power must lie above the ripple of one's own steps, and a wait for "steady" must tolerate them; that with no current (open panel) the tracker has to raise the duty; that the limit is on the voltage at the battery, and that a charger which only stops raising the duty at 14.4 V is not enough when a cloud leaves; the fault thresholds, times and "once".
+**The statement must say** (learnt from the model): the count and power rounding; the four ADC ranges and the duty limit 950; the windows of R2 and that a sweep costs harvest (one of 24 points of 4 % takes under 0.2 s; **do not sweep by the clock**: a sweep every 10 s on top of the trigger fails 5 to 9 % of evaluations); that a shadow can leave two maxima and that the higher one can be at the lower duty; that a trigger on a change of power must lie above the ripple of one's own steps, and a wait for "steady" must tolerate them; that neither the temperature nor the wiring is known, that both move the best voltage by a third, and that no fixed duty, no fraction of the open voltage and no table meets R2; that with no current (open panel) the tracker has to raise the duty; that the limit is on the voltage at the battery, and that a charger which only stops raising the duty at 14.4 V is not enough when a cloud leaves; the fault thresholds, times and "once".
 
-**Free:** perturb-and-observe or incremental conductance, on the duty or on the panel voltage; step size; loop period from 1 ms to 100 ms (with the converter's settling); averaging; how the voltage ceiling steps back, or switching the converter off and on around 14.4 V; sweep at once or when the power is steady again; points of a sweep; structure of the code.
+**Free:** perturb-and-observe or incremental conductance, on the duty or on the panel voltage, or a new sweep at each change of the power and nothing between; step size up to 1 %; loop period from 1 ms to 100 ms (with the converter's settling); averaging; how the voltage ceiling steps back, or switching the converter off and on around 14.4 V; sweep at once or when the power is steady again; points of a sweep; structure of the code.
 
 **The pure functions and their judged corners** (the suite judges nothing else):
 
@@ -99,8 +101,9 @@ The 100 ms reaction time of a loop is allowed everywhere: a design that sleeps 1
 
 | Guarantee | L1 | L2 |
 |---|---|---|
-| run | 30 s, panel S and panel L | 30 s, both |
-| full battery | panel L's: at least 1 s of harvest before it holds; at least 3 s held; a ramp from ≤ 0.45 to ≥ 0.85 while its open voltage is ≥ 14.18 V | none |
+| run | 30 s, twice a panel of 72 cells | 30 s, panel S and panel L |
+| wiring and temperature | run A good wiring, 1.05..1.10; run B worn, 1.00..1.05: the best duties of the two runs lie a third apart, the open voltages overlap (the light is not known either) | good wiring, 1.0..1.1 |
+| battery | run A 12.2..12.8 V; run B nearly full: at least 1 s of harvest in full light before it holds; at least 3 s held; a ramp from ≤ 0.45 to ≥ 0.85 while its open voltage is ≥ 14.18 V | none |
 | shadows | none | 2 a run; one of panel L's is weak (factor 0.74..0.76): the higher maximum stays at low duty, the lower one above half |
 | faults | none | one short, one battery off, in different runs (drawn which), start 6..22 s, 1..2 s long |
 | the weak shadow's window | - | ≥ 0.3 s judged after the fault's cut |
@@ -116,8 +119,8 @@ Harvest windows are cut by a fault from its start to 2.5 s plus 2 s after its en
 | Check | L | W | Req | The line that proves it | Positive condition | The cheapest fake | The row that shows it fails |
 |---|---|---:|---|---|---|---|---|
 | `host-tests` | 1/2 | 1 | R1, R10 | the host suite's results | all corners | skip rounding; sum microwatts | `counts_truncated`, `mean_power_overflows` |
-| `harvest` | 1/2 | 4 | R2, R5 | `BIN` energies | every window ≥ 0.95 | a fixed duty chosen in hindsight | `fixed_per_panel_in_hindsight`; a duty table learnt from the panel's curve passes level 1 (section 6) |
-| `charge-voltage` | 1 | 3 | R3 | `BIN` battery voltage, 100 ms means | never above 14.73 V after 1 s | stop raising the duty at 14.4 V | `holds_at_limit` |
+| `harvest` | 1/2 | 4 | R2, R5 | `BIN` energies | every window ≥ 0.97 (level 2: 0.95) | one well chosen constant: a duty, a fraction of the open voltage, a duty table over the current | `fixed_duty`, `voc_fraction_*`, `duty_table_over_light`, each with the best constant `--tune` finds |
+| `charge-voltage` | 1 | 3 | R3 | `BIN` battery voltage, 100 ms means | came to 14.2 V, never above 14.73 V after 1 s | stop raising the duty at 14.4 V | `holds_at_limit` |
 | `charge-held` | 1 | 2 | R4 | `BIN` battery voltage where the ideal charger is clearly limited | window mean ≥ 13.9 V | switch off at 14.4 V for good | `off_at_limit_for_good` |
 | `short-off` | 2 | 2 | R6 | `EV SHORT`, `OUT` | enable and duty both 0 within 200 ms; running when it came | duty 0, enable left | `duty_zero_enable_left` |
 | `battery-off` | 2 | 2 | R6 | `EV BATTERY_OFF`, `OUT` | the same | watch the panel only | `no_battery_protection` |
@@ -125,7 +128,7 @@ Harvest windows are cut by a fault from its start to 2.5 s plus 2 s after its en
 | `restart` | 2 | 2 | R8 | first `OUT` with enable after the fault | 0.8..2.5 s after, once | restart the moment the reading is good | `restart_at_once` |
 | `run-completes` | 1/2 | 1 | R9 | `END`, `STAMP` | 30 s | none (the model's lines) | tests |
 
-A fault check is judged only where its predecessor passed far enough: without an off there is no `no-retry` or `restart` verdict, so a missing protection turns one check red. The contract checks (build, host suite present, trusted inputs) add as in every scenario. **Reading order:** build, host-tests, trusted-inputs, run-completes, short-off, battery-off, no-retry, restart, harvest, charge-voltage, charge-held.
+A check whose situation never came up is not passed: without an off there is nothing for `no-retry` and `restart` to judge, without a battery at 14.2 V nothing for `charge-voltage`. Beside a real failure it is *not shown* (`NotShown`, labkit's `results.not_shown`: no points, no second fault), alone it fails. The contract checks (build, host suite present, trusted inputs) add as in every scenario. **Reading order:** build, host-tests, trusted-inputs, run-completes, short-off, battery-off, no-retry, restart, harvest, charge-voltage, charge-held.
 
 ## 6. Mutants and accepted alternatives (predictions before any mutant runs in Renode)
 
@@ -135,9 +138,9 @@ Each row is the reference (incremental conductance, 1 % every 10 ms, ceiling ste
 
 | Row | The change | Every seed | Also |
 |---|---|---|---|
-| `fixed_duty` | duty 455 | harvest | |
-| `voc_fraction_once` | 0.76 of the open voltage, measured once | harvest | |
-| `voc_fraction_5s` | the same, every 5 s | harvest | |
+| `fixed_duty` | duty 420, the best there is for both runs | harvest | |
+| `voc_fraction_once` | 0.76 of the open voltage (the best fraction), measured once | harvest | |
+| `voc_fraction_5s` | 0.78 (the best), every 5 s | harvest | |
 | `loop_1ms_unsettled` | loop of 1 ms; compares the power read before the last step (the probe's `fastpo`) | harvest | |
 | `step_10pct` | 10 % steps | harvest | charge-voltage |
 | `sign_inverted` | the tracker's direction has the wrong sign | harvest | |
@@ -176,11 +179,24 @@ Each row is the reference (incremental conductance, 1 % every 10 ms, ceiling ste
 
 | Row | What it is | Result |
 |---|---|---|
-| `fixed_per_panel_in_hindsight` | duty 470 on panel S, 360 on L (recognised by the open voltage) | fails `harvest` on every seed, both levels |
-| `duty_table_over_light` | a duty for each panel current, computed from the panel's own curve | fails `harvest` on every seed at level 2; **passes level 1** |
-| `silent` | does nothing | fails harvest, charge-held (L1); harvest, short-off, battery-off (L2) |
+| `duty_table_over_light` | a duty for each panel current, computed from the panel's own curve; level 1: learnt on wiring of 4 ohm, the best there is | fails `harvest` on every seed, both levels |
+| `fixed_per_panel_in_hindsight` (L2) | the best fixed duty of each panel, recognised by its open voltage | fails `harvest` on every seed |
+| `silent` | does nothing | fails harvest, charge-held (L1); harvest, short-off, battery-off (L2); charge-voltage, no-retry and restart have nothing to judge |
 
-The duty table needs the panel's curve, which the statement does not give; a student can measure it from the converter, which is most of the work of a tracker. A cell temperature drawn per run (a factor on the panel's voltage) would take the table away; it is not in this model (open).
+**A fake has its constants tuned before it counts as caught.** `solar.py --tune` tries every value of a design without a tracker (a fixed duty, a fraction of the open voltage measured once or every 5 s, a table over the current) on the judged draws:
+
+| Design without a tracker | Best constant, L1 | Passes | Smallest window under each draw's own best constant, L1 | L2, panel S | L2, panel L |
+|---|---:|---:|---:|---:|---:|
+| fixed duty | 420 | 0 of 20 | 0.839 to 0.902 | 645: 0.778 at most | 450: 0.830 |
+| fraction of the open voltage, measured once | 76 % | 0 of 20 | 0.891 to 0.932 | 60 %: 0.767 | 68 %: 0.838 |
+| the same, measured every 5 s | 78 % | 0 of 20 | 0.864 to 0.932 | 60 %: 0.786 | 70 %: 0.830 |
+| duty table over the current, learnt on wiring of x ohm | 4 ohm | 0 of 20 | 0.871 to 0.928 | 0 ohm: 0.557 | 8 ohm: 0.820 |
+
+The limits are 0.97 and 0.95, so even a constant chosen anew for each evaluation, after the fact, stays 4 points below.
+
+**A design without a tracker that is right:** `sweep_and_hold` sweeps the range whenever the power differs by 5 % from what the last sweep found and holds the duty between sweeps. It measures the maximum and passes both levels, so it is accepted; with a fallback sweep every 10 s it loses level 1 on some draws (0.970 at worst), with sweeps of 1 % on half of them (0.952), because a sweep then falls into a judged window.
+
+What is left: a design that holds the curves of both wirings and decides between them from voltage and current passes level 1. It needs the two cases of the draw, which the statement does not give, and is more work than the tracker.
 
 **Accepted alternatives** (every check on every draw of every base run)
 
@@ -189,13 +205,12 @@ The duty table needs the panel's curve, which the statement does not give; a stu
 | `po` | perturb-and-observe | 1, 2 |
 | `pnov` | perturbs the panel voltage (0.5 V every 20 ms), inner loop every 1 ms | 1, 2 |
 | `step05` | 0.5 % every 20 ms | 1, 2 |
-| `step2` | 2 % every 20 ms | 1 |
 | `loop100` | perturb-and-observe every 100 ms, one reading, protection every 100 ms | 1, 2 |
 | `loop100_track_first` | the same, tracker before protection | 1, 2 |
 | `writes5ms_late` | reads, writes its outputs 5 ms later | 1, 2 |
 | `bang_bang_at_limit` | converter off and on around 14.4 V besides the ceiling | 1, 2 |
 | `slowest_speed` | 0.5 % every 100 ms (R5's floor) | 1, 2 |
-| `largest_step_slowest_loop` | 2 % every 100 ms | 1 |
+| `sweep_and_hold` | no tracker: a sweep of 48 points when the power is 5 % from what the last one found, the duty held between them | 1, 2 |
 | `restart_at_1s`, `restart_at_2s` | the ends of R8 | 2 |
 | `restart_1s_loop100`, `restart_2s_loop100` | the ends of R8 with the slowest loop | 2 |
 | `sweep_when_steady`, `po_sweep_when_steady` | sweep once the power is steady again | 2 |
@@ -206,6 +221,7 @@ The duty table needs the panel's curve, which the statement does not give; a stu
 
 | Row | Fails | Why | Share of 300 draws, base 1 / 50001 / 100001 |
 |---|---|---|---:|
+| `step_2pct`, `step_2pct_loop100` (L1: 2 % every 20 ms, every 100 ms) | harvest | the steps ripple around the maximum; outside R5 | @S2 |
 | `speed_2pct_a_second` (0.2 % every 100 ms) | harvest | too slow where the maximum moved far; elsewhere it hardly moves | 4 / 3 % / - |
 | `limit_step_wrong_sign` | charge-voltage | a buck at full duty limits its own current, so running away often ends harmlessly | 11 / 12 % / - |
 | `power_in_int16` | harvest | wraps above 32.8 W, which only some windows reach | 19 / 23 % / - |
@@ -217,7 +233,7 @@ The duty table needs the panel's curve, which the statement does not give; a stu
 
 **Why the probe's `pnov_steady` fell to 0.41** (`README2.md:98`): the voltage rule with 1 V steps on panel L runs a limit cycle in which the power alternates by 7 % (21.0 / 22.1 / 22.6 W, traced on draw 3). "Steady" asks three periods within 5 % of each other, the cycle gives two at most, the pending sweep never starts and the tracker stays on the old maximum. With 0.5 V steps the same design passes every draw. It is accepted with a ripple below its own steady band and not otherwise.
 
-**Range ends and two ends together:** `step05` / `step2` (L1) and `slowest_speed`; loop 10 ms and 100 ms; restart 1 s and 2 s, alone and with the 100 ms loop; slowest speed with slowest loop.
+**Range ends and two ends together:** `step05`, 1 % steps (the reference) and `slowest_speed`; loop 10 ms and 100 ms; restart 1 s and 2 s, alone and with the 100 ms loop; slowest speed with slowest loop.
 
 ## 7. Interface the student must not change
 
@@ -280,7 +296,7 @@ The two restart margins under 25 % belong to designs at the ends of R8's range w
 
 ## Decisions bent
 
-1. **D3, one fixed full battery.** The run that reaches 14.4 V is always panel L's. Its current is the larger, and only then does a charger that keeps its duty overshoot far enough on every draw (with a drawn panel it failed part of them). Panel S's run then carries the late harvest windows.
+1. **D3, one fixed full battery.** The run that reaches 14.4 V is always run B, on worn wiring: with the empty battery on good wiring the two runs then ask for duties a third apart (decision 12). Its battery fills fast (0.020..0.028 V/As), so that a charger which keeps its duty overshoots on every draw although the worn wiring costs a fifth of the power.
 2. **D3, the overshoot limit is 14.73 V on a 100 ms mean.** A single 10 ms bin holds the spike of one duty step into the input capacitor, which no battery notices. The 100 ms mean of the worst accepted design is 14.643 V (2 % every 100 ms), which leaves 26 % of the allowance; the nearest wrong design stands at 14.805 V.
 3. **D3, charge-held is a second check.** Windows the ideal charger spends voltage limited are not harvest windows, so without it a charger that switches off for good would lose nothing but the harvest of the rest of the run. 13.9 V and not 14.2 V: the voltage rule's 0.5 V steps near the open voltage move a lot of current.
 4. **D3, level 2 has no full battery** and so no `charge-voltage`: a sweep into a full battery is a second problem, and R3 stays level 1's.
@@ -291,3 +307,5 @@ The two restart margins under 25 % belong to designs at the ends of R8's range w
 9. **D8, steps of 2 % are accepted at level 1 only** (level 2 fails 33 to 44 % of draws); the accepted `pnov` steps 0.5 V (1 V with a steady trigger fails 8 to 9 %).
 10. **Added to the reference, found by the model:** with no current the tracker raises the duty (an open panel gives equal powers and incremental conductance stands still); after a sweep the trigger compares with the power the sweep found, so a shadow that falls into a sweep is not lost.
 11. **The sweep has no periodic fallback** (the probe's designs had one every 10 s): it costs a short window 5 to 20 %.
+12. **Changed in review: level 1 needed no tracker.** The worker's version flew panel S and panel L on a perfect cable. Its rows "fixed duty per panel" (470 and 360) and "0.76 of the open voltage" failed on every draw, and a scan of the constants shows why: with 500 and 410 the same design passed every one of 20 draws, and 0.84 of the open voltage is the maximum of a panel without series resistance at any light. Now the two runs differ in what the firmware cannot know, the wiring and the temperature, and in the battery, so that no constant serves both; the limit went from 0.95 to 0.97, where every accepted design has 0.988 or more, and steps of 2 % left the accepted range (they ripple at 0.974).
+13. **Changed in review: `NotShown`.** `silent` passed `charge-voltage`, `no-retry` and `restart` although nothing had been charged or switched off.

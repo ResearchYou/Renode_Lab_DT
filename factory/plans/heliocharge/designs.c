@@ -107,7 +107,7 @@ struct Fw
     int ema_have, pending, steady;
     /* protection */
     int fault, bad_n, good_since, fault_since;
-    int latched;
+    int latched, limited;
     /* fixed duty and table */
     int is_long;
     int tab_ma[NTAB], tab_duty[NTAB], ntab;
@@ -144,7 +144,7 @@ static void make_table(Fw *f)
     for(int k = 0; k < NTAB; k++)
     {
         double g = 0.15 + 0.85 * k / (NTAB - 1), v, p;
-        hc_mpp(g, 1.0, nstr, &v, &p);
+        hc_mpp(g, 1.0, nstr, 1.05, 0.1 * f->c->tab_rc, &v, &p);
         f->tab_ma[f->ntab] = (int)(1000.0 * p / v);
         f->tab_duty[f->ntab] = (int)(1000.0 * (12.6 + 0.15 * p / 12.6) / v);
         f->ntab++;
@@ -246,7 +246,8 @@ static void look_for_trigger(Fw *f, int now, int p)
         start_sweep(f, now);
         return;
     }
-    f->p_ema += 0.1 * (p - f->p_ema);
+    /* a design that holds its duty compares with what the sweep found, so a slow drift counts too */
+    if(c->track != T_HOLD) f->p_ema += 0.1 * (p - f->p_ema);
 }
 
 /* the voltage ceiling: how far to step back (duty counts), 0 = do not step up, -1 = free */
@@ -315,8 +316,14 @@ static void track(Fw *f, int now, int mv, int ma, int mv_b)
         if(f->duty < 0) f->duty = 0;
         if(f->duty > DUTY_MAX) f->duty = DUTY_MAX;
         f->duty_f = f->duty;
+        f->limited = 1;
         if(c->track == T_PNOV || c->track == T_VOCFRAC)
             f->vref = f->vfilt + (back >= 0 ? 0.08 : -0.08) * d;
+    }
+    else if(c->track == T_HOLD)
+    {
+        /* no tracker: what the last sweep found stays until the power changes or the battery lets go */
+        if(f->limited && f->stage == BULK && c->sweep != SW_NONE) { f->limited = 0; start_sweep(f, now); return; }
     }
     else if(c->track == T_FIXED)
     {
@@ -459,7 +466,7 @@ void fw_tick(Fw *f, Board *b)
             if(f->voc_n >= 20) f->voc_sum += mv;
             if(++f->voc_n >= 30)
             {
-                f->vref = 0.76 * (f->voc_sum / 10.0) * 0.001;
+                f->vref = 0.01 * c->voc_pct * (f->voc_sum / 10.0) * 0.001;
                 f->voc_done = 1;
                 f->next_voc = now + c->voc_every_ms;
                 f->enable = 1;

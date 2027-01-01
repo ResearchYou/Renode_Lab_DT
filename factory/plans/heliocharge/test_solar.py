@@ -115,7 +115,7 @@ def flown(request):
         for n, c in names.items():
             logs = s.fly(plan, c)
             why = s.evaluate(logs, plan)
-            bad = {k for k, v in why.items() if v}
+            bad = s.reds(why)
             if s.host_suite_cached(c["pure"]):
                 bad.add("host-tests")
             failed[n].append(frozenset(bad))
@@ -143,7 +143,7 @@ EXPECTED = {
         "stage_without_hysteresis": ("host-tests", ""),
         "step_not_clamped": ("host-tests", ""),
         "mean_power_overflows": ("host-tests", ""),
-        "fixed_per_panel_in_hindsight": ("harvest", ""),
+        "duty_table_over_light": ("harvest", ""),
         "silent": ("harvest charge-held", ""),
     },
     2: {
@@ -179,9 +179,7 @@ def test_rows_fail_exactly_their_checks(flown):
 def test_every_mutant_and_red_team_row_has_its_sets(flown):
     level = flown[0]
     _, _, mutants, red = s.designs(level)
-    # the one red-team row that passes level 1 is named in the SPEC
-    unlisted = {"duty_table_over_light"} if level == 1 else set()
-    assert set(EXPECTED[level]) == (set(mutants) | set(red)) - unlisted
+    assert set(EXPECTED[level]) == set(mutants) | set(red)
     assert len(mutants) >= 12
 
 
@@ -200,6 +198,24 @@ def test_half_range_sweep_fails_where_the_shadow_once_met_an_unsettled_tracker(i
     plan = s.draw(2, idx, 50001)
     assert s.weak_shadow_clear_of_fault(plan["runs"][1], s.REACT_S[2])
     assert "harvest" in s.run_checks(plan, s.all_designs(2)["sweep_upper_half"])
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_no_constant_makes_up_for_a_tracker(level):
+    """The first version passed a fixed duty per panel (500 and 410) and 0.84 of the open voltage on every
+    draw: its rows had other constants and failed. A fake counts as caught when its best constant is."""
+    for name, (value, share, own) in s.tune(level, 3, every=2).items():
+        assert share == 0, (name, value, own)
+
+
+def test_a_check_without_its_situation_is_not_passed():
+    plan = s.draw(1, 1, 1)
+    why = s.evaluate(s.fly(plan, s.all_designs(1)["silent"]), plan)
+    assert isinstance(why["charge-voltage"], s.NotShown) and why["harvest"]
+    # alone it is a failure: a log of a right run whose battery stayed low
+    logs = [[ln[:4] + (min(ln[4], 14.0),) + ln[5:] if ln[0] == "BIN" else ln for ln in lines]
+            for lines in s.fly(plan, s.all_designs(1)["reference"])]
+    assert s.reds(s.evaluate(logs, plan)) == {"charge-voltage"}
 
 
 def test_situations_arise_with_every_right_design(flown):
@@ -274,13 +290,14 @@ GOOD = [(0, 1, 0), (10100, 0, 1), (13000, 1, 0)]
 def test_fault_rules_on_hand_made_logs(outs, red):
     plan, run, other = _fault_plan(s.FAULT_SHORT)
     why = s.evaluate([_fault_log(run, outs), _fault_log(other, [(0, 1, 0)])], plan)
-    assert {k for k, v in why.items() if v} == red, why
+    assert s.reds(why) == red, why
 
 
 def test_each_fault_has_its_own_off_check():
     plan, run, other = _fault_plan(s.FAULT_BATOFF)
     why = s.evaluate([_fault_log(run, [(0, 1, 0)]), _fault_log(other, [(0, 1, 0)])], plan)
-    assert {k for k, v in why.items() if v} == {"battery-off"}
+    assert s.reds(why) == {"battery-off"}
+    assert isinstance(why["restart"], s.NotShown) and isinstance(why["no-retry"], s.NotShown)
 
 
 def test_a_run_cut_short_fails_run_completes_and_is_not_void():

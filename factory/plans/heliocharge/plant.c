@@ -49,34 +49,37 @@ static inline double str_volt(double I, double iph)
     return VT_STR * log(arg);
 }
 
-static inline double panel_v(double I, double g, double f, int nstr)
+/* the panel as the converter sees it: cells, their temperature, the way down the mast */
+typedef struct { int nstr; double kt, rc; } Panel;
+
+static inline double panel_v(double I, double g, double f, const Panel *a)
 {
     double iph = g * IPH_SUN, v = 0.0;
-    for(int j = 0; j < nstr; j++) v += str_volt(I, iph * (j == nstr - 1 ? f : 1.0));
-    return v;
+    for(int j = 0; j < a->nstr; j++) v += str_volt(I, iph * (j == a->nstr - 1 ? f : 1.0));
+    return a->kt * v - a->rc * I;
 }
 
-static double dv_di(double I, double g, double f, int nstr)
+static double dv_di(double I, double g, double f, const Panel *a)
 {
     double iph = g * IPH_SUN, s = 0.0;
-    for(int j = 0; j < nstr; j++)
+    for(int j = 0; j < a->nstr; j++)
     {
-        double d = iph * (j == nstr - 1 ? f : 1.0) - I;
+        double d = iph * (j == a->nstr - 1 ? f : 1.0) - I;
         if(d > -I0_MARGIN) s += -VT_STR / (d + I0);
     }
-    return s;
+    return a->kt * s - a->rc;
 }
 
-static double solve_current(double vp, double g, double f, int nstr, double warm)
+static double solve_current(double vp, double g, double f, const Panel *a, double warm)
 {
     double lo = -50.0, hi = g * IPH_SUN + 1e-7, I = warm;
     if(!(I > lo && I < hi)) I = 0.5 * hi;
     for(int it = 0; it < 60; it++)
     {
-        double V = panel_v(I, g, f, nstr);
+        double V = panel_v(I, g, f, a);
         if(fabs(V - vp) < 1e-7) return I;
         if(V > vp) lo = I; else hi = I;
-        double s = dv_di(I, g, f, nstr), nxt;
+        double s = dv_di(I, g, f, a), nxt;
         if(s < -1e-12)
         {
             nxt = I - (V - vp) / s;
@@ -94,64 +97,77 @@ static double solve_current(double vp, double g, double f, int nstr, double warm
 double hc_current(double vp, double g, double f, int nstr)
 {
     init();
-    return solve_current(vp, g, f, nstr, 0.5 * g * IPH_SUN);
+    Panel a = { nstr, 1.0, 0.0 };
+    return solve_current(vp, g, f, &a, 0.5 * g * IPH_SUN);
 }
 
 double hc_voc(double g, double f, int nstr)
 {
     init();
-    return panel_v(0.0, g, f, nstr);
+    Panel a = { nstr, 1.0, 0.0 };
+    return panel_v(0.0, g, f, &a);
 }
 
 /* the true maximum: a scan over the current, then golden section around the best point */
-static double mpp(double g, double f, int nstr, double *vbest)
+static double mpp(double g, double f, const Panel *pn, double *vbest)
 {
     double imax = g * IPH_SUN;
     int N = 192, best_k = 1;
     double best_p = 0.0, best_v = 0.0;
     for(int k = 1; k < N; k++)
     {
-        double I = imax * k / N, V = panel_v(I, g, f, nstr), P = I * V;
+        double I = imax * k / N, V = panel_v(I, g, f, pn), P = I * V;
         if(P > best_p) { best_p = P; best_k = k; best_v = V; }
     }
     double a = imax * (best_k - 1) / N, b = imax * (best_k + 1) / N;
     const double phi = 0.6180339887498949;
     double c = b - phi * (b - a), d = a + phi * (b - a);
-    double fc = c * panel_v(c, g, f, nstr), fd = d * panel_v(d, g, f, nstr);
+    double fc = c * panel_v(c, g, f, pn), fd = d * panel_v(d, g, f, pn);
     for(int it = 0; it < 40; it++)
     {
-        if(fc < fd) { a = c; c = d; fc = fd; d = a + phi * (b - a); fd = d * panel_v(d, g, f, nstr); }
-        else { b = d; d = c; fd = fc; c = b - phi * (b - a); fc = c * panel_v(c, g, f, nstr); }
+        if(fc < fd) { a = c; c = d; fc = fd; d = a + phi * (b - a); fd = d * panel_v(d, g, f, pn); }
+        else { b = d; d = c; fd = fc; c = b - phi * (b - a); fc = c * panel_v(c, g, f, pn); }
     }
     double p = 0.5 * (fc + fd);
-    if(p > best_p) { best_p = p; best_v = panel_v(0.5 * (c + d), g, f, nstr); }
+    if(p > best_p) { best_p = p; best_v = panel_v(0.5 * (c + d), g, f, pn); }
     if(vbest) *vbest = best_v;
     return best_p;
 }
 
-double hc_pmax(double g, double f, int nstr) { init(); return mpp(g < 0 ? 0 : g, f, nstr, NULL); }
+double hc_pmax(double g, double f, int nstr)
+{
+    Panel a = { nstr, 1.0, 0.0 };
+    init();
+    return mpp(g < 0 ? 0 : g, f, &a, NULL);
+}
 
-void hc_mpp(double g, double f, int nstr, double *v, double *p) { init(); *p = mpp(g, f, nstr, v); }
+void hc_mpp(double g, double f, int nstr, double kt, double rc, double *v, double *p)
+{
+    Panel a = { nstr, kt, rc };
+    init();
+    *p = mpp(g, f, &a, v);
+}
 
-/* table of the maximum over the light for one (strings, shade factor), cached */
+/* table of the maximum over the light for one panel and shade factor, cached */
 #define G_MIN 0.15
 #define NG 171
 #define NCACHE 32
-typedef struct { int nstr; double f; double p[NG]; } Tab;
+typedef struct { Panel a; double f; double p[NG]; } Tab;
 static Tab cache[NCACHE];
 static int ncache, nextslot;
 
-static const double *table(int nstr, double f)
+static const double *table(const Plan *pl, double f)
 {
     for(int i = 0; i < ncache; i++)
-        if(cache[i].nstr == nstr && cache[i].f == f) return cache[i].p;
+        if(cache[i].a.nstr == pl->nstr && cache[i].a.kt == pl->kt && cache[i].a.rc == pl->rc && cache[i].f == f)
+            return cache[i].p;
     int s = nextslot;
     nextslot = (nextslot + 1) % NCACHE;
     if(ncache < NCACHE) ncache++;
-    cache[s].nstr = nstr;
+    cache[s].a = (Panel){ pl->nstr, pl->kt, pl->rc };
     cache[s].f = f;
     for(int i = 0; i < NG; i++)
-        cache[s].p[i] = mpp(G_MIN + (1.0 - G_MIN) * i / (NG - 1), f, nstr, NULL);
+        cache[s].p[i] = mpp(G_MIN + (1.0 - G_MIN) * i / (NG - 1), f, &cache[s].a, NULL);
     return cache[s].p;
 }
 
@@ -190,8 +206,8 @@ void hc_ideal(const Plan *p, uint8_t *soft, uint8_t *hard, float *voc)
 {
     init();
     const double *tab[MAXSHADOW + 1];
-    tab[MAXSHADOW] = table(p->nstr, 1.0);
-    for(int j = 0; j < p->nsh; j++) tab[j] = table(p->nstr, p->sh_f[j]);
+    tab[MAXSHADOW] = table(p, 1.0);
+    for(int j = 0; j < p->nsh; j++) tab[j] = table(p, p->sh_f[j]);
     double q = 0.0;
     int hint = 0;
     for(int b = 0; b < NBINS; b++)
@@ -247,14 +263,15 @@ void hc_run(const Plan *p, const Cfg *c, RunLog *log)
     init();
     memset(log, 0, sizeof(*log));
     const double *tab[MAXSHADOW + 1];
-    tab[MAXSHADOW] = table(p->nstr, 1.0);
-    for(int j = 0; j < p->nsh; j++) tab[j] = table(p->nstr, p->sh_f[j]);
+    tab[MAXSHADOW] = table(p, 1.0);
+    for(int j = 0; j < p->nsh; j++) tab[j] = table(p, p->sh_f[j]);
     hc_ideal(p, log->soft, log->hard, NULL);
 
-    int nstr = p->nstr, hint = 0, ghint = 0;
+    const Panel a = { p->nstr, p->kt, p->rc };
+    int hint = 0, ghint = 0;
     double g = sky_g(p, 0.0, &ghint), f = shade(p, 0.0);
-    double vp = panel_v(0.0, g, f, nstr), il = 0.0, q = 0.0, vout = p->v0;
-    double ip = solve_current(vp, g, f, nstr, 0.5 * g * IPH_SUN);
+    double vp = panel_v(0.0, g, f, &a), il = 0.0, q = 0.0, vout = p->v0;
+    double ip = solve_current(vp, g, f, &a, 0.5 * g * IPH_SUN);
     double v_ref = vp, g_ref = g, f_ref = f, G_ref = 0.0;
     Rng rng = { p->noise_seed ? p->noise_seed : 12345, 0, 0 };
     Fw *fw = fw_new(c);
@@ -320,9 +337,9 @@ void hc_run(const Plan *p, const Cfg *c, RunLog *log)
             }
             else if((steps % 50) == 0 || fabs(vp - v_ref) > 0.7 || fabs(g - g_ref) > 0.0005 || f != f_ref)
             {
-                ip = solve_current(vp, g, f, nstr, ip);
+                ip = solve_current(vp, g, f, &a, ip);
                 v_ref = vp; g_ref = g; f_ref = f;
-                double ds = dv_di(ip, g, f, nstr);
+                double ds = dv_di(ip, g, f, &a);
                 G_ref = (ds < -1e-12) ? 1.0 / ds : 0.0;
             }
             double p_old = vp * ip;

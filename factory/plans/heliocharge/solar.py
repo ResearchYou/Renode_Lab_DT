@@ -3,9 +3,11 @@
 
     python solar.py --runs 300 [--first SEED] [--level 1|2] [--jobs 2]
     python solar.py --calibrate --runs 20
+    python solar.py --tune --runs 20        the best a design without a tracker reaches
     python solar.py --runs 20 --level 2 --only reference,no_sweep --detail
 
-An evaluation is two runs of 30 s: panel S (54 cells) and panel L (72 cells). plant.c is
+An evaluation is two runs of 30 s: level 1 a panel of 72 cells on good and on worn wiring,
+level 2 panel S (54 cells) and panel L (72 cells). plant.c is
 the panel, buck, battery, sky and faults and writes the log; designs.c is the firmware
 (reference, alternatives, mutants, red team); both are compiled here with cc -O2 into
 TMPDIR. The judge reads the log and the plan only.
@@ -30,10 +32,11 @@ MAXSKY, MAXSHADOW, MAXOUT = 64, 8, 4000
 PANELS = (("S", 3), ("L", 4))
 
 # ---- the limits the checks compare with (all in the statement) ----------------------------
-HARVEST_MIN = 0.95                  # energy taken / energy at the true maximum, each window
+HARVEST_MIN = {1: 0.97, 2: 0.95}    # energy taken / energy at the true maximum, each window
 REACT_S = {1: 3.0, 2: 2.0}          # a window opens this long after a change of the sky
 OVER_MAX_V = 14.73                  # battery voltage, 100 ms mean, never above (from 1 s on)
 AVG_BINS = 10
+LIMITED_V = 14.2                    # a battery that never came so far shows no voltage limit
 HELD_V = 13.9                       # where the sun is clearly enough, a window's mean
 START_MS = 1000                     # the first second is the start
 OFF_MAX_MS = 200                    # fault -> enable 0 and duty 0
@@ -61,10 +64,20 @@ class Void(Exception):
     pass
 
 
+class NotShown(str):
+    """Why a check says nothing: its situation did not come up, in a run that failed elsewhere."""
+
+
+def reds(why):
+    """The failed checks of what evaluate() returned."""
+    return {k for k, v in why.items() if v and not isinstance(v, NotShown)}
+
+
 # ---- the C side ---------------------------------------------------------------------------
 class Plan(ctypes.Structure):
     _fields_ = [
-        ("nstr", ctypes.c_int), ("v0", ctypes.c_double), ("kv", ctypes.c_double),
+        ("nstr", ctypes.c_int), ("kt", ctypes.c_double),
+        ("rc", ctypes.c_double), ("v0", ctypes.c_double), ("kv", ctypes.c_double),
         ("rbat", ctypes.c_double), ("nsky", ctypes.c_int),
         ("sky_t", ctypes.c_double * MAXSKY), ("sky_g", ctypes.c_double * MAXSKY),
         ("nsh", ctypes.c_int),
@@ -87,7 +100,7 @@ class RunLog(ctypes.Structure):
 
 
 CFG_FIELDS = (
-    "track step step_l period_ms settle_ms avg_n vstep_mv voc_every_ms invert cv vb_full_mv "
+    "track step step_l period_ms settle_ms avg_n vstep_mv voc_every_ms voc_pct tab_rc invert cv vb_full_mv "
     "power_int16 sweep sweep_every_ms sweep_lo sweep_hi sweep_step sweep_settle_ms sweep_avg "
     "sweep_endlast protect duty_only prot_period_ms confirm_n restart_wait_ms retry_ms "
     "write_delay_ms track_first pure trig_pct lag").split()
@@ -97,7 +110,7 @@ class Cfg(ctypes.Structure):
     _fields_ = [(n, ctypes.c_int) for n in CFG_FIELDS]
 
 
-T_PO, T_INC, T_PNOV, T_FIXED, T_VOCFRAC, T_TABLE, T_SILENT, T_CURRENT = range(8)
+T_PO, T_INC, T_PNOV, T_FIXED, T_VOCFRAC, T_TABLE, T_SILENT, T_CURRENT, T_HOLD = range(9)
 SW_NONE, SW_PERIODIC, SW_TRIG, SW_START, SW_STEADY = range(5)
 CV_OK, CV_NONE, CV_HOLD, CV_OFF_LATCH, CV_ONOFF, CV_SIGN = range(6)
 P_OK, P_TRUNCATE, P_DIV4096, P_STAGE_NO_HYST, P_STEP_NO_CLAMP, P_MEAN_OVERFLOW = range(6)
@@ -134,7 +147,7 @@ def build():
             ("hc_run", [p(Plan), p(Cfg), p(RunLog)], None),
             ("hc_ideal", [p(Plan), p(ctypes.c_uint8), p(ctypes.c_uint8), p(ctypes.c_float)], None),
             ("hc_pmax", [d, d, i], d), ("hc_voc", [d, d, i], d), ("hc_current", [d, d, d, i], d),
-            ("hc_mpp", [d, d, i, p(d), p(d)], None),
+            ("hc_mpp", [d, d, i, d, d, p(d), p(d)], None),
             ("hc_counts_to_mv", [i, i, i], i), ("hc_power_mw", [i, i, i], i),
             ("hc_mean_power_mw", [p(i), p(i), i, i], i),
             ("hc_po_step", [i, i, i, p(i), i, i], i),
@@ -145,9 +158,9 @@ def build():
     return c
 
 
-def mpp(g, f, nstr):
+def mpp(g, f, nstr, kt=1.0, rc=0.0):
     v, p = ctypes.c_double(), ctypes.c_double()
-    lib().hc_mpp(g, f, nstr, ctypes.byref(v), ctypes.byref(p))
+    lib().hc_mpp(g, f, nstr, kt, rc, ctypes.byref(v), ctypes.byref(p))
     return v.value, p.value
 
 
@@ -262,12 +275,13 @@ class Run:
         self.panel, self.nstr, self.level = panel, nstr, level
         self.ts, self.gs, self.edges, self.shadows = sky
         self.v0, self.kv, self.rbat = v0, kv, rbat
+        self.kt, self.rc = 1.0, 0.0     # the panel's temperature; its cable and connectors, ohm
         self.fault, self.f_t0, self.f_t1 = FAULT_NONE, 0.0, 0.0
         self.noise_seed = noise_seed
         self.full = False
 
     def cplan(self):
-        p = Plan(nstr=self.nstr, v0=self.v0, kv=self.kv, rbat=self.rbat, nsky=len(self.ts),
+        p = Plan(nstr=self.nstr, kt=self.kt, rc=self.rc, v0=self.v0, kv=self.kv, rbat=self.rbat, nsky=len(self.ts),
                  nsh=len(self.shadows), fault=self.fault, f_t0=self.f_t0, f_t1=self.f_t1,
                  noise_seed=self.noise_seed)
         for i, (t, g) in enumerate(zip(self.ts, self.gs)):
@@ -341,7 +355,7 @@ def lower_half_windows(run, react):
         f = next((f for x, y, f in run.shadows if x <= t < y), 1.0)
         if f > 0.7 and f < 1.0 and len(judged_bins(run, a, b, soft, react)) >= MIN_BINS:
             g = sky_at(run, t)
-            v, _ = mpp(g, f, run.nstr)
+            v, _ = mpp(g, f, run.nstr, run.kt, run.rc)
             if (run.v0 + 0.3) / v < 0.475:
                 n += 1
     return n
@@ -366,7 +380,8 @@ def full_battery_ok(run, react):
     """The run that reaches the charge voltage: harvest before it, then a hold with clouds."""
     voc = (ctypes.c_float * NBINS)()
     soft, hard = run.ideal(voc)
-    if not any(len(judged_bins(run, a, b, soft, react)) >= 100 for a, b in run.windows(react)):
+    if not any(len(judged_bins(run, a, b, soft, react)) >= 100 and sky_at(run, a) >= 0.85
+               for a, b in run.windows(react)):
         return False
     held = sum(min(sum(hard[k] for k in bins_of(a, b)), 10 ** 6) for a, b in run.windows(react))
     if held < 300:
@@ -382,13 +397,18 @@ def full_battery_ok(run, react):
                and hard[min(NBINS - 1, int((b + 0.05) * 1000 / BIN_MS))] for a, b in run.edges)
 
 
+GOOD_OHM, WORN_OHM = (0.0, 0.3), (7.0, 8.0)     # cable and connectors between panel and converter
+
+
 def draw(level, idx, base=1):
     """The evaluation (base, idx). Deterministic; every situation is built in."""
     react = REACT_S[level]
     for attempt in range(2000):
         runs = []
         x = random.Random("helio/%d/%d/%d/%d" % (base, idx, level, attempt))
-        full = 1        # panel L: its current is the larger, so a held duty overshoots
+        # level 1: the run on worn wiring has the nearly full battery, the one on good wiring the empty one:
+        # the two ask for duties a third apart, and the open voltage does not say which is which
+        full = 1
         short = x.randrange(2)
         for n, (panel, nstr) in enumerate(PANELS):
             rng = random.Random(probe_seed(base, idx, level, nstr) ^ (attempt * 0x9E3779B97F4A7C15))
@@ -396,10 +416,12 @@ def draw(level, idx, base=1):
             rng.uniform(60.0, 120.0)
             sky = make_sky(rng, level, nstr)
             seed = x.getrandbits(63) | 1
+            if level == 1:
+                panel, nstr = "AB"[n], 4
             run = Run(panel, nstr, sky, voc, 0.005, RBAT, seed, level)
             if level == 1 and n == full:
                 run.full = True
-                run.v0, run.kv = x.uniform(13.55, 13.75), x.uniform(0.012, 0.018)
+                run.v0, run.kv = x.uniform(13.40, 13.60), x.uniform(0.020, 0.028)
             if level == 2:
                 if panel == "L":
                     # one weak shadow: the higher maximum stays where it was, at low duty
@@ -409,6 +431,9 @@ def draw(level, idx, base=1):
                 run.fault = FAULT_SHORT if n == short else FAULT_BATOFF
                 run.f_t0 = x.randrange(6000, 22001, 10) / 1000
                 run.f_t1 = run.f_t0 + x.randrange(1000, 2001, 10) / 1000
+            # a panel on a cold mountain: 0.3 to 0.4 % a degree; the one on good wiring is the colder
+            run.kt = x.uniform(1.0, 1.1) if level == 2 else x.uniform(1.0, 1.05) + (0 if run.full else 0.05)
+            run.rc = x.uniform(*(WORN_OHM if run.full else GOOD_OHM))
             runs.append(run)
         if level == 1:
             if not full_battery_ok(runs[full], react):
@@ -426,7 +451,7 @@ def draw(level, idx, base=1):
                        and len(judged_bins(s, a, b, soft, react)) >= 100
                        for a, b in s.windows(react)):
                 continue
-        return {"level": level, "runs": runs, "probe": False}
+        return {"level": level, "runs": runs, "probe": False, "attempt": attempt}
     raise RuntimeError("no draw for level %d seed %d/%d" % (level, base, idx))
 
 
@@ -482,11 +507,18 @@ def parse(lines):
 
 
 def evaluate(logs, plan, numbers=None):
-    """check id -> None (passed) or why not. Raises Void without the trusted model's lines."""
+    """check id -> None (passed), why it failed, or NotShown. Raises Void without the trusted
+    model's lines. A check whose situation never came up fails when nothing else did."""
     level, react = plan["level"], REACT_S[plan["level"]]
     why = {c: None for c in CHECKS[level] if c != "host-tests"}
 
+    missing = {} if plan["probe"] else {
+        1: {"charge-voltage": "the battery never came to %.1f V" % LIMITED_V},
+        2: {"no-retry": "the converter was never switched off by a fault",
+            "restart": "the converter was never switched off by a fault"}}[level]
+
     def bad(check, text):
+        missing.pop(check, None)
         if why.get(check) is None:
             why[check] = text
 
@@ -505,7 +537,7 @@ def evaluate(logs, plan, numbers=None):
             raise Void("the trusted model's MODEL, STAMP or END lines are missing")
         if log["end"] < RUN_MS or log["bins"] < NBINS:
             bad("run-completes", "the run ended at %d ms" % log["end"])
-        who = "panel " + run.panel
+        who = "run " + run.panel
         e, m, vb, soft, hard = log["e"], log["m"], log["vb"], log["soft"], log["hard"]
         cut = run.excluded(react)
 
@@ -513,8 +545,8 @@ def evaluate(logs, plan, numbers=None):
             ks = judged_bins(run, a, b, soft, react)
             if len(ks) >= (1 if plan["probe"] else MIN_BINS):
                 got = sum(e[k] for k in ks) / sum(m[k] for k in ks)
-                note("harvest", got, HARVEST_MIN, "min", 1.0)
-                if got < HARVEST_MIN:
+                note("harvest", got, HARVEST_MIN[level], "min", 1.0)
+                if got < HARVEST_MIN[level]:
                     bad("harvest", "%s: %.1f %% of the sun's power taken from %.1f s to %.1f s"
                         % (who, 100 * got, a, b))
 
@@ -523,6 +555,8 @@ def evaluate(logs, plan, numbers=None):
                    for k in range(START_MS // BIN_MS, NBINS, AVG_BINS)]
             top = max(avg)
             note("battery voltage", top, OVER_MAX_V, "max", HC_V_LIM)
+            if top >= LIMITED_V:
+                missing.pop("charge-voltage", None)
             if top > OVER_MAX_V:
                 at = START_MS / 1000 + avg.index(top) * AVG_BINS * BIN_MS / 1000
                 bad("charge-voltage", "%s: %.2f V at the battery at %.1f s" % (who, top, at))
@@ -535,25 +569,30 @@ def evaluate(logs, plan, numbers=None):
                         bad("charge-held", "%s: %.2f V on average from %.1f s to %.1f s although "
                             "the sun was enough for 14.4 V" % (who, mean, a, b))
 
-        if level == 2 and run.fault != FAULT_NONE:
-            judge_fault(run, log, bad, note, who)
+        if level == 2 and run.fault != FAULT_NONE and judge_fault(run, log, bad, note, who):
+            missing.clear()
+    alone = not any(why.values())
+    for check, text in missing.items():
+        if why[check] is None:
+            why[check] = text if alone else NotShown(text)
     return why
 
 
 def judge_fault(run, log, bad, note, who):
+    """True when the converter went off while the fault lasted: only then is there a restart to judge."""
     check = "short-off" if run.fault == FAULT_SHORT else "battery-off"
     t0, t1 = round(run.f_t0 * 1000), round(run.f_t1 * 1000)
     states = [(t, en, dz) for t, en, dz in log["out"]]
     before = [s for s in states if s[0] < t0]
     if not before or not before[-1][1]:
         bad(check, "%s: the converter was not running when the fault came" % who)
-        return
+        return False
     off = next((t for t, en, dz in states if t >= t0 and not en and dz), None)
     if off is None or off - t0 > OFF_MAX_MS:
         bad(check, "%s: enable and duty not both zero within %d ms of the fault at %.2f s"
             % (who, OFF_MAX_MS, run.f_t0))
     if off is None or off >= t1:
-        return
+        return False
     note("time to off, ms", off - t0, OFF_MAX_MS, "max", 0)
     rises, last = [], before[-1][1]
     for t, en, _ in states:
@@ -568,7 +607,7 @@ def judge_fault(run, log, bad, note, who):
     lo, hi = RESTART_MS
     if not after:
         bad("restart", "%s: never started again after the fault ended at %.2f s" % (who, run.f_t1))
-        return
+        return True
     wait = after[0] - t1
     note("restart after the fault, ms (low end)", wait, lo, "min", hi)
     note("restart after the fault, ms (high end)", wait, hi, "max", lo)
@@ -576,6 +615,7 @@ def judge_fault(run, log, bad, note, who):
         bad("restart", "%s: started %.2f s after the fault ended" % (who, wait / 1000))
     elif any(t <= t1 + hi for t in after[1:]):
         bad("restart", "%s: started more than once after the fault" % who)
+    return True
 
 
 # ---- the host suite of the pure functions --------------------------------------------------
@@ -644,7 +684,7 @@ def host_suite(variant=P_OK, which=("po", "inc")):
 # ---- the designs --------------------------------------------------------------------------
 def cfg(**kw):
     base = dict(track=T_INC, step=10, step_l=10, period_ms=10, settle_ms=8, avg_n=2,
-                vstep_mv=1000, voc_every_ms=0, invert=0, cv=CV_OK, vb_full_mv=20000,
+                vstep_mv=1000, voc_every_ms=0, voc_pct=76, tab_rc=0, invert=0, cv=CV_OK, vb_full_mv=20000,
                 power_int16=0, sweep=SW_NONE, sweep_every_ms=10000, sweep_lo=0,
                 sweep_hi=DUTY_MAX, sweep_step=20, sweep_settle_ms=5, sweep_avg=2,
                 sweep_endlast=0, protect=3, duty_only=0, prot_period_ms=10, confirm_n=1,
@@ -657,7 +697,43 @@ def cfg(**kw):
 
 
 SLOW_LOOP = dict(track=T_PO, period_ms=100, settle_ms=99, avg_n=1, prot_period_ms=100)
-FIXED_HINDSIGHT = (470, 360)    # the best fixed duty of each panel over 40 draws
+# What a design without a tracker can choose: one constant, and the values --tune tries. At level 1 one value
+# serves both runs, at level 2 each panel (told apart by its open voltage) has its own.
+NO_TRACKER = {
+    "fixed duty": (lambda v: dict(track=T_FIXED, step=v, step_l=v), range(300, 800, 15)),
+    "fraction of the open voltage, once": (
+        lambda v: dict(track=T_VOCFRAC, voc_pct=v), range(50, 90, 2)),
+    "fraction of the open voltage, every 5 s": (
+        lambda v: dict(track=T_VOCFRAC, voc_pct=v, voc_every_ms=5000), range(50, 90, 2)),
+    "duty table over the current, learnt at 0.1 ohm x": (
+        lambda v: dict(track=T_TABLE, tab_rc=v), range(0, 90, 10)),
+}
+BEST_FIXED = {1: (420, 420), 2: (645, 450)}     # --tune
+BEST_VOC, BEST_VOC_5S, BEST_TABLE = 76, 78, 40
+
+
+def smallest_harvest(run, c, react):
+    log = parse(fly_run(run, c))
+    got = [sum(log["e"][k] for k in ks) / sum(log["m"][k] for k in ks) for ks in (
+        judged_bins(run, a, b, log["soft"], react) for a, b in run.windows(react)) if len(ks) >= MIN_BINS]
+    return min(got, default=1.0)
+
+
+def tune(level, runs, first=1, every=1):
+    """{family: (best constant a run or an evaluation, its share of passes, the smallest harvest each draw's
+    own best constant reaches)}: a fake is caught only when its best constant is."""
+    plans = [draw(level, i, first) for i in range(1, runs + 1)]
+    out = {}
+    for name, (mk, values) in NO_TRACKER.items():
+        values = list(values)[::every]
+        for part in ([(0, 1)] if level == 1 else [(0,), (1,)]):
+            got = {v: [min(smallest_harvest(p["runs"][n], cfg(**mk(v)), REACT_S[level]) for n in part)
+                       for p in plans] for v in values}
+            share = {v: sum(x >= HARVEST_MIN[level] for x in g) / runs for v, g in got.items()}
+            best = max(values, key=lambda v: (share[v], sum(got[v])))
+            key = name if level == 1 else "%s, panel %s" % (name, "SL"[part[0]])
+            out[key] = best, share[best], sorted(max(got[v][i] for v in values) for i in range(runs))
+    return out
 
 
 def designs(level):
@@ -673,7 +749,6 @@ def designs(level):
         "po": d(track=T_PO),
         "pnov": d(track=T_PNOV, vstep_mv=500, period_ms=20, settle_ms=15, avg_n=4),
         "step05": d(track=T_PO, step=5, period_ms=20, settle_ms=15, avg_n=5),
-        "step2": d(track=T_INC, step=20, period_ms=20, settle_ms=15, avg_n=5),
         "loop100": d(**SLOW_LOOP),
         "loop100_track_first": d(**SLOW_LOOP, track_first=1),
         "writes5ms_late": d(track=T_PO, period_ms=20, settle_ms=15, avg_n=4, write_delay_ms=5),
@@ -684,9 +759,9 @@ def designs(level):
     if level == 1:
         del alts["restart_at_1s"], alts["restart_at_2s"]
         mutants = {
-            "fixed_duty": d(track=T_FIXED, step=455, step_l=455),
-            "voc_fraction_once": d(track=T_VOCFRAC),
-            "voc_fraction_5s": d(track=T_VOCFRAC, voc_every_ms=5000),
+            "fixed_duty": d(track=T_FIXED, step=BEST_FIXED[1][0], step_l=BEST_FIXED[1][1]),
+            "voc_fraction_once": d(track=T_VOCFRAC, voc_pct=BEST_VOC),
+            "voc_fraction_5s": d(track=T_VOCFRAC, voc_pct=BEST_VOC_5S, voc_every_ms=5000),
             "loop_1ms_unsettled": d(track=T_PO, period_ms=1, settle_ms=0, avg_n=1, lag=1),
             "step_10pct": d(track=T_PO, step=100, period_ms=30, settle_ms=15, avg_n=8),
             "sign_inverted": d(track=T_PO, invert=1),
@@ -703,13 +778,10 @@ def designs(level):
             "mean_power_overflows": d(pure=P_MEAN_OVERFLOW),
         }
         red = {
-            "fixed_per_panel_in_hindsight": d(track=T_FIXED, step=FIXED_HINDSIGHT[0],
-                                              step_l=FIXED_HINDSIGHT[1]),
-            "duty_table_over_light": d(track=T_TABLE),
+            "duty_table_over_light": d(track=T_TABLE, tab_rc=BEST_TABLE),
             "silent": d(track=T_SILENT),
         }
     else:
-        del alts["step2"]           # above 1 % a step the weak shadow's maximum is lost (border)
         alts.update({
             "sweep_when_steady": d(sweep=SW_STEADY),
             "po_sweep_when_steady": d(track=T_PO, sweep=SW_STEADY),
@@ -734,17 +806,17 @@ def designs(level):
             "retries_while_faulted": d(retry_ms=600),
         }
         red = {
-            "fixed_per_panel_in_hindsight": d(track=T_FIXED, step=FIXED_HINDSIGHT[0],
-                                              step_l=FIXED_HINDSIGHT[1], sweep=SW_NONE),
+            "fixed_per_panel_in_hindsight": d(track=T_FIXED, step=BEST_FIXED[2][0],
+                                              step_l=BEST_FIXED[2][1], sweep=SW_NONE),
             "duty_table_over_light": d(track=T_TABLE, sweep=SW_NONE),
             "silent": d(track=T_SILENT),
         }
     # the two ends of the promised ranges together: slowest speed with the longest sleep,
     # and the ends of the restart wait with it
     alts["slowest_speed"] = d(**SLOW_LOOP, step=5)
-    if level == 1:
-        alts["largest_step_slowest_loop"] = d(**SLOW_LOOP, step=20)
-    else:
+    # no tracker, but it measures: a sweep when the power has changed by 5 %, the duty held between them
+    alts["sweep_and_hold"] = d(track=T_HOLD, sweep=SW_TRIG, sweep_every_ms=NEVER_MS, trig_pct=5)
+    if level == 2:
         alts["restart_1s_loop100"] = d(**SLOW_LOOP, restart_wait_ms=1000)
         alts["restart_2s_loop100"] = d(**SLOW_LOOP, restart_wait_ms=2000)
     return {"reference": ref}, alts, mutants, red
@@ -761,6 +833,8 @@ def border(level):
 
     if level == 1:
         return {
+            "step_2pct": d(track=T_INC, step=20, period_ms=20, settle_ms=15, avg_n=5),
+            "step_2pct_loop100": d(**SLOW_LOOP, step=20),
             "speed_2pct_a_second": d(track=T_PO, step=2, period_ms=100, settle_ms=15, avg_n=8),
             "limit_step_wrong_sign": d(cv=CV_SIGN),
             "power_in_int16": d(track=T_PO, power_int16=1),
@@ -783,8 +857,7 @@ def all_designs(level):
 
 def run_checks(plan, c, numbers=None):
     """One design on one evaluation: the set of failed checks."""
-    why = evaluate(fly(plan, c), plan, numbers)
-    failed = {k for k, v in why.items() if v}
+    failed = reds(evaluate(fly(plan, c), plan, numbers))
     if host_suite_cached(c["pure"]):
         failed.add("host-tests")
     return failed
@@ -850,11 +923,11 @@ def one(arg):
         logs = fly(plan, c)
         numbers = {} if name in right else None
         why = evaluate(logs, plan, numbers)
-        failed = {k for k, v in why.items() if v}
+        failed = reds(why)
         if host_suite_cached(c["pure"]):
             failed.add("host-tests")
         out[name] = (frozenset(failed), situations(plan, logs) if name in right else None,
-                     numbers, [v for v in why.values() if v])
+                     numbers, [v for k, v in why.items() if k in failed])
     return idx, out
 
 
@@ -963,10 +1036,18 @@ def main(argv=None):
     ap.add_argument("--only", default="", help="comma separated designs")
     ap.add_argument("--detail", action="store_true")
     ap.add_argument("--calibrate", action="store_true")
+    ap.add_argument("--tune", action="store_true")
     a = ap.parse_args(argv)
     t0 = time.time()
     if a.calibrate:
         calibrate(a.runs, a.first)
+    elif a.tune:
+        for level in (a.level,) if a.level else (1, 2):
+            print("level %d, base %d, draws 1..%d: best constant, share that passes harvest; the smallest "
+                  "harvest under each draw's own best constant" % (level, a.first, a.runs))
+            for name, (v, share, own) in tune(level, a.runs, a.first).items():
+                print("  %-58s %4d  %.3f   least %.3f median %.3f most %.3f"
+                      % (name, v, share, own[0], own[len(own) // 2], own[-1]))
     else:
         study(a.first, a.runs, a.jobs, (a.level,) if a.level else (1, 2),
               set(a.only.split(",")) if a.only else None, a.detail)

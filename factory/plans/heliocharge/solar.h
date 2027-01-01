@@ -22,6 +22,8 @@ enum { BULK = 0, ABSORB = 1 };
 /* ------------------------------------------------------------------ one run of the bench */
 typedef struct {
     int nstr;                   /* series strings of 18 cells: S = 3 (54), L = 4 (72) */
+    double kt;                  /* the panel's voltage against 25 degrees: cold above 1, warm below */
+    double rc;                  /* cable and connectors between the panel and the converter, ohm */
     double v0;                  /* battery open voltage at t = 0, V */
     double kv;                  /* V of open voltage per As charged */
     double rbat;                /* battery plus leads, ohm */
@@ -71,7 +73,7 @@ int hc_inc_step(int v_prev, int i_prev, int v_now, int i_now, int duty, int *dir
 int hc_charge_stage(int stage, int vbat_mv, int variant);
 
 /* ------------------------------------------------------------------ a design (reference or mutant) */
-enum { T_PO = 0, T_INC, T_PNOV, T_FIXED, T_VOCFRAC, T_TABLE, T_SILENT, T_CURRENT };
+enum { T_PO = 0, T_INC, T_PNOV, T_FIXED, T_VOCFRAC, T_TABLE, T_SILENT, T_CURRENT, T_HOLD };
 enum { SW_NONE = 0, SW_PERIODIC, SW_TRIG, SW_START, SW_STEADY };
 enum { CV_OK = 0, CV_NONE, CV_HOLD, CV_OFF_LATCH, CV_ONOFF, CV_SIGN };
 
@@ -82,6 +84,8 @@ typedef struct {
     int period_ms, settle_ms, avg_n;
     int vstep_mv;
     int voc_every_ms;           /* T_VOCFRAC: 0 = once */
+    int voc_pct;                /* T_VOCFRAC: percent of the open voltage */
+    int tab_rc;                 /* T_TABLE: the wiring its table was learnt on, tenths of an ohm */
     int invert;                 /* the tracker's direction has the wrong sign */
     int cv;                     /* CV_* */
     int vb_full_mv;             /* range the firmware assumes for the battery voltage */
@@ -113,7 +117,7 @@ void fw_tick(Fw *f, Board *b);
 double hc_pmax(double g, double f, int nstr);
 double hc_voc(double g, double f, int nstr);
 double hc_current(double vp, double g, double f, int nstr);
-void hc_mpp(double g, double f, int nstr, double *v, double *p);
+void hc_mpp(double g, double f, int nstr, double kt, double rc, double *v, double *p);
 void hc_ideal(const Plan *p, uint8_t *soft, uint8_t *hard, float *voc);
 void hc_run(const Plan *p, const Cfg *c, RunLog *log);
 
