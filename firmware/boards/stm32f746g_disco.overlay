@@ -1,0 +1,9 @@
+/* Fixed link instead of the MDIO PHY (no autonegotiation, no polling); board S's address. */
+&eth_phy {
+	compatible = "ethernet-phy-fixed-link";
+	default-speeds = "100BASE Full-Duplex";
+};
+
+&mac {
+	local-mac-address = [ 02 00 00 00 00 02 ];
+};
