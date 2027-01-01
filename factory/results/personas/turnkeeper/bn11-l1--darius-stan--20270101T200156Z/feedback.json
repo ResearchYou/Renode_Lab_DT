@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 111,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Forgot the data check is sent inverted; request build failed", "minutes": 5, "resolved_by": "check output table"}
+  ],
+  "confusing_terms": ["reflected CRC", "Zephyr threads/mutex", "the long prose in the statement before the examples"],
+  "best_moment": "All 18 host tests going green and then the twin passing every check on the first run.",
+  "worst_moment": "Realizing I had to do multithreading in C without really knowing C types or pointers.",
+  "suggestions": ["Put the frame examples and expected bytes at the very top", "Show a tiny C threading example in the starter"],
+  "session_rules": ["The block/typing line limit is weird; I had to cram the whole node into 40 lines to fit one block, which made ugly code.", "Typing lines past the pace charging extra session minutes was surprising, and the 30-minute no-green rule made me rush."],
+  "quote": "Pretty cool sim, the CRC part is just like an online judge, but the C threading part is rough."
+}

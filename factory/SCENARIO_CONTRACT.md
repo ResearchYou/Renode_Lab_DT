@@ -284,6 +284,11 @@ differs; a regression run, which carries nothing). A real submission that passed
   and the scan's table goes into the SPEC. Whoever reviews scans for themselves; "fails on every seed" says nothing about the
   constant beside it. If the best one passes, the situations change, not the row. (HelioCharge's fixed duty "chosen in hindsight"
   failed every draw at 470 and 360; at 500 and 410 it passed 20 of 20, and level 1 could be solved without the thing it teaches, 1 Jan.)
+- **Rule 10d, the printed plan.** Where the statement prints the stimuli in their order with the right answers (a table of requests, a
+  time line), a program can answer from the print. Every level's pack holds one that knows all the statement says, looks at no input
+  it could do without, and keeps nothing; it fails at every drawn seed. If it passes, the run asks more at drawn places; the table
+  stays, for it helps to learn. The gate does not check it. (YubiKey level 2 asks 31 requests in one order and prints the answers: a
+  token that only counted them, with no memory of any pair, passed 32 of 32 at three seeds, 1 Jan.)
 - **Item (m), repeatable.** Several machines run with serial execution, and every tag's first pack has two equal reference rows
   whose evidence is compared byte for byte. (GhostTag's two gateway logs differed while all verdicts agreed.)
 - **Rule 11, packs.** A scenario commits one command that writes a level's pack (`factory/results/pack-commands.yaml`), and a pack flies only

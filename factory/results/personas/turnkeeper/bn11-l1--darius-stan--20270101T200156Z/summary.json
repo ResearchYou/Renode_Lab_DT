@@ -1,0 +1,207 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn11-l1--darius-stan--20270101T200156Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/turnkeeper:bn11-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 111.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 33,
+      "minutes": 33.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 204500,
+        "output": 2615,
+        "reasoning": 2552
+      },
+      "wall_seconds": 70.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 108193,
+        "output": 1138,
+        "reasoning": 1893
+      },
+      "wall_seconds": 32.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 38,
+      "minutes": 38.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 272484,
+        "output": 1883,
+        "reasoning": 10272
+      },
+      "wall_seconds": 234.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T20:05:17Z",
+      "minute": 111.0,
+      "image_digest": "sha256:97567b5603a4ad27be6a8b951f36d6715a6bd57e1034f64b2c2ca749e06e845f",
+      "wall_seconds": 124.0,
+      "queue_seconds": 71.0,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 52.993,
+      "memory_peak_bytes": 892387328,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T20:02:49Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T20:03:29Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn11-l1",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "ee2ac56292df308c32168b204c0b645ec9b05cbd",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:97567b5603a4ad27be6a8b951f36d6715a6bd57e1034f64b2c2ca749e06e845f",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 1 (bn11-l1); bn10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now bn11-l1, bn11-l2); bn11-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions.",
+      "The tag was pushed more than once (2 builds have runs on disk); only runs of the newest, 97567b5603a4, count."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn11mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/bn11mx/l1-first/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:97567b5603a4ad27be6a8b951f36d6715a6bd57e1034f64b2c2ca749e06e845f"
+  ],
+  "tokens_total": {
+    "input": 585177,
+    "output": 5636,
+    "reasoning": 14717
+  },
+  "wall_seconds": 337.1,
+  "queue_seconds_total": 71.0,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 111,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Forgot the data check is sent inverted; request build failed",
+        "minutes": 5,
+        "resolved_by": "check output table"
+      }
+    ],
+    "confusing_terms": [
+      "reflected CRC",
+      "Zephyr threads/mutex",
+      "the long prose in the statement before the examples"
+    ],
+    "best_moment": "All 18 host tests going green and then the twin passing every check on the first run.",
+    "worst_moment": "Realizing I had to do multithreading in C without really knowing C types or pointers.",
+    "suggestions": [
+      "Put the frame examples and expected bytes at the very top",
+      "Show a tiny C threading example in the starter"
+    ],
+    "session_rules": [
+      "The block/typing line limit is weird; I had to cram the whole node into 40 lines to fit one block, which made ugly code.",
+      "Typing lines past the pace charging extra session minutes was surprising, and the 30-minute no-green rule made me rush."
+    ],
+    "quote": "Pretty cool sim, the CRC part is just like an online judge, but the C threading part is rough."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

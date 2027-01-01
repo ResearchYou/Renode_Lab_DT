@@ -292,22 +292,22 @@ scenarios:
         image: renode-lab/undaverde:uv21-l3
   MedPanel:
     worktree: ~/lab-wt/medpanel-scn
-    commit: c5a4e9a7d3c26e8c7a6dff7a54e9535b6f14b649
+    commit: 8041ff6acbbe28347156d8e6d437cfc070302f1e
     generator: 'python3 -B tests/pack_rows.py --level {level} --part matrix --out {out}'
-    note: 'levels 1-2, one pack a level; four of the designs are whole files under reference/independent-l<level>/'
+    note: 'levels 1-2, one pack a level; labkit 1.14.0, busy limit 60 %; four of the designs are whole files under reference/independent-l<level>/'
     levels:
       1:
-        pack: ~/lab-runs/mp16/pack/l1
+        pack: ~/lab-runs/mp18mxp/pack/l1
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/medpanel:mp16-l1
+        image: renode-lab/medpanel:mp18-l1
       2:
-        pack: ~/lab-runs/mp16/pack/l2
+        pack: ~/lab-runs/mp18mxp/pack/l2
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/medpanel:mp16-l2
+        image: renode-lab/medpanel:mp18-l2
   GaraVoce:
     worktree: ~/lab-wt/garavoce-marks
     commit: 8938277395dc6ea6577d7538d971f58caceb0456

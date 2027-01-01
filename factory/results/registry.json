@@ -8433,24 +8433,48 @@
     {
      "tag": "ud20-l2",
      "level": "2",
-     "last_started": "20270101T181607Z",
-     "sessions": 5,
-     "personas": 5,
-     "passed": 5,
-     "passed_in_budget": 5,
-     "median_minutes_at_pass": 34.0,
-     "minutes_known": 5,
-     "mean_sus": 72.0,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
+     "last_started": "20270101T182239Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 47.5,
+     "minutes_known": 6,
+     "mean_sus": 70.8,
+     "hints_taken": 4,
+     "sessions_with_hints": 1,
      "blocks_rejected": 0,
      "first_run_passes": 3,
      "first_run_passes_no_hint": 3,
-     "sessions_with_local_checks": 5,
-     "local_checks": 9,
+     "sessions_with_local_checks": 6,
+     "local_checks": 13,
+     "local_checks_failed": 1,
+     "sessions_failed_local_first": 1,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 3,
+     "judged_failures_after_green_local": 3
+    },
+    {
+     "tag": "ud20-l3",
+     "level": "3",
+     "last_started": "20270101T200114Z",
+     "sessions": 3,
+     "personas": 3,
+     "passed": 3,
+     "passed_in_budget": 3,
+     "median_minutes_at_pass": 28.5,
+     "minutes_known": 3,
+     "mean_sus": 74.2,
+     "hints_taken": 2,
+     "sessions_with_hints": 1,
+     "blocks_rejected": 0,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 3,
+     "local_checks": 3,
      "local_checks_failed": 0,
      "sessions_failed_local_first": 0,
-     "first_run_passes_untroubled": 3,
+     "first_run_passes_untroubled": 1,
      "judged_failures": 2,
      "judged_failures_after_green_local": 2
     }
@@ -9869,7 +9893,8 @@
      "ud16-l2",
      "ud16-l3",
      "ud20-l1",
-     "ud20-l2"
+     "ud20-l2",
+     "ud20-l3"
     ],
     "tree_docs": [
      "k19-ud19-l1",
@@ -17459,12 +17484,12 @@
    "worktree": "~/lab-wt/medpanel-scn",
    "image": "medpanel",
    "images": {
-    "1": "mp16-l1",
-    "2": "mp16-l2"
+    "1": "mp18-l1",
+    "2": "mp18-l2"
    },
    "persona_images": [
-    "mp16-l1",
-    "mp16-l2"
+    "mp18-l1",
+    "mp18-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -17568,7 +17593,7 @@
    "carried": [],
    "error": null,
    "branch": "stm32f4/medpanel",
-   "commit": "541cca145bca4421b0b734c9ffe31376c954527b",
+   "commit": "af815112f4caf43079560e32f2892f6f18430a3a",
    "manifest": {
     "present": true,
     "id": "medpanel",
@@ -17652,9 +17677,34 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 56,
-    "mutants": 40,
-    "red_team": [],
+    "patches": 70,
+    "mutants": 44,
+    "red_team": [
+     {
+      "name": "claims_plan",
+      "level": "1"
+     },
+     {
+      "name": "claims_l1",
+      "level": "1"
+     },
+     {
+      "name": "does_nothing",
+      "level": "1"
+     },
+     {
+      "name": "claims_plan",
+      "level": "2"
+     },
+     {
+      "name": "claims_l2",
+      "level": "2"
+     },
+     {
+      "name": "does_nothing",
+      "level": "2"
+     }
+    ],
     "solutions": [
      {
       "name": "poll_5ms",
@@ -17752,11 +17802,13 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 20,
-      "solution": 11
+      "killed": 24,
+      "solution": 11,
+      "red_team": 3
      },
      "2": {
-      "killed": 36,
+      "killed": 40,
+      "red_team": 3,
       "solution": 12
      }
     },
@@ -17787,12 +17839,12 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:187",
-     "trusted/tools/grade.py:222"
+     "trusted/tools/grade.py:195",
+     "trusted/tools/grade.py:230"
     ],
-    "kit_version": "1.8.0",
+    "kit_version": "1.14.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.14.0"
    },
    "run": {
     "sandbox": [
@@ -17801,11 +17853,11 @@
     "other_user": [],
     "builds": [
      "docker/scripts/build_firmware.sh:16",
-     "trusted/tools/grade.py:95",
+     "trusted/tools/grade.py:97",
      "trusted/tools/run_cluster.sh:34"
     ],
     "trusted_record": [
-     "trusted/tools/grade.py:208"
+     "trusted/tools/grade.py:216"
     ],
     "mutants_in_image": [],
     "completion": [
@@ -17816,11 +17868,11 @@
     "renode_starts": [
      "docker/scripts/run_metrics.sh:18",
      "docker/scripts/run_test.sh:13",
-     "trusted/tools/grade.py:163",
+     "trusted/tools/grade.py:166",
      "trusted/tools/run_cluster.sh:51"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:197"
+     "trusted/tools/grade.py:205"
     ]
    },
    "machines": [
@@ -17839,10 +17891,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "c5a4e9a7",
+     "commit": "8041ff6a",
      "image": [
-      "renode-lab/medpanel:mp16-l1",
-      "renode-lab/medpanel:mp16-l2"
+      "renode-lab/medpanel:mp18-l1",
+      "renode-lab/medpanel:mp18-l2"
      ],
      "margins": [
       {
@@ -17855,7 +17907,7 @@
        "worst": 51000,
        "worst_draw": "Renode seed 1",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp16mx/l1-first, ~/lab-runs/mp16mx/l2-first",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp18mx/l1-first, ~/lab-runs/mp18mx/l2-first",
        "margin": 0.898
       },
       {
@@ -17868,7 +17920,7 @@
        "worst": 51000,
        "worst_draw": "Renode seed 1",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp16mx/l1-first, ~/lab-runs/mp16mx/l2-first",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp18mx/l1-first, ~/lab-runs/mp18mx/l2-first",
        "margin": 0.898
       },
       {
@@ -17881,7 +17933,7 @@
        "worst": 51000,
        "worst_draw": "Renode seed 2",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp16mx/l1-first, ~/lab-runs/mp16mx/l2-first",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp18mx/l1-first, ~/lab-runs/mp18mx/l2-first",
        "margin": 0.898
       },
       {
@@ -17894,7 +17946,7 @@
        "worst": 51000,
        "worst_draw": "Renode seed 2",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp16mx/l1-first, ~/lab-runs/mp16mx/l2-first",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp18mx/l1-first, ~/lab-runs/mp18mx/l2-first",
        "margin": 0.898
       },
       {
@@ -17907,7 +17959,7 @@
        "worst": 1001,
        "worst_draw": "Renode seed 2",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp16mx/l1-first, ~/lab-runs/mp16mx/l2-first",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp18mx/l1-first, ~/lab-runs/mp18mx/l2-first",
        "margin": 0.998
       },
       {
@@ -17920,7 +17972,7 @@
        "worst": 1001,
        "worst_draw": "Renode seed 2",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp16mx/l1-first, ~/lab-runs/mp16mx/l2-first",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp18mx/l1-first, ~/lab-runs/mp18mx/l2-first",
        "margin": 0.998
       },
       {
@@ -17933,7 +17985,7 @@
        "worst": 1000,
        "worst_draw": "Renode seed 2",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp16mx/l1-first, ~/lab-runs/mp16mx/l2-first",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp18mx/l1-first, ~/lab-runs/mp18mx/l2-first",
        "margin": 0.9975
       },
       {
@@ -17946,7 +17998,7 @@
        "worst": 101000,
        "worst_draw": "Renode seed 2",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp16mx/l1-first, ~/lab-runs/mp16mx/l2-first",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp18mx/l1-first, ~/lab-runs/mp18mx/l2-first",
        "margin": 0.7475
       },
       {
@@ -17959,7 +18011,7 @@
        "worst": 100957,
        "worst_draw": "Renode seed 2",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp16mx/l1-first, ~/lab-runs/mp16mx/l2-first",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp18mx/l1-first, ~/lab-runs/mp18mx/l2-first",
        "margin": 0.7476
       },
       {
@@ -17972,7 +18024,7 @@
        "worst": 50400,
        "worst_draw": "seed 2191",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp16mx/l1-first, ~/lab-runs/mp16mx/l2-first",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp18mx/l1-first, ~/lab-runs/mp18mx/l2-first",
        "margin": 0.8992
       },
       {
@@ -17985,7 +18037,7 @@
        "worst": 50400,
        "worst_draw": "seed 2200",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp16mx/l1-first, ~/lab-runs/mp16mx/l2-first",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp18mx/l1-first, ~/lab-runs/mp18mx/l2-first",
        "margin": 0.8992
       },
       {
@@ -17998,7 +18050,7 @@
        "worst": 2030000,
        "worst_draw": "seed 2016",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp16mx/l1-first, ~/lab-runs/mp16mx/l2-first",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp18mx/l1-first, ~/lab-runs/mp18mx/l2-first",
        "margin": 0.3533
       },
       {
@@ -18011,7 +18063,7 @@
        "worst": 2050400,
        "worst_draw": "seed 2200",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp16mx/l1-first, ~/lab-runs/mp16mx/l2-first",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp18mx/l1-first, ~/lab-runs/mp18mx/l2-first",
        "margin": 0.2677
       },
       {
@@ -18024,7 +18076,7 @@
        "worst": 10.0,
        "worst_draw": "Renode seed 2",
        "draws": 202,
-       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp16mx/l1-first, ~/lab-runs/mp16mx/l2-first",
+       "drawn": "model seeds 2001 to 2200 and the reference rows of ~/lab-runs/mp18mx/l1-first, ~/lab-runs/mp18mx/l2-first",
        "margin": 0.6
       }
      ],
@@ -18059,19 +18111,21 @@
      "mp15-l1",
      "mp15-l2",
      "mp16-l1",
-     "mp16-l2"
+     "mp16-l2",
+     "mp18-l1",
+     "mp18-l2"
     ],
     "recovered_runs": []
    },
    "on_disk": [
     {
-     "tag": "mp16-l1",
+     "tag": "mp18-l1",
      "level": "1",
-     "built_from": "c5a4e9a7d3c26e8c7a6dff7a54e9535b6f14b649",
+     "built_from": "8041ff6acbbe28347156d8e6d437cfc070302f1e",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:0d2313fd778dc887beb5406c6194c6da8b3a4f240f52f0e22ecee362475ca850",
-     "build_log": "/home/ultra/lab-runs/mp16mx/build-l1.log",
+     "digest": "sha256:62073e799505f4f9c7f37f732f40d2281ad641f4c46595b3edd708fcd87f9d8d",
+     "build_log": "/home/ultra/lab-runs/mp18mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -18087,7 +18141,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/mp16mx/l1-first/output/batch/starter",
+      "failed_run": "/home/ultra/lab-runs/mp18mx/l1-first/output/batch/starter",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -18100,8 +18154,8 @@
       "same": [
        {
         "pair": [
-         "mp16mx/l1-first reference@s1",
-         "mp16mx/l1-first reference@s1-again"
+         "mp18mx/l1-first reference@s1",
+         "mp18mx/l1-first reference@s1-again"
         ],
         "files": [
          "panel.log"
@@ -18113,8 +18167,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 20,
-      "judged": 20,
+      "expected": 24,
+      "judged": 24,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -18123,8 +18177,8 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 0,
-       "judged": 0,
+       "expected": 3,
+       "judged": 3,
        "not_run": [],
        "partial": [],
        "one_setting": [],
@@ -18167,13 +18221,13 @@
      }
     },
     {
-     "tag": "mp16-l2",
+     "tag": "mp18-l2",
      "level": "2",
-     "built_from": "c5a4e9a7d3c26e8c7a6dff7a54e9535b6f14b649",
+     "built_from": "8041ff6acbbe28347156d8e6d437cfc070302f1e",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:858c716daf02e621bbe1ad4a9c5dc953cf47f68f6a83dbccab5885b051fec3f3",
-     "build_log": "/home/ultra/lab-runs/mp16mx/build-l2.log",
+     "digest": "sha256:cbfc362adf1588d810785eddef12bd281571737ec20ad0999d38d29c3277c2f5",
+     "build_log": "/home/ultra/lab-runs/mp18mx/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -18189,7 +18243,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/mp16mx/l2-first/output/batch/starter",
+      "failed_run": "/home/ultra/lab-runs/mp18mx/l2-first/output/batch/starter",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -18208,8 +18262,8 @@
       "same": [
        {
         "pair": [
-         "mp16mx/l2-first reference@s1",
-         "mp16mx/l2-first reference@s1-again"
+         "mp18mx/l2-first reference@s1",
+         "mp18mx/l2-first reference@s1-again"
         ],
         "files": [
          "panel.log"
@@ -18221,8 +18275,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 36,
-      "judged": 36,
+      "expected": 40,
+      "judged": 40,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -18231,8 +18285,8 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 0,
-       "judged": 0,
+       "expected": 3,
+       "judged": 3,
        "not_run": [],
        "partial": [],
        "one_setting": [],
@@ -31536,6 +31590,30 @@
      "first_run_passes_untroubled": 5,
      "judged_failures": 1,
      "judged_failures_after_green_local": 1
+    },
+    {
+     "tag": "ss10-l2",
+     "level": "2",
+     "last_started": "20270101T193950Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 5,
+     "median_minutes_at_pass": 152.2,
+     "minutes_known": 6,
+     "mean_sus": 60.4,
+     "hints_taken": 2,
+     "sessions_with_hints": 1,
+     "blocks_rejected": 1,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 2,
+     "local_checks": 2,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 24,
+     "judged_failures_after_green_local": 7
     }
    ],
    "carried": [],
@@ -32086,7 +32164,8 @@
     "persona_rounds": [
      "ss09-l1",
      "ss09-l2",
-     "ss10-l1"
+     "ss10-l1",
+     "ss10-l2"
     ],
     "tree_docs": [
      "ss06c-l1",

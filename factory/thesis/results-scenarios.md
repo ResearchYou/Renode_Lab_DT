@@ -9,7 +9,7 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 ## 1. The lab
 
 <!-- scenario tables: begin -->
-27 scenarios with 62 levels. 2170 wrong programs have a verdict on the images of record: 2061 are refused by the emulated run, 78 by the host suite alone, 31 pass and are excused by name. 200 red-team programs have a verdict too. 316 right programs that are not the reference pass, as did 631 runs of the references. 64 of 64 pairs of flights with equal seeds are equal to the byte. 57 levels have a persona round that counts: 341 sessions, 336 passed in their budget, 177 at the first judged run.
+27 scenarios with 62 levels. 2178 wrong programs have a verdict on the images of record: 2069 are refused by the emulated run, 78 by the host suite alone, 31 pass and are excused by name. 206 red-team programs have a verdict too. 316 right programs that are not the reference pass, as did 631 runs of the references. 64 of 64 pairs of flights with equal seeds are equal to the byte. 57 levels have a persona round that counts: 339 sessions, 333 passed in their budget, 172 at the first judged run.
 
 | Scenario | Subject | Chips | Machines | Difficulty | Levels | Lines to type, by level |
 |---|---|---|---:|---:|---:|---|
@@ -58,8 +58,8 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 | PressGuard 3 | `ps20-l3` | 17 (2) | 60 / 5 / 0 | 8 | 1 | 4 | - | 1 of 1 | 5 of 6, 3 | 56.8 | 56.2 |
 | PressGuard 4 | `ps20-l4` | 17 (2) | 60 / 5 / 0 | 8 | 1 | 4 | - | 1 of 1 | 6 of 6, 1 | 37.5 | 64.6 |
 | UnderDeck 1 | `ud20-l1` | 16 (2) | 27 / 6 / 0 | 1 | 2 | 3 | 25 % `failsafe-landing` | 1 of 1 | 6 of 6, 2 | 39.4 | 74.2 |
-| UnderDeck 2 | `ud20-l2` | 16 (2) | 21 / 2 / 0 | 3 | 4 | 3 | 25 % `failsafe-landing` | 1 of 1 | 5 of 5, 3 | 34.0 | 72.0 |
-| UnderDeck 3 | `ud20-l3` | 16 (2) | 9 / 2 / 1 | 0 | 2 | 3 | 25 % `failsafe-landing` | 1 of 1 | open | - | - |
+| UnderDeck 2 | `ud20-l2` | 16 (2) | 21 / 2 / 0 | 3 | 4 | 3 | 25 % `failsafe-landing` | 1 of 1 | 6 of 6, 3 | 47.5 | 70.8 |
+| UnderDeck 3 | `ud20-l3` | 16 (2) | 9 / 2 / 1 | 0 | 2 | 3 | 25 % `failsafe-landing` | 1 of 1 | 3 of 3, 1 | 28.5 | 74.2 |
 | QuakeNet 1 | `qn25-l1` | 13 (1) | 46 / 8 / 0 | 11 | 0 | 5 | 26 % `pick-accuracy` | 1 of 1 | 6 of 6, 4 | 98.8 | 65.8 |
 | QuakeNet 2 | `qn25-l2` | 13 (1) | 32 / 8 / 0 | 8 | 10 | 10 | 26 % `pd-accuracy` | 1 of 1 | 6 of 6, 6 | 48.1 | 72.1 |
 | SkyPatch 1 | `sp22-l1` | 14 (4) | 27 / 0 / 1 | 7 | 5 | 26 | 30 % `resume-after-cut` | 1 of 1 | 6 of 6, 1 | 64.0 | 72.9 |
@@ -75,8 +75,8 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 | PinVault 2 | `pv13-l2` | 14 (2) | 37 / 0 / 0 | 6 | 5 | 6 | 100 % `pin-change` | 1 of 1 | 6 of 6, 2 | 68.1 | 57.1 |
 | MeterLink 1 | `lk19-l1` | 18 (2) | 25 / 0 / 0 | 0 | 9 | 3 | 100 % `connect` | 1 of 1 | 6 of 6, 4 | 72.8 | 69.2 |
 | MeterLink 2 | `lk19-l2` | 18 (2) | 24 / 0 / 0 | 1 | 15 | 3 | 33 % `retransmit` | 1 of 1 | 6 of 6, 5 | 59.9 | 64.2 |
-| MedPanel 1 | `mp16-l1` | 18 (2) | 20 / 0 / 0 | 0 | 11 | 3 | 90 % `encoder` | 1 of 1 | 6 of 6, 4 | 44.6 | 73.8 |
-| MedPanel 2 | `mp16-l2` | 18 (8) | 36 / 0 / 0 | 0 | 12 | 3 | 27 % `resound` | 1 of 1 | 6 of 6, 3 | 33.2 | 71.2 |
+| MedPanel 1 | `mp18-l1` | 18 (2) | 24 / 0 / 0 | 3 | 11 | 3 | 90 % `encoder` | 1 of 1 | open | - | - |
+| MedPanel 2 | `mp18-l2` | 18 (8) | 40 / 0 / 0 | 3 | 12 | 3 | 27 % `resound` | 1 of 1 | open | - | - |
 | PartiSafe 1 | `pt05-l1` | 19 (2) | 23 / 0 / 0 | 6 | 8 | 8 | 32 % `heartbeat` | 2 of 2 | 6 of 6, 5 | 44.0 | 67.9 |
 | PartiSafe 2 | `pt05-l2` | 19 (2) | 31 / 0 / 0 | 6 | 13 | 6 | 32 % `heartbeat` | 2 of 2 | 6 of 6, 0 | 26.2 | 66.7 |
 | GaraVoce 1 | `gv08-l1` | 11 (2) | 43 / 4 / 0 | 4 | 5 | 27 | 62 % `block-deadline` | 1 of 1 | 6 of 6, 2 | 37.0 | 73.8 |
@@ -104,7 +104,7 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 | CargoLog 1 | `cl10-l1` | 16 (2) | 15 / 0 / 0 | 6 | 8 | 6 | 52 % `answers` | 1 of 1 | 6 of 6, 3 | 100.3 | 68.8 |
 | CargoLog 2 | `cl10-l2` | 16 (14) | 19 / 0 / 0 | 7 | 14 | 6 | 74 % `erases` | 1 of 1 | 6 of 6, 1 | 33.6 | 63.8 |
 | SlideStage 1 | `ss10-l1` | 17 (2) | 18 / 0 / 0 | 7 | 6 | 6 | 28 % `deadline` | 1 of 1 | 6 of 6, 5 | 58.6 | 63.3 |
-| SlideStage 2 | `ss10-l2` | 17 (7) | 27 / 0 / 0 | 6 | 9 | 6 | 28 % `deadline` | 1 of 1 | open | - | - |
+| SlideStage 2 | `ss10-l2` | 17 (7) | 27 / 0 / 0 | 6 | 9 | 6 | 28 % `deadline` | 1 of 1 | 5 of 6, 1 | 152.2 | 60.4 |
 <!-- scenario tables: end -->
 
 ## 2. How to read the second table

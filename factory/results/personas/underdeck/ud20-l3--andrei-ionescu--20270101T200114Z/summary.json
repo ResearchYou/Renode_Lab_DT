@@ -1,0 +1,185 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud20-l3--andrei-ionescu--20270101T200114Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/underdeck:ud20-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 28.29,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 99,
+      "minutes": 28.3,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 405259,
+        "output": 4126,
+        "reasoning": 7919
+      },
+      "wall_seconds": 315.5,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T20:02:39Z",
+      "minute": 28.29,
+      "image_digest": "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d",
+      "wall_seconds": 41.3,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 35.51,
+      "memory_peak_bytes": 707887104,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T20:04:15Z",
+      "minute": 28.29,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d",
+      "wall_seconds": 128.5,
+      "queue_seconds": 6.1,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 122.352,
+      "memory_peak_bytes": 988061696,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T20:02:30Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud20-l3",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "1f48af2cd0ff87c80fc96d39b0e3c9245cd70964",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 3 (ud20-l3); ud20-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions; ud20-l2: 5 of 5 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 5 sessions; ud16-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 2, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud20mx/l3-first/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/ud20mx/l3-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d"
+  ],
+  "tokens_total": {
+    "input": 405259,
+    "output": 4126,
+    "reasoning": 7919
+  },
+  "wall_seconds": 315.5,
+  "queue_seconds_total": 11.9,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 36,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Hidden host test failed at 0.277 m RMS above 5.5 m; I had frozen a single noisy barometer/range pair into baro_offset instead of filtering it",
+        "minutes": 8,
+        "resolved_by": "fixed it myself after re-reading the failure value"
+      }
+    ],
+    "confusing_terms": [
+      "baro_offset / ground-reference error wording was roundabout; it only became clear from the formula in hub.c",
+      "the 20 ms barometer delay is described as optional but the hidden host check was not clear about whether it was tested"
+    ],
+    "best_moment": "Seeing 16/16 and 30/30 pass on the second twin run with all the hold and failsafe numbers comfortably inside limits.",
+    "worst_moment": "The first twin run spent the whole build just to tell me 49/50 host checks passed with one RMS number and no hint which input scenario failed.",
+    "suggestions": [
+      "In the twin log, print the failing host check's measured value and the scenario/seed inputs that produced it, not just one summary line",
+      "Say explicitly in the task statement that baro_offset must be averaged over multiple samples, because a single pair freezes the barometer noise",
+      "Expose the hidden host test inputs or let us run the same randomized host suite locally instead of only the 16-check sample"
+    ],
+    "session_rules": [
+      "Typing 99 lines in block 1 charged 28.3 minutes, which is fine but the block-cost model is unusual compared to a real hackathon clock",
+      "The terminal rejecting ls/cat/grep and only accepting run-twin/check/hint feels artificial; in a real IDE I would use a normal shell",
+      "The hard line allowance and block snapshots are understandable but the 6-check-per-block limit was never relevant for me"
+    ],
+    "quote": "It is a decent Zephyr/STM32 control lab, but the hidden host suite and the one-line failure message made the first iteration feel like debugging blind."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

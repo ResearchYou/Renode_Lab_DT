@@ -14,8 +14,8 @@ PressGuard,two-channel safety controller for a hydraulic press,STM32F4,5,4,2,ps2
 PressGuard,two-channel safety controller for a hydraulic press,STM32F4,5,4,3,ps20-l3,37be7c9e,17,2,199,65,65,60,5,0,8,1,4,,,1,1,ps20-l3,6,5,3,56.8,56.2
 PressGuard,two-channel safety controller for a hydraulic press,STM32F4,5,4,4,ps20-l4,37be7c9e,17,2,166,65,65,60,5,0,8,1,4,,,1,1,ps20-l4,6,6,1,37.5,64.6
 UnderDeck,altitude hold for a bridge-inspection quadcopter,STM32F4,1,3,1,ud20-l1,d65894be,16,2,144,33,33,27,6,0,1,2,3,25,failsafe-landing,1,1,ud20-l1,6,6,2,39.4,74.2
-UnderDeck,altitude hold for a bridge-inspection quadcopter,STM32F4,1,3,2,ud20-l2,d65894be,16,2,86,23,23,21,2,0,3,4,3,25,failsafe-landing,1,1,ud20-l2,5,5,3,34.0,72.0
-UnderDeck,altitude hold for a bridge-inspection quadcopter,STM32F4,1,3,3,ud20-l3,d65894be,16,2,180,12,12,9,2,1,0,2,3,25,failsafe-landing,1,1,,,,,,
+UnderDeck,altitude hold for a bridge-inspection quadcopter,STM32F4,1,3,2,ud20-l2,d65894be,16,2,86,23,23,21,2,0,3,4,3,25,failsafe-landing,1,1,ud20-l2,6,6,3,47.5,70.8
+UnderDeck,altitude hold for a bridge-inspection quadcopter,STM32F4,1,3,3,ud20-l3,d65894be,16,2,180,12,12,9,2,1,0,2,3,25,failsafe-landing,1,1,ud20-l3,3,3,1,28.5,74.2
 QuakeNet,earthquake early warning for Bucharest,STM32F4,7,4,1,qn25-l1,c9089549,13,1,173,54,54,46,8,0,11,0,5,26,pick-accuracy,1,1,qn21,6,6,4,98.8,65.8
 QuakeNet,earthquake early warning for Bucharest,STM32F4,7,4,2,qn25-l2,c9089549,13,1,136,40,40,32,8,0,8,10,10,26,pd-accuracy,1,1,qn25-l2,6,6,6,48.1,72.1
 SkyPatch,power-cut-safe signed firmware updates for three mountain stations,STM32F4,5,4,1,sp22-l1,b05434df,14,4,190,28,28,27,0,1,7,5,26,30,resume-after-cut,1,1,sp21-l1,6,6,1,64.0,72.9
@@ -31,8 +31,8 @@ PinVault,the lock on a drugs cabinet,nRF52840,1,3,1,pv13-l1,495c78b6,14,2,60,44,
 PinVault,the lock on a drugs cabinet,nRF52840,1,3,2,pv13-l2,495c78b6,14,2,79,37,37,37,0,0,6,5,6,100,pin-change,1,1,pv11-l2,6,6,2,68.1,57.1
 MeterLink,a smart meter's service port,STM32F4,1,3,1,lk19-l1,b1831cfe,18,2,206,25,25,25,0,0,0,9,3,100,connect,1,1,lk19-l1,6,6,4,72.8,69.2
 MeterLink,a smart meter's service port,STM32F4,1,3,2,lk19-l2,b1831cfe,18,2,137,24,24,24,0,0,1,15,3,33,retransmit,1,1,lk19-l2,6,6,5,59.9,64.2
-MedPanel,an infusion pump's alarm panel,STM32F4,1,3,1,mp16-l1,c5a4e9a7,18,2,157,20,20,20,0,0,0,11,3,90,encoder,1,1,mp16-l1,6,6,4,44.6,73.8
-MedPanel,an infusion pump's alarm panel,STM32F4,1,3,2,mp16-l2,c5a4e9a7,18,8,96,36,36,36,0,0,0,12,3,27,resound,1,1,mp16-l2,6,6,3,33.2,71.2
+MedPanel,an infusion pump's alarm panel,STM32F4,1,3,1,mp18-l1,8041ff6a,18,2,157,24,24,24,0,0,3,11,3,90,encoder,1,1,,,,,,
+MedPanel,an infusion pump's alarm panel,STM32F4,1,3,2,mp18-l2,8041ff6a,18,8,96,40,40,40,0,0,3,12,3,27,resound,1,1,,,,,,
 PartiSafe,a wall around a third party's plugin,STM32F4,1,3,1,pt05-l1,34595e02,19,2,134,23,23,23,0,0,6,8,8,32,heartbeat,2,2,pt05-l1,6,6,5,44.0,67.9
 PartiSafe,a wall around a third party's plugin,STM32F4,1,3,2,pt05-l2,34595e02,19,2,49,31,31,31,0,0,6,13,6,32,heartbeat,2,2,pt05-l2,6,6,0,26.2,66.7
 GaraVoce,the announcement filter of a railway station,STM32F4,1,3,1,gv08-l1,89382773,11,2,54,47,47,43,4,0,4,5,27,62,block-deadline,1,1,gv04-l1,6,6,2,37.0,73.8
@@ -60,4 +60,4 @@ SteadyCut,the drive of a spindle motor,STM32F4,1,4,2,mt07-l2,9b1108e3,15,2,65,26
 CargoLog,a flash translation layer that survives the crane,STM32F4,1,3,1,cl10-l1,bafa73a2,16,2,239,15,15,15,0,0,6,8,6,52,answers,1,1,cl10-l1,6,6,3,100.3,68.8
 CargoLog,a flash translation layer that survives the crane,STM32F4,1,3,2,cl10-l2,bafa73a2,16,14,93,19,19,19,0,0,7,14,6,74,erases,1,1,cl10-l2,6,6,1,33.6,63.8
 SlideStage,a stepper sample stage that loses no step,STM32F4,1,3,1,ss10-l1,3b146a35,17,2,133,18,18,18,0,0,7,6,6,28,deadline,1,1,ss10-l1,6,6,5,58.6,63.3
-SlideStage,a stepper sample stage that loses no step,STM32F4,1,3,2,ss10-l2,3b146a35,17,7,157,27,27,27,0,0,6,9,6,28,deadline,1,1,,,,,,
+SlideStage,a stepper sample stage that loses no step,STM32F4,1,3,2,ss10-l2,3b146a35,17,7,157,27,27,27,0,0,6,9,6,28,deadline,1,1,ss10-l2,6,5,1,152.2,60.4
