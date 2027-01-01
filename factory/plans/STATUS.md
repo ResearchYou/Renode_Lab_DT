@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-01 17:45
+Last update: 2027-01-01 18:36
 
 ## Clock
 
@@ -23,22 +23,21 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 |---|---|---|
 | `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "9000 5" while workers and rounds need pods ("3600 2" otherwise). Running: PressGuard `ps23` (two EXPECTED files, own compare script; 156 rows a level, 26 done in four hours, so into 2 January), AquaLine `aql29` (half done, about 20:00), PinVault `pv13b` (level 2 again at 2560 MiB, about 19:00; level 1 is done in `pv13mx`, EXPECTED corrected, uncommitted in `~/lab-wt/pinvault-scn`). Then GridSync `gs10` (`76e7b9e1`), `hold` (62 images with and without the hold to real time; `factory/thesis/tools/hold_pairs.py report ~/lab-runs/hold`), ColdGate `cg18`, TimeCage `tc14`, SteadyCut `mt10`, UndaVerde `uv22` (`80e896cf`), TideMark `tm16` (`ece0b6ec`), `gvr300` (300 draws of one reference) | |
 | `factory-rounds` | the seven persona rounds of `~/lab-sessions/logs/rounds-0101.tsv`, two sessions at a time, since 17:14 | no start after 2 Jan 14:30 |
-| `factory-heliostudya`, `-b` | HelioCharge's repaired draw, 300 draws a level on three bases (`~/lab-runs/heliostudy`); then the shares and margins of its SPEC (`~/lab-wt/mppt-probe`, `a9ed56d7`), merge | about 19:30 |
+| `factory-heliostudyc` | HelioCharge level 2 with warm panels, 300 draws on three bases (`~/lab-runs/heliostudy/k2-*.txt`), its constants (`ktune2.txt`); then the shares and margins of its SPEC (`~/lab-wt/mppt-probe`, edits uncommitted), merge | about 19:10 |
 | `bms18` | DeepSeek on `w347`: VoltChain's next image, tree `~/lab-audit/bms` | 21:15 |
 | `mp17` | DeepSeek on `w357`: MedPanel's next image, tree `~/lab-wt/medpanel-scn` | 21:15 |
 | `lk20` | DeepSeek on `w358`: MeterLink's next image, tree `~/lab-wt/meterlink-scn` | 21:30 |
 | `cs20` | DeepSeek on `w359`: CarpatSat's next image, tree `~/lab-wt/carpatsat-scn` | 21:45 |
 | `sg05` | Sonnet on `w355`: StreamGate's host model repaired, every accepted design flown; trees `~/lab-wt/stream-spec` and `~/lab-wt/streamgate-scn` | 20:20 |
-| `rl08` | Sonnet on `w360`: RailLock's two images, budget, late rows, IDE; tree `~/lab-wt/raillock-scn` | 20:15 |
 
-Briefs `~/lab-reports/20261226/briefs/` (next number `w364`; `w363` goes out with the next free stream; `w361-rl09` and `w362-rl10` follow the review of `rl08`), reports `~/lab-reports/20261226/<id>.md`.
+Briefs `~/lab-reports/20261226/briefs/` (next number `w364`; `w361`, `w362`, `w363` wait for a free stream), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.1 GB available. Two test suites at most (`pt-wait.sh`), no builds here. **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB).
 
 ## Next, in this order
 
-1. **Workers**: all six streams are taken (two sessions, `bms18`, `mp17`, `lk20`, `cs20`). The next free one: `fk01` on `w363` (wrong programs at their best constant, no pods).
-2. **Review `rl08` and `sg05`** when they end (about 20:00): duties counted from the firmware's answer, checks that pass without their situation, looks on one grid with the plan, **wrong designs whose constant was never scanned** (rule 10c). Then side by side `rl09` on `w361` (RailLock's rows as patches, pack, EXPECTED; own tree `~/lab-wt/raillock-rows`, to be cut from the commit of `rl08`) and `rl10` on `w362` (its two statements). After `sg05`: StreamGate's plan writer, validator and host suite.
+1. **Workers**: all six streams are taken (two sessions, `bms18`, `mp17`, `lk20`, `cs20`). The next free ones in this order: `rl09`, `rl10`, `fk01` on `w363` (wrong programs at their best constant, no pods).
+2. RailLock's images are built (`rl08-l1`, `-l2`, `7ed7c812`). With the next two free streams side by side: `rl09` on `w361` (rows as patches, pack, EXPECTED; tree `~/lab-wt/raillock-rows` on `dev/raillock-rows`, cut) and `rl10` on `w362` (its two statements, tree `~/lab-wt/raillock-scn`). **Review `sg05`** when it ends (about 20:00): duties counted from the firmware's answer, checks that pass without their situation, looks on one grid with the plan, **wrong designs whose constant was never scanned** (rule 10c). After `sg05`: StreamGate's plan writer, validator and host suite.
 3. **Flights as they end**: `pv13b` (compare level 1 from `pv13mx`, level 2 from `pv13b`), `aql29`, `ps23`, then the rest. A flight whose matrix holds a loop of resets asks for 2560 MiB a pod. Record steps: compare, margins, documents, `record-image`, `pack-check`, surfaces, `PROMOTED`, carry or round lines, gate, `ide-check`.
 4. Of record since 1 January: TideMark `tm15`, PartiSafe `pt05`, GaraVoce `gv08`, TurnKeeper `bn11`, GhostTag `gt28`, UndaVerde `uv21`, VoltChain `bms17`, SkyPatch `sp22`, SlideStage `ss10`, UnderDeck `ud20`.
 5. **Every scenario's next image**: labkit 1.14.0 (a loop that begins late; a firmware that sleeps and is dear to simulate; a run that outlives its plan; `not_shown` for a check without its situation) with the contract's sentence on the budget, one line that says what a reset does, rows `loop_late` and `reset_loop_late` begun inside a slice (contract, twin). `uv22` and `tm16` have it; the seven before them in the queue are on 1.8.0 to 1.11.0 and fly as they are. A late row needs its arithmetic (LEDGER 12:01). TimeCage can take it with `awake=0.75`.
