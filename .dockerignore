@@ -1,5 +1,14 @@
 output/
 .git/
+.git-credentials
 .claude/
-report-app/node_modules/
-report-app/dist/
+reference/
+tests/
+docs/
+trusted/smoke/
+trusted/tools/stage.sh
+trusted/tools/run_cluster.sh
+trusted/tools/typed_lines.py
+trusted/tools/flown_margins.py
+**/__pycache__/
+.pytest_cache/

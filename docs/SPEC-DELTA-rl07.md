@@ -18,7 +18,7 @@ check left without its situation is then
 - **not shown** beside a real failure (`yard.NotShown`): `grade.py` records it with labkit's `results.not_shown`
   (1.14.0). It earns nothing and does not look like a second fault.
 
-With that judge the starter's recorded log scores **10 of 30**: `run-completes`, `answers`, `safety` and `cancel` fail;
+With that judge the starter's recorded log scores **11 of 30**: `run-completes`, `answers`, `safety` and `cancel` fail;
 `points`, `release` and `debounce` had nothing to judge. The 80 recorded reference runs still pass. Of 78 rows of the
 host model (12 seeds a level) 68 keep their failed checks, ten lose one that had "failed" for a missing situation, none
 gains one and every one still fails ([`tests/test_not_shown.py`](../tests/test_not_shown.py)).

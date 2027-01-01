@@ -135,11 +135,20 @@ def test_the_build_gets_a_writable_cache_and_no_argument(dirs, monkeypatch):
 
 def test_limits_and_evidence(monkeypatch):
     assert grade.LEVEL in (1, 2)
-    assert (grade.MARK_SLICES, grade.BUSY_LIMIT) == (61, 0.6)
+    assert (grade.MARK_SLICES, grade.BUSY_LIMIT) == (16, 0.6)
+    # whole quanta: a slice that ends between two quanta gives another run
+    assert round(grade.gen_resc.RUN_US / grade.MARK_SLICES) * grade.MARK_SLICES == grade.gen_resc.RUN_US
+    assert grade.gen_resc.RUN_US // grade.MARK_SLICES % round(grade.QUANTUM_S * 1e6) == 0
     assert grade.Results("raillock", "RailLock").to_dict()["evidence_files"] == ["rail.log"]
     monkeypatch.delenv("RL_CPU_BUDGET_S", raising=False)
     monkeypatch.delenv("RL_WALL_LIMIT_S", raising=False)
-    assert grade.cpu_budget() is None and grade.wall_limit() == 900.0
+    # three times the dearest accepted design (45.2 and 46.7 s), up to the next 10 s
+    assert grade.CPU_BUDGET_S == {1: 140.0, 2: 150.0}
+    for level in (1, 2):
+        monkeypatch.setattr(grade, "LEVEL", level)
+        budget = grade.CPU_BUDGET_S[level]
+        assert grade.cpu_budget() == budget
+        assert grade.wall_limit() == (3 * budget if budget else 900.0)
     monkeypatch.setenv("RL_CPU_BUDGET_S", "12.5")
     monkeypatch.setenv("RL_WALL_LIMIT_S", "30")
     assert grade.cpu_budget() == 12.5 and grade.wall_limit() == 30.0
@@ -159,9 +168,9 @@ def test_the_script_is_gen_rescs_with_this_harness_marks_and_an_end_marker(tmp_p
     assert rows[-1] == "quit" and rows[-2].startswith('echo "LABKIT-END ') and rows[-2].endswith('t=56.900000"')
     own = grade.gen_resc.script(elf=tmp_path / "fw.elf", plan=tmp_path / "plan.txt", out=tmp_path).splitlines()
     runs = [r for r in rows if r.startswith('emulation RunFor "')]
-    assert runs == ['emulation RunFor "00:00:02.000000"'] * 61
+    assert runs == ['emulation RunFor "00:00:07.625000"'] * 16
     marks = [r for r in rows if "LABKIT-AT " in r]
-    assert len(marks) == 60 and "'raillock:'" in marks[0]
+    assert len(marks) == 15 and "'raillock:'" in marks[0]
     plain = [r for r in rows if "LABKIT-AT " not in r and not r.startswith("emulation RunFor")]
     assert plain[1:-3] == [r for r in own if not r.startswith("emulation RunFor")][1:-1]
 
@@ -203,7 +212,8 @@ def flight(dirs, monkeypatch, lines, level=1, renode_log="RAIL_PLANT_END t=1 req
     for name in ("build", "host-tests", "trusted-inputs"):
         grade.add(results, name, True, "")
     code = grade.emulate(results, 1)
-    assert (seen["hold_stdin"] is True and seen["timeout_s"] == 900.0 and seen["cpu_budget_s"] is None
+    assert (seen["hold_stdin"] is True and seen["timeout_s"] == grade.wall_limit()
+            and seen["cpu_budget_s"] == grade.cpu_budget()
             and seen["busy_limit"] == 0.6 and seen["args"] == ("--disable-xwt", "--console", "--plain"))
     doc = document(tmp)
     return code, {r["id"]: r["passed"] for r in doc["checks"]}, doc

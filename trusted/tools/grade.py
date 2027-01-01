@@ -51,13 +51,16 @@ LEVEL = int(os.environ.get("RL_LEVEL") or (LEVEL_FILE.read_text().strip() if LEV
 GIVEN = HARNESS / "given"
 QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")
 
-# Limits for now: step 4 measures both and sets the processor budget and the wall limit from the
-# dearest accepted design and the never-sleeping rows. Until then there is no processor budget
-# unless RL_CPU_BUDGET_S names one.
-WALL_LIMIT_S = 900.0
-# Pace marks with the processor's busy share: 61 slices of 2 s on the 100 us quantum.
-# The busy limit is the contract's 0.6 (section 3): the processor sleeps between two looks.
-MARK_SLICES = 61
+# Processor budget a level: three times the dearest accepted design on its image (rl08a, seeds 1 to 20 of the
+# reference and 1 to 3 of the design that looks every 1.5 ms: 45.2 s at level 1, 46.7 s at level 2), up to the next
+# 10 s (docs/MEASUREMENTS.md). The wall limit is three times the budget.
+CPU_BUDGET_S = {1: 140.0, 2: 150.0}
+WALL_LIMIT_S = 900.0        # when RL_LEVEL names no level with a budget
+# Pace marks with the processor's busy share: 16 slices of 7.625 s (whole quanta of 100 us) over the 122 s the
+# script runs. A right firmware needs 49 to 78 s, so about ten slices of it; the processor halts at END and
+# what follows costs nearly nothing. The busy limit is the contract's 0.6 (section 3): the processor sleeps
+# between two looks.
+MARK_SLICES = 16
 BUSY_LIMIT = 0.6
 BUSY_MACHINE = ("raillock",)
 QUANTUM_S = 100e-6
@@ -80,11 +83,17 @@ class Results(LabkitResults):
 
 
 def cpu_budget() -> float | None:
-    return float(os.environ["RL_CPU_BUDGET_S"]) if os.environ.get("RL_CPU_BUDGET_S") else None
+    if os.environ.get("RL_CPU_BUDGET_S"):
+        return float(os.environ["RL_CPU_BUDGET_S"])
+    return CPU_BUDGET_S.get(LEVEL)
 
 
 def wall_limit() -> float:
-    return float(os.environ.get("RL_WALL_LIMIT_S") or WALL_LIMIT_S)
+    """Three times the processor budget, which leaves a loaded machine room; 900 s without one."""
+    if os.environ.get("RL_WALL_LIMIT_S"):
+        return float(os.environ["RL_WALL_LIMIT_S"])
+    budget = CPU_BUDGET_S.get(LEVEL)
+    return 3 * budget if budget else WALL_LIMIT_S
 
 
 def read_plain(path: Path, limit: int) -> bytes | None:

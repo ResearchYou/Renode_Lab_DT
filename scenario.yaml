@@ -1,0 +1,42 @@
+id: raillock
+title: "RailLock: the interlocking of a passing loop"
+hardware:
+  - 1x STM32F4 Discovery (Cortex-M4F) under Renode with the participant's firmware
+  - InterlockingPlant, a trusted C# model of the yard (six track circuits, two point machines, six signals), its trains and the signaller's desk
+toolchain: zephyr-4.4.1
+difficulty: 3
+estimated_minutes: {novice: 240, intermediate: 150, expert: 75}
+learning_goals:
+  - Use the route table and the conflict relation, and tell "not conflicting" from "both can be granted now".
+  - Write the pure functions of the interlocking (conflict, points needed, admission, aspect) so that they hold at their stated corners.
+  - Accept or refuse at once, drive the points, stop the drive on detection and fail a route that sees no detection.
+  - Show green only when the route is set, its point is detected and its sections are free, and go red in time.
+  - Release a route as a whole only when its train has left it, and show the held sections on the panel.
+  - Release section by section behind the train through flickering track circuits, cancel with a train in the approach and keep a passed signal red.
+prerequisites:
+  - C with structs, bit operations and integer time arithmetic.
+  - Zephyr 4.4.1 build and run workflow for the STM32F4 Discovery.
+  - State machines that poll inputs in a loop without blocking.
+levels:
+  1: "an interlocking that holds a route until the train has left it: conflict and occupancy refusals, point drives with detection and time limit, signals proved green, the panel"
+  2: "an interlocking that gives back what it may: release section by section behind the train through flickering circuits, cancel with and without a train in the approach, and a signal that stays red once passed"
+checks:
+  - build
+  - host-tests
+  - trusted-inputs
+  - run-completes
+  - answers
+  - points
+  - aspect
+  - lock
+  - release
+  - grant
+  - safety
+  - debounce
+  - cancel
+# untouched starters, seeds 1 to 20 on the images of rl08
+baseline:
+  1: [build, trusted-inputs]
+  2: [build, host-tests, trusted-inputs, aspect, lock, grant]
+# What the yard wrote in virtual time: two runs of the same seed must leave it byte for byte.
+evidence_files: [rail.log]

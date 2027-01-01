@@ -120,8 +120,19 @@ are enumerated but 200 of `rl_aspect`, drawn anew in every run. The tests need `
 
 [`grade.py`](../trusted/tools/grade.py) takes three files of the participant (`src/rl_pure.c`, `src/rl_pure.h`,
 `src/raillock.c`), builds them over `given/` as another user, runs the host suite there, compares the trusted files,
-then draws the seed and runs Renode with pace marks (61 slices of 2 s, busy limit 0.6). `labkit.completion` judges the
-ending before the yard's log is read; `run-completes` is one row, with the yard's reason (the 120 s cap) when it has
-one. Without an `END` line a run is measured against the time at which the host model's reference ends the same
-draw. There is no processor budget yet; the wall limit is 900 s. Environment variables are listed in the file's head.
+then draws the seed and runs Renode with pace marks (16 slices of 7.625 s over the 122 s of the script, busy limit 0.6).
+`labkit.completion` judges the ending before the yard's log is read; `run-completes` is one row, with the yard's reason
+(the 120 s cap) when it has one. Without an `END` line a run is measured against the time at which the host model's
+reference ends the same draw. The processor budget is 140 s at level 1 and 150 s at level 2, three times the dearest
+accepted design, and the wall limit is three times the budget ([MEASUREMENTS.md](MEASUREMENTS.md)).
+Environment variables are listed in the file's head.
 Flown in `rl06-a` to `rl06-d`; at seed 1 the reference's `rail.log` and plan are byte for byte those of `tests/data`.
+
+## The images (build step 4, first half)
+
+[`docker/Dockerfile`](../docker/Dockerfile) builds one image a level (`--build-arg LEVEL=1` or `2`) on the lab base
+with kit 1.14.0. `harness/` (tools, model, host suite, the yard's C#, `given/` = `firmware/` without the three
+participant files and `tests/`) is root's and closed to other users. The yard is compiled once in the build. The IDE
+image ([`docker/Dockerfile.ide`](../docker/Dockerfile.ide), [`docker-compose.yml`](../docker-compose.yml)) holds the
+level's starter and statement. The manifest is [`scenario.yaml`](../scenario.yaml), the participant's notes are
+[`renode/README.md`](../renode/README.md). Statements and hints are the next build step.

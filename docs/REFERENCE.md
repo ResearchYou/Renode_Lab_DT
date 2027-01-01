@@ -26,7 +26,7 @@ Typed lines ([typed_lines.py](../trusted/tools/typed_lines.py)), limit 250: leve
 
 Runs (kit 1.13.0): `rl07-a` (seed 1, references and starters), `rl07-b`, `-d` (level 1, seeds 1..40) and `rl07-c`, `-e`
 (level 2, seeds 1..40): 40 of 40 pass at each level. `rl07-f`, graded at seed 1: references 24/24 and 30/30; level 1
-starter 2/24 (host suite), level 2 starter 20/30, with the judge repaired since 10/30
+starter 2/24 (host suite), level 2 starter 20/30, with the judge repaired since 11/30
 ([SPEC-DELTA-rl07.md](SPEC-DELTA-rl07.md)). `rl07-a` was flown
 before one unused `BIT` definition was removed from the level 1 `raillock.c`.
 
