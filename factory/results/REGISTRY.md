@@ -88,7 +88,7 @@ judged tree, from its own copy or from the name of the base image.
 | PartiSafe | 1 | `pt05-l1` | 34595e0 | 533b91a1d718 | 1.9.0 | 8 of 8 | 2 of 2 | 23 of 23 | 0 | 0 |
 | PartiSafe | 2 | `pt05-l2` | 34595e0 | 060aac99eb87 | 1.9.0 | 6 of 6 | 2 of 2 | 31 of 31 | 0 | 0 |
 | GaraVoce | 1 | `gv08-l1` | 8938277 | c079028c8373 | 1.9.0 | 27 of 27 | 4 of 4 | 47 of 47 | 0 | 0 |
-| GaraVoce | 2 | `gv08-l2` | 8938277 | 8d6a59cc3298 | 1.9.0 | 27 of 27 | 4 of 4 | 32 of 32 | 0 | 0 |
+| GaraVoce | 2 | `gv08-l2` | 8938277 | 8d6a59cc3298 | 1.9.0 | 28 of 28 | 4 of 4 | 32 of 32 | 0 | 0 |
 | CarpatSat | 1 | `cs19-l1` | 2ac7fe4 | c7b99fa960de | 1.8.0 | 3 of 3 | 3 of 3 | 9 of 9 | 0 | 0 |
 | CarpatSat | 2 | `cs19-l2` | 2ac7fe4 | d3b29301dc19 | 1.8.0 | 4 of 4 | 3 of 3 | 19 of 19 | 0 | 0 |
 | TideMark | 1 | `tm15-l1` | 89c1dce | c37e9cb0d389 | 1.9.0 | 6 of 6 | 4 of 4 | 31 of 31 | 0 | 0 |
@@ -276,6 +276,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | UnderDeck | `ud16-l1` | 6 | 6 | 6 | 37.3 | 70.8 | 0 | 0 | 5 |
 | UnderDeck | `ud16-l2` | 6 | 6 | 6 | 21.2 | 75 | 0 | 0 | 6 |
 | UnderDeck | `ud16-l3` | 6 | 6 | 6 | 39.9 | 68.3 | 2 | 0 | 2 |
+| UnderDeck | `ud20-l1` (current) | 1 | 1 | 1 | 40 | 70 | 0 | 0 | 1 |
 | QuakeNet | `qn06` | 3 | 2 | 2 | n/a | 54.2 | 1 | n/a | 0 |
 | QuakeNet | `qn07` | 6 | 6 | 6 | 148.2 (4 of 6 known) | 75.4 | 1 | n/a | 2 |
 | QuakeNet | `qn21` | 6 | 6 | 6 | 98.8 | 65.8 | 1 | 0 | 4 |
@@ -376,12 +377,14 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | TurnKeeper | `bn08-l1` | 6 | 6 | 6 | 72.5 | 70.8 | 0 | 0 | 5 |
 | TurnKeeper | `bn08-l2` | 6 | 6 | 6 | 63 | 67.9 | 3 | 0 | 0 |
 | TurnKeeper | `bn10-l1` | 6 | 6 | 6 | 73.3 | 67.5 | 0 | 0 | 5 |
+| TurnKeeper | `bn11-l2` (current) | 2 | 2 | 2 | 77 | 55 | 1 | 0 | 0 |
 | SteadyCut | `mt07-l1` (current) | 6 | 6 | 6 | 45.8 | 65.8 | 0 | 0 | 0 |
 | SteadyCut | `mt07-l2` (current) | 6 | 6 | 6 | 33.1 | 67.5 | 2 | 0 | 0 |
 | CargoLog | `cl10-l1` (current) | 6 | 6 | 6 | 100.3 | 68.8 | 2 | 0 | 3 |
 | CargoLog | `cl10-l2` (current) | 6 | 6 | 6 | 33.6 | 63.8 | 1 | 0 | 1 |
 | SlideStage | `ss09-l1` | 6 | 6 | 6 | 49.7 | 73.3 | 0 | 0 | 6 |
 | SlideStage | `ss09-l2` | 6 | 6 | 5 | 151.5 | 60.4 | 2 | 1 | 1 |
+| SlideStage | `ss10-l1` (current) | 6 | 6 | 6 | 58.6 | 63.3 | 0 | 0 | 5 |
 
 ## Image tags seen
 
@@ -392,7 +395,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GhostTag | `gt28-l1`, `gt28-l2`, `gt28-l3` | none | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20`, `gt24-l1`, `gt24-l2`, `gt24`, `gt26-l1`, `gt26-l2`, `gt26`, `gt27-l2`, `gt28-l1`, `gt28-l3`, `gt28-l2` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc25-l1`, `hc25-l2` | none | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2`, `hc24-l1`, `hc24-l2` | `hc07-l2` | none |
 | PressGuard | `ps20-l1`, `ps20-l2`, `ps20-l3`, `ps20-l4` | none | `ps10`, `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4`, `ps20-l2`, `ps20-l1`, `ps20-l3`, `ps20-l4` | `ps07` | none |
-| UnderDeck | `ud20-l1`, `ud20-l2`, `ud20-l3` | none | `qd05`, `o15-l1`, `o15-l2`, `o15-l3`, `ud16-l1`, `ud16-l2`, `ud16-l3` | `k19-ud19-l1`, `k19-ud20-l1`, `o12-l1`, `o8-l1`, `qd05`, `qd06` | none |
+| UnderDeck | `ud20-l1`, `ud20-l2`, `ud20-l3` | none | `qd05`, `o15-l1`, `o15-l2`, `o15-l3`, `ud16-l1`, `ud16-l2`, `ud16-l3`, `ud20-l1` | `k19-ud19-l1`, `k19-ud20-l1`, `o12-l1`, `o8-l1`, `qd05`, `qd06` | none |
 | QuakeNet | `qn25-l1`, `qn25-l2` | none | `qn06`, `qn07`, `qn21`, `qn21-l2`, `qn24-l2`, `qn25-l2` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
 | SkyPatch | `sp22-l1` | none | `sp19-l1`, `sp21-l1` | `sp16-l1` | none |
 | VanGate | `vg12-l1`, `vg12-l2`, `vg12-l3` | none | `vg09-l1`, `vg09-l2`, `vg09-l3`, `vg10-l1`, `vg10-l2`, `vg10-l3` | `vg10-l1`, `vg10-l2`, `vg10-l3` | none |
@@ -410,7 +413,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | TimeCage | `tc12-l1`, `tc12-l2`, `tc12-l3` | none | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none |
 | QuietTick | `qt09-l1`, `qt09-l2` | none | `qt04-l1`, `qt04-l2`, `qt07d-l2`, `qt07d-l1` | `qt03-lN`, `qt06-l2`, `qt07d-l1` | none |
 | StackWatch | `sw19-l1`, `sw19-l2` | none | `sw06-l1`, `sw06-l2`, `sw19-l1`, `sw19-l2` | `sw05d-lN` | none |
-| TurnKeeper | `bn11-l1`, `bn11-l2` | none | `bn06-l1`, `bn06-l2`, `bn08-l1`, `bn08-l2`, `bn10-l1` | `bn05e-l1`, `bn08-l1`, `bn08-l2`, `k19-tk09-l1` | none |
+| TurnKeeper | `bn11-l1`, `bn11-l2` | none | `bn06-l1`, `bn06-l2`, `bn08-l1`, `bn08-l2`, `bn10-l1`, `bn11-l2` | `bn05e-l1`, `bn08-l1`, `bn08-l2`, `k19-tk09-l1` | none |
 | SteadyCut | `mt07-l1`, `mt07-l2` | none | `mt07-l1`, `mt07-l2` | `mt05-l1`, `mt06-l`, `mt06-l1`, `mt06-l2`, `mt07-l1`, `mt07-l2` | none |
 | CargoLog | `cl10-l1`, `cl10-l2` | none | `cl10-l1`, `cl10-l2` | `cl10-l1` | none |
-| SlideStage | `ss10-l1`, `ss10-l2` | none | `ss09-l1`, `ss09-l2` | `ss06c-l1`, `ss06c-l2`, `ss09-l1`, `ss10w-l1` | none |
+| SlideStage | `ss10-l1`, `ss10-l2` | none | `ss09-l1`, `ss09-l2`, `ss10-l1` | `ss06c-l1`, `ss06c-l2`, `ss09-l1`, `ss10w-l1` | none |

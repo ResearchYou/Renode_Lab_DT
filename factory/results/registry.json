@@ -5262,7 +5262,7 @@
      "build_log": "/home/ultra/lab-runs/gt28mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
-     "stopped_runs": 0,
+     "stopped_runs": 2,
      "reference": {
       "passed": 7,
       "failed": 0,
@@ -8402,6 +8402,30 @@
      "first_run_passes_untroubled": 0,
      "judged_failures": 6,
      "judged_failures_after_green_local": 6
+    },
+    {
+     "tag": "ud20-l1",
+     "level": "1",
+     "last_started": "20270101T163229Z",
+     "sessions": 1,
+     "personas": 1,
+     "passed": 1,
+     "passed_in_budget": 1,
+     "median_minutes_at_pass": 40.0,
+     "minutes_known": 1,
+     "mean_sus": 70.0,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1,
+     "sessions_with_local_checks": 1,
+     "local_checks": 1,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 1,
+     "judged_failures": 0,
+     "judged_failures_after_green_local": 0
     }
    ],
    "carried": [],
@@ -9816,7 +9840,8 @@
      "o15-l3",
      "ud16-l1",
      "ud16-l2",
-     "ud16-l3"
+     "ud16-l3",
+     "ud20-l1"
     ],
     "tree_docs": [
      "k19-ud19-l1",
@@ -19978,11 +20003,11 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 27,
+      "passed": 28,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 27,
+      "matrix_only": 28,
       "passed_ids": []
      },
      "starter": {
@@ -20056,7 +20081,9 @@
       "void_settings": [],
       "void_rows": [],
       "like_starter": [],
-      "reference_rows": [],
+      "reference_rows": [
+       "held"
+      ],
       "without_row": [],
       "superseded": 0,
       "superseded_rows": [],
@@ -28705,6 +28732,30 @@
      "first_run_passes_untroubled": 3,
      "judged_failures": 1,
      "judged_failures_after_green_local": 1
+    },
+    {
+     "tag": "bn11-l2",
+     "level": "2",
+     "last_started": "20270101T152846Z",
+     "sessions": 2,
+     "personas": 2,
+     "passed": 2,
+     "passed_in_budget": 2,
+     "median_minutes_at_pass": 77.0,
+     "minutes_known": 2,
+     "mean_sus": 55.0,
+     "hints_taken": 1,
+     "sessions_with_hints": 1,
+     "blocks_rejected": 0,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0,
+     "sessions_with_local_checks": 1,
+     "local_checks": 1,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 0,
+     "judged_failures": 3,
+     "judged_failures_after_green_local": 1
     }
    ],
    "carried": [
@@ -29460,7 +29511,8 @@
      "bn06-l2",
      "bn08-l1",
      "bn08-l2",
-     "bn10-l1"
+     "bn10-l1",
+     "bn11-l2"
     ],
     "tree_docs": [
      "bn05e-l1",
@@ -31404,6 +31456,30 @@
      "first_run_passes_untroubled": 1,
      "judged_failures": 23,
      "judged_failures_after_green_local": 9
+    },
+    {
+     "tag": "ss10-l1",
+     "level": "1",
+     "last_started": "20270101T160700Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 58.6,
+     "minutes_known": 6,
+     "mean_sus": 63.3,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 5,
+     "first_run_passes_no_hint": 5,
+     "sessions_with_local_checks": 6,
+     "local_checks": 7,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 5,
+     "judged_failures": 1,
+     "judged_failures_after_green_local": 1
     }
    ],
    "carried": [],
@@ -31953,7 +32029,8 @@
    "image_tags": {
     "persona_rounds": [
      "ss09-l1",
-     "ss09-l2"
+     "ss09-l2",
+     "ss10-l1"
     ],
     "tree_docs": [
      "ss06c-l1",

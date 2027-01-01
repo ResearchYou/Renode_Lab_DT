@@ -9,7 +9,7 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 ## 1. The lab
 
 <!-- scenario tables: begin -->
-27 scenarios with 62 levels. 2156 wrong programs have a verdict on the images of record: 2047 are refused by the emulated run, 78 by the host suite alone, 31 pass and are excused by name. 200 red-team programs have a verdict too. 316 right programs that are not the reference pass, as did 626 runs of the references. 64 of 64 pairs of flights with equal seeds are equal to the byte. 55 levels have a persona round that counts: 330 sessions, 325 passed in their budget, 179 at the first judged run.
+27 scenarios with 62 levels. 2156 wrong programs have a verdict on the images of record: 2047 are refused by the emulated run, 78 by the host suite alone, 31 pass and are excused by name. 200 red-team programs have a verdict too. 316 right programs that are not the reference pass, as did 627 runs of the references. 64 of 64 pairs of flights with equal seeds are equal to the byte. 58 levels have a persona round that counts: 339 sessions, 334 passed in their budget, 185 at the first judged run.
 
 | Scenario | Subject | Chips | Machines | Difficulty | Levels | Lines to type, by level |
 |---|---|---|---:|---:|---:|---|
@@ -57,7 +57,7 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 | PressGuard 2 | `ps20-l2` | 17 (2) | 60 / 5 / 0 | 8 | 1 | 4 | 26 % `valve-monitor` | 1 of 1 | 5 of 6, 3 | 52.3 | 61.2 |
 | PressGuard 3 | `ps20-l3` | 17 (2) | 60 / 5 / 0 | 8 | 1 | 4 | - | 1 of 1 | 5 of 6, 3 | 56.8 | 56.2 |
 | PressGuard 4 | `ps20-l4` | 17 (2) | 60 / 5 / 0 | 8 | 1 | 4 | - | 1 of 1 | 6 of 6, 1 | 37.5 | 64.6 |
-| UnderDeck 1 | `ud20-l1` | 16 (2) | 27 / 6 / 0 | 1 | 2 | 3 | 25 % `failsafe-landing` | 1 of 1 | open | - | - |
+| UnderDeck 1 | `ud20-l1` | 16 (2) | 27 / 6 / 0 | 1 | 2 | 3 | 25 % `failsafe-landing` | 1 of 1 | 1 of 1, 1 | 40.0 | 70.0 |
 | UnderDeck 2 | `ud20-l2` | 16 (2) | 21 / 2 / 0 | 3 | 4 | 3 | 25 % `failsafe-landing` | 1 of 1 | open | - | - |
 | UnderDeck 3 | `ud20-l3` | 16 (2) | 9 / 2 / 1 | 0 | 2 | 3 | 25 % `failsafe-landing` | 1 of 1 | open | - | - |
 | QuakeNet 1 | `qn25-l1` | 13 (1) | 46 / 8 / 0 | 11 | 0 | 5 | 26 % `pick-accuracy` | 1 of 1 | 6 of 6, 4 | 98.8 | 65.8 |
@@ -80,7 +80,7 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 | PartiSafe 1 | `pt05-l1` | 19 (2) | 23 / 0 / 0 | 6 | 8 | 8 | 32 % `heartbeat` | 2 of 2 | 6 of 6, 5 | 44.0 | 67.9 |
 | PartiSafe 2 | `pt05-l2` | 19 (2) | 31 / 0 / 0 | 6 | 13 | 6 | 32 % `heartbeat` | 2 of 2 | 6 of 6, 0 | 26.2 | 66.7 |
 | GaraVoce 1 | `gv08-l1` | 11 (2) | 43 / 4 / 0 | 4 | 5 | 27 | 62 % `block-deadline` | 1 of 1 | 6 of 6, 2 | 37.0 | 73.8 |
-| GaraVoce 2 | `gv08-l2` | 13 (2) | 30 / 2 / 0 | 4 | 6 | 27 | 39 % `hum-rejection` | 1 of 1 | 6 of 6, 3 | 36.2 | 69.2 |
+| GaraVoce 2 | `gv08-l2` | 13 (2) | 30 / 2 / 0 | 4 | 6 | 28 | 39 % `hum-rejection` | 1 of 1 | 6 of 6, 3 | 36.2 | 69.2 |
 | CarpatSat 1 | `cs19-l1` | 11 (2) | 9 / 0 / 0 | 0 | 6 | 3 | 29 % `bus-discipline` | 1 of 1 | 6 of 6, 4 | 65.0 | 65.4 |
 | CarpatSat 2 | `cs19-l2` | 16 (2) | 19 / 0 / 0 | 1 | 10 | 4 | 29 % `bus-discipline` | 1 of 1 | 6 of 6, 4 | 48.6 | 62.5 |
 | TideMark 1 | `tm15-l1` | 12 (2) | 31 / 0 / 0 | 3 | 3 | 6 | 33 % `line-period` | 1 of 1 | 6 of 6, 5 | 41.8 | 74.2 |
@@ -98,12 +98,12 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 | StackWatch 1 | `sw19-l1` | 11 (2) | 23 / 0 / 0 | 3 | 10 | 23 | 63 % `run-completes` | 1 of 1 | 6 of 6, 2 | 52.5 | 72.5 |
 | StackWatch 2 | `sw19-l2` | 15 (10) | 28 / 0 / 0 | 3 | 10 | 23 | 40 % `supervision` | 1 of 1 | 6 of 6, 1 | 46.8 | 65.4 |
 | TurnKeeper 1 | `bn11-l1` | 16 (2) | 30 / 0 / 0 | 4 | 8 | 21 | 33 % `outbox` | 1 of 1 | open | - | - |
-| TurnKeeper 2 | `bn11-l2` | 22 (2) | 20 / 0 / 2 | 4 | 13 | 21 | 29 % `poll-rate` | 1 of 1 | open | - | - |
+| TurnKeeper 2 | `bn11-l2` | 22 (2) | 20 / 0 / 2 | 4 | 13 | 21 | 29 % `poll-rate` | 1 of 1 | 2 of 2, 0 | 77.0 | 55.0 |
 | SteadyCut 1 | `mt07-l1` | 10 (2) | 12 / 2 / 1 | 1 | 3 | 25 | 52 % `overshoot` | 1 of 1 | 6 of 6, 0 | 45.8 | 65.8 |
 | SteadyCut 2 | `mt07-l2` | 15 (2) | 24 / 1 / 1 | 1 | 6 | 25 | 34 % `peak-current` | 1 of 1 | 6 of 6, 0 | 33.1 | 67.5 |
 | CargoLog 1 | `cl10-l1` | 16 (2) | 15 / 0 / 0 | 6 | 8 | 6 | 52 % `answers` | 1 of 1 | 6 of 6, 3 | 100.3 | 68.8 |
 | CargoLog 2 | `cl10-l2` | 16 (14) | 19 / 0 / 0 | 7 | 14 | 6 | 74 % `erases` | 1 of 1 | 6 of 6, 1 | 33.6 | 63.8 |
-| SlideStage 1 | `ss10-l1` | 17 (2) | 18 / 0 / 0 | 7 | 6 | 6 | 28 % `deadline` | 1 of 1 | open | - | - |
+| SlideStage 1 | `ss10-l1` | 17 (2) | 18 / 0 / 0 | 7 | 6 | 6 | 28 % `deadline` | 1 of 1 | 6 of 6, 5 | 58.6 | 63.3 |
 | SlideStage 2 | `ss10-l2` | 17 (7) | 27 / 0 / 0 | 6 | 9 | 6 | 28 % `deadline` | 1 of 1 | open | - | - |
 <!-- scenario tables: end -->
 
