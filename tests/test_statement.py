@@ -316,7 +316,8 @@ def test_the_run_end_paragraph_gives_the_busy_limit_budget_and_jump(level):
             "A run is stopped and fails when your processor has been busy more than 60 % of the "
             "virtual time so far (looked at every tenth of the run).",
             f"A run may use {grade.CPU_BUDGET_S[level]:.0f} s of processor time of the emulator",
-            "A run stopped at this limit before the first of those looks fails",
-            "Stopped later, it fails when your processor was found busy and less than half of the run was done",
+            "A run stopped at this limit fails when your firmware used it up: no look was reached",
+            "busy for more than half of the time, or the run got stuck later in a loop that never sleeps",
+            "Otherwise it is not judged",
             "A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address."):
         assert sentence in text, (level, sentence)

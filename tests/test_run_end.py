@@ -208,13 +208,13 @@ def test_t9_a_busy_stop_on_a_trusted_machine_is_void(run):
     assert "trusted machine scada" in doc["infrastructure_error"]["text"]
 
 
-def test_t10_a_busy_stop_of_a_long_running_loop_fails_only_before_half(run):
+def test_t10_a_budget_stop_of_a_gateway_that_was_awake_fails_early_and_late(run):
     code, doc = run(spoil=cut_logs(0.3), cpu_exceeded=True, exit_code=152, end_reached=False,
                     busy_limit=grade.BUSY_LIMIT, busy={"gw": 0.9}, reached_seconds=0.3 * PLANNED_S)
     assert code == 1 and verdicts(doc)["run-completes"] is False
     code, doc = run(spoil=cut_logs(0.7), cpu_exceeded=True, exit_code=152, end_reached=False,
                     busy_limit=grade.BUSY_LIMIT, busy={"gw": 0.9}, reached_seconds=0.7 * PLANNED_S)
-    assert code == 3 and row_of(doc, "run-completes")["passed"] is None
+    assert code == 1 and "was awake and used the budget itself" in row_of(doc, "run-completes")["detail"]
 
 
 def test_t11_a_budget_stop_with_every_share_at_or_under_the_limit_is_void(run):

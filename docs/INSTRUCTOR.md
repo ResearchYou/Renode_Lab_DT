@@ -73,10 +73,12 @@ The script cuts the run into ten slices and after each of the first nine writes 
 carrying the gateway's executed instructions and performance in MIPS (`busy=gw:<instructions>/<mips>`).
 `run_renode(..., busy_limit=0.6)` stops at the first mark at or after 1 s whose share is above
 60 % with exit code 155; `completion.judge(..., participants=r"gw")` fails `run-completes` with
-the sentence that names the machine, share and limit.  A budget stop is judged by
-`labkit.completion.judge` (kit 1.9.0): if any mark was read and all shares are at or under the
-limit, or the run reached half of the plan, it is void; with no mark and less than half reached
-it fails `run-completes`.  Processor budget 340 s level 1 and 620 s level 2: three times the
+the sentence that names the machine, share and limit.  A stop at the processor budget is judged by `labkit.completion` (1.10.0): it is the firmware's
+when no mark was read and less than half of the plan was reached, when the busy share was above
+half at a mark, or when the slice that was open took at least half of the budget and more than
+five times the dearest before it (a loop that began late, for example one of resets). Otherwise
+the run is void.
+Processor budget 340 s level 1 and 620 s level 2: three times the
 dearest run of an accepted design over all proof flights (the reference, 111.9 s and 206.4 s),
 rounded up to the next 10 s; wall limits 400 s and 720 s.  The table below is one flight of them.
 
