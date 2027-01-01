@@ -356,11 +356,11 @@ def test_whose_the_busy_machine_is(trusted, machine, counted, participants, caus
 
 
 def test_a_processor_budget_stop_with_asleep_firmware_is_void_below_half(trusted) -> None:
-    stopped_at(trusted, 5.0)
+    stopped_at(trusted, 9.0)  # of 30, after a quarter
     run = {**OVER, "busy": {"c0": 0.02}, "busy_last": {"c0": 0.6}, "busy_limit": 0.6}
     ending = judge(run, trusted)
     assert ending.cause == "platform" and "the grading machine was busy: run it again" in ending.text
-    assert ending.reached_s == 5.0
+    assert ending.reached_s == 9.0
 
 
 def test_a_busy_last_share_above_the_limit_leaves_the_half_plan_rule(trusted) -> None:
@@ -573,3 +573,33 @@ def test_a_share_of_0_7_under_a_limit_of_0_9_is_the_firmwares_now(tmp_path) -> N
     old = judge({**run, "busy": {"c0": 0.7, "c1": 0.7}}, [node])
     assert old.cause == "platform" and "grading machine was busy" in old.text
     assert "If this happens every time, your firmware keeps the processor busy somewhere." in old.text
+
+
+def loop_counter(**extra) -> dict:
+    """GridSync's loop_counter@11 on gs09-l1 (labkit 1.10.0): asleep by its shares, 8 of 40 s in 130 s."""
+    shares = {"pmu1": 0.10992, "pmu2": 0.109912, "pmu3": 0.10993}
+    return {**OVER, "planned_seconds": 40.02, "reached_seconds": 8.004, "cpu_seconds": 130.14,
+            "cpu_budget_seconds": 130.0, "busy_limit": 0.6, "busy": shares, "busy_last": shares,
+            "slice_cpu": [86.74, 34.57], "last_mark_s": 8.004, "open_cpu": 8.83, **extra}
+
+
+def test_a_sleeping_firmware_that_is_dear_to_simulate_fails(tmp_path) -> None:
+    ending = judge(loop_counter(), [flat_log(tmp_path)], participants=r"pmu\d")
+    assert ending.cause == "firmware"
+    assert "Less than a quarter of the run was reached" in ending.text
+    assert "busy only 11 % of the time" in ending.text and "reads a device register" in ending.text
+    assert "run it again" not in ending.text
+
+
+@pytest.mark.parametrize("reached, cause", [(10.0, "firmware"), (10.01, "platform"), (30.0, "platform")])
+def test_from_a_quarter_of_the_plan_on_a_sleeping_run_is_void(tmp_path, reached, cause) -> None:
+    run = loop_counter(reached_seconds=reached, last_mark_s=reached)
+    assert judge(run, [flat_log(tmp_path)], participants=r"pmu\d").cause == cause
+
+
+def test_a_sleeping_run_that_no_log_times_is_still_void(tmp_path) -> None:
+    run = loop_counter(reached_seconds=None, planned_seconds=None)
+    node = tmp_path / "empty.log"
+    node.write_text("boot\n")
+    ending = judge(run, [TrustedLog("plant", node, end="done")], planned_s=None, participants=r"pmu\d")
+    assert ending.cause == "platform"

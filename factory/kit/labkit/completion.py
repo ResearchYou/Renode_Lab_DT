@@ -28,6 +28,8 @@ Who ended an incomplete run (the first row that fits):
     processor budget used up, a participant machine above      the firmware
       ``awake`` at the last mark, or in every slice from some
       slice on, which cost at least half the budget
+    processor budget used up, every busy share at or under     the platform
+      the limit, at FAR_BEHIND of the plan or later
     processor budget used up before ``pace`` of the plan        the firmware
     processor budget used up, no time known from any log        the firmware
     processor budget used up at ``pace`` of the plan or later   the platform
@@ -61,6 +63,7 @@ CHECK_ID = "run-completes"
 TITLE = "The simulation runs to the end of its plan"
 BECAUSE = "emulated run"
 LATE_FACTOR = 5.0  # a loaded node adds at most a factor of 2 to processor seconds; a late loop adds far more
+FAR_BEHIND = 0.25  # a run that slept and came less far than this share of its plan was not slowed by the machine alone
 AWAKE = 0.5  # a processor busy above this share was awake and used the budget itself; a scenario whose own design is says more
 
 
@@ -338,6 +341,13 @@ def judge(run: dict[str, Any], trusted: Iterable[TrustedLog], *, planned_s: floa
                 values += [value for value in busy_last.values()
                            if isinstance(value, (int, float)) and not isinstance(value, bool)]
             if values and all(value <= limit for value in values):
+                if reached is not None and planned and reached < FAR_BEHIND * planned:
+                    return ending("firmware",
+                                  f"{used} Less than a quarter of the run was reached, though the processor was busy only "
+                                  f"{round(max(values) * 100, 1):g} % of the time. A loaded grading machine makes a run "
+                                  "about twice as slow at most, so it is something this firmware does that is dear to "
+                                  "simulate: a loop that reads a device register or the clock again and again (also a "
+                                  "short one, with interrupts locked), or an interrupt that comes back at once.")
                 return ending("platform", f"{used} Every share of the processor at the pace marks was at or under "
                                           f"{round(limit * 100, 1):g} %, so the firmware did sleep: the grading machine "
                                           "was busy: run it again. If this happens every time, your firmware keeps the "

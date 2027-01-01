@@ -84,7 +84,8 @@ each trusted log ends; `stop` returns `None` (judge the run), 3 or 1:
 | the processor budget, with a participant machine above `awake` in every slice from some slice on, which cost at least half the budget (1.12.0) | failed check `run-completes`, with the moment from which it no longer slept |
 | the output limit (64 MiB of logs, since 1.6.1) | failed check `run-completes` |
 | a busy share above `busy_limit` at a pace mark (1.9.0) | failed check `run-completes` |
-| the processor budget with every `busy` and `busy_last` share at or under the limit (1.9.0) | void (the grading machine was busy: run it again) |
+| the processor budget with every `busy` and `busy_last` share at or under the limit (1.9.0), at a quarter of the planned time or later (`FAR_BEHIND`, 1.13.0) | void (the grading machine was busy: run it again) |
+| the same before a quarter of the planned time (1.13.0) | failed check `run-completes`: what the firmware does is dear to simulate |
 | a jump to an address with neither RAM nor flash (Renode: `CPU abort`) on the only machine or one that `participants=` names | failed check `run-completes` |
 | the same on any other machine | void, naming the machine |
 | the wall clock limit, a crash, a signal, no end marker | void |
@@ -169,6 +170,15 @@ processes, and a correct run could not start its next command (void, twice in ou
 still overrides it. The name `PARTICIPANT_UID` is gone: a harness that imports it (only AquaLine did) leaves
 `uid` out, and a test that expects 61234 reads the number from the run.
 
+**New in 1.13.0.** A firmware can sleep nine tenths of the time and still use up the budget: GridSync's red team
+program `loop_counter` reads a device register in a loop for 30 ms at a time with interrupts locked. Its busy
+share is 11 %, a virtual second costs 15 processor seconds on three boards (the reference: one), and the run stood at 8 of 40 s when
+the budget of 130 s ended it. 1.9.0 to 1.12.0 called that the grading machine's fault each time. The budget is three times the
+dearest accepted run, so a run that has not come a quarter of its way (`FAR_BEHIND`) is at least twelve times as
+dear as that one, or six times where the budget is only 1.5 times (UndaVerde). Of 832 flights of a reference, 96 groups with the same image and
+seed, the dearest was 1.55 times the cheapest (a loaded node: 1.8). So `completion.judge` fails `run-completes` there
+and says what to look for. From a quarter of the plan on such a run is void as before.
+
 **New in 1.12.0.** An awake slice is not always five times as dear as a sleeping one: in UndaVerde it is two
 and a half times, and a loop from 40 of 60 s on was void each time. `run_renode` now keeps every machine's share
 in every slice (`slice_busy`), and `completion.judge` blames the firmware when a participant machine is above
@@ -237,8 +247,8 @@ names the firmware's machines as for a CPU abort (without it, the one machine th
 firmware's; two and nobody named is void). A machine that was reset keeps what it executed before. Cut the run so that
 one slice of a firmware that never sleeps costs far less than the processor budget: the budget cannot blame what
 no mark has seen yet. When the processor budget ended a run whose `busy` and
-`busy_last` shares are all at or under the limit, the run is void at any point of the plan; otherwise the
-half-plan rule applies. The command line takes `--busy-limit` and `--busy-after`.
+`busy_last` shares are all at or under the limit, the run is void (since 1.13.0 only from a quarter of the plan on);
+otherwise the half-plan rule applies. The command line takes `--busy-limit` and `--busy-after`.
 
 **New in 1.8.0.** Firmware that jumps to an address with neither RAM nor flash (a function pointer never set, a return
 address overwritten by a stack overflow) makes Renode log `CPU abort` and hang; every grader waited for the wall limit and
