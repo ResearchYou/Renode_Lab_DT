@@ -92,3 +92,21 @@ Every row is the smoke with one switch. `rl04-p3` and `p5` flew eight rows a lev
 
 In 21 of these 22 logs the records are the host model's in its order; `ignores_occupied` parts where a request due at the instant of
 an answer is offered before the firmware's next write (`SPEC-DELTA-rl04.md`, 3). With the cap at 120 s no row runs into it at seed 1.
+
+## Files of the host suite and the check table (build step 2, first half)
+
+| File | What it is |
+|---|---|
+| [`trusted/native/driver.c`](../trusted/native/driver.c) | calls the participant's four pure functions and prints what they returned |
+| [`trusted/native/suite.py`](../trusted/native/suite.py) | the grader's cases, expected values from `yard.py`, at most 12 report lines |
+| [`trusted/tools/checks.py`](../trusted/tools/checks.py) | check ids, groups, weights (24 and 30) and the rows of a judged log |
+| [`firmware/tests/run.sh`](../firmware/tests/run.sh), [`test_pure.c`](../firmware/tests/test_pure.c) | the participant's sample suite, 24 known answers |
+| [`tests/data/pure/`](../tests/data/pure) | five accepted designs and sixteen wrong ones, one change each |
+| [`tests/`](../tests) | designs, cases, interface, check table, 1000 plans a level, cut logs |
+
+The host suite judges the four functions by what they return, through `labkit.hostjudge`: expected values never reach
+the process that runs the participant's code. Judged are routes 1..8 (`rl_aspect` also route 0, red), points P1 and P2,
+masks of the six sections and detection pairs (0,0), (1,0), (0,1); `rl_conflict`, `rl_admits` and `rl_aspect` say yes
+with any nonzero value, `rl_points_need` returns 0, 1 or 2 exactly. Both bits of a point at 1 are not judged. All cases
+are enumerated but 200 of `rl_aspect`, drawn anew in every run. The tests need `labkit` from the hub and the host's `cc`:
+`python -m pytest tests`.
