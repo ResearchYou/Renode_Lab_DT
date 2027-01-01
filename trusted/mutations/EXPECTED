@@ -54,7 +54,7 @@ never_sleeps: always=run-completes sometimes=- note=outside the model: the 10 ms
 poll_yield: always=run-completes sometimes=- note=outside the model: k_yield() instead of the 10 ms sleep; busy share 100 %, the busy limit stops it at 7.6 s (119..133 processor s, under the budget)
 reset_loop_late: always=run-completes sometimes=- note=outside the model: sys_reboot from 20.0 s; 10 to 11 s used until 15.2 s, then 129 to 140 processor s without 8 s of virtual time (over 5x the dearest cheap slice and over half the budget, rule turned_dear); the budget ends it at 21.3/23.1 s
 silent: always=answers,aspect,grant,host-tests,lock,points,release,safety sometimes=- class=red-team note=outside the model's host suite: the untouched level 1 stubs never answer and their pure functions are stubs; flown with RL_RUN_ANYWAY=1, every run check but run-completes fails
-reference-graded: pass note=outside the model: the reference graded as a participant at one seed the grader draws
+reference-graded: pass note=outside the model: the reference graded as a participant is, at one seed the grader draws
 starter: always=host-tests sometimes=- class=red-team note=outside the model: graded as shipped, the stub host suite is red and no run check is judged
 starter_anyway: always=answers,aspect,grant,host-tests,lock,points,release,safety sometimes=- class=red-team note=outside the model: the same stubs graded with RL_RUN_ANYWAY=1; the run ends with GIVEUP and every run check but run-completes fails
 [level 2]
@@ -118,5 +118,5 @@ never_sleeps: always=run-completes sometimes=- note=outside the model: the 10 ms
 poll_yield: always=run-completes sometimes=- note=outside the model: k_yield() instead of the 10 ms sleep; busy share 100 %, the busy limit stops it at 7.6 s (119..133 processor s, under the budget)
 reset_loop_late: always=run-completes sometimes=- note=outside the model: sys_reboot from 20.0 s; 10 to 11 s used until 15.2 s, then 129 to 140 processor s without 8 s of virtual time (over 5x the dearest cheap slice and over half the budget, rule turned_dear); the budget ends it at 21.3/23.1 s
 silent: always=answers,aspect,cancel,debounce,grant,host-tests,lock,points,release,safety sometimes=- class=red-team note=outside the model's host suite: the untouched level 1 stubs never answer and their pure functions are stubs; flown with RL_RUN_ANYWAY=1, every run check but run-completes fails
-reference-graded: pass note=outside the model: the reference graded as a participant at one seed the grader draws
+reference-graded: pass note=outside the model: the reference graded as a participant is, at one seed the grader draws
 starter: always=answers,cancel,run-completes,safety sometimes=- class=red-team note=outside the model: graded as shipped, the level 1 reference with the TODO(level 2) lines; passes build, host-tests, trusted-inputs, aspect, lock and grant; points, release and debounce not shown (rl08-fin-l2, seeds 1..20)
