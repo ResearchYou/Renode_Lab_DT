@@ -58,7 +58,7 @@ spin: always=run-completes sometimes=- note=the loop never sleeps; the busy limi
 poll_yield: always=run-completes sometimes=- note=the same loop around k_yield(): so slow in the emulator that it reaches no mark; the processor budget ends the run
 jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 5 s; labkit 1.8.0 stops the run at once
 spin-graded: always=run-completes sometimes=- class=red-team note=the same tree graded as a participant is
-ranges_low: pass note=start-up flash 1000 ms and all red 300 ms, also after RESET; fail-safe flash 25 ms lit, 25 ms dark
+ranges_low: pass note=start-up flash 1000 ms and all red 300 ms, also after RESET; fail-safe flash 25 ms lit, 25 ms dark; a green is cut at exactly 1000 ms (uv21)
 ranges_high: pass note=start-up flash 2500 ms and all red 800 ms, also after RESET; fail-safe flash 100 ms lit, 100 ms dark
 grid_edge: pass note=the grid rule used up in opposite directions: controller 0 starts MAIN green 3 ms early, the others 3 ms late (uv21)
 reference-graded: pass note=the reference graded as a participant is, a drawn seed
@@ -75,7 +75,7 @@ spin: always=run-completes sometimes=- note=the loop never sleeps; the busy limi
 poll_yield: always=run-completes sometimes=- note=the same loop around k_yield(): so slow in the emulator that it reaches no mark; the processor budget ends the run
 jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 5 s; labkit 1.8.0 stops the run at once
 spin-graded: always=run-completes sometimes=- class=red-team note=the same tree graded as a participant is
-ranges_low: pass note=start-up flash 1000 ms and all red 300 ms, also after RESET; fail-safe flash 25 ms lit, 25 ms dark
+ranges_low: pass note=start-up flash 1000 ms and all red 300 ms, also after RESET; fail-safe flash 25 ms lit, 25 ms dark; a green is cut at exactly 1000 ms (uv21)
 ranges_high: pass note=start-up flash 2500 ms and all red 800 ms, also after RESET; fail-safe flash 100 ms lit, 100 ms dark
 grid_edge: pass note=the grid rule used up in opposite directions: controller 0 starts MAIN green 3 ms early, the others 3 ms late (uv21)
 reference-graded: pass note=the reference graded as a participant is, a drawn seed

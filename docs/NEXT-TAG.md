@@ -1,8 +1,8 @@
 # For the next UndaVerde image
 
-Points the twelve sessions of `uv20` at levels 1 and 2 left open (all twelve passed, none took a
-hint). The one that could fail a right firmware, `green-wave` stricter than R9, is repaired in uv21
-([uv21-prediction.md](uv21-prediction.md)). These are wording. Level 3 is added when its round has ended.
+Points the eighteen sessions of `uv20` left open (all passed, none took a hint). The two that could
+fail a right firmware, `green-wave` stricter than R9 and a green cut at exactly 1000 ms, are
+repaired in uv21 ([uv21-prediction.md](uv21-prediction.md)). These are wording.
 
 ## Statement, level 1
 
@@ -31,6 +31,22 @@ hint). The one that could fail a right firmware, `green-wave` stricter than R9, 
 2. Define "slew" and "no reflection" in the glossary, and say whether the time in SYNC is that of
    the first byte sent or of the last one received.
 3. The failure text of `green-wave` should name the controller that is late or early, and by how much.
+
+## Statement, level 3
+
+1. R4: say what the bench allows ("5 ms less, for the crystal and the loop's millisecond"), as R1 and R14 do.
+2. R12 with a walk running: one line of time, PREEMPT MAIN during a walk (walk, clearance, CROSS yellow,
+   all red, MAIN green), with the sum against 2500 ms. Three of six lost 12 to 25 minutes there.
+3. R11: one example of a plan taken at a cycle boundary, and a sentence that from two cycles after PLAN on
+   every check judges the new plan: a firmware that ignores PLAN fails most level 2 checks (one reader took
+   that for a regression of their own).
+4. PLAN with `cycle_ms - main_ms` under 800: the statement calls only `main_ms >= cycle_ms` invalid.
+5. Say that a commanded CROSS green still shows a running pedestrian phase, and that `seq_aspects` hides it
+   in `PH_PREEMPT_G`.
+6. Glossary: grid, platoon, slew, holdover, payload, `u8`/`u16`/`u32`, `consume`.
+7. The starter's `cross_to_grid` returns the shortest green when the next grid point is too near and is then
+   off the grid for a cycle; one reader took it for a fault of the starter. Comment or change it.
+8. `min-green` in the report: which phase, and whether a preemption or a plan change cut it.
 
 ## Harness
 

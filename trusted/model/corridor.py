@@ -66,7 +66,7 @@ STARTUP_FLASH_MIN_MS = 1000
 STARTUP_FLASH_MAX_MS = 2500
 STARTUP_ALLRED_MIN_MS = 300
 STARTUP_ALLRED_MAX_MS = 800
-RANGE_TOL_MS = 5             # stated: allowed beyond each end of the start-up and flash ranges, so that a
+RANGE_TOL_MS = 5             # stated: allowed beyond each end of the start-up and flash ranges (and under R4), so that a
                              # design set to an end passes on a clock 300 ppm off and a 1 ms loop
 
 # Firmware / plant delays.  Each is named as D9 requires.
@@ -1976,7 +1976,7 @@ def evaluate(plant):
             worst_min = metrics.get("min_green_min")
             if worst_min is None or dur_ms < worst_min:
                 metrics["min_green_min"] = dur_ms
-            if dur_ms < MIN_GREEN_MS:
+            if dur_ms < MIN_GREEN_MS - RANGE_TOL_MS:  # 1000 ms on a crystal 300 ppm fast are 999.7
                 bad("min-green", i, f"a green lasted {dur_ms:.1f} ms, limit at least {MIN_GREEN_MS} ms", on)
         if min_judged == 0:
             unseen("min-green", f"no vehicle green that ends seen on controller {i}",

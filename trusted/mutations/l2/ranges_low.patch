@@ -11,6 +11,15 @@
  #define FLASH_HALF_MS 50
  #define WALK_MS 300
  #define DEBOUNCE_MS 25    /* the contact bounces for at most 20 ms */
+@@ -22,7 +22,7 @@
+ #define FREQ_PPM_PER_MS 20 /* the integral part of the correction, per SYNC */
+ #define SILENCE_MS 2500    /* no SYNC for this long: run on the frequency estimate */
+ 
+-#define CUT_GREEN_MS 1300  /* no green is cut shorter than this (the minimum is 1000) */
++#define CUT_GREEN_MS 1000  /* no green is cut shorter than this (the minimum is 1000) */
+ 
+ #define BYTE_GAP_MS 50     /* a longer pause inside a frame: start over */
+ 
 @@ -230,7 +230,7 @@
  			}
  		}

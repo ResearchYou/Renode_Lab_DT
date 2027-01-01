@@ -219,6 +219,12 @@ def test_rule_min_green():
     assert "min-green" not in corridor.evaluate(fp2)[0]
 
 
+@pytest.mark.parametrize("main_ms,fails", [(1000, False), (999, False), (996, False), (994, True)])
+def test_a_green_of_the_stated_minimum_on_a_fast_crystal_is_accepted(main_ms, fails):
+    fp, _, _ = make_hand_plant(main_ms=main_ms)
+    assert ("min-green" in corridor.evaluate(fp)[0]) == fails
+
+
 def test_rule_cycle_split():
     fp, d, plan = make_hand_plant(cycle_jitter_ms=50)
     assert "cycle-split" in corridor.evaluate(fp)[0]

@@ -55,7 +55,8 @@ path and the end marker's random word.
 - A firmware set to either end of a stated range: rows `ranges_low` (start-up flash 1000 ms, all
   red 300 ms, fail-safe flash with a 50 ms period) and `ranges_high` (2500, 800 and 200 ms) must
   pass at every level. The bench allows 5 ms beyond each end, for a clock up to 300 ppm off and a
-  loop of 1 ms. The flash after RESET is counted from RESET.
+  loop of 1 ms. The flash after RESET is counted from RESET. `ranges_low` also cuts a green at
+  exactly 1000 ms (R4); 995 ms are accepted from uv21 on, for the same two reasons.
 - Controllers that are off the grid within R9's 5 ms, in opposite directions: row `grid_edge`
   (controller 0 starts 3 ms early, the others 3 ms late) must pass at levels 2 and 3. R10 promises
   the green wave to whoever keeps R9, so the band may begin up to 8 ms after the platoon: twice

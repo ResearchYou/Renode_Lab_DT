@@ -69,3 +69,4 @@ def test_the_range_rows_set_the_stated_ends(level):
         assert re.search(rf"^\+#define STARTUP_FLASH_MS {flash}$", patch, re.M)
         assert re.search(rf"^\+#define STARTUP_ALLRED_MS {red}$", patch, re.M)
         assert level == 1 or f"(ph == PH_FAIL_FLASH ? {period // 2} : FLASH_HALF_MS)" in patch
+        assert level == 1 or name == "ranges_high" or re.search(rf"^\+#define CUT_GREEN_MS {corridor.MIN_GREEN_MS} ", patch, re.M)
