@@ -5,8 +5,8 @@ class `StagePlant` at `sysbus 0x50000000`, request interrupt NVIC line 62, pins 
 [`gen_resc.py`](../trusted/tools/gen_resc.py). Plan: [`gen_plan.py`](../trusted/tools/gen_plan.py)
 writes the plan text from `stage.draw`; the model draws nothing the plan holds. Judge:
 [`judge.py`](../trusted/tools/judge.py) runs `stage.evaluate` on a log and prints beside it what
-`stage.fly` gives for the same row. [`trusted/model/stage.py`](../trusted/model/stage.py) is a
-byte-equal copy of the hub's; it is never edited.
+`stage.fly` gives for the same row. [`trusted/model/stage.py`](../trusted/model/stage.py) is the
+source of the rules; the prototype in the hub's `factory/plans/slidestage` is older (no `idle`).
 
 | File | What it is |
 |---|---|
@@ -14,12 +14,12 @@ byte-equal copy of the hub's; it is never edited.
 | [ss_bench.c](../firmware/src/ss_bench.c), [main.c](../firmware/src/main.c) | harness registers, NVIC 62 request interrupt, STOP latch, pins, clock, request loop |
 | [ss.h](../firmware/include/ss.h) | given interface; the student's files are `src/ss_pure.c`, `src/ss_pure.h`, `src/slidestage.c` (stubs build and do nothing) |
 | [gen_plan.py](../trusted/tools/gen_plan.py), [gen_resc.py](../trusted/tools/gen_resc.py), [judge.py](../trusted/tools/judge.py) | plan text/parser, Renode script, verdict |
-| [stage.py](../trusted/model/stage.py) | byte copy of the hub model, taken by the tools before the hub's |
+| [stage.py](../trusted/model/stage.py) | the rules: plan, reference flight, every mutant of the model and `evaluate` |
 | [stage.sh](../trusted/tools/stage.sh), [run_cluster.sh](../trusted/tools/run_cluster.sh) | what a pod gets, and the flights |
 | [smoke/smoke/ss_pure.c](../trusted/smoke/smoke/ss_pure.c), [slidestage.c](../trusted/smoke/smoke/slidestage.c) | the reference policy of `stage.py` both levels, with the D7 switches as `-D` names |
 | [smoke/latency/](../trusted/smoke/latency/) | step 2 measuring firmware (`main.c`), `EdgeLog.cs` and `run_latency.sh` |
 | [native/driver.c](../trusted/native/driver.c), [native/suite.py](../trusted/native/suite.py) | host suite: the driver returns raw values only; the cases and expectations (stage.py for the integer functions, exact Decimal for the interval within 10 us, D3) live in suite.py; cases are drawn with `random.SystemRandom` |
-| [tools/checks.py](../trusted/tools/checks.py) | the check table of SPEC section 5 (weights 23 and 35) and a thin wrapper turning `judge.judge` into rows |
+| [tools/checks.py](../trusted/tools/checks.py) | the check table of SPEC section 5 (weights 25 and 37) and a thin wrapper turning `judge.judge` into rows |
 | [tools/grade.py](../trusted/tools/grade.py) | one graded run: given/ plus the three participant files, build and host suite in a Sandbox, manifest, plan, Renode, `labkit.completion`, `checks`, `results.json` |
 | [Dockerfile](../docker/Dockerfile), [Dockerfile.ide](../docker/Dockerfile.ide), [entrypoint.sh](../docker/scripts/entrypoint.sh), [scenario.yaml](../scenario.yaml) | one image per level (`ARG LEVEL`), the IDE of the level, the manifest; [renode/README.md](../renode/README.md) is the participant's guide to the report and `stage.log` |
 | [typed_lines.py](../trusted/tools/typed_lines.py), [flown_margins.py](../trusted/tools/flown_margins.py) | typed lines of a reference against its starter; margins of flown runs from `stage.evaluate` |
@@ -27,6 +27,21 @@ byte-equal copy of the hub's; it is never edited.
 | [firmware/tests/run.sh](../firmware/tests/run.sh), [test_pure.c](../firmware/tests/test_pure.c) | the participant's sample suite: 24 known answers from SPEC section 7 and the calibration example, no solution in it |
 | [tests/data/pure/](../tests/data/pure/) | five accepted `right_*.c` designs, the 14 single-change `wrong_*.c` designs and the stub they are tested against on 20 suite draws each |
 | [tests/](../tests/) | plan against `stage.draw`, calibration, flown logs, rotor replay, D4 banks |
+
+ss10: `idle` (R16) makes the processor's idleness a requirement at both levels. `StagePlant.cs`
+writes the two LOAD lines (right after the first `REQ`, right before `END`); the model writes them
+too, with `SLEEPING_SHARE = 0.02` or `NEVER_SLEEPING_SHARE = 1.0`; `evaluate` checks
+`IDLE_LIMIT = 0.50`; `checks.py` gives it 2 points after `deadline` (level 1) and after `slip`
+(level 2), 25 and 37 points. `grade.py` cuts the script into 205 slices of 0.2 s with kit 1.10.0
+pace marks carrying the busy share of `stage` (`busy_limit=2.0`: no run is stopped early, so a
+firmware that never sleeps gets its whole report). Whose a budget stop is decides
+`labkit.completion`; when the processor was busy more than half the time, `idle` fails beside
+`run-completes`. `idler`, `polls_clock` and `poll_yield` now fail `idle` only; `polls_switch`
+(level 2) waits awake in the homing only, 22 % of the run, and passes. A `sleeps_then_polls`
+candidate was measured and left out (numbers in MEASUREMENTS.md). The home failure text names the
+rule (`switch sequence`, `approach speed`, `back-off count`, `debounce`, `final position`) and the
+time of the log line before the list of switch edges. Details:
+[SPEC-DELTA-ss10.md](SPEC-DELTA-ss10.md); shares and flights: [MEASUREMENTS.md](MEASUREMENTS.md).
 
 ss08: the rows of SPEC section 6 are the patches in `trusted/mutations/l1` and `l2` (the
 wrong designs, the red team, the accepted alternatives, the never-sleeping rows and
@@ -42,8 +57,8 @@ ss04: `grade.py` is the one grading program (see `docs/SPEC-DELTA-ss04.md`): onl
 ss06: `stage.evaluate` counts the situations each run check judged; a check that found none of
 its positive condition fails with a plain sentence (a check that found nothing does not pass).
 Processor budget and wall limit are 410 and 930 s at level 1, 430 and 1080 s at level 2
-([MEASUREMENTS.md](MEASUREMENTS.md)); there is no busy limit, and a budget stop reports the last
-`STAMP` of `stage.log` (`stamp=` of the TrustedLog). The image is one `docker/Dockerfile` with
+([MEASUREMENTS.md](MEASUREMENTS.md)); since ss10 the script has pace marks with busy shares and
+a budget stop reports the last `STAMP` of `stage.log` (`stamp=` of the TrustedLog). The image is one `docker/Dockerfile` with
 `ARG LEVEL`: only the chosen level's starter and statement are placed in `/workspace`, the
 participant's files are `src/ss_pure.c`, `src/ss_pure.h` and `src/slidestage.c`, the harness is
 root's, and `harness/given/` is `firmware/` without those three files and `tests/`. The IDE

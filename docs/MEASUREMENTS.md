@@ -177,3 +177,90 @@ placeholder line `statement: next build step`.
 12 pods of 14: `ss06-study-before`, `ss06-study-after`, `ss06-cal-l1`, `ss06-cal-l2`,
 `ss06-refd4-l1`, `ss06-refd4-l2`, `ss06-final-l1`, `ss06-final-l2`, `ss06-list-l1`,
 `ss06-list-l2`, and the two extract runs of `ss06c`. All are finished; no `lab` client is left.
+
+## ss10: the idle check, LOAD lines, and the 1.10.0 kit (1 January 2027)
+
+Final images (base `renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.10.0`):
+`renode-lab/slidestage:ss10w-l1` digest `sha256:5326cdfe91be717bd27cd3f3b886a456051d9d082b045a68b44a5e5c3b43addb`
+(build 36.7 s); `ss10w-l2` digest `sha256:c5ff998f141031770fb5f4520a44e0b2e10090a56bb0d958afffc1c034986ce4`
+(build 509.6 s). The first build of each tag used `BUSY_LIMIT = 1.0` and stopped the level 2
+never-sleeping rows at 4.6 s on a share rounding above 1.0; the final builds use 2.0, which never
+stops a run early. Four pods, `--cpu 1 --mem 1500Mi --row-timeout 1200`, all finished:
+`ss10w-measure-l1` (14 rows, wall 1337 s), `ss10w-measure-l2` (16 rows, 1226 s; before the
+BUSY_LIMIT fix, its reference/thread/timer/polls_switch/sleeps rows valid), `ss10w-proof-l1` (20
+rows, 1366 s), `ss10w-proof-l2` (24 rows, 1999 s). Outputs under `~/lab-runs/ss10w/`.
+
+### Busy shares (LOAD lines of the flown stage.log, first REQ to END)
+
+| Row | Level | Seed | Share | Verdict | Failed checks | Processor s |
+|---|---:|---:|---:|---|---|---:|
+| `reference` | 1 | 1 | 0.008269 | pass | - | 25.5 |
+| `reference` | 1 | 2 | 0.008700 | pass | - | 25.1 |
+| `thread_per_step` | 1 | 1 | 0.045540 | pass | - | 32.4 |
+| `thread_per_step` | 1 | 2 | 0.046150 | pass | - | 33.9 |
+| `timer_10us` | 1 | 1 | 0.008681 | pass | - | 25.9 |
+| `timer_10us` | 1 | 2 | 0.008720 | pass | - | 23.5 |
+| `idler` | 1 | 1 | 0.960042 | fail | `idle` | 26.1 |
+| `idler` | 1 | 2 | 0.999989 | fail | `idle` | 27.5 |
+| `polls_clock` | 1 | 1 | 0.961422 | fail | `idle` | 53.5 |
+| `polls_clock` | 1 | 2 | 0.959608 | fail | `idle` | 56.6 |
+| `poll_yield` | 1 | 1 | 0.961424 | fail | `idle` | 112.3 |
+| `poll_yield` | 1 | 2 | 0.959609 | fail | `idle` | 121.9 |
+| `reference` | 2 | 1 | 0.006223 | pass | - | 30.2 |
+| `reference` | 2 | 2 | 0.006193 | pass | - | 30.6 |
+| `thread_per_step` | 2 | 1 | 0.024231 | pass | - | 36.8 |
+| `thread_per_step` | 2 | 2 | 0.023860 | pass | - | 38.6 |
+| `timer_10us` | 2 | 1 | 0.006215 | pass | - | 29.9 |
+| `timer_10us` | 2 | 2 | 0.006255 | pass | - | 30.8 |
+| `polls_switch` | 2 | 1 | 0.224041 | pass | - | 60.4 |
+| `polls_switch` | 2 | 2 | 0.219061 | pass | - | 59.4 |
+| `idler` | 2 | 1 | 0.993803 | fail | `idle` | 36.1 |
+| `idler` | 2 | 2 | 0.990498 | fail | `idle` | 34.3 |
+| `polls_clock` | 2 | 1 | 0.994527 | fail | `idle` | 125.9 |
+| `polls_clock` | 2 | 2 | 0.991250 | fail | `idle` | 132.8 |
+| `poll_yield` | 2 | 1 | 0.994527 | fail | `idle` | 138.5 |
+| `poll_yield` | 2 | 2 | 0.991250 | fail | `idle` | 136.5 |
+
+Every accepted design including `polls_switch` is at or under 0.224; every failing row is at or
+over 0.96. `polls_switch` polls in the homing only. The pace marks cost about 9 processor seconds a
+run: the reference needs 25.5 s at level 1 and 30.6 s at level 2 (14.5 s and 21.5 s before).
+
+### `sleeps_then_polls` candidate (left out)
+
+A thread that `k_usleep`s to `SLEEP_MARGIN_US = 150` before the step is due and polls the rest was
+flown at level 2 on `ss10w-measure-l2` (full output kept): seed 1 share 0.013597 and seed 2 0.013593
+(idle passes), but both fail `deadline`, `stop` and `slip`: request 4 took 604995 us of 523422 us, stop 65 steps
+of 41, slip 90 of 49. The 500 us tick woke the thread early or late around
+the 526 us top-speed interval; the first version (level 1, `ss10w-measure-l1`) failed `position`,
+`reported` and `no-loss` (1221 lost steps) with idle passing. No patch is in the tree.
+
+### Proof rows (`ss10w-proof-l1`, `ss10w-proof-l2`)
+
+Reference passed at seeds 1, 1 again, 2 and 3 both levels; every accepted design passed at seed 1
+(`accel_50`, `ramp_table`, `s_curve`, `thread_per_step`, `timer_10us`; level 2 also
+`line_counted_half` and `line_counted_whole`), and `polls_switch` passed at both its seeds. `idler`, `polls_clock`
+and `poll_yield` failed `idle` only as in the table; `no_pause_on_reversal` failed
+`pause` only; `always_refused` failed `answers,position,no-loss,enable,pause` at level 1 and those
+plus `home,path,stop,slip` at level 2; starter at level 1 failed `host-tests` only, and at level 2
+failed `answers,position,reported,soft-limit,pause,deadline,home,path,stop,slip` with `idle`
+passing (11 of 37 points, baseline now includes `idle`).
+
+`cmp` of the reference `stage.log` with the LOAD lines removed against ss09:
+`ss10w-proof-l1` seeds 1 and 2: rc 0 against `ss09mx/l1-first/output/batch/reference@s{1,2}/output/stage.log`;
+`ss10w-proof-l2` seeds 1 and 2: rc 0 against `ss09mx/l2-first/output/batch/reference@s{1,2}/output/stage.log`.
+
+### Fabricated budget stops (no flight)
+
+`tests/test_grade.py::test_a_budget_stop_with_a_busy_or_sleeping_processor` fabricates logs at
+20 %, 60 % and 110 % of the level 2 plan: busy 97 % -> fail (`run-completes` and `idle`, "97 %",
+"the limit is 50 %") three times; busy 5 % -> void three times. The `grade.py` rule uses the kit
+1.10.0 pace marks (`busy_limit=2.0`, busy share of `stage`), not a LOAD line at the stop: the plant
+does not know the budget.
+
+### Model study and tests
+
+`python3 -B trusted/model/stage.py --runs 1000 --jobs 2`, wall 2113 s: level 1
+`reference pass 1000/1000, mutants caught on every seed 12/12, alternatives passing every seed 5/5`;
+level 2 `reference pass 1000/1000, mutants caught on every seed 21/21, alternatives passing every
+seed 7/7`. `idle: busy share` worst case 0.02 for reference/alternatives. Pytest before the changes:
+229 passed in 21.41 s, rc=0; after: 243 passed in 31.45 s, rc=0.

@@ -53,6 +53,11 @@ def test_the_staged_script_is_unchanged_and_the_grader_only_adds_its_include_and
     rows, base = flown.splitlines(), own.splitlines()
     assert rows[0] == f"include @{grade.HARNESS / 'renode/StagePlant.cs'}"
     assert rows[0] == base[0]
-    assert rows[1:-3] == base[1:-1]
+    # gen_resc's RunFor line becomes the paced slices with busy shares (ss10)
+    assert sum("emulation RunFor" in r for r in rows) == grade.MARK_SLICES
+    assert sum("LABKIT-AT " in r for r in rows) == grade.MARK_SLICES - 1
+    plain = [r for r in rows if "LABKIT-AT " not in r and "emulation RunFor" not in r]
+    plain_base = [r for r in base if "emulation RunFor" not in r]
+    assert plain[1:-3] == plain_base[1:-1]
     assert rows[-1] == base[-1] == "quit"
     assert rows[-2].startswith('echo "LABKIT-END ')

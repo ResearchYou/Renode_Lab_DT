@@ -4,8 +4,9 @@ SlideStage grades a stepper sample-stage controller on one STM32F4 under Renode.
 writes only `src/ss_pure.c`, `src/ss_pure.h` and `src/slidestage.c`; the grader builds the given
 harness plus those three, runs the host suite of the pure functions, then flies a plan against the
 trusted `StagePlant` model of the stage and bench. The checks and their weights are in SPEC section 5
-and `trusted/tools/checks.py`: 23 points at level 1 (9 run checks plus build, host-tests and
-trusted-inputs) and 35 at level 2 (13 run checks plus those three). Level 1 asks for conversion
+and `trusted/tools/checks.py`: 25 points at level 1 (10 run checks plus build, host-tests and
+trusted-inputs) and 37 at level 2 (14 run checks plus those three); `idle` (R16) is 2 points at both
+levels (ss10). Level 1 asks for conversion
 without accumulated error, the move shape and interval, soft limits, the pause after a reversal and
 the deadline. Level 2 adds homing on a bouncing switch, a straight two-axis line, a stop, the
 reference mark and the drawn slip.
@@ -37,6 +38,7 @@ firmware reaches it only through nine pins and the bench's registers.
 | `deadline` | the times of `REQ` and `ANS` | the model | no |
 | `home`, `slip` | `SWITCH`, `SLIP`, `STEP` and `ANS` lines; where the switch and the mark sit is drawn | the model | no |
 | `path`, `stop` | `STEP` lines between two axes, and after the `STOP` line | the model | the edges, not their record |
+| `idle` | the two `LOAD` lines (after the first `REQ` and before `END`): instructions executed and the processor's PerformanceInMips | the model (`StagePlant`, `Count()`) | no |
 
 A firmware can answer without moving; `position`, `reported` and `enable` then fail (rows
 `reports_target`, `always_refused`, `pulses_without_enable`).
@@ -52,9 +54,12 @@ of the two seeds only. The processor seconds are the dearer of the runs; the bud
 
 `starter` and `silent` are what a participant has before the first line: the level 1 starter passes
 `build` and `trusted-inputs` (`starter_anyway` is the same tree flown past the red host suite), the
-level 2 starter is a level 1 solution. Special rows: `jump_to_nowhere`, `idler`, `polls_clock`,
-`poll_yield` and (level 2) `polls_switch` are outside the host model; the polling rows pass, and
-`jump_to_nowhere` ends the run at once, as labkit stops it on the CPU abort. Three level 2 rows differ
+level 2 starter is a level 1 solution and passes 11 of 37 points (`build`, `host-tests`,
+`trusted-inputs`, `run-completes`, `no-loss`, `enable`, `idle`). Special rows: `jump_to_nowhere`,
+`idler`, `polls_clock`, `poll_yield` and (level 2) `polls_switch` are outside the host model
+(`polls_switch` passes);
+`jump_to_nowhere` ends the run at once, as labkit stops it on the CPU abort, and the busy rows fail
+`idle` only (ss10); `sleeps_then_polls` was measured in ss10 and left out (see MEASUREMENTS.md). Three level 2 rows differ
 from the host model and say so in EXPECTED: `answers_before_last_step` (no `no-loss` or `reported`),
 `pulses_without_enable` (also `stop`, because `StagePlant` sees a STOP phase only on accepted `en=1`
 steps) and `wrong_direction` (no `path`; the reference home backs off a closed switch at 100 steps/s).
@@ -64,7 +69,7 @@ the ramp's steps.
 
 ### Level 1
 
-Accepted, all checks passed (processor seconds): `accel_50` 15, `idler` 13, `poll_yield` 137, `polls_clock` 58, `ramp_table` 16, `reference` 16, `reference-graded` 16, `s_curve` 15, `thread_per_step` 20, `timer_10us` 14.
+Accepted, all checks passed (processor seconds, ss09): `accel_50` 15, `ramp_table` 16, `reference` 16, `reference-graded` 16, `s_curve` 15, `thread_per_step` 20, `timer_10us` 14. In ss10 `idler`, `polls_clock` and `poll_yield` fail `idle` only (processor seconds in MEASUREMENTS.md); all accepted rows stay at or under 0.046 busy share.
 
 | Row | Failed checks | Processor s |
 |---|---|---:|
@@ -94,7 +99,7 @@ Accepted, all checks passed (processor seconds): `accel_50` 15, `idler` 13, `pol
 
 ### Level 2
 
-Accepted, all checks passed (processor seconds): `accel_50` 21, `idler` 24, `line_counted_half` 24, `line_counted_whole` 23, `poll_yield` 130, `polls_clock` 137, `polls_switch` 56, `ramp_table` 21, `reference` 24, `reference-graded` 23, `s_curve` 23, `thread_per_step` 33, `timer_10us` 22.
+Accepted, all checks passed (processor seconds, ss09): `accel_50` 21, `line_counted_half` 24, `line_counted_whole` 23, `ramp_table` 21, `reference` 24, `reference-graded` 23, `s_curve` 23, `thread_per_step` 33, `timer_10us` 22. In ss10 `idler`, `polls_clock` and `poll_yield` fail `idle` only; `polls_switch` passes with a busy share of 0.224.
 
 | Row | Failed checks | Processor s |
 |---|---|---:|
@@ -130,6 +135,17 @@ Accepted, all checks passed (processor seconds): `accel_50` 21, `idler` 24, `lin
 | `wrong_direction` | `answers`, `position`, `reported`, `deadline`, `home`, `slip` | 38 |
 | `wrong_line_ratio` | `position`, `reported`, `no-loss`, `path` | 23 |
 
+## ss10: what `idle` changed in the rows
+
+The reference and every accepted design pass `idle` (busy share at most 0.046 at level 1 and 0.024
+at level 2, except `polls_switch` 0.224). The never-sleeping rows `idler`, `polls_clock` and
+`poll_yield` fail `idle` only at both levels; `polls_switch` (level 2) waits awake in the homing only
+and passes.
+`no_pause_on_reversal` still fails `pause` only, `always_refused` still fails its old set, and the
+level 1 starter still fails `host-tests` only; the level 2 starter passes `idle` and still fails the
+same ten checks (11 of 37 points). Home failures now name the rule and log line time first. See
+MEASUREMENTS.md for every flown row, share and processor second.
+
 ## How to run a row
 
 ```sh
@@ -144,9 +160,12 @@ python3 -B -m labkit.matrix compare --level 2 --expected trusted/mutations/EXPEC
 
 ## Budgets
 
-The processor budgets are 410 s at level 1 and 430 s at level 2, three times the dearest accepted
-run of the level in the `ss06` flights (135.3 s, `poll_yield`; 140.1 s, `polls_clock`), up to the next
-10 s ([MEASUREMENTS.md](MEASUREMENTS.md)). In `ss09` `poll_yield` took 137.2 s at level 1, so the next
-image gets 420 s there. The wall limits are 930 s and 1080 s, above twice the budget. There is no busy
-limit: waiting for the next step on the clock or yielding is a correct design here, and the
-never-sleeping rows pass every check.
+The processor budgets stay 410 s at level 1 and 430 s at level 2 (ss10 brief), with wall limits 930 s
+and 1080 s. The script has 205 kit 1.10.0 pace marks of 0.2 s with the busy share of `stage`; the
+kit's busy limit is 2.0, so no run is cut by it early and a firmware that never sleeps still gets its
+whole report when it finishes. On a budget stop the marks tell `completion.judge` whether the
+firmware was awake: a share above half fails `run-completes` and `idle`, a share at or under half is
+void. The budgets are not tightened for that reason: the dearest firmware that never sleeps
+(`poll_yield`, 138.5 s) still ends its run and reads every check. The `sleeps_then_polls`
+candidate reached a 1.4 % busy share but with the 500 us tick failed `deadline`, `stop` and `slip` at
+level 2, so it is not a row. Numbers and run ids: [MEASUREMENTS.md](MEASUREMENTS.md).

@@ -123,3 +123,120 @@ def test_rotor_replay_equal_lost_lines_on_three_flown_logs():
     assert _lost_lines(flown("l1s1-noramp.stage.log.gz"))
     assert not _lost_lines(flown("l1s1-ref.stage.log.gz"))
     assert not _lost_lines(flown("l2s1-ref.stage.log.gz"))
+
+
+# --- home failure messages: rule name and log line time before the edge list (ss10)
+
+def _home_log_and_plan(modify):
+    plan = plan_of(2, 1)
+    lines = stage.fly(plan, stage.policies(2)["reference"])
+    return modify(plan, list(lines)), plan
+
+
+def _home_reason(lines, plan):
+    why, bad, verdict = judge.judge(lines, plan)
+    assert verdict == "fail" and "home" in bad
+    return why["home"]
+
+
+def test_home_message_names_a_wrong_switch_sequence_and_time():
+    log, plan = _home_log_and_plan(lambda p, l: stage.fly(p, stage.policies(2)["homes_fast_only"]))
+    why = _home_reason(log, plan)
+    assert "switch sequence at " in why and "no back-off" in why
+    assert why.index("switch sequence") < why.index("switch edges")
+
+
+def test_home_message_names_backoff_count_and_time():
+    log, plan = _home_log_and_plan(lambda p, l: stage.fly(p, stage.policies(2)["no_home_backoff"]))
+    why = _home_reason(log, plan)
+    assert "back-off count at " in why and "switch edges:" in why
+    assert why.index("back-off count") < why.index("switch edges")
+
+
+def test_home_message_names_debounce_and_time():
+    log, plan = _home_log_and_plan(lambda p, l: stage.fly(p, stage.policies(2)["homes_on_first_bounce"]))
+    why = _home_reason(log, plan)
+    assert "debounce at " in why and "switch edges:" in why
+    assert why.index("debounce") < why.index("switch edges")
+
+
+def test_home_message_names_approach_speed_and_time():
+    def slow(plan, lines):
+        indices = []
+        for i, line in enumerate(lines):
+            w = line.split()
+            if (w[1:2] == ["STEP"] and w[2:3] == ["axis=x"] and w[3:4] == ["dir=-1"]
+                    and 600_000 < int(w[0]) < 1_000_000):
+                indices.append(i)
+        assert len(indices) > 5
+        for k, i in enumerate(indices):
+            w = lines[i].split()
+            lines[i] = f"{771000 + 2000 * k} " + " ".join(w[1:])
+        return lines
+    log, plan = _home_log_and_plan(slow)
+    why = _home_reason(log, plan)
+    assert "approach speed at " in why and "switch edges:" in why
+    assert why.index("approach speed") < why.index("switch edges")
+
+
+def test_home_message_names_final_position_and_time():
+    plan = plan_of(2, 1)
+    lines = stage.fly(plan, stage.policies(2)["reference"])
+    # Move the home switch 5 steps away in the plan: the same log then ends 5 steps off it.
+    from copy import replace
+    plan = replace(plan, home_x=plan.home_x + 5)
+    why = _home_reason(lines, plan)
+    assert "final position at " in why and "switch edges:" in why
+    assert why.index("final position") < why.index("switch edges")
+
+
+# --- idle: the two LOAD lines (ss10)
+
+def _with_busy(lines, share):
+    import re
+    out = []
+    loads = [x.split() for x in lines if x.split()[1:2] == ["LOAD"]]
+    t0, e0, mips = int(loads[0][0]), int(loads[0][2]), int(loads[0][3])
+    for line in lines:
+        w = line.split()
+        if w[1:2] == ["LOAD"]:
+            if int(w[0]) == t0:
+                out.append(line)
+            else:
+                t1 = int(w[0])
+                out.append(f"{t1} LOAD {e0 + int(round(share * mips * (t1 - t0)))} {mips}")
+        else:
+            out.append(line)
+    return out
+
+
+def test_idle_uses_the_two_load_lines():
+    plan = plan_of(1, 1)
+    lines = stage.fly(plan, "reference")
+    why, bad, verdict = judge.judge(lines, plan)
+    assert verdict == "pass" and "idle" not in bad
+    busy = _with_busy(lines, 0.97)
+    why, bad, verdict = judge.judge(busy, plan)
+    assert verdict == "fail" and bad == ("idle",)
+    assert why["idle"] == ("the processor was busy for 97 % of the time between the first request "
+                           "and the end, the limit is 50 %: wait for the next step in a timer "
+                           "interrupt or a sleep, not in a loop")
+
+
+def test_a_model_policy_that_never_sleeps_fails_idle_only():
+    plan = plan_of(1, 1)
+    lines = stage.fly(plan, stage.Policy(awake=True))
+    why, bad, verdict = judge.judge(lines, plan)
+    assert verdict == "fail" and bad == ("idle",)
+
+
+def test_a_missing_load_line_is_void():
+    plan = plan_of(1, 1)
+    lines = stage.fly(plan, "reference")
+    loads = [i for i, x in enumerate(lines) if x.split()[1:2] == ["LOAD"]]
+    assert len(loads) == 2
+    for drop in loads:
+        _, _, verdict = judge.judge(lines[:drop] + lines[drop + 1:], plan)
+        assert verdict == "void"
+    _, _, verdict = judge.judge(lines[:-1], plan)
+    assert verdict == "void"

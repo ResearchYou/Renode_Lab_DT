@@ -6,7 +6,7 @@
 
 A slide scanner moves a glass slide under a microscope on two axes, x and y, each driven by a stepper motor. The pictures are stitched together by position, so one lost step ruins them. The stage has no encoder: nothing tells your firmware that a step was lost, so every motion has to stay inside what the rotor can follow. Two home switches say when an axis is at its zero, and a reference mark on x shows that the belt has slipped.
 
-The starter is a working level 1 solution with `TODO(level 2)` marks. Untouched, it passes `build`, `host-tests`, `trusted-inputs`, `run-completes`, `no-loss` and `enable` (9 of 35 points) and fails `answers`, `position`, `reported`, `soft-limit`, `pause`, `deadline`, `home`, `path`, `stop` and `slip`. You add homing, a straight line with two axes, a stop in the middle of a move, and the fault answer when the reference mark does not come where it should.
+The starter is a working level 1 solution with `TODO(level 2)` marks. Untouched, it passes `build`, `host-tests`, `trusted-inputs`, `run-completes`, `no-loss`, `enable` and `idle` (11 of 37 points) and fails `answers`, `position`, `reported`, `soft-limit`, `pause`, `deadline`, `home`, `path`, `stop` and `slip`. You add homing, a straight line with two axes, a stop in the middle of a move, and the fault answer when the reference mark does not come where it should.
 
 ## What you get
 
@@ -116,7 +116,7 @@ ENABLE has to be high at every step pulse; a pulse while it is low moves nothing
 
 ## The timer
 
-TIM2 is clocked at 84 MHz: a prescaler value of 83 gives a count of 1 us. Any resolution from 1 us to 10 us will do. Toggle STEP in code, with `ss_pin_step`, from the timer interrupt or from a thread that waits for each step: the PWM output of a timer does not reach the stage. Round an interval to the nearest tick, up or down; the rotor's tolerance covers it.
+TIM2 is clocked at 84 MHz: a prescaler value of 83 gives a count of 1 us. Any resolution from 1 us to 10 us will do. You may write TIM2's registers directly; no Zephyr counter driver is needed. Toggle STEP in code, with `ss_pin_step`, from the timer interrupt, or from a thread that the interrupt wakes: the PWM output of a timer does not reach the stage. Round an interval to the nearest tick, up or down; the rotor's tolerance covers it.
 
 ## The pure functions
 
@@ -174,6 +174,8 @@ ss_move_shape(2,100,1900,20000)=1/0/1/223
 999=6180
 ```
 
+The intervals of the way down mirror those of the way up: the last interval of a move equals the first (E4 shows it).
+
 <!-- example E5 -->
 The deadline of a move of 1000 steps, as the grader computes it (you do not write this function). The ideal move takes 611579 us; 1.5 times that is 917369 us; a reversal adds the pause: 937369 us.
 
@@ -220,7 +222,7 @@ From the same run: request 2, the move in which the belt slips by 8 steps. The m
 
 ## The requests
 
-A run has 27 requests: 2 homings (each of both axes, x then y), 1 move in which the belt slips, 2 line moves, 1 short and 1 medium move (about 200 steps), 15 small moves of 9 to 14 um on y, 2 targets on x 300 to 1500 um outside the soft limits, and 3 moves with a stop request. A target is absolute: convert the target itself, not the distance from the last one, or the rounding adds up over the fifteen small moves.
+A run has 27 requests: 2 homings (each of both axes, x then y), 1 move in which the belt slips, 2 line moves, 1 short and 1 medium move (about 200 steps), 15 small moves of 9 to 14 um on y, 2 targets on x 300 to 1500 um outside the soft limits, and 3 moves with a stop request. A target is absolute: convert the target itself, not the distance from the last one, or the rounding adds up over the fifteen small moves. Requests 4 and 5 are the line moves, the ones whose plan lines carry `line=1`; `path` judges only those.
 
 The first request comes after the boot, each further one 1 ms after your answer, and a deadline runs from the moment of its request. A request without an answer is dropped after 12 s; 3 in a row end the run (`GIVEUP`), which fails every run check except `run-completes`.
 
@@ -228,9 +230,9 @@ Answer every request exactly once, after its last step pulse. Every answer, also
 
 The three stop requests come once on the way up, once at top speed and once on the way down (or 2.5 s after the request, if your motion never shows that phase). `ss_bench_take_stop` returns 1 once for each and is safe in the interrupt; a stop you did not take is forgotten with the answer. Ramp down, then answer `done` with the true position after braking (not `refused`, not `fault`); no pulse follows.
 
-The bench writes `STAMP` every 100 ms and `END` after the last answer. A normal run takes 8.8 s of virtual time; the script stops it at 41 virtual s.
+The bench writes `STAMP` every 100 ms, and `LOAD` right after the first `REQ` and right before `END`. `END` follows the last answer. A normal run takes 8.8 s of virtual time; the script stops it at 41 virtual s.
 
-A loop that waits for the next step without sleeping is allowed. A run may use 430 s of processor time of the emulator (the reference needs about 21.5 s, the dearest accepted design 140.1 s). If it is stopped there, `run-completes` fails when less than half of the run was done; otherwise the run is not judged: the grading machine was probably busy, so run it again. A run that reaches the wall clock limit of 1080 s is not judged either. If your code jumps to an address that is neither RAM nor flash, the run ends at once and fails, and the report names the address.
+A run may use 430 s of processor time of the emulator (the reference needs about 31 s). A run that uses them up fails `run-completes` when your firmware used them up: the processor was busy for more than half of the time (then `idle` fails too), or the run got stuck late in a loop that never sleeps. Otherwise the run is not judged: the grading machine was probably busy, so run it again. A run that reaches the wall clock limit of 1080 s is not judged either. If your code jumps to an address that is neither RAM nor flash, the run ends at once and fails, and the report names the address.
 
 ## The rules
 
@@ -251,17 +253,18 @@ Every rule is measured from `stage.log`; the last column names the check that ju
 | R11 | line move: both axes start and end together; true path within 2.0 steps of the straight line | 2.0 steps; every line move, perpendicular distance after each STEP | `path` |
 | R12 | stop request: ramp down within limits, no lost step, stop within 1.5 times ideal stop distance from speed at STOP plus 3 steps, done with true position | derived; STOP time to final true x | `stop` |
 | R13 | drawn slip: mark at 6,000 um = step 578, slip 4 to 8 steps at 80 ms; fault on the slip move, stop within 1.5 times ideal stop distance plus 3 steps plus |slip| from mark mismatch, next home done, moves land right | derived; mark mismatch to fault answer | `slip` |
-| R15 | timer interrupt toggling STEP; no timer PWM | exact; no check reads the timer; `no-loss`, `enable` judge pulses; thread per step accepted | `no-loss`, `enable` |
+| R15 | timer interrupt toggling STEP; no timer PWM | exact; no check reads the timer; `no-loss`, `enable` judge pulses; a thread woken by the interrupt is accepted | `no-loss`, `enable` |
+| R16 | your firmware waits without keeping the processor busy: it is idle for at least half of the run, from the first `REQ` to `END` | the instructions executed are at most half of those a processor that is never idle executes in the time simulated; limit 50 % | the two `LOAD` lines; first `REQ` to `END` | `idle` |
 
 Axes start on the positive side of their home switches (switch open). A home moves fast negative at least 250 steps/s until the switch closes, brakes, then backs positive until the switch opens and at least 15 steps past it (back-off). It approaches negative at most 115 steps/s until the switch stays closed 5 ms unbroken, stops within 2 steps, and answers done with x = 0 and y = 0. Both axes are homed in turn, x then y. If the switch is closed at start, back off fast positive to open it, then home normally. Every home switch edge, closing or opening, may bounce up to 2 ms; collapse bounce before debouncing. Two homes of an axis end within 2 steps.
 
-After a home both positions are 0 and x = 0 is the home switch. The reference mark is at 6,000 um = step 578, a clean-edge switch (no bounce) closing at x >= 578 and opening below in either direction. A line move starts and ends both axes together; every true position after each STEP stays within 2.0 steps of the line from start to target, measured perpendicular: `|px*vy-py*vx|/sqrt(vx^2+vy^2)` with target deltas vx, vy and true position px, py from start. The minor axis has fewer steps.
+After a home both positions are 0 and x = 0 is the home switch: the first step of the slow approach at which it is closed. The reference mark is at 6,000 um = step 578 from there, a clean-edge switch (no bounce) closing at x >= 578 and opening below in either direction. Both inputs change with the rising edge of the STEP pulse that moves the stage, so you can read them right after your own pulse. A home that ends a step or two past the switch is allowed, but then the mark comes as many steps later than your count says: this is not a slip, which is 4 steps or more. A line move starts and ends both axes together; every true position after each STEP stays within 2.0 steps of the line from start to target, measured perpendicular: `|px*vy-py*vx|/sqrt(vx^2+vy^2)` with target deltas vx, vy and true position px, py from start. The minor axis has fewer steps.
 
 A belt slips once: 4 to 8 steps back on x, 80 ms after the crossing move starts. Find the slip by comparing commanded x with `ss_pin_mark` (closed expected from step 578 on); on a mismatch it ramps down at full deceleration and answers `fault` with the true position after braking, in micrometres by `ss_steps_to_um`, not target nor commanded count. From mismatch at step 578 the stage may still travel at most 1.5 times ideal stop distance from the speed then, plus 3 steps plus |slip|. A home request follows, must be answered done, and moves after land right.
 
 Ideal move of `D` steps (`v0=100`, `vmax=1900`, `a=20,000` steps/s^2): for `D>=180`, `2*(1900-100)/a+(D-180)/1900` s; for `D<180`, `up=floor(D/2)`, `cruise=D mod 2`, `2*(sqrt(100^2+2a*up)-100)/a+cruise/sqrt(100^2+2a*up)` s; round up to us. D=1000: ideal 611579 us, deadline 917369 us, reversal 937369 us; D=0: 1,000 us.
 
-**Free:** ramp shape within limits (trapezoid, S-curve, table, per step); interval rounding within 1..10 us; interrupt or thread per step; fast homing speed >=250 steps/s and back-off past 15; how the mark edge is checked and slip position corrected; whether stop and slip share one deceleration routine; every RAM structure; how the axes share profiles on a line.
+**Free:** ramp shape within limits (trapezoid, S-curve, table, per step); interval rounding within 1..10 us; interrupt, or a thread woken by the interrupt; fast homing speed >=250 steps/s and back-off past 15; how the mark edge is checked and slip position corrected; whether stop and slip share one deceleration routine; every RAM structure; how the axes share profiles on a line.
 
 ## The checks
 
@@ -283,12 +286,13 @@ Ideal move of `D` steps (`v0=100`, `vmax=1900`, `a=20,000` steps/s^2): for `D>=1
 | `path` | 3 | R11 within 2.0 steps |
 | `stop` | 3 | R12 within limit, done, true position |
 | `slip` | 3 | R13 fault, limit, home recovers |
+| `idle` | 2 | R16 idle at least half the run |
 
-35 points in all. A red `build`, `host-tests` or `trusted-inputs` ends the run; the rest is "not run". Read from top; one fault can fail several checks. A check with nothing to judge fails and says so.
+37 points in all. A red `build`, `host-tests` or `trusted-inputs` ends the run; the rest is "not run". Read from top; one fault can fail several checks. A check with nothing to judge fails and says so.
 
 ## How to run
 
-- Host tests: `bash firmware/tests/run.sh` (`CC=clang` if no `cc`); the grader asks other values.
+- Host tests: `bash firmware/tests/run.sh` (`CC=clang` if no `cc`); it compiles only `src/ss_pure.c`; the grader asks other values.
 - Grader: **Run** in the IDE panel; each run draws a new seed. Results: `challenge/output` (IDE) or `/workspace/output` (twin), with `report.html`, `stage.log`, other logs.
 
 Only the bench writes `stage.log`; console is not judged. A line: `<virtual us> KIND fields`. Level 2 run:
@@ -311,6 +315,7 @@ Only the bench writes `stage.log`; console is not judged. A line: `<virtual us> 
 - `REQ`: request `n`, index `i`, `op`, `x`, `y` um. `ANS`: answer `n`, `st=` `done`/`refused`/`fault`, `x`, `y` um.
 - `DIR`, `EN`: direction/enable change. `STEP`: rising edge; `en=1` moved, `en=0` ENABLE low.
 - `LOST`: lost step, reason start, speed, accel or stop, `back=1` abrupt stop. `GIVEUP`: three requests unanswered in a row. `SWITCH`: home or mark edge (bounce edges included). `SLIP`: true x moved back. `STOP`: the bench asked to stop, with phase.
+- `LOAD`: instructions the processor has executed and its million instructions a second, one line right after the first `REQ` and one right before `END`; `idle` uses the two lines.
 - `STAMP` every 100 ms, `END`: bench clock; an absent planned line voids the run.
 
 ## What the twin cannot see
@@ -319,8 +324,8 @@ The twin cannot see stepper torque, resonance, microstep current, winding heat, 
 
 ## Where to start
 
-1. Keep the level 1 checks green: `host-tests`, `answers`, `position`, `reported`, `no-loss`, `enable`, `soft-limit`, `pause`, `deadline`, `run-completes`.
+1. Keep the level 1 checks green: `host-tests`, `answers`, `position`, `reported`, `no-loss`, `enable`, `soft-limit`, `pause`, `deadline`, `idle`, `run-completes`.
 2. Write `ss_home`: fast at least 250 steps/s, back off at least 15 steps, slow at most 115 steps/s, closed 5 ms unbroken, both axes, answer 0, 0; back off fast first if the switch starts closed. Turns `home` green.
 3. Handle stop requests: take `ss_bench_take_stop` in the timer interrupt, ramp down within limits, answer `done` with true position. Turns `stop` green and keeps `no-loss`.
 4. Make line moves: both axes start and end together, within 2.0 steps. Turns `path` green.
-5. Compare commanded x with `ss_pin_mark`, ramp down on mismatch, answer `fault` with true position after braking, and follow with home. Turns `slip`, `reported`, `answers` green: 35 of 35.
+5. Compare commanded x with `ss_pin_mark`, ramp down on mismatch, answer `fault` with true position after braking, and follow with home. Turns `slip`, `reported`, `answers` green: 37 of 37.

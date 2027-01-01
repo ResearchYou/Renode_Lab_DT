@@ -26,7 +26,7 @@ def flown(name):
     return lines, plan
 
 
-@pytest.mark.parametrize("level, total, count", ((1, 23, 12), (2, 35, 16)))
+@pytest.mark.parametrize("level, total, count", ((1, 25, 13), (2, 37, 17)))
 def test_table_ids_order_weights(level, total, count):
     rows = checks.table(level)
     ids = tuple(r["id"] for r in rows)

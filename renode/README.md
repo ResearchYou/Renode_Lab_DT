@@ -46,7 +46,8 @@ first line and `END` the last. The events:
   without ENABLE.
 - `LOST axis= reason= dir=` -- a lost step (`start`, `speed`, `accel`, `stop`); `back=1` when an
   abrupt stop undoes the last step.
-- `SWITCH axis= name= val=` -- a home or mark switch edge, bounce edges included.
+- `SWITCH axis= name= val=` -- a home or mark switch edge, bounce edges included. The pins
+  change with the rising edge of the STEP pulse that moved the stage.
 - `SLIP axis= steps=` -- the drawn slip shifted the true position.
 - `STOP n= phase=` -- the bench asserted STOP during move n (`accel`, `cruise`, `decel` or `missed`).
 - `GIVEUP` -- three requests in a row were unanswered, or the virtual run limit was reached.

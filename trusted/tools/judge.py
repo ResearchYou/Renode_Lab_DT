@@ -23,6 +23,8 @@ for p in (str(MODEL_DIR), str(TOOLS)):
 import stage  # noqa: E402
 import gen_plan  # noqa: E402
 
+LOAD_LIMIT = stage.IDLE_LIMIT   # the processor is idle for at least half of the run
+
 
 def read_log(path):
     with open(path, encoding="ascii") as f:

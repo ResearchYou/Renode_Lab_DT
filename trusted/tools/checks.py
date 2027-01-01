@@ -32,6 +32,7 @@ TABLE: dict[str, tuple[str, int, str]] = {
     "path": ("functional", 3, "R11: straight-line move within 2.0 steps of the line"),
     "stop": ("functional", 3, "R12: STOP ramps down within the limits"),
     "slip": ("functional", 3, "R13: drawn slip faults and the next home recovers"),
+    "idle": ("robustness", 2, "R16: the processor is idle for at least half of the run"),
 }
 
 ONLY_LEVEL_2 = ("home", "path", "stop", "slip")

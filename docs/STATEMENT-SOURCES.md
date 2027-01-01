@@ -1,4 +1,4 @@
-# Statement sources (ss07)
+# Statement sources (ss07; ss10 adds the idle rows at the end)
 
 `SPEC.md` is `~/Renode_Lab_DT-factory/factory/plans/slidestage/SPEC.md`; `stage.py` is
 `trusted/model/stage.py`; `StagePlant.cs` is `trusted/renode/StagePlant.cs`; `gen_resc.py`,
@@ -15,7 +15,7 @@ of seed 1 copied to `tests/data/statement/` (`r-s1` rows). "Both" holds in both 
 |both|statement is the standard; stage, rules, numbers are the lab's own|SPEC.md:13-16|same|
 |1|pathology slide scanner, two stepper axes, stitched pictures, no encoder|SPEC.md:18-24|same|
 |2|plus two home switches, reference mark, homing/line/stop/slip|SPEC.md:20-24,34-37|same|
-|2|starter is working level 1 solution with `TODO(level 2)`; 9 of 35 points; passes build, host-tests, trusted-inputs, run-completes, no-loss, enable; fails answers, position, reported, soft-limit, pause, deadline, home, path, stop, slip|SPEC-DELTA-ss06.md:25-39; MEASUREMENTS.md:148-152|same|
+|2|starter is working level 1 solution with `TODO(level 2)`; 11 of 37 points; passes build, host-tests, trusted-inputs, run-completes, no-loss, enable, idle; fails answers, position, reported, soft-limit, pause, deadline, home, path, stop, slip|SPEC-DELTA-ss06.md:25-39; MEASUREMENTS.md:148-152|same|
 |both|three files yours, rest given; grader builds its own given copy with your three|SPEC.md:374-376; grade.py:77,158-172|same|
 |both|`ss_pure.c` also compiled on host without Zephyr; include only `ss_pure.h`, `ss.h`, standard headers|grade.py:214-224; SPEC-DELTA-ss04.md:6|same|
 |both|`main.c` calls `ss_bench_init`, `ss_start`, then one job at a time via `ss_bench_wait`, `ss_move` or `ss_home`; main thread, 4096-byte stack; may sleep|firmware/src/main.c:11-20; firmware/prj.conf:8; ss.h:37-39|same|
@@ -73,9 +73,16 @@ of seed 1 copied to `tests/data/statement/` (`r-s1` rows). "Both" holds in both 
 |both|each request answered once; no pulse after answer; answer carries held position by `ss_steps_to_um` for refused/stopped/faulted too|stage.py:1658-1690,1768-1779,1795-1796; SPEC.md:167-169|same|
 |both|25,000 um allowed, 25,001 um refused, refused means no pulse|stage.py:1679,1781-1793,25; SPEC.md:172,121|same|
 |both|`STAMP` 100 ms, `END`; normal run 2.4 s (L1) / 8.8 s (L2); script cuts at 41 virtual s|stage.py:30; grade.py:66; gen_resc.py:17; StagePlant.cs:631-638|same|
-|both|waiting in a loop allowed; no sleep demanded|SPEC-DELTA-ss06.md:50-52; MEASUREMENTS.md:52-76,118-138|same|
-|both|processor time budget 410 s (L1), 430 s (L2); reference about 14.5 s / 21.5 s; dearest accepted 135.3 s / 140.1 s|grade.py:62,69-70; MEASUREMENTS.md:109-112,133-134|same|
-|both|budget stop before half plan fails `run-completes`; at half or later void; no `STAMP` blames firmware|completion.py:218-242; grade.py:291-298; MEASUREMENTS.md:78-88|same|
+|both|processor time budget 410 s (L1), 430 s (L2); reference about 26 s / 31 s with the 205 pace marks|grade.py CPU_BUDGET_S; MEASUREMENTS.md section ss10|changed in ss10; the dearest accepted sentence is removed (idle fails those rows)|
+|both|budget stop: busy over half fails `run-completes` and `idle`; stuck late in one slice fails `run-completes`; otherwise void (busy marks with kit 1.10.0)|stage.py IDLE_LIMIT; grade.py emulate; labkit completion AWAKE|changed in ss10|
+|both|`LOAD` line description: two lines, after first `REQ` and before `END`; instructions and million instructions a second; `idle` uses them|StagePlant.cs Log; stage.py evaluate|added in ss10|
+|both|R16 `idle`: wait without keeping the processor busy; idle at least half, from first `REQ` to `END`; limit 50 %|TurnKeeper R17; stage.py IDLE_LIMIT; checks.py|added in ss10|
+|both|`bash firmware/tests/run.sh` compiles only `src/ss_pure.c`|firmware/tests/run.sh|stated in ss10|
+|both|intervals way down mirror way up; last interval equals first (E4)|stage.py step_interval_us; E4|stated in ss10|
+|both|TIM2 registers directly, no Zephyr counter driver needed|TRUSTED.md timer choice (D5); reference slidestage.c|stated in ss10|
+|2|requests 4 and 5 are line moves, plan lines carry `line=1`; `path` judges only those|stage.draw(2, seed) for seeds 1..3; gen_plan.text; stage.py evaluate line|stated in ss10|
+|both|starter level 2 passes build, host-tests, trusted-inputs, run-completes, no-loss, enable, idle (11 of 37)|MEASUREMENTS.md ss10 flights; scenario.yaml baseline|changed in ss10|
+|both|check totals 25 and 37 points with idle 2 points after deadline (L1) and after slip (L2)|checks.py TABLE; stage.py WEIGHT|changed in ss10|
 |both|wall clock limit 930 s (L1), 1080 s (L2); hit is void|grade.py:63,73-74; completion.py:249-251|same|
 |both|jump to address with no RAM/flash ends run at once, fails `run-completes`, report names it|completion.py:183-195; SPEC-DELTA-ss04.md:11; SPEC-DELTA-ss06.md:47|same|
 
@@ -121,7 +128,7 @@ of seed 1 copied to `tests/data/statement/` (`r-s1` rows). "Both" holds in both 
 ## OPEN
 
 - R15 has no check of its own in `checks.py`; the statement says so and points to `no-loss` and
-  `enable`. A thread woken per step is accepted by the model (`thread_per_step`, SPEC.md:349).
+  `enable`. A thread woken by the interrupt is accepted by the model (`thread_per_step`, SPEC.md:349).
 - The check's own homing tolerance `SLOW_MAX` is 140 steps/s (`stage.py:50`) while the statement
   asks at most 115 steps/s (SPEC.md:129, `F_START_PHYS`); the statement gives the asked 115 and
   leaves the tolerance out, as the brief asks.

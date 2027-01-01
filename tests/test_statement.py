@@ -116,9 +116,9 @@ def constants(level):
         ("The requests", r"41 virtual s", [f"{grade.NORMAL_S[level]:g} s"]),
         ("The requests", r"processor time", [f"{grade.CPU_BUDGET_S[level]:g} s"]),
         ("The requests", r"wall clock", [f"{grade.WALL_LIMIT_S[level]:g} s"]),
-        ("The requests", r"reference", ["14.5" if level == 1 else "21.5"]),
-        ("The requests", r"dearest accepted", ["135.3" if level == 1 else "140.1"]),
+        ("The requests", r"reference", ["about 26 s" if level == 1 else "about 31 s"]),
         ("The rules", r"^\| R8 \|", [f"{stage.DEADLINE_MARGIN / 100:g}", "20 ms", "500 us"]),
+        ("The rules", r"^\| R16 \|", ["idle", "half", "50 %", "first `REQ` to `END`", "LOAD"]),
         ("The rules", r"^\| R6 \|",
          [f"{stage.SOFT_UM:,} um", f"{stage.SOFT_UM + 1:,} um", f"{stage.SOFT_STEPS} steps"]),
         ("The rules", r"^\| R7 \|", ["20 ms", "500 us"]),
@@ -152,7 +152,7 @@ def test_t2_constants(level):
             if not any(value in line for line in lines):
                 bad.append(f"{title} / {pattern}: {value!r} is not in its line")
     measured = [float(x) for x in re.findall(r"\d+\.\d+", meas)]
-    for value in ("14.5", "21.5", "135.3", "140.1") if level == 2 else ("14.5", "135.3"):
+    for value in ("25.5", "30.6", "138.5") if level == 2 else ("25.5", "121.9"):
         if not any(abs(round(x, 1) - float(value)) <= 0.05 for x in measured):
             bad.append(f"MEASUREMENTS.md: {value!r} is missing")
     assert not bad, "\n".join(bad)

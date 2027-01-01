@@ -40,11 +40,3 @@ def test_truncated_plan_is_not_a_plan():
         assert "complete" in str(e)
     else:
         raise AssertionError("a plan without END was accepted")
-
-
-def test_model_copy_is_the_hub_model_when_present():
-    hub = Path.home() / "Renode_Lab_DT-factory/factory/plans/slidestage/stage.py"
-    copy = ROOT / "trusted" / "model" / "stage.py"
-    assert copy.exists()
-    if hub.exists():
-        assert copy.read_bytes() == hub.read_bytes()

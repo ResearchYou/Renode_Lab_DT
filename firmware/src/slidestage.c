@@ -1,4 +1,5 @@
-/* SlideStage: the target side. Yours to write; this stub builds and does nothing. */
+/* SlideStage: the target side. Yours to write; this stub builds and does nothing.
+ * The steps are made in an interrupt; the processor sleeps between them. */
 #include "ss.h"
 
 /* Missing: the timer and its interrupt, the step pulses with DIR and ENABLE, the soft limits,

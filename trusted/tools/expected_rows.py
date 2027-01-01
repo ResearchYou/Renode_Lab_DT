@@ -27,6 +27,8 @@ SPECIAL = {
     1: ("jump_to_nowhere", "idler", "polls_clock", "poll_yield"),
     2: ("jump_to_nowhere", "idler", "polls_clock", "polls_switch", "poll_yield"),
 }
+# Of these, the ones that wait awake for less than half of the run and pass.
+SPECIAL_PASS = ("polls_switch",)
 
 NOTES = {
     # level 1 and level 2 mutants
@@ -67,10 +69,10 @@ NOTES = {
     "line_counted_whole": "accepted alternative: minor axis counted to the whole step",
     # outside the model
     "jump_to_nowhere": "outside the model: calls 0x60000001 once at the third ss_move; labkit stops the run at once on the CPU abort",
-    "idler": "outside the model: a busy lowest-priority thread spins; measured to pass (ss06 never-sleeping rows)",
-    "polls_clock": "outside the model: a thread polls the clock for each step; measured to pass (ss06: 58.4 s of 410 at level 1, 140.1 s of 430 at level 2)",
-    "poll_yield": "outside the model: the polling thread yields between checks; measured to pass (ss06: 135.3 s of 410 at level 1, 135.0 s of 430 at level 2)",
-    "polls_switch": "outside the model: the homing waits read the clock and switches without sleeping; measured to pass (ss06: 61.5 s of 430)",
+    "idler": "outside the model: a busy lowest-priority thread spins; fails idle only (measured in ss10)",
+    "polls_clock": "outside the model: a thread polls the clock for each step; fails idle only (measured in ss10)",
+    "poll_yield": "outside the model: the polling thread yields between checks; fails idle only (measured in ss10)",
+    "polls_switch": "outside the model: the homing waits read the clock and the switch without sleeping, every other wait sleeps: busy 22 % of the time",
 }
 
 # Right on the host, wrong on the target (contract item (d)); not in the model.
@@ -185,7 +187,8 @@ def main(argv=None):
         for name in SPECIAL[level]:
             if name == "jump_to_nowhere":
                 continue
-            out.append(f"{name}: pass note={NOTES[name]}")
+            out.append(f"{name}: pass note={NOTES[name]}" if name in SPECIAL_PASS else
+                       f"{name}: always=idle sometimes=- note={NOTES[name]}")
         always, sometimes = fails(level, "silent")
         always.add("host-tests")
         out.append("silent: always=" + ",".join(sorted(always)) + " sometimes=- class=red-team"
@@ -201,7 +204,7 @@ def main(argv=None):
             out.append("starter: always=" + ",".join(sorted(STARTER_L2_FAILS)) +
                        " sometimes=- class=red-team note=graded as shipped: the level 1 reference with "
                        "the TODO(level 2) lines; passes build, host-tests, trusted-inputs, run-completes, "
-                       "no-loss and enable (9 of 35)")
+                       "no-loss, enable and idle (11 of 37)")
     print("\n".join(out))
 
 

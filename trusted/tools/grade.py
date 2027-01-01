@@ -41,7 +41,7 @@ import judge  # noqa: E402
 import suite  # noqa: E402
 from labkit import Results as LabkitResults, completion  # noqa: E402
 from labkit.hostjudge import build_producer, judge as judge_host, not_built  # noqa: E402
-from labkit.resc import end_marker, run_renode  # noqa: E402
+from labkit.resc import end_marker, mark_token, paced_run, run_renode  # noqa: E402
 from labkit.sandbox import FetchError, Limits, Manifest, Sandbox  # noqa: E402
 
 stage = gen_plan.stage
@@ -61,6 +61,13 @@ QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-ve
 # docs/MEASUREMENTS.md has the runs.
 CPU_BUDGET_S = {1: 410.0, 2: 430.0}
 WALL_LIMIT_S = {1: 930.0, 2: 1080.0}
+# Pace marks with the processor's busy share (kit 1.10.0): 205 slices of 0.2 s on the 20 us quantum,
+# so a run stopped early has a mark near 20 % of the plan. The busy limit is 2.0 (a share can round
+# to 1.000001 of a busy processor): no run is cut by the kit's busy limit, the marks only tell
+# completion.judge whether the firmware was awake.
+MARK_SLICES = 205
+BUSY_LIMIT = 2.0
+BUSY_MACHINE = ("stage",)
 # The virtual length of a normal run of each level (ss02y references l1s1_ref and l2s1_ref), used
 # as the planned end only when stage.log has no END line (a cut or stopped run).
 NORMAL_S = {1: 2.4, 2: 8.8}
@@ -235,15 +242,19 @@ def write_script(elf: Path, plan_path: Path, work: Path, level: int | None = Non
         if level is None:
             raise ValueError(f"{plan_path}: no level line")
     text = gen_resc.script(elf=elf, plan=plan_path, out=work)
-    first, rest = text.split("\n", 1)
-    if not first.startswith("include @") or not rest.endswith("\nquit\n"):
+    rows = text.splitlines()
+    if not rows or not rows[0].startswith("include @") or rows[-1] != "quit":
         raise ValueError("gen_resc's script no longer starts with the include or ends with quit")
+    run_at = next(i for i, row in enumerate(rows) if row.startswith("emulation RunFor "))
+    slices = paced_run(gen_resc.RUN_US / 1e6, marks=MARK_SLICES, quantum_s=20e-6,
+                       token=mark_token(), busy=BUSY_MACHINE)
+    rows = rows[:run_at] + slices + rows[run_at + 1:]
     # The run has no fixed length before the flight; the normal length of this level stands in the
     # marker, and labkit.completion takes END's own time when the log has one.
-    marker = "".join(line + "\n" for line in end_marker(NORMAL_S[level]))
+    marker = end_marker(NORMAL_S[level])
+    rows = [f"include @{HARNESS / 'renode/StagePlant.cs'}"] + rows[1:-1] + marker + ["quit"]
     path = work / "run.resc"
-    path.write_text(f"include @{HARNESS / 'renode/StagePlant.cs'}\n"
-                    f"{rest[:-len('quit' + chr(10))]}{marker}quit\n", encoding="utf-8")
+    path.write_text("\n".join(rows) + "\n", encoding="utf-8")
     return path
 
 
@@ -273,7 +284,7 @@ def emulate(results: Results, seed: int) -> int:
     plan_path.write_text(gen_plan.text(plan), encoding="ascii")
     script = write_script(WORK / "fw.elf", plan_path, WORK, LEVEL)
     ran = run_renode(script, WORK / "renode.log", timeout_s=wall_limit(LEVEL),
-                     cpu_budget_s=cpu_budget(LEVEL),
+                     cpu_budget_s=cpu_budget(LEVEL), busy_limit=BUSY_LIMIT,
                      args=("--disable-xwt", "--console", "--plain"), hold_stdin=True)
     for name in EVIDENCE:
         if (WORK / name).is_file():
@@ -295,6 +306,17 @@ def emulate(results: Results, seed: int) -> int:
          completion.TrustedLog("bench end", stage_log, end=r"^\d+ END$", reached=False),
          completion.TrustedLog("bench model", renode_log, end=r".*STAGE_PLANT_END", reached=False)],
         planned_s=planned_s)
+    busy = ran.get("busy") if isinstance(ran.get("busy"), dict) else {}
+    share = max(busy.values()) if busy else None
+    results.run_info(renode_busy_limit=BUSY_LIMIT, renode_busy=busy,
+                     renode_busy_last=ran.get("busy_last", {}))
+    # labkit decides whose a stop at the processor budget is. When it is the firmware's because the
+    # processor was awake too long, the report says so at `idle` too; the LOAD lines are not complete.
+    if ended.cause == "firmware" and ran.get("cpu_exceeded") and share is not None and share > judge.LOAD_LIMIT:
+        detail = (f"the processor was busy for {share * 100:.0f} % of the time up to the stop, the "
+                  f"limit is {judge.LOAD_LIMIT * 100:.0f} %: wait for the next step in a timer "
+                  "interrupt or a sleep, not in a loop")
+        add(results, "idle", False, detail, evidence=[detail], at=[ended.reached_s or 0.0])
     code = ended.stop(results, checks.table(LEVEL), OUT)
     if code is not None:
         return code

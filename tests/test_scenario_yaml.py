@@ -35,7 +35,7 @@ def test_manifest_identity_and_shape():
 def test_checks_are_the_validator_checks_in_its_order():
     assert DOC["checks"] == validator_ids()
     assert set(DOC["checks"]) == set(checks.TABLE)
-    assert len(DOC["checks"]) == len(set(DOC["checks"])) == 16
+    assert len(DOC["checks"]) == len(set(DOC["checks"])) == 17
     assert "trusted-inputs" in DOC["checks"] and "run-completes" in DOC["checks"]
     assert set(checks.ids(1)) <= set(DOC["checks"]) and set(checks.ids(2)) == set(DOC["checks"])
 
@@ -43,18 +43,18 @@ def test_checks_are_the_validator_checks_in_its_order():
 def test_baseline_is_what_the_untouched_starter_passes():
     assert DOC["baseline"] == {
         1: ["build", "trusted-inputs"],
-        2: ["build", "host-tests", "trusted-inputs", "run-completes", "no-loss", "enable"],
+        2: ["build", "host-tests", "trusted-inputs", "run-completes", "no-loss", "enable", "idle"],
     }
     assert "measured in ss06 step 6" in TEXT
     for level in (1, 2):
         assert set(DOC["baseline"][level]) <= set(checks.ids(level))
         assert set(DOC["baseline"][level]) <= set(DOC["checks"])
-    # The calibration's scores: 2 of 23 at level 1, 9 of 35 at level 2.
-    for level, score in ((1, 2), (2, 9)):
+    # The calibration's scores: 2 of 25 at level 1, 11 of 37 at level 2.
+    for level, score in ((1, 2), (2, 11)):
         passed = set(DOC["baseline"][level])
         total = sum(checks.TABLE[i][1] for i in checks.ids(level))
         got = sum(checks.TABLE[i][1] for i in checks.ids(level) if i in passed)
-        assert (got, total) == (score, {1: 23, 2: 35}[level])
+        assert (got, total) == (score, {1: 25, 2: 37}[level])
     assert "host-tests" not in DOC["baseline"][1]
     assert "answers" not in DOC["baseline"][2] and "reported" not in DOC["baseline"][2]
 

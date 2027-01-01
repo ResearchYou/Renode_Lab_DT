@@ -101,7 +101,7 @@ ENABLE has to be high at every step pulse; a pulse while it is low moves nothing
 
 ## The timer
 
-TIM2 is clocked at 84 MHz: a prescaler value of 83 gives a count of 1 us. Any resolution from 1 us to 10 us will do. Toggle STEP in code, with `ss_pin_step`, from the timer interrupt or from a thread that waits for each step: the PWM output of a timer does not reach the stage. Round an interval to the nearest tick, up or down; the rotor's tolerance covers it.
+TIM2 is clocked at 84 MHz: a prescaler value of 83 gives a count of 1 us. Any resolution from 1 us to 10 us will do. You may write TIM2's registers directly; no Zephyr counter driver is needed. Toggle STEP in code, with `ss_pin_step`, from the timer interrupt, or from a thread that the interrupt wakes: the PWM output of a timer does not reach the stage. Round an interval to the nearest tick, up or down; the rotor's tolerance covers it.
 
 ## The pure functions
 
@@ -159,6 +159,8 @@ ss_move_shape(2,100,1900,20000)=1/0/1/223
 999=6180
 ```
 
+The intervals of the way down mirror those of the way up: the last interval of a move equals the first (E4 shows it).
+
 <!-- example E5 -->
 The deadline of a move of 1000 steps, as the grader computes it (you do not write this function). The ideal move takes 611579 us; 1.5 times that is 917369 us; a reversal adds the pause: 937369 us.
 
@@ -190,9 +192,9 @@ The first request comes after the boot, each further one 1 ms after your answer,
 
 Answer every request exactly once, after its last step pulse. Every answer, also a refused one, carries the position the stage holds, converted with `ss_steps_to_um`. A target of 25,000 um is allowed, 25,001 um is refused, and refused means no step pulse at all. If the rounded target is the position held already, answer `done` at once without a pulse (deadline 1,000 us).
 
-The bench writes `STAMP` every 100 ms and `END` after the last answer. A normal run takes 2.4 s of virtual time; the script stops it at 41 virtual s.
+The bench writes `STAMP` every 100 ms, and `LOAD` right after the first `REQ` and right before `END`. `END` follows the last answer. A normal run takes 2.4 s of virtual time; the script stops it at 41 virtual s.
 
-A loop that waits for the next step without sleeping is allowed. A run may use 410 s of processor time of the emulator (the reference needs about 14.5 s, the dearest accepted design 135.3 s). If it is stopped there, `run-completes` fails when less than half of the run was done; otherwise the run is not judged: the grading machine was probably busy, so run it again. A run that reaches the wall clock limit of 930 s is not judged either. If your code jumps to an address that is neither RAM nor flash, the run ends at once and fails, and the report names the address.
+A run may use 410 s of processor time of the emulator (the reference needs about 26 s). A run that uses them up fails `run-completes` when your firmware used them up: the processor was busy for more than half of the time (then `idle` fails too), or the run got stuck late in a loop that never sleeps. Otherwise the run is not judged: the grading machine was probably busy, so run it again. A run that reaches the wall clock limit of 930 s is not judged either. If your code jumps to an address that is neither RAM nor flash, the run ends at once and fails, and the report names the address.
 
 ## The rules
 
@@ -209,11 +211,12 @@ Every rule is measured from `stage.log`; the last column names the check that ju
 | R7 | after a reversal at least a 20 ms pause before the first step the new way; last pulse one way to first pulse the other on that axis; none otherwise; check allows 500 us less | 20 ms; last `STEP` to first `STEP` across a reversal | `pause` |
 | R8 | every move answered within 1.5 times ideal move time, plus 20 ms if it reverses an axis; check allows 500 us more | derived; `REQ` to `ANS` time | `deadline` |
 | R9 | pure functions pass the host suite on judged corners | exact; before the run, on the host | `host-tests` |
-| R15 | timer interrupt toggling STEP; no timer PWM | exact; no check reads the timer; `no-loss`, `enable` judge pulses; thread per step accepted | `no-loss`, `enable` |
+| R15 | timer interrupt toggling STEP; no timer PWM | exact; no check reads the timer; `no-loss`, `enable` judge pulses; a thread woken by the interrupt is accepted | `no-loss`, `enable` |
+| R16 | your firmware waits without keeping the processor busy: it is idle for at least half of the run, from the first `REQ` to `END` | the instructions executed are at most half of those a processor that is never idle executes in the time simulated; limit 50 % | the two `LOAD` lines; first `REQ` to `END` | `idle` |
 
 Ideal move of `D` steps (`v0=100`, `vmax=1900`, `a=20,000` steps/s^2): for `D>=180`, `2*(1900-100)/a+(D-180)/1900` seconds; for `D<180`, `up=floor(D/2)`, `cruise=D mod 2`, `2*(sqrt(100^2+2a*up)-100)/a+cruise/sqrt(100^2+2a*up)` seconds; round up to us. D=1000: ideal 611579 us, deadline 917369 us, reversal 937369 us; D=0: 1,000 us.
 
-**Free:** ramp shape within limits (trapezoid, S-curve, table, per step); interval rounding within 1..10 us; interrupt or thread per step; every RAM structure.
+**Free:** ramp shape within limits (trapezoid, S-curve, table, per step); interval rounding within 1..10 us; interrupt, or a thread woken by the interrupt; every RAM structure.
 
 ## The checks
 
@@ -231,12 +234,13 @@ Ideal move of `D` steps (`v0=100`, `vmax=1900`, `a=20,000` steps/s^2): for `D>=1
 | `soft-limit` | 2 | R6 refused, no motion |
 | `pause` | 2 | R7 20 ms pause after reversal |
 | `deadline` | 2 | R8 move within deadline |
+| `idle` | 2 | R16 idle at least half the run |
 
-23 points in all. A red `build`, `host-tests` or `trusted-inputs` ends the run; the rest is "not run". Read from top; one fault can fail several checks. A check with nothing to judge fails and says so.
+25 points in all. A red `build`, `host-tests` or `trusted-inputs` ends the run; the rest is "not run". Read from top; one fault can fail several checks. A check with nothing to judge fails and says so.
 
 ## How to run
 
-- Host tests: `bash firmware/tests/run.sh` (`CC=clang` if no `cc`); the grader asks other values.
+- Host tests: `bash firmware/tests/run.sh` (`CC=clang` if no `cc`); it compiles only `src/ss_pure.c`; the grader asks other values.
 - Grader: **Run** in the IDE panel; each run draws a new seed. Results: `challenge/output` (IDE) or `/workspace/output` (twin), with `report.html`, `stage.log`, other logs.
 
 Only the bench writes `stage.log`; console is not judged. A line: `<virtual us> KIND fields`. Level 1 run:
@@ -255,6 +259,7 @@ Only the bench writes `stage.log`; console is not judged. A line: `<virtual us> 
 - `REQ`: request `n`, index `i`, `op`, `x`, `y` um. `ANS`: answer `n`, `st=` `done`/`refused`/`fault`, `x`, `y` um.
 - `DIR`, `EN`: direction/enable change. `STEP`: rising edge; `en=1` moved, `en=0` ENABLE low.
 - `LOST`: lost step, reason start, speed, accel or stop, `back=1` abrupt stop. `GIVEUP`: three requests unanswered in a row. Level 2 adds `SWITCH`, `SLIP`, `STOP`.
+- `LOAD`: instructions the processor has executed and its million instructions a second, one line right after the first `REQ` and one right before `END`; `idle` uses the two lines.
 - `STAMP` every 100 ms, `END`: bench clock; an absent planned line voids the run.
 
 ## What the twin cannot see
@@ -265,4 +270,4 @@ The twin cannot see stepper torque, resonance, microstep current, winding heat, 
 
 1. Write the five pure functions in `src/ss_pure.c`; run `bash firmware/tests/run.sh`. Turns `host-tests` green and lets checks run.
 2. In `src/slidestage.c`, `ss_start` sets TIM2 at 1 us; answer refused and zero moves. Turns `answers`, `soft-limit` green.
-3. Add the timer step loop: DIR before first pulse, ENABLE high, intervals from `ss_move_shape` and `ss_interval_us`, pause before reversal. Turns `position`, `reported`, `no-loss`, `enable`, `pause`, `deadline` green: 23 of 23.
+3. Add the timer step loop: DIR before first pulse, ENABLE high, intervals from `ss_move_shape` and `ss_interval_us`, pause before reversal. Turns `position`, `reported`, `no-loss`, `enable`, `pause`, `deadline` and `idle` green: 25 of 25.

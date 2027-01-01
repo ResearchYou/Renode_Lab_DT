@@ -7,6 +7,8 @@
 //   machine LoadPlatformDescriptionFromString "gpioPortD: { 0 -> plant@0; 1 -> plant@1; 2 -> plant@2; 3 -> plant@3; 4 -> plant@4; 5 -> plant@5 }"
 //   sysbus.plant LogPath "/path/stage.log"
 //   sysbus.plant Plan "/path/plan.txt"
+// Log: "<t_us> LOAD <instructions the processor has executed> <its PerformanceInMips>" right after
+// the first REQ line and right before END; a sleeping processor executes none.
 //
 // Registers (32-bit, 0x50000000):
 //   0x00 OP (1 move, 2 home; written by the model when a request is offered)
@@ -76,6 +78,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             cpu = machine.SystemBus.GetCPUs().First();
             syncTime = cpu.GetType().GetMethod("SyncTime", Type.EmptyTypes);
             haltProp = cpu.GetType().GetProperty("IsHalted");
+            instructions = cpu.GetType().GetProperty("ExecutedInstructions");
+            rate = cpu.GetType().GetProperty("PerformanceInMips");
+            if(instructions == null || rate == null) throw new InvalidDataException("the processor model counts no instructions");
+            mips = Convert.ToUInt64(rate.GetValue(cpu, null), CultureInfo.InvariantCulture);
         }
 
         public GPIO IRQ { get; } = new GPIO();
@@ -516,6 +522,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 Log(t, "REQ n=" + n + " i=" + i + " op=home x=0 y=0");
             else
                 Log(t, "REQ n=" + n + " i=" + i + " op=move x=" + op.X + " y=" + (level == 2 ? op.Y : 0));
+            if(n == 1)
+                Log(t, "LOAD " + Count() + " " + mips);
             Sched(t + TimeoutUs, "bench_timeout", n);
             if(op.SlipUs > 0)
             {
@@ -635,6 +643,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 Log(nextStamp, "STAMP", true);
                 nextStamp += StampUs;
             }
+            Log(endT, "LOAD " + Count() + " " + mips, true);
             Log(endT, "END", true);
             ended = true;
             timer.Enabled = false;
@@ -659,6 +668,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             return (long)Math.Floor(machine.ElapsedVirtualTime.TimeElapsed.TotalMicroseconds);
         }
 
+        private ulong Count()
+        {
+            return Convert.ToUInt64(instructions.GetValue(cpu, null), CultureInfo.InvariantCulture);
+        }
+
         private void Log(long t, string text, bool exact = false)
         {
             if(log == null || ended) return;
@@ -680,6 +694,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly ICPU cpu;
         private readonly MethodInfo syncTime;
         private readonly PropertyInfo haltProp;
+        private readonly PropertyInfo instructions;
+        private readonly PropertyInfo rate;
+        private readonly ulong mips;
         private StreamWriter log;
         private string planPath;
         private bool ended, inTimer;

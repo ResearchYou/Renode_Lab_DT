@@ -122,7 +122,13 @@ def test_the_script_is_gen_rescs_with_this_harness_and_an_end_marker(tmp_path, l
     assert rows[0] == f"include @{grade.HARNESS / 'renode/StagePlant.cs'}"
     assert rows[-1] == "quit" and rows[-2].startswith('echo "LABKIT-END ') and rows[-2].endswith(f't={normal}"')
     own = grade.gen_resc.script(elf=tmp_path / "fw.elf", plan=tmp_path / "plan.txt", out=tmp_path).splitlines()
-    assert rows[1:-3] == own[1:-1]
+    marks = [r for r in rows if "LABKIT-AT " in r and "emulation RunFor" not in r]
+    assert len(marks) == grade.MARK_SLICES - 1
+    assert "busy=" in marks[0] and "\'stage:\'" in marks[0]
+    assert sum("emulation RunFor" in r for r in rows) == grade.MARK_SLICES
+    plain = [r for r in rows if "LABKIT-AT " not in r and "emulation RunFor" not in r]
+    plain_own = [r for r in own if "emulation RunFor" not in r]
+    assert plain[1:-3] == plain_own[1:-1]
 
 
 def test_end_time_reads_only_complete_end_lines(tmp_path):
@@ -169,16 +175,17 @@ def flight(dirs, monkeypatch, level=1, cut_us=None, renode_log="STAGE_PLANT_END 
     code = grade.emulate(results, 1)
     rows = {r["id"]: r["passed"] for r in json.loads((tmp / "out/results.json").read_text())["checks"]}
     assert (seen["hold_stdin"] is True and seen["timeout_s"] == grade.WALL_LIMIT_S[level]
-            and seen["cpu_budget_s"] == grade.CPU_BUDGET_S[level])
+            and seen["cpu_budget_s"] == grade.CPU_BUDGET_S[level]
+            and seen["busy_limit"] == grade.BUSY_LIMIT == 2.0)
     assert seen["args"] == ("--disable-xwt", "--console", "--plain")
     return code, rows
 
 
-def test_a_flown_log_passes_with_23_points(dirs, monkeypatch):
+def test_a_flown_log_passes_with_25_points(dirs, monkeypatch):
     code, rows = flight(dirs, monkeypatch)
     assert code == 0 and all(rows.values()) and set(rows) == set(grade.checks.ids(1))
     doc = json.loads((dirs[2] / "out/results.json").read_text())
-    assert sum(r["weight"] for r in doc["checks"]) == 23
+    assert sum(r["weight"] for r in doc["checks"]) == 25
     assert doc["evidence_files"] == ["stage.log"]
     assert doc["run"]["seed"] == 1 and doc["run"]["virtual_seconds"] == 2.4
     assert doc["run"]["renode_cpu_seconds"] == 25.0 and doc["run"]["renode_wall_seconds"] == 1.0
@@ -188,11 +195,11 @@ def test_a_flown_log_passes_with_23_points(dirs, monkeypatch):
     assert not (out / "trace.log").exists()
 
 
-def test_level_2_log_passes_with_35_points(dirs, monkeypatch):
+def test_level_2_log_passes_with_37_points(dirs, monkeypatch):
     code, rows = flight(dirs, monkeypatch, level=2, renode_log="STAGE_PLANT_END t=8800000 requests=1\n")
-    assert code == 0 and all(rows.values()) and len(rows) == 16
+    assert code == 0 and all(rows.values()) and len(rows) == 17
     doc = json.loads((dirs[2] / "out/results.json").read_text())
-    assert sum(r["weight"] for r in doc["checks"]) == 35
+    assert sum(r["weight"] for r in doc["checks"]) == 37
 
 
 STOPPED = {"cpu_exceeded": True, "end_reached": False, "exit_code": 152, "cpu_budget_seconds": 5.0}
@@ -227,6 +234,81 @@ def test_a_cpu_abort_is_a_fail_that_names_the_address(dirs, monkeypatch):
     doc = json.loads((dirs[2] / "out/results.json").read_text())
     row = next(r for r in doc["checks"] if r["id"] == "run-completes")
     assert "0x60000001" in row["detail"]
+
+
+@pytest.mark.parametrize("share, expected", ((0.97, "fail"), (0.05, "void")))
+@pytest.mark.parametrize("fraction", (0.20, 0.60, 1.10))
+def test_a_budget_stop_with_a_busy_or_sleeping_processor(dirs, monkeypatch, share, expected, fraction):
+    """Fabricated logs (no flight) at 20 %, 60 % and 110 % of the plan: busy 97 % fails
+    run-completes and idle, busy 5 % is void."""
+    _, _, tmp = dirs
+    level = 2
+    lines = flown(level)
+    end_us = 8_800_000
+    cut_us = int(fraction * end_us)
+    cut = [x for x in lines if int(x.split()[0]) <= cut_us]
+    if fraction >= 1.0:
+        cut = [x for x in cut if not x.endswith(" END")]
+        for stamp in range(9_000_000, cut_us, 100_000):
+            cut.append(f"{stamp} STAMP")
+    def fake_run(script, log, **kwargs):
+        (tmp / "work/stage.log").write_text("".join(x + "\n" for x in cut))
+        (tmp / "work/console.log").write_text("boot\n")
+        log.write_text("")
+        return {"exit_code": 152, "cpu_abort": None, "cpu_exceeded": True, "timed_out": False,
+                "output_exceeded": "", "end_reached": False, "wall_seconds": 1.0,
+                "cpu_seconds": 430.0, "cpu_budget_seconds": 430.0,
+                "busy_limit": grade.BUSY_LIMIT, "busy": {"stage": share},
+                "busy_last": {"stage": share}, "busy_exceeded": None}
+    monkeypatch.setattr(grade, "LEVEL", level)
+    monkeypatch.setattr(grade, "run_renode", fake_run)
+    results = grade.Results("slidestage", "SlideStage")
+    for name in ("build", "host-tests", "trusted-inputs"):
+        grade.add(results, name, True, "")
+    code = grade.emulate(results, 1)
+    doc = json.loads((tmp / "out/results.json").read_text())
+    rows = {r["id"]: r for r in doc["checks"]}
+    if expected == "fail":
+        assert code == 1 and not doc["void"]
+        assert rows["run-completes"]["passed"] is False and rows["idle"]["passed"] is False
+        assert "97 %" in rows["idle"]["detail"]
+        assert "the limit is 50 %" in rows["idle"]["detail"]
+    else:
+        assert code == 3 and doc["void"]
+        assert rows["run-completes"]["passed"] is None and rows["idle"]["passed"] is None
+
+
+def test_a_complete_run_with_a_busy_processor_fails_idle_only(dirs, monkeypatch):
+    """The two LOAD lines of a completed reference log: 97 % fails idle, 5 % passes."""
+    _, _, tmp = dirs
+    lines = flown(2)
+    # replace the two LOAD lines by a 97 % share (the rest of the log is untouched)
+    loads = [i for i, x in enumerate(lines) if x.split()[1:2] == ["LOAD"]]
+    t0, t1 = int(lines[loads[0]].split()[0]), int(lines[loads[1]].split()[0])
+    mips = int(lines[loads[0]].split()[3])
+    lines[loads[1]] = f"{t1} LOAD {int(lines[loads[0]].split()[2]) + int(0.97 * mips * (t1 - t0))} {mips}"
+    seen = {}
+    def fake_run(script, log, **kwargs):
+        seen.update(kwargs)
+        (tmp / "work/stage.log").write_text("".join(x + "\n" for x in lines))
+        (tmp / "work/console.log").write_text("boot\n")
+        log.write_text("STAGE_PLANT_END t=8800000 requests=1\n")
+        return {"exit_code": 0, "cpu_abort": None, "cpu_exceeded": False, "timed_out": False,
+                "output_exceeded": "", "end_reached": True, "wall_seconds": 1.0,
+                "cpu_seconds": 25.0, "cpu_budget_seconds": None,
+                "busy_limit": grade.BUSY_LIMIT, "busy": {"stage": 0.03},
+                "busy_last": {"stage": 0.03}, "busy_exceeded": None}
+    monkeypatch.setattr(grade, "LEVEL", 2)
+    monkeypatch.setattr(grade, "run_renode", fake_run)
+    results = grade.Results("slidestage", "SlideStage")
+    for name in ("build", "host-tests", "trusted-inputs"):
+        grade.add(results, name, True, "")
+    code = grade.emulate(results, 1)
+    rows = {r["id"]: r for r in json.loads((tmp / "out/results.json").read_text())["checks"]}
+    assert code == 1
+    assert rows["idle"]["passed"] is False
+    assert [i for i, r in rows.items() if r["passed"] is False] == ["idle"]
+    assert "97 %" in rows["idle"]["detail"] and "the limit is 50 %" in rows["idle"]["detail"]
 
 
 def test_ends_own_time_is_the_planned_length(dirs, monkeypatch):

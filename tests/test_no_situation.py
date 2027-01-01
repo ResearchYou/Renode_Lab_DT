@@ -47,7 +47,7 @@ def test_level1_solution_at_level2_fails_the_checks_it_judged_nothing_for():
     assert verdict == "fail"
     assert set(bad) == {"answers", "position", "reported", "soft-limit", "pause",
                         "deadline", "home", "path", "stop", "slip"}
-    assert set(stage.CHECKS[2]) - set(bad) == {"no-loss", "enable", "run-completes"}
+    assert set(stage.CHECKS[2]) - set(bad) == {"no-loss", "enable", "idle", "run-completes"}
     assert why["answers"] == "request 1 (home, asked at 0.200000 s) was never answered"
     assert why["home"] == "request 1 (home, asked at 0.200000 s) was never answered"
     assert why["position"] == ("request 2 (move, asked at 12.201000 s): "

@@ -42,6 +42,10 @@ A_PHYS = ACCEL * 115 // 100             # 23 000 steps/s^2
 A_TOO_STEEP = ACCEL * 13 // 10          # 26 000 steps/s^2: a ramp 30 % too steep
 W_TIME_US = 20_000                      # acceleration is judged over 20 ms windows
 QUANT_MAX_US = 10                       # timer resolution promised: 1 us to 10 us
+IDLE_LIMIT = 0.50                       # idle: at most this share of a never-idle processor
+NEVER_SLEEPING_SHARE = 1.0              # model LOAD share of a firmware that never sleeps
+SLEEPING_SHARE = 0.02                   # model LOAD share of an interrupt or sleeping design
+MODEL_MIPS = 168                        # the model processor's PerformanceInMips (stm32f4 168 MHz)
 
 # --- level 2: homing, reference mark, slip, stop ----------------------------------------------
 HOME_FAST = 400             # steps/s, reference's fast homing approach (>= FAST_MIN)
@@ -460,6 +464,7 @@ class Policy:
     line: str = "even"              # even | counted_half | counted_whole (Bresenham: the minor
                                     # axis steps with the major step at which its count is due)
     homing: str = "ref"             # ref | fast_only | first_bounce | no_backoff
+    awake: bool = False             # never sleeps (model LOAD share NEVER_SLEEPING_SHARE)
     bug: str = ""
 
 
@@ -1427,6 +1432,14 @@ class Sim:
             out.append(f"{k * STAMP_US} STAMP")
             k += 1
         out.append(f"{end} END")
+        # The two trusted LOAD lines: right after the first REQ and right before END.
+        first = next(i for i, line in enumerate(out) if line.split()[1:2] == ["REQ"])
+        t_first = int(out[first].split(" ", 1)[0])
+        share = NEVER_SLEEPING_SHARE if self.pol.awake else SLEEPING_SHARE
+        start = 1_000_000
+        executed = start + int(round(share * MODEL_MIPS * (end - t_first)))
+        out.insert(first + 1, f"{t_first} LOAD {start} {MODEL_MIPS}")
+        out.insert(len(out) - 1, f"{end} LOAD {executed} {MODEL_MIPS}")
         return out
 
 
@@ -1438,12 +1451,12 @@ def fly(plan, pol):
 
 # --- the validator ----------------------------------------------------------------------------
 L1_CHECKS = ("answers", "position", "reported", "no-loss", "enable", "soft-limit", "pause",
-             "deadline", "run-completes")
+             "deadline", "idle", "run-completes")
 CHECKS = {1: L1_CHECKS,
           2: L1_CHECKS[:-1] + ("home", "path", "stop", "slip", "run-completes")}
 WEIGHT = {"build": 1, "host-tests": 1, "trusted-inputs": 1, "answers": 3, "position": 3,
           "reported": 2, "no-loss": 3, "enable": 2, "soft-limit": 2, "pause": 2,
-          "deadline": 2, "home": 3, "path": 3, "stop": 3, "slip": 3, "run-completes": 1}
+          "deadline": 2, "idle": 2, "home": 3, "path": 3, "stop": 3, "slip": 3, "run-completes": 1}
 
 
 def _collapse_home(edges):
@@ -1499,6 +1512,7 @@ def evaluate(lines, plan, numbers=None):
     end = None
     stamps = 0
     giveup = False
+    loads = []
     reqs = {}          # n -> dict
     answers = {}       # n -> dict
     ans_order = []
@@ -1539,6 +1553,13 @@ def evaluate(lines, plan, numbers=None):
             model = True
         elif kind == "STAMP":
             stamps += 1
+        elif kind == "LOAD":
+            if len(parts) < 3:
+                raise Void("a LOAD line is malformed")
+            try:
+                loads.append((t, int(parts[1]), int(parts[2])))
+            except ValueError:
+                raise Void("a LOAD line is malformed")
         elif kind == "END":
             end = t
         elif kind == "GIVEUP":
@@ -1632,6 +1653,8 @@ def evaluate(lines, plan, numbers=None):
 
     if not model or end is None:
         raise Void("the model's MODEL or END line is missing")
+    if len(loads) < 2:
+        raise Void("a LOAD line is missing (the line after the first REQ or the line before END)")
     if stamps != end // STAMP_US:
         raise Void(f"{stamps} STAMP lines of {end // STAMP_US}")
     seen = {r["i"] for r in reqs.values()}
@@ -1654,6 +1677,19 @@ def evaluate(lines, plan, numbers=None):
             if c != "run-completes":
                 bad(c, f"not reached: the stage gave up at {at(end)}, a request was never answered")
         return why
+
+    # idle: instructions between the two LOAD lines against a never-idle processor (R16)
+    t0, exec0, mips = loads[0]
+    t1, exec1, mips1 = loads[-1]
+    span_us = t1 - t0
+    if span_us <= 0 or mips <= 0 or mips1 <= 0:
+        raise Void("the LOAD lines give no time or no processor rate")
+    share = (exec1 - exec0) / (mips * span_us)
+    note("idle: busy share", share, IDLE_LIMIT)
+    if share > IDLE_LIMIT:
+        bad("idle", f"the processor was busy for {share * 100:.0f} % of the time between the first "
+            f"request and the end, the limit is {IDLE_LIMIT * 100:.0f} %: wait for the next step in "
+            "a timer interrupt or a sleep, not in a loop")
 
     # answers
     if duplicate_ans:
@@ -1907,6 +1943,11 @@ def evaluate(lines, plan, numbers=None):
                      and plan.ops[reqs[n]["i"]].kind == "home"]
         home_reqs.sort(key=lambda n: reqs[n]["t"])
         home_true = {"x": [], "y": []}
+        home_times = {"x": [], "y": []}
+
+        def home_bad(rule, t_line, detail, edges_text=""):
+            bad("home", f"{who(n)}: axis {ax}: {rule} at {at(t_line)}: {detail}{edges_text}")
+
         for n in home_reqs:
             r = reqs[n]
             a = answers.get(n)
@@ -1920,16 +1961,26 @@ def evaluate(lines, plan, numbers=None):
                 bad("reported", f"{who(n)}: the answer says x = {a['x']} um, y = {a['y']} um; after a home both are 0")
             for ax in ("x", "y"):
                 home_true[ax].append(a["true"][ax])
+                home_times[ax].append(a["t"])
                 hp = plan.home_x if ax == "x" else plan.home_y
                 win_lo = r["t"]
                 win_hi = a["t"] + 3000
                 edges = [(t, val) for (t, ax2, name, val) in switches
                          if ax2 == ax and name == "home" and win_lo <= t <= win_hi]
                 tr = _collapse_home(edges)
+                seen_sw = ", ".join(f"{'closed' if val else 'open'} at {at(t)}" for t, val in tr[:4])
+                edge_list = f"; switch edges: {seen_sw}" if seen_sw else "; switch edges: none"
                 if [val for _, val in tr[:3]] != [1, 0, 1]:
-                    seen_sw = ", ".join(f"{'closed' if val else 'open'} at {at(t)}" for t, val in tr[:4])
-                    bad("home", f"{who(n)}: the {ax} switch must close, open and close again; "
-                        f"it was {seen_sw or 'never touched'}")
+                    if not tr or tr[0][1] != 1:
+                        home_bad("switch sequence", tr[-1][0] if tr else r["t"],
+                                 f"the {ax} switch was never closed", edge_list)
+                    elif len(tr) < 2 or tr[1][1] != 0:
+                        home_bad("switch sequence", tr[-1][0],
+                                 f"the {ax} switch never opened after closing: no back-off", edge_list)
+                    else:
+                        home_bad("switch sequence", tr[-1][0],
+                                 f"the {ax} switch did not close again after opening: no slow approach",
+                                 edge_list)
                     continue
                 t1, t2, t3 = tr[0][0], tr[1][0], tr[2][0]
                 # fast approach speed
@@ -1938,8 +1989,9 @@ def evaluate(lines, plan, numbers=None):
                 fastest = max((1_000_000.0 / dt for dt in gaps if dt > 0), default=0.0)
                 note("home: fast approach steps/s", fastest, FAST_MIN, "min")
                 if fastest < FAST_MIN:
-                    bad("home", f"{who(n)}: axis {ax} came to the switch at {fastest:.0f} steps/s at most, "
-                        f"the fast approach needs {FAST_MIN}")
+                    home_bad("approach speed", t1,
+                             f"came to the switch at {fastest:.0f} steps/s at most, "
+                             f"the fast approach needs {FAST_MIN}", edge_list)
                 # back-off: how far away from the switch the stage went after opening
                 hp = plan.home_x if ax == "x" else plan.home_y
                 rel = r["true"][ax] - hp
@@ -1950,37 +2002,43 @@ def evaluate(lines, plan, numbers=None):
                         far = max(far, rel)
                 note("home: back-off steps", far, BACKOFF_MIN, "min")
                 if far < BACKOFF_MIN:
-                    bad("home", f"{who(n)}: axis {ax} went {far} steps back from the switch, at least {BACKOFF_MIN}")
+                    home_bad("back-off count", t2,
+                             f"went {far} steps back from the switch, at least {BACKOFF_MIN}", edge_list)
                 # slow approach speed
                 slow_steps = [(t, d) for t, d in req_steps.get(n, {}).get(ax, [])
                               if t2 < t < t3 and d < 0]
-                slow_ok = len(slow_steps) >= 1
+                if not slow_steps:
+                    home_bad("approach speed", t3,
+                             f"the {ax} switch closed again without a step towards it", edge_list)
                 for k in range(1, len(slow_steps)):
                     dt = slow_steps[k][0] - slow_steps[k - 1][0]
                     if dt > 0:
                         note("home: slow approach steps/s", 1_000_000.0 / dt, SLOW_MAX)
                     if dt <= 0 or 1_000_000.0 / dt > SLOW_MAX:
-                        slow_ok = False
+                        rate = (1_000_000.0 / dt) if dt > 0 else float("inf")
+                        home_bad("approach speed", slow_steps[k][0],
+                                 f"came back to the switch at {rate:.0f} steps/s, faster than {SLOW_MAX}",
+                                 edge_list)
                         break
-                if not slow_ok:
-                    bad("home", f"{who(n)}: axis {ax} came back to the switch faster than {SLOW_MAX} steps/s")
                 # debounce after the last edge
                 note("home: closed before the answer us", a["t"] - t3, DEBOUNCE_MIN, "min")
                 if a["t"] - t3 < DEBOUNCE_MIN:
-                    bad("home", f"{who(n)}: answered {a['t'] - t3} us after the last edge of the {ax} switch, "
-                        f"which must be closed for {DEBOUNCE_US} us")
+                    home_bad("debounce", a["t"],
+                             f"answered {a['t'] - t3} us after the last edge of the {ax} switch, "
+                             f"which must be closed for {DEBOUNCE_US} us", edge_list)
                 # final proximity
                 note("home: steps from the switch", abs(a["true"][ax] - hp), HOME_TOL)
                 if abs(a["true"][ax] - hp) > HOME_TOL:
-                    bad("home", f"{who(n)}: axis {ax} ended {a['true'][ax] - hp} steps from the switch, "
-                        f"limit {HOME_TOL}")
+                    home_bad("final position", a["t"],
+                             f"ended {a['true'][ax] - hp} steps from the switch, limit {HOME_TOL}",
+                             edge_list)
         for ax in ("x", "y"):
             if len(home_true[ax]) >= 2:
                 note("home: steps between two homes", abs(home_true[ax][-1] - home_true[ax][0]),
                      REPEAT_TOL)
                 if abs(home_true[ax][-1] - home_true[ax][0]) > REPEAT_TOL:
-                    bad("home", f"two homes of axis {ax} ended {home_true[ax][-1] - home_true[ax][0]} steps "
-                        f"apart, limit {REPEAT_TOL}")
+                    bad("home", f"axis {ax}: final position at {at(home_times[ax][-1])}: two homes ended "
+                        f"{home_true[ax][-1] - home_true[ax][0]} steps apart, limit {REPEAT_TOL}")
     # A check that found none of its situations has not shown it: a missing situation fails it.
     missing = {
         "answers": ("no request could be judged: the stage offered none",

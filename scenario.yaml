@@ -37,9 +37,10 @@ checks:
   - path
   - stop
   - slip
+  - idle
 # measured in ss06 step 6: runs ss06-final-l1 and ss06-final-l2, the same at seeds 1 to 20
 baseline:
   1: [build, trusted-inputs]
-  2: [build, host-tests, trusted-inputs, run-completes, no-loss, enable]
+  2: [build, host-tests, trusted-inputs, run-completes, no-loss, enable, idle]
 # What the trusted bench wrote in virtual time: two runs of the same seed must leave it byte for byte.
 evidence_files: [stage.log]
