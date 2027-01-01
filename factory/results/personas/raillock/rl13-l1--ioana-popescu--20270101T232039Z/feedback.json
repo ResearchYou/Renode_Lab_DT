@@ -1,0 +1,42 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 78,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Understanding when a route should be released and what the 'allowed' and 'due' wording meant for the panel bits.",
+      "minutes": 10,
+      "resolved_by": "re-reading the release rule and the example log"
+    }
+  ],
+  "confusing_terms": [
+    "allowed and due for release",
+    "proved",
+    "passed the signal",
+    "detection loss"
+  ],
+  "best_moment": "Seeing 24/24 and all the checks green on my very first twin run after one careful implementation.",
+  "worst_moment": "Reading the long problem statement and having to figure out the masks for the routes before writing any code.",
+  "suggestions": [
+    "The problem text is very long; a short summary table of the state machine would help a lot.",
+    "The build/run error messages could be friendlier for beginners."
+  ],
+  "session_rules": [
+    "The typing pace and allowance are stressful: writing the pure functions in one go made the block cost much more time, and I had to compress the C code into very long lines to fit the hard 50-line limit.",
+    "Having only 18 runs is generous, but the per-block limit of 4 runs felt tight when I wanted to test small changes.",
+    "The block start message showing the cost up front is useful, but I only noticed the typing cost after `check`."
+  ],
+  "quote": "It was scary at first because the statement is huge, but once the route table clicked the lab was actually fun and I was proud it passed first try."
+}

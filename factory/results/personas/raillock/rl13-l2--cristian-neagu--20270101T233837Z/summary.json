@@ -1,0 +1,211 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "rl13-l2--cristian-neagu--20270101T233837Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/raillock:rl13-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 200,
+  "minutes_at_pass": 22.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 56,
+      "minutes": 22.4,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 414657,
+        "output": 3667,
+        "reasoning": 7234
+      },
+      "wall_seconds": 324.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T23:41:25Z",
+      "minute": 22.4,
+      "image_digest": "sha256:a1821ad60064e3c7af0c3cb9994c85726bb35d0aa35506a0d7cb57527c10f7d0",
+      "wall_seconds": 17.4,
+      "queue_seconds": 4.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker1",
+      "cmd_seconds": 12.753,
+      "memory_peak_bytes": 703217664,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T23:41:48Z",
+      "minute": 22.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a1821ad60064e3c7af0c3cb9994c85726bb35d0aa35506a0d7cb57527c10f7d0",
+      "wall_seconds": 17.4,
+      "queue_seconds": 4.7,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker1",
+      "cmd_seconds": 12.666,
+      "memory_peak_bytes": 701894656,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T23:42:08Z",
+      "minute": 22.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a1821ad60064e3c7af0c3cb9994c85726bb35d0aa35506a0d7cb57527c10f7d0",
+      "wall_seconds": 18.5,
+      "queue_seconds": 5.2,
+      "n": 3,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker1",
+      "cmd_seconds": 13.25,
+      "memory_peak_bytes": 684171264,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T23:42:30Z",
+      "minute": 22.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a1821ad60064e3c7af0c3cb9994c85726bb35d0aa35506a0d7cb57527c10f7d0",
+      "wall_seconds": 71.3,
+      "queue_seconds": 4.4,
+      "n": 4,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 13,
+      "checks_total": 13,
+      "node": "k8s-worker1",
+      "cmd_seconds": 66.879,
+      "memory_peak_bytes": 931606528,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/raillock:rl13-l2",
+    "scenario": "raillock",
+    "gate": {
+      "commit": "f93b1b946895cd1175f9be31e3402264f7f3d07d",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a1821ad60064e3c7af0c3cb9994c85726bb35d0aa35506a0d7cb57527c10f7d0",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/rl13mx/l2-first/output/batch/reference@s4",
+    "starter_run": "/home/ultra/lab-runs/rl13mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:a1821ad60064e3c7af0c3cb9994c85726bb35d0aa35506a0d7cb57527c10f7d0"
+  ],
+  "tokens_total": {
+    "input": 414657,
+    "output": 3667,
+    "reasoning": 7234
+  },
+  "wall_seconds": 324.6,
+  "queue_seconds_total": 18.9,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 22,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Build failed three times on the same last_of(r) vs last_of[r] typo in different lines; compiler only showed the first error each time",
+        "minutes": 6,
+        "resolved_by": "compiler error"
+      }
+    ],
+    "confusing_terms": [
+      "flicker",
+      "point loss",
+      "detection loss",
+      "free for 1 s without a break"
+    ],
+    "best_moment": "The whole level 2 logic went 30/30 green on the first run that actually compiled.",
+    "worst_moment": "Three wasted runs on the same bracket typo because the compiler reported one occurrence at a time.",
+    "suggestions": [
+      "Show all occurrences of a compile error in one build, not just the first.",
+      "Make the Python/Rust-like bracket typo obvious with a single-line summary at the top of the report."
+    ],
+    "session_rules": [
+      "The 20-minute block clock and the typed-line cost felt artificial; I just wanted to keep iterating until green."
+    ],
+    "quote": "It's a fun quick embedded puzzle, just make the compiler tell me all my typos at once."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

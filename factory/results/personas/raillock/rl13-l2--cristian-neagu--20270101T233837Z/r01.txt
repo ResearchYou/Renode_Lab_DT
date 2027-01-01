@@ -1,0 +1,34 @@
+sandbox: participant code runs as uid 34283, own network: True
+[FAIL] The firmware builds: /run/labkit-0irnakkf/work/app/src/raillock.c:173:64: error: called object 'last_of' is not a function or function pointer
+[PASS] The grader's own files are unchanged after your code was built and tested: 104847 trusted files unchanged
+[NOT RUN] 11 checks not run because the build failed
+LAB_RESULT scenario=raillock variant=level-2 passed=0 score=1/30 checks=1/13 verdict=fail
+=== Report ===
+1 of 30 points; build failed; 1 required check failed; 11 checks not run because the build failed
+The first error:
+/run/labkit-0irnakkf/work/app/src/raillock.c:173:64: error: called object 'last_of' is not a function or function pointer
+  173 |             (in->dfree & BIT(first_of(r))) && !(in->free & BIT(last_of(r)))) {
+      |                                                                ^~~~~~~
+/opt/zephyrproject/zephyr/include/zephyr/sys/util_macro.h:44:26: note: in definition of macro 'BIT'
+   44 | #define BIT(n)  (1UL << (n))
+      |                          ^
+/run/labkit-0irnakkf/work/app/src/raillock.c:47:18: note: declared here
+   47 | static const int last_of[RL_ROUTES + 1] = {
+      |                  ^~~~~~~
+[FAIL] The firmware builds: /run/labkit-0irnakkf/work/app/src/raillock.c:173:64: error: called object 'last_of' is not a function or function pointer
+    hint: Only src/rl_pure.c, src/rl_pure.h and src/raillock.c of your tree are built, with the harness's own other files.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[NOT JUDGED] R10: the pure functions return the right values on the host: not run because the build failed
+[NOT JUDGED] R11: the model's clock lines, and the run ends by itself: not run because the build failed
+[NOT JUDGED] R1: every request is answered once with the right status: not run because the build failed
+[NOT JUDGED] R2, R12: points driven only as needed, never under a train: not run because the build failed
+[NOT JUDGED] R3: a signal is green only while its route is proved and free: not run because the build failed
+[NOT JUDGED] R4: conflicting and occupied routes are refused: not run because the build failed
+[NOT JUDGED] R5, R6, R13: the panel holds each section until its release: not run because the build failed
+[NOT JUDGED] R8: every grantable request is cleared in time: not run because the build failed
+[NOT JUDGED] R9: no accident, and every train gets where it goes: not run because the build failed
+[NOT JUDGED] R6: a flickering track circuit releases nothing: not run because the build failed
+[NOT JUDGED] R7: cancel releases at once, or after 8 s under a train: not run because the build failed
+Full log: logs/run-01.log
+Full report: output/report.html

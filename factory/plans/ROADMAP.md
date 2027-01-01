@@ -423,3 +423,6 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > (rates of 1,000 native draws, one guess each); GaraVoce `l2_guesses_gain`; SlideStage `constant_example_table`; GridSync's attacks. For each: scan
 > the constant in the host model over 20 draws, put the best one into the row, or name the situation that has to change. One worker, four scenarios a brief.
 > Kit, next version (1 Jan 18:35): a budget stop before the first pace mark says "Firmware that never sleeps makes a simulation this slow" also to a firmware that sleeps 60 % of the time and reads the clock the rest (RailLock `loop_counter_tick`, 33 processor seconds a virtual second, stopped at 4.2 s with the first mark at 7.6 s). The sentence should name both causes, as the one for runs with a known share does.
+> MeterLink (2 Jan 01:45): `lk20` of record (labkit 1.14.0); level 1's round carried, level 2 gets a new one.
+> UnderDeck (2 Jan 01:55): `ud21` in (`b23bcdb0`): the host suite flies before it judges the rangefinder, a sample suite with numbers; `ud22` takes it to labkit 1.15.0, then images and matrix.
+> Kit, small (2 Jan): the console line of a failed `build` shows the first compiler error only, each scenario in its own code; `results.json` has them all. One helper in labkit that gives up to five, without the temporary path.

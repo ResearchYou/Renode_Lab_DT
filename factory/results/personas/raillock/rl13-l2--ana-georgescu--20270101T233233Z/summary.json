@@ -1,0 +1,162 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "rl13-l2--ana-georgescu--20270101T233233Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/raillock:rl13-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 200,
+  "minutes_at_pass": 20.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 83,
+      "minutes": 20.8,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 416928,
+        "output": 5389,
+        "reasoning": 12095
+      },
+      "wall_seconds": 322.4,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T23:36:22Z",
+      "minute": 20.75,
+      "image_digest": "sha256:a1821ad60064e3c7af0c3cb9994c85726bb35d0aa35506a0d7cb57527c10f7d0",
+      "wall_seconds": 72.2,
+      "queue_seconds": 7.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 13,
+      "checks_total": 13,
+      "node": "k8s-worker1",
+      "cmd_seconds": 65.061,
+      "memory_peak_bytes": 946323456,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T23:35:58Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/raillock:rl13-l2",
+    "scenario": "raillock",
+    "gate": {
+      "commit": "f93b1b946895cd1175f9be31e3402264f7f3d07d",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a1821ad60064e3c7af0c3cb9994c85726bb35d0aa35506a0d7cb57527c10f7d0",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/rl13mx/l2-first/output/batch/reference@s4",
+    "starter_run": "/home/ultra/lab-runs/rl13mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:a1821ad60064e3c7af0c3cb9994c85726bb35d0aa35506a0d7cb57527c10f7d0"
+  ],
+  "tokens_total": {
+    "input": 416928,
+    "output": 5389,
+    "reasoning": 12095
+  },
+  "wall_seconds": 322.4,
+  "queue_seconds_total": 7.1,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 21,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      5,
+      2,
+      4,
+      1,
+      4,
+      1,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "allowed and due are defined only by reference to each other",
+      "detection loss versus point loss took a second reading to separate"
+    ],
+    "best_moment": "The first twin run came back 30/30 with all thirteen checks green and held every timing edge cleanly.",
+    "worst_moment": "Waiting for the single run knowing one wrong 100 ms edge could fail several checks at once, with no intermediate way to test the timing.",
+    "suggestions": [
+      "On failures, show the measured time against the nearest bound directly in the report instead of only naming the check.",
+      "Point out in the statement that the pure functions are already correct in the starter, so students do not waste time re-deriving them.",
+      "Add a note on when the 10 ms polling loop is acceptable in the emulator versus what an event-driven design would look like on real nRF hardware.",
+      "Include a seed replay hint in the failure output so students can reproduce one specific edge."
+    ],
+    "session_rules": [
+      "Typing 83 lines was charged as 20.8 minutes, slightly over the 20-minute block; the line accounting for small edits felt surprising.",
+      "The 10-run budget was very generous for a single-pass task; one run was enough.",
+      "The block clock and the typing pace are artificial compared with how I actually work, though the hard line allowance was easy to stay under."
+    ],
+    "quote": "It is a long but coherent interlocking spec, and the subtle split between raw and debounced track circuits plus the conditional cancel lock is exactly the kind of thing firmware interviews should test."
+  },
+  "feedback_problems": [],
+  "sus": 85.0
+}

@@ -1,0 +1,154 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "rl13-l2--ioana-popescu--20270101T234125Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/raillock:rl13-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 200,
+  "minutes_at_pass": 36.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 46,
+      "minutes": 36.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 307468,
+        "output": 5434,
+        "reasoning": 8587
+      },
+      "wall_seconds": 227.6,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T23:43:59Z",
+      "minute": 36.8,
+      "image_digest": "sha256:a1821ad60064e3c7af0c3cb9994c85726bb35d0aa35506a0d7cb57527c10f7d0",
+      "wall_seconds": 67.1,
+      "queue_seconds": 4.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 13,
+      "checks_total": 13,
+      "node": "k8s-worker1",
+      "cmd_seconds": 62.75,
+      "memory_peak_bytes": 941076480,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/raillock:rl13-l2",
+    "scenario": "raillock",
+    "gate": {
+      "commit": "f93b1b946895cd1175f9be31e3402264f7f3d07d",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a1821ad60064e3c7af0c3cb9994c85726bb35d0aa35506a0d7cb57527c10f7d0",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/rl13mx/l2-first/output/batch/reference@s4",
+    "starter_run": "/home/ultra/lab-runs/rl13mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:a1821ad60064e3c7af0c3cb9994c85726bb35d0aa35506a0d7cb57527c10f7d0"
+  ],
+  "tokens_total": {
+    "input": 307468,
+    "output": 5434,
+    "reasoning": 8587
+  },
+  "wall_seconds": 227.6,
+  "queue_seconds_total": 4.3,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Understanding when a free track circuit would release a section during a flicker, and why the next-section condition matters",
+        "minutes": 10,
+        "resolved_by": "problem.md R6 and example E6"
+      }
+    ],
+    "confusing_terms": [
+      "flicker",
+      "debounce",
+      "due time",
+      "passed the signal"
+    ],
+    "best_moment": "Seeing the cancel lock and the section-by-section release pass on the first twin run gave me a big relief.",
+    "worst_moment": "Reading through the release and cancel rules took a lot of concentration and I was worried I had missed a case.",
+    "suggestions": [
+      "Maybe split the long rules section with a small timeline picture for release and cancel."
+    ],
+    "session_rules": [
+      "The typing pace was okay, but writing the first version quickly used more than the pace and it said the block would cost much more time, which felt a bit stressful."
+    ],
+    "quote": "It is a hard lab, but if you follow the rules carefully the emulator really shows your logic working."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

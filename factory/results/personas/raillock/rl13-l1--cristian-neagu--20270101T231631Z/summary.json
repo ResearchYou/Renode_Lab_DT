@@ -1,0 +1,216 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "rl13-l1--cristian-neagu--20270101T231631Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/raillock:rl13-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 60.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 35,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 194762,
+        "output": 1624,
+        "reasoning": 4987
+      },
+      "wall_seconds": 101.5,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 100,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 541405,
+        "output": 3383,
+        "reasoning": 3202
+      },
+      "wall_seconds": 197.8,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 1,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 290512,
+        "output": 1208,
+        "reasoning": 455
+      },
+      "wall_seconds": 109.8,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T23:20:01Z",
+      "minute": 60.0,
+      "image_digest": "sha256:39522b16aa01c5a17dd3b69fcb740e74fc1b3a7386fcc23792c499fa6497485d",
+      "wall_seconds": 79.5,
+      "queue_seconds": 5.9,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 8,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 73.623,
+      "memory_peak_bytes": 933814272,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T23:21:37Z",
+      "minute": 60.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:39522b16aa01c5a17dd3b69fcb740e74fc1b3a7386fcc23792c499fa6497485d",
+      "wall_seconds": 77.4,
+      "queue_seconds": 8.3,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 69.093,
+      "memory_peak_bytes": 936206336,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T23:17:37Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/raillock:rl13-l1",
+    "scenario": "raillock",
+    "gate": {
+      "commit": "f93b1b946895cd1175f9be31e3402264f7f3d07d",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:39522b16aa01c5a17dd3b69fcb740e74fc1b3a7386fcc23792c499fa6497485d",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/rl13mx/l1-first/output/batch/reference@s4",
+    "starter_run": "/home/ultra/lab-runs/rl13mx/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:39522b16aa01c5a17dd3b69fcb740e74fc1b3a7386fcc23792c499fa6497485d"
+  ],
+  "tokens_total": {
+    "input": 1026679,
+    "output": 6215,
+    "reasoning": 8644
+  },
+  "wall_seconds": 409.1,
+  "queue_seconds_total": 14.2,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Refused route 8 while P1 was driving for route 1; my condition blocked any drive on another route instead of only the same point.",
+        "minutes": 15,
+        "resolved_by": "run 1 report naming request 3 route 8"
+      }
+    ],
+    "confusing_terms": [
+      "proved vs grantable",
+      "passed the signal",
+      "allowed vs due for release"
+    ],
+    "best_moment": "Seeing the one-line same-point fix turn the whole run from 16/24 to 24/24.",
+    "worst_moment": "Writing the whole raillock file in one block and getting told it was over the typing allowance so I had to delete lines just to start the run.",
+    "suggestions": [
+      "Warn before a big single-file edit when it will exceed the block's typed-line allowance.",
+      "Show the conflicting held route or active drive in the failing request report line."
+    ],
+    "session_rules": [
+      "The block typing pace and hard allowance are annoying when writing a new C file from scratch; a 100-line allowance got used by one file and cost 40 minutes.",
+      "The session clock and block boundaries are not something the lab itself shows."
+    ],
+    "quote": "It's a fun little interlocking puzzle: the pure functions are a table lookup and the state machine is short, and the one bug is found by reading the failing request in the report."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

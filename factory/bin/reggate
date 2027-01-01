@@ -1,7 +1,7 @@
 #!/bin/bash
 # reggate: what follows from a changed image of record, round or flight: results/registry.json and REGISTRY.md, results/GATE.md, and the
-# thesis tables made from them. One to two minutes; run it with `factory/bin/keep reggate LOG factory/bin/reggate`. Commits nothing.
-# Exit 1 when an item of the gate fails or is unknown, as `gate` has it.
+# thesis tables made from them. Two to four minutes; run it with `factory/bin/keep reggate LOG factory/bin/reggate`. Commits nothing.
+# Exit 1 when an item of the gate fails or is unknown, as `gate` has it, or when a pack of record is not what its generator writes.
 set -eu
 cd "$(dirname "$0")/../.."
 export PATH=$HOME/lab-sessions/venv/bin:$PWD/factory/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=$PWD/factory/kit
@@ -9,5 +9,7 @@ factory/bin/registry | tail -n 1
 rc=0
 factory/bin/gate --all --markdown factory/results/GATE.md > /dev/null || rc=$?
 python3 factory/thesis/tools/scenario_table.py
+# A pack that no longer comes out of its generator is a broken record; "expected missing" alone is a tree ahead of its image.
+if factory/bin/pack-check --all 2>&1 | grep ' ERROR \|differs [1-9]\|unknown [1-9]\|settings [1-9]'; then rc=1; fi
 echo "gate rc=$rc"
 exit "$rc"

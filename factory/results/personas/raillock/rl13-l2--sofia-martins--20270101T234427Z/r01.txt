@@ -1,0 +1,38 @@
+sandbox: participant code runs as uid 33963, own network: True
+[PASS] The firmware builds: the firmware built
+[PASS] R10: the pure functions return the right values on the host: 1377 of 1377 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104847 trusted files unchanged
+RL_SEED=1799509197 (replays this run)
+renode: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 42.013, 'cpu_seconds': 41.752, 'cpu_budget_seconds': 150.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.02, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 65.6, 'virtual_seconds': 122.0, 'reached_seconds': 122.0, 'busy_limit': 0.6, 'busy': {'raillock': 0.004555}, 'busy_last': {'raillock': 0.004553}, 'slice_busy': {'raillock': [0.004603, 0.004536, 0.004553, 0.004553, 0.004553, 0.004555, 0.004553, 0.004553, 0.004553, 0.004553, 0.004555, 0.004553, 0.004553, 0.004553, 0.004553]}, 'busy_exceeded': None, 'slice_cpu': [7.61, 2.31, 2.4, 2.19, 2.31, 2.2, 2.21, 2.4, 2.3, 2.3, 2.31, 2.3, 2.31, 2.2, 2.3], 'last_mark_s': 114.375, 'open_cpu': 2.102}
+[FAIL] R11: the model's clock lines, and the run ends by itself: the run ended at 120.100000 s after the 120 s cap
+[FAIL] R1: every request is answered once with the right status: cancel request 4 (route 5) at 9.141429 s was answered refused
+[NOT SHOWN] R2, R12: points driven only as needed, never under a train: in this run no point was driven until its detection came
+[PASS] R3: a signal is green only while its route is proved and free: passed
+[PASS] R4: conflicting and occupied routes are refused: passed
+[NOT SHOWN] R5, R6, R13: the panel holds each section until its release: in this run no route was given back behind its train
+[PASS] R8: every grantable request is cleared in time: passed
+[FAIL] R9: no accident, and every train gets where it goes: train 1 had not reached its destination at the end, 120.100000 s
+[NOT SHOWN] R6: a flickering track circuit releases nothing: in this run no circuit flickered under a train
+[FAIL] R7: cancel releases at once, or after 8 s under a train: cancel request 4 (route 5) at 9.141429 s was answered refused
+LAB_RESULT scenario=raillock variant=level-2 passed=0 score=11/30 checks=6/13 verdict=fail
+=== Report ===
+11 of 30 points; 4 required checks failed; 3 checks had nothing to judge
+[PASS] The firmware builds
+    hint: Only src/rl_pure.c, src/rl_pure.h and src/raillock.c of your tree are built, with the harness's own other files.
+[PASS] R10: the pure functions return the right values on the host
+    hint: Each line names a function, its arguments and what it returned.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[FAIL] R11: the model's clock lines, and the run ends by itself: the run ended at 120.100000 s after the 120 s cap
+[FAIL] R1: every request is answered once with the right status: cancel request 4 (route 5) at 9.141429 s was answered refused
+[NOT JUDGED] R2, R12: points driven only as needed, never under a train: in this run no point was driven until its detection came
+[PASS] R3: a signal is green only while its route is proved and free
+[PASS] R4: conflicting and occupied routes are refused
+[NOT JUDGED] R5, R6, R13: the panel holds each section until its release: in this run no route was given back behind its train
+[PASS] R8: every grantable request is cleared in time
+[FAIL] R9: no accident, and every train gets where it goes: train 1 had not reached its destination at the end, 120.100000 s
+[NOT JUDGED] R6: a flickering track circuit releases nothing: in this run no circuit flickered under a train
+[FAIL] R7: cancel releases at once, or after 8 s under a train: cancel request 4 (route 5) at 9.141429 s was answered refused
+Full log: logs/run-01.log
+Full report: output/report.html
+Your firmware did not let the run end (check run-completes), so it was judged as failed and this run counts.

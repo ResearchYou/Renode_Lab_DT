@@ -1,0 +1,36 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 21,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [5, 2, 4, 1, 4, 1, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "allowed and due are defined only by reference to each other",
+    "detection loss versus point loss took a second reading to separate"
+  ],
+  "best_moment": "The first twin run came back 30/30 with all thirteen checks green and held every timing edge cleanly.",
+  "worst_moment": "Waiting for the single run knowing one wrong 100 ms edge could fail several checks at once, with no intermediate way to test the timing.",
+  "suggestions": [
+    "On failures, show the measured time against the nearest bound directly in the report instead of only naming the check.",
+    "Point out in the statement that the pure functions are already correct in the starter, so students do not waste time re-deriving them.",
+    "Add a note on when the 10 ms polling loop is acceptable in the emulator versus what an event-driven design would look like on real nRF hardware.",
+    "Include a seed replay hint in the failure output so students can reproduce one specific edge."
+  ],
+  "session_rules": [
+    "Typing 83 lines was charged as 20.8 minutes, slightly over the 20-minute block; the line accounting for small edits felt surprising.",
+    "The 10-run budget was very generous for a single-pass task; one run was enough.",
+    "The block clock and the typing pace are artificial compared with how I actually work, though the hard line allowance was easy to stay under."
+  ],
+  "quote": "It is a long but coherent interlocking spec, and the subtle split between raw and debounced track circuits plus the conditional cancel lock is exactly the kind of thing firmware interviews should test."
+}

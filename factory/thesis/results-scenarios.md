@@ -9,7 +9,7 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 ## 1. The lab
 
 <!-- scenario tables: begin -->
-28 scenarios with 64 levels. 2255 wrong programs have a verdict on the images of record: 2139 are refused by the emulated run, 85 by the host suite alone, 31 pass and are excused by name. 225 red-team programs have a verdict too. 341 right programs that are not the reference pass, as did 933 runs of the references. 66 of 66 pairs of flights with equal seeds are equal to the byte. 62 levels have a persona round that counts: 371 sessions, 365 passed in their budget, 196 at the first judged run.
+28 scenarios with 64 levels. 2261 wrong programs have a verdict on the images of record: 2145 are refused by the emulated run, 85 by the host suite alone, 31 pass and are excused by name. 229 red-team programs have a verdict too. 341 right programs that are not the reference pass, as did 933 runs of the references. 66 of 66 pairs of flights with equal seeds are equal to the byte. 63 levels have a persona round that counts: 378 sessions, 372 passed in their budget, 198 at the first judged run.
 
 | Scenario | Subject | Chips | Machines | Difficulty | Levels | Lines to type, by level |
 |---|---|---|---:|---:|---:|---|
@@ -74,8 +74,8 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 | GridSync 2 | `gs08-l2` | 15 (2) | 33 / 0 / 1 | 0 | 3 | 14 | 25 % `request-rate` | 1 of 1 | 6 of 6, 5 | 53.7 | 69.2 |
 | PinVault 1 | `pv13-l1` | 14 (2) | 44 / 0 / 0 | 4 | 2 | 6 | 100 % `answers` | 1 of 1 | 6 of 6, 5 | 36.2 | 74.2 |
 | PinVault 2 | `pv13-l2` | 14 (2) | 37 / 0 / 0 | 6 | 5 | 6 | 100 % `pin-change` | 1 of 1 | 6 of 6, 2 | 68.1 | 57.1 |
-| MeterLink 1 | `lk19-l1` | 18 (2) | 25 / 0 / 0 | 0 | 9 | 3 | 100 % `connect` | 1 of 1 | 6 of 6, 4 | 72.8 | 69.2 |
-| MeterLink 2 | `lk19-l2` | 18 (2) | 24 / 0 / 0 | 1 | 15 | 3 | 33 % `retransmit` | 1 of 1 | 6 of 6, 5 | 59.9 | 64.2 |
+| MeterLink 1 | `lk20-l1` | 18 (2) | 28 / 0 / 0 | 3 | 9 | 3 | 100 % `connect` | 1 of 1 | 6 of 6, 4 | 72.8 | 69.2 |
+| MeterLink 2 | `lk20-l2` | 18 (2) | 27 / 0 / 0 | 2 | 15 | 3 | 33 % `retransmit` | 1 of 1 | open | - | - |
 | MedPanel 1 | `mp18-l1` | 18 (2) | 24 / 0 / 0 | 3 | 11 | 3 | 90 % `encoder` | 1 of 1 | 6 of 6, 3 | 37.4 | 70.8 |
 | MedPanel 2 | `mp18-l2` | 18 (8) | 40 / 0 / 0 | 3 | 12 | 3 | 27 % `resound` | 1 of 1 | 6 of 6, 4 | 32.1 | 74.6 |
 | PartiSafe 1 | `pt05-l1` | 19 (2) | 23 / 0 / 0 | 6 | 8 | 8 | 32 % `heartbeat` | 2 of 2 | 6 of 6, 5 | 44.0 | 67.9 |
@@ -85,7 +85,7 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 | CarpatSat 1 | `cs19-l1` | 11 (2) | 9 / 0 / 0 | 0 | 6 | 3 | 29 % `bus-discipline` | 1 of 1 | 6 of 6, 4 | 65.0 | 65.4 |
 | CarpatSat 2 | `cs19-l2` | 16 (2) | 19 / 0 / 0 | 1 | 10 | 4 | 29 % `bus-discipline` | 1 of 1 | 6 of 6, 4 | 48.6 | 62.5 |
 | TideMark 1 | `tm16-l1` | 12 (2) | 33 / 0 / 0 | 3 | 3 | 6 | 33 % `line-period` | 1 of 1 | 6 of 6, 5 | 44.7 | 77.9 |
-| TideMark 2 | `tm16-l2` | 18 (2) | 39 / 1 / 0 | 3 | 2 | 6 | 46 % `fifo-samples` | 1 of 1 | 5 of 5, 2 | 24.0 | 70.5 |
+| TideMark 2 | `tm16-l2` | 18 (2) | 39 / 1 / 0 | 3 | 2 | 6 | 46 % `fifo-samples` | 1 of 1 | 6 of 6, 2 | 28.5 | 68.8 |
 | ColdGate 1 | `cg17-l1` | 12 (2) | 31 / 0 / 0 | 1 | 2 | 3 | 94 % `replies` | 1 of 1 | 6 of 6, 5 | 77.0 | 68.8 |
 | ColdGate 2 | `cg17-l2` | 18 (15) | 20 / 0 / 0 | 1 | 5 | 3 | 62 % `broadcast` | 1 of 1 | 6 of 6, 4 | 49.5 | 73.8 |
 | UndaVerde 1 | `uv21-l1` | 11 (2) | 23 / 0 / 0 | 2 | 3 | 21 | 37 % `startup-sequence` | 1 of 1 | 6 of 6, 5 | 71.8 | 79.2 |
@@ -106,8 +106,8 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 | CargoLog 2 | `cl10-l2` | 16 (14) | 19 / 0 / 0 | 7 | 14 | 6 | 74 % `erases` | 1 of 1 | 6 of 6, 1 | 33.6 | 63.8 |
 | SlideStage 1 | `ss10-l1` | 17 (2) | 18 / 0 / 0 | 7 | 6 | 6 | 28 % `deadline` | 1 of 1 | 6 of 6, 5 | 58.6 | 63.3 |
 | SlideStage 2 | `ss10-l2` | 17 (7) | 27 / 0 / 0 | 6 | 9 | 6 | 28 % `deadline` | 1 of 1 | 5 of 6, 1 | 152.2 | 60.4 |
-| RailLock 1 | `rl13-l1` | 13 (2) | 25 / 4 / 0 | 8 | 12 | 5 | 42 % `answers` | 1 of 1 | open | - | - |
-| RailLock 2 | `rl13-l2` | 13 (6) | 39 / 3 / 0 | 7 | 13 | 5 | 40 % `run-completes` | 1 of 1 | open | - | - |
+| RailLock 1 | `rl13-l1` | 13 (2) | 25 / 4 / 0 | 8 | 12 | 5 | 42 % `answers` | 1 of 1 | 6 of 6, 4 | 69.0 | 70.0 |
+| RailLock 2 | `rl13-l2` | 13 (6) | 39 / 3 / 0 | 7 | 13 | 5 | 40 % `run-completes` | 1 of 1 | 6 of 6, 3 | 29.6 | 66.2 |
 <!-- scenario tables: end -->
 
 ## 2. How to read the second table

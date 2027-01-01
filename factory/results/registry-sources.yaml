@@ -97,7 +97,7 @@ scenarios:
     image: meterlink
     replay:    {past_red_suite: ML_RUN_ANYWAY=1, seed: ML_SEED}
     # 31 Dec 02:19: lk18 (paced repetitions; designs written from the statement alone): both matrices clean (152 rows), margins 33 % and more.
-    record:    {worktree: ~/lab-wt/meterlink-scn, ref: f3df6823, images: {1: lk19-l1, 2: lk19-l2}}   # lk18 (53b6756b) until 31 Dec 08:32
+    record:    {worktree: ~/lab-wt/meterlink-scn, ref: d68de070, images: {1: lk20-l1, 2: lk20-l2}}   # lk19 (f3df6823) until 2 Jan 01:35
   medpanel:
     title: MedPanel
     personas: medpanel

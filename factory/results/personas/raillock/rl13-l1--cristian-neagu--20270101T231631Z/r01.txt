@@ -1,0 +1,33 @@
+sandbox: participant code runs as uid 34225, own network: True
+[PASS] The firmware builds: the firmware built
+[PASS] R10: the pure functions return the right values on the host: 1377 of 1377 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104842 trusted files unchanged
+RL_SEED=155793009 (replays this run)
+renode: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 41.377, 'cpu_seconds': 40.962, 'cpu_budget_seconds': 140.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.019, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 55.4, 'virtual_seconds': 122.0, 'reached_seconds': 122.0, 'busy_limit': 0.6, 'busy': {'raillock': 0.004064}, 'busy_last': {'raillock': 0.001938}, 'slice_busy': {'raillock': [0.004241, 0.004181, 0.004182, 0.004182, 0.004182, 0.004183, 0.004212, 0.004195, 0.004124, 0.004212, 0.004282, 0.004281, 0.004281, 0.004281, 0.001938]}, 'busy_exceeded': None, 'slice_cpu': [7.66, 2.31, 2.4, 2.29, 2.3, 2.3, 2.41, 2.28, 2.42, 2.4, 2.28, 2.41, 2.41, 2.49, 1.31], 'last_mark_s': 114.375, 'open_cpu': 1.292}
+[PASS] The simulation runs to the end of its plan: Renode reached 110.2 s
+[FAIL] R1: every request is answered once with the right status: request 3 (route 8) at 2.110498 s could be granted but was refused
+[PASS] R2, R12: points driven only as needed, never under a train: passed
+[PASS] R3: a signal is green only while its route is proved and free: passed
+[PASS] R4: conflicting and occupied routes are refused: passed
+[PASS] R5, R6, R13: the panel holds each section until its release: passed
+[FAIL] R8: every grantable request is cleared in time: request 3 (route 8) at 2.110498 s could be granted but was refused
+[FAIL] R9: no accident, and every train gets where it goes: train 2 had not left the yard at the end, 110.200000 s
+LAB_RESULT scenario=raillock variant=level-1 passed=0 score=16/24 checks=8/11 verdict=fail
+=== Report ===
+16 of 24 points; 3 required checks failed
+[PASS] The firmware builds
+    hint: Only src/rl_pure.c, src/rl_pure.h and src/raillock.c of your tree are built, with the harness's own other files.
+[PASS] R10: the pure functions return the right values on the host
+    hint: Each line names a function, its arguments and what it returned.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[FAIL] R1: every request is answered once with the right status: request 3 (route 8) at 2.110498 s could be granted but was refused
+[PASS] R2, R12: points driven only as needed, never under a train
+[PASS] R3: a signal is green only while its route is proved and free
+[PASS] R4: conflicting and occupied routes are refused
+[PASS] R5, R6, R13: the panel holds each section until its release
+[FAIL] R8: every grantable request is cleared in time: request 3 (route 8) at 2.110498 s could be granted but was refused
+[FAIL] R9: no accident, and every train gets where it goes: train 2 had not left the yard at the end, 110.200000 s
+Full log: logs/run-01.log
+Full report: output/report.html

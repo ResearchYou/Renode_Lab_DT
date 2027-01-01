@@ -1,0 +1,270 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "rl13-l1--sofia-martins--20270101T232342Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/raillock:rl13-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 115.34,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 31,
+      "minutes": 20.7,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 197228,
+        "output": 2529,
+        "reasoning": 2399
+      },
+      "wall_seconds": 50.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 29,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 100355,
+        "output": 1372,
+        "reasoning": 8654
+      },
+      "wall_seconds": 211.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 45,
+      "minutes": 30.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 155713,
+        "output": 1315,
+        "reasoning": 1412
+      },
+      "wall_seconds": 27.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 28,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 165540,
+        "output": 1126,
+        "reasoning": 938
+      },
+      "wall_seconds": 20.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 37,
+      "minutes": 24.7,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 173116,
+        "output": 1267,
+        "reasoning": 107
+      },
+      "wall_seconds": 32.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 6,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 180000,
+        "output": 544,
+        "reasoning": 161
+      },
+      "wall_seconds": 157.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T23:29:30Z",
+      "minute": 115.34,
+      "image_digest": "sha256:39522b16aa01c5a17dd3b69fcb740e74fc1b3a7386fcc23792c499fa6497485d",
+      "wall_seconds": 74.3,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 6,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 69.078,
+      "memory_peak_bytes": 924262400,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T23:24:19Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 5,
+      "started": "2027-01-01T23:29:04Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/raillock:rl13-l1",
+    "scenario": "raillock",
+    "gate": {
+      "commit": "f93b1b946895cd1175f9be31e3402264f7f3d07d",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:39522b16aa01c5a17dd3b69fcb740e74fc1b3a7386fcc23792c499fa6497485d",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/rl13mx/l1-first/output/batch/reference@s4",
+    "starter_run": "/home/ultra/lab-runs/rl13mx/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:39522b16aa01c5a17dd3b69fcb740e74fc1b3a7386fcc23792c499fa6497485d"
+  ],
+  "tokens_total": {
+    "input": 971952,
+    "output": 8153,
+    "reasoning": 13671
+  },
+  "wall_seconds": 500.1,
+  "queue_seconds_total": 5.2,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 136,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The statement uses undefined abbreviations (SW, SE, M1, L1, M2, L2, PFAULT, PDROP, FLICKER) and refers to 'Free' and '900 ms after proof' although no section called Free exists; I lost time checking each one literally.",
+        "minutes": 15,
+        "resolved_by": "reading the route table and reference log carefully, not a hint"
+      },
+      {
+        "what": "R12 says 'Never drive a locked or occupied point', but the reference log drives P1 immediately after route 1 locks T1; I was unsure whether driving the route's own locked point was allowed.",
+        "minutes": 10,
+        "resolved_by": "re-reading the reference log example for request 2"
+      }
+    ],
+    "confusing_terms": [
+      "SW",
+      "SE",
+      "M1",
+      "L1",
+      "M2",
+      "L2",
+      "PFAULT",
+      "PDROP",
+      "FLICKER",
+      "Free (as a heading that is missing)",
+      "near miss",
+      "locked point in R12"
+    ],
+    "best_moment": "Seeing the first twin run come back 24 of 24 with the host suite at 1377 of 1377, because the equations I wrote in my journal translated straight into working code.",
+    "worst_moment": "Trying to work out what 'never drive a locked point' meant while the reference log clearly drives the point of the route that just locked its own section.",
+    "suggestions": [
+      "Define every abbreviation (SW, SE, M1, L1, M2, L2, PFAULT, PDROP, FLICKER) in the Terms section, not only in the diagram or the hardware README.",
+      "Either add the missing 'Free' section or state the 900 ms late-green allowance directly in R8.",
+      "Clarify R12: a route may drive its own point while its section is locked by that same route, just not when another route holds it or a train occupies it.",
+      "Make 'check' also compile raillock.c against the board prototypes so a target-side typo is caught without spending a twin run."
+    ],
+    "session_rules": [
+      "The typing pace felt odd: 31 lines cost 20.7 minutes and 45 lines cost 30 minutes, so formatting braces on separate lines made my blocks longer than 20 minutes.",
+      "The terminal only accepting run-twin, hint, check and typing-left was fine, but check only ran the host suite on rl_pure.c and did not compile the target code."
+    ],
+    "quote": "The interlocking rules are actually clean once you decode the abbreviations; I loved seeing the bit masks turn into a working signal system on the first run."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

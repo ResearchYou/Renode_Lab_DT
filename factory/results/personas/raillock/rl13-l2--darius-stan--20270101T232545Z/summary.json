@@ -1,0 +1,193 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "rl13-l2--darius-stan--20270101T232545Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/raillock:rl13-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 200,
+  "minutes_at_pass": 46.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 28,
+      "minutes": 28.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 185109,
+        "output": 2797,
+        "reasoning": 10481
+      },
+      "wall_seconds": 244.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 18,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 392022,
+        "output": 1697,
+        "reasoning": 1009
+      },
+      "wall_seconds": 221.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T23:30:03Z",
+      "minute": 45.0,
+      "image_digest": "sha256:a1821ad60064e3c7af0c3cb9994c85726bb35d0aa35506a0d7cb57527c10f7d0",
+      "wall_seconds": 77.3,
+      "queue_seconds": 4.8,
+      "firmware_ended_run": true,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 5,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 72.505,
+      "memory_peak_bytes": 946020352,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T23:32:10Z",
+      "minute": 46.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a1821ad60064e3c7af0c3cb9994c85726bb35d0aa35506a0d7cb57527c10f7d0",
+      "wall_seconds": 73.3,
+      "queue_seconds": 5.3,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 13,
+      "checks_total": 13,
+      "node": "k8s-worker1",
+      "cmd_seconds": 67.965,
+      "memory_peak_bytes": 949510144,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/raillock:rl13-l2",
+    "scenario": "raillock",
+    "gate": {
+      "commit": "f93b1b946895cd1175f9be31e3402264f7f3d07d",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a1821ad60064e3c7af0c3cb9994c85726bb35d0aa35506a0d7cb57527c10f7d0",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/rl13mx/l2-first/output/batch/reference@s4",
+    "starter_run": "/home/ultra/lab-runs/rl13mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:a1821ad60064e3c7af0c3cb9994c85726bb35d0aa35506a0d7cb57527c10f7d0"
+  ],
+  "tokens_total": {
+    "input": 577131,
+    "output": 4494,
+    "reasoning": 11490
+  },
+  "wall_seconds": 465.5,
+  "queue_seconds_total": 10.1,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 70,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "cancel approach check inverted (locked when approach was free)",
+        "minutes": 10,
+        "resolved_by": "run-twin report"
+      }
+    ],
+    "confusing_terms": [
+      "track circuit",
+      "detection",
+      "panel bit",
+      "drive direction",
+      "proved"
+    ],
+    "best_moment": "Seeing 30/30 after one flipped condition in the cancel check.",
+    "worst_moment": "First run dropped to 9/30 and T1 stayed locked forever because my free/occupied logic was backwards.",
+    "suggestions": [
+      "Too much text in problem.md, put the key rules in a short checklist near the starter TODO marks."
+    ],
+    "session_rules": [
+      "Blocks and typing pace were fine but the 40-line allowance per block made me split one small edit across two blocks.",
+      "Two runs was enough, having 18 was plenty."
+    ],
+    "quote": "Cool sim tho, once the template is there it's mostly figuring out which condition is backwards."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

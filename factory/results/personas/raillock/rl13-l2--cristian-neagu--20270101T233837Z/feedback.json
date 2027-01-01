@@ -1,0 +1,29 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 22,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Build failed three times on the same last_of(r) vs last_of[r] typo in different lines; compiler only showed the first error each time", "minutes": 6, "resolved_by": "compiler error"}
+  ],
+  "confusing_terms": ["flicker", "point loss", "detection loss", "free for 1 s without a break"],
+  "best_moment": "The whole level 2 logic went 30/30 green on the first run that actually compiled.",
+  "worst_moment": "Three wasted runs on the same bracket typo because the compiler reported one occurrence at a time.",
+  "suggestions": [
+    "Show all occurrences of a compile error in one build, not just the first.",
+    "Make the Python/Rust-like bracket typo obvious with a single-line summary at the top of the report."
+  ],
+  "session_rules": ["The 20-minute block clock and the typed-line cost felt artificial; I just wanted to keep iterating until green."],
+  "quote": "It's a fun quick embedded puzzle, just make the compiler tell me all my typos at once."
+}

@@ -1,0 +1,85 @@
+{
+ "schema": "persona.carried/1",
+ "image": "renode-lab/meterlink",
+ "from": "lk19-l1",
+ "to": "lk20-l1",
+ "surface_sha256": "36b965fdce3a12718da139e9cca5377a8fa01b686bdd8d92fed799591728dc41",
+ "surface_files": 14,
+ "judged_runs": 8,
+ "same": 8,
+ "carried": true,
+ "reworded": {
+  "files": [
+   "problem/problem.md"
+  ],
+  "lines": 2,
+  "reason": "what ends a run: 150 s of processor time instead of 80, when a stopped run fails and when it is not judged, and what a reset keeps; no run of the round on lk19 was stopped by its budget"
+ },
+ "differs": [],
+ "runs": [
+  {
+   "run": "ana-georgescu-r01",
+   "seeds": [
+    57658443
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "andrei-ionescu-r01",
+   "seeds": [
+    488525471
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "cristian-neagu-r01",
+   "seeds": [],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "cristian-neagu-r02",
+   "seeds": [
+    334391600
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "darius-stan-r01",
+   "seeds": [
+    1846156291
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ioana-popescu-r01",
+   "seeds": [
+    856491599
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ioana-popescu-r02",
+   "seeds": [
+    1284877626
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "sofia-martins-r01",
+   "seeds": [
+    937102804
+   ],
+   "then": "pass",
+   "now": "pass"
+  }
+ ],
+ "flown_in": "~/lab-runs/carry/meterlink-lk20-l1",
+ "written": "2027-01-02T01:44"
+}

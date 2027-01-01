@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 70,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 4, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "cancel approach check inverted (locked when approach was free)", "minutes": 10, "resolved_by": "run-twin report"}
+  ],
+  "confusing_terms": ["track circuit", "detection", "panel bit", "drive direction", "proved"],
+  "best_moment": "Seeing 30/30 after one flipped condition in the cancel check.",
+  "worst_moment": "First run dropped to 9/30 and T1 stayed locked forever because my free/occupied logic was backwards.",
+  "suggestions": ["Too much text in problem.md, put the key rules in a short checklist near the starter TODO marks."],
+  "session_rules": ["Blocks and typing pace were fine but the 40-line allowance per block made me split one small edit across two blocks.", "Two runs was enough, having 18 was plenty."],
+  "quote": "Cool sim tho, once the template is there it's mostly figuring out which condition is backwards."
+}

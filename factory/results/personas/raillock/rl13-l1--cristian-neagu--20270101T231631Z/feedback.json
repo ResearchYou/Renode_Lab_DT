@@ -1,0 +1,30 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [{"what": "Refused route 8 while P1 was driving for route 1; my condition blocked any drive on another route instead of only the same point.", "minutes": 15, "resolved_by": "run 1 report naming request 3 route 8"}],
+  "confusing_terms": ["proved vs grantable", "passed the signal", "allowed vs due for release"],
+  "best_moment": "Seeing the one-line same-point fix turn the whole run from 16/24 to 24/24.",
+  "worst_moment": "Writing the whole raillock file in one block and getting told it was over the typing allowance so I had to delete lines just to start the run.",
+  "suggestions": [
+    "Warn before a big single-file edit when it will exceed the block's typed-line allowance.",
+    "Show the conflicting held route or active drive in the failing request report line."
+  ],
+  "session_rules": [
+    "The block typing pace and hard allowance are annoying when writing a new C file from scratch; a 100-line allowance got used by one file and cost 40 minutes.",
+    "The session clock and block boundaries are not something the lab itself shows."
+  ],
+  "quote": "It's a fun little interlocking puzzle: the pure functions are a table lookup and the state machine is short, and the one bug is found by reading the failing request in the report."
+}

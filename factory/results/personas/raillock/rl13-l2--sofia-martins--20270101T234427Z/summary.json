@@ -1,0 +1,201 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "rl13-l2--sofia-martins--20270101T234427Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/raillock:rl13-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 200,
+  "minutes_at_pass": 43.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 21,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 225651,
+        "output": 3416,
+        "reasoning": 7862
+      },
+      "wall_seconds": 217.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 35,
+      "minutes": 23.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 193629,
+        "output": 1902,
+        "reasoning": 2376
+      },
+      "wall_seconds": 103.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T23:46:40Z",
+      "minute": 14.0,
+      "image_digest": "sha256:a1821ad60064e3c7af0c3cb9994c85726bb35d0aa35506a0d7cb57527c10f7d0",
+      "wall_seconds": 78.6,
+      "queue_seconds": 5.1,
+      "firmware_ended_run": true,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 6,
+      "checks_total": 10,
+      "node": "k8s-worker1",
+      "cmd_seconds": 73.495,
+      "memory_peak_bytes": 931106816,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T23:48:30Z",
+      "minute": 43.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a1821ad60064e3c7af0c3cb9994c85726bb35d0aa35506a0d7cb57527c10f7d0",
+      "wall_seconds": 69.1,
+      "queue_seconds": 5.4,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 13,
+      "checks_total": 13,
+      "node": "k8s-worker1",
+      "cmd_seconds": 63.688,
+      "memory_peak_bytes": 932163584,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/raillock:rl13-l2",
+    "scenario": "raillock",
+    "gate": {
+      "commit": "f93b1b946895cd1175f9be31e3402264f7f3d07d",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a1821ad60064e3c7af0c3cb9994c85726bb35d0aa35506a0d7cb57527c10f7d0",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/rl13mx/l2-first/output/batch/reference@s4",
+    "starter_run": "/home/ultra/lab-runs/rl13mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:a1821ad60064e3c7af0c3cb9994c85726bb35d0aa35506a0d7cb57527c10f7d0"
+  ],
+  "tokens_total": {
+    "input": 419280,
+    "output": 5318,
+    "reasoning": 10238
+  },
+  "wall_seconds": 320.7,
+  "queue_seconds_total": 10.5,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 43,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      3,
+      4,
+      3,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Run 1 failed run-completes and safety because cancel was not implemented, so the scenario got stuck and none of the release/debounce/points checks could be shown; I spent time reading the log before realising one missing feature hid the other checks.",
+        "minutes": 12,
+        "resolved_by": "own fix after re-reading R7 and implementing cancel"
+      },
+      {
+        "what": "Example E7 prints LOCKS mask=7 for route 6, but route 6 owns T1 and AW which should be mask 3, and clearing to mask=4 leaves M; I re-read the route table several times to decide which one was the standard.",
+        "minutes": 5,
+        "resolved_by": "followed the route table; the E7 mask mismatch was never explained"
+      }
+    ],
+    "confusing_terms": [
+      "aspect (defined only in the Terms table, not obvious to a non-native speaker)",
+      "debounce (term is explained, but the word itself was new)",
+      "allowed/due release window wording took a reread to turn into the 1.0..1.5 s inequality",
+      "\"the route's train\" is not tied to a train id anywhere in the statement",
+      "LOCKS mask=7 in example E7 is inconsistent with route 6 owning T1 and AW (mask 3)"
+    ],
+    "best_moment": "Seeing run 2 come back 30/30 with release, debounce, cancel and points all green after writing the timing inequalities down first.",
+    "worst_moment": "Run 1 burning at the 120 s cap with only a single cancel-refused line explaining why every other scenario check was not shown.",
+    "suggestions": [
+      "Fix the LOCKS mask values in example E7 or explain why route 6 has mask 7.",
+      "When a request is refused or a scenario stalls early, make the report say explicitly that downstream checks were skipped because the route was never set, rather than only failing run-completes/safety.",
+      "State the approach section for each route directly in the route table (a column or sentence), not only in the prose list of terms.",
+      "Give a compact mapping table for all abbreviations used in rail.log in one place near the log example."
+    ],
+    "session_rules": [
+      "The 20-minute blocks meant I had to stop mid-implementation even when I was in the middle of a coherent change; the break between block 1 and block 2 was artificial for a problem this interconnected.",
+      "The typing pace was surprising: 35 typed lines in block 2 made the block cost 23.3 minutes, and it was not obvious before running typing-left that going 5 lines over the 30-line pace would cost extra time.",
+      "Having only 16 runs was generous for this lab, but the first run was effectively wasted because a missing cancel feature caused a cascading fail; it would be friendlier if the report said which hidden checks could not be judged yet.",
+      "I did not use any hints, so the hint quality rating is a neutral guess rather than a real judgement."
+    ],
+    "quote": "The timing rules are actually beautifully defined once you translate them into inequalities, but the statement has one inconsistent example and the report hides too much when an early feature is missing."
+  },
+  "feedback_problems": [],
+  "sus": 50.0
+}

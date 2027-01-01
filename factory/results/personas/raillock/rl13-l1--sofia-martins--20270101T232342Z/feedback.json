@@ -1,0 +1,43 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 136,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The statement uses undefined abbreviations (SW, SE, M1, L1, M2, L2, PFAULT, PDROP, FLICKER) and refers to 'Free' and '900 ms after proof' although no section called Free exists; I lost time checking each one literally.",
+      "minutes": 15,
+      "resolved_by": "reading the route table and reference log carefully, not a hint"
+    },
+    {
+      "what": "R12 says 'Never drive a locked or occupied point', but the reference log drives P1 immediately after route 1 locks T1; I was unsure whether driving the route's own locked point was allowed.",
+      "minutes": 10,
+      "resolved_by": "re-reading the reference log example for request 2"
+    }
+  ],
+  "confusing_terms": ["SW", "SE", "M1", "L1", "M2", "L2", "PFAULT", "PDROP", "FLICKER", "Free (as a heading that is missing)", "near miss", "locked point in R12"],
+  "best_moment": "Seeing the first twin run come back 24 of 24 with the host suite at 1377 of 1377, because the equations I wrote in my journal translated straight into working code.",
+  "worst_moment": "Trying to work out what 'never drive a locked point' meant while the reference log clearly drives the point of the route that just locked its own section.",
+  "suggestions": [
+    "Define every abbreviation (SW, SE, M1, L1, M2, L2, PFAULT, PDROP, FLICKER) in the Terms section, not only in the diagram or the hardware README.",
+    "Either add the missing 'Free' section or state the 900 ms late-green allowance directly in R8.",
+    "Clarify R12: a route may drive its own point while its section is locked by that same route, just not when another route holds it or a train occupies it.",
+    "Make 'check' also compile raillock.c against the board prototypes so a target-side typo is caught without spending a twin run."
+  ],
+  "session_rules": [
+    "The typing pace felt odd: 31 lines cost 20.7 minutes and 45 lines cost 30 minutes, so formatting braces on separate lines made my blocks longer than 20 minutes.",
+    "The terminal only accepting run-twin, hint, check and typing-left was fine, but check only ran the host suite on rl_pure.c and did not compile the target code."
+  ],
+  "quote": "The interlocking rules are actually clean once you decode the abbreviations; I loved seeing the bit masks turn into a working signal system on the first run."
+}

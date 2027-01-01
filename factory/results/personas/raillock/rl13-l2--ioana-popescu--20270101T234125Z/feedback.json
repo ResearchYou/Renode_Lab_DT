@@ -1,0 +1,26 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 2, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Understanding when a free track circuit would release a section during a flicker, and why the next-section condition matters", "minutes": 10, "resolved_by": "problem.md R6 and example E6"}
+  ],
+  "confusing_terms": ["flicker", "debounce", "due time", "passed the signal"],
+  "best_moment": "Seeing the cancel lock and the section-by-section release pass on the first twin run gave me a big relief.",
+  "worst_moment": "Reading through the release and cancel rules took a lot of concentration and I was worried I had missed a case.",
+  "suggestions": ["Maybe split the long rules section with a small timeline picture for release and cancel."],
+  "session_rules": ["The typing pace was okay, but writing the first version quickly used more than the pace and it said the block would cost much more time, which felt a bit stressful."],
+  "quote": "It is a hard lab, but if you follow the rules carefully the emulator really shows your logic working."
+}

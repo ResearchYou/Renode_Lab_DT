@@ -1,0 +1,24 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 25,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [3, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [],
+  "confusing_terms": ["cleared (used for a signal going green)", "proved vs granted"],
+  "best_moment": "The first twin run came back 30/30 with 13/13 checks green, which never happens at work.",
+  "worst_moment": "Reading the long wall of timing definitions and hidden checks before writing anything, when I just wanted to open the code and compile.",
+  "suggestions": ["Give a real Zephyr devicetree/Kconfig setup instead of mostly plain C behind a board wrapper, so the Zephyr part of the CV claim is actually exercised.", "Put the exact timing windows and cancel-lock rules next to the starter TODOs instead of buried in a 376-line statement.", "Add a native stub for raillock.c so rl_scan can be unit-tested without the twin."],
+  "session_rules": ["The hard typing allowance of 140 lines per block and 70-line pace is artificial; typing 73 lines billed 21 minutes for a 20-minute block.", "The per-block limit of 4 twin runs and the fixed 20-minute blocks do not match how I debug: I would rather do one big edit and run many times.", "The 6 checks per block limit was fine, but the clock should not charge typing speed like a typing test."],
+  "quote": "It is a decent state-machine exercise and I got 30/30 first try, but the Zephyr wrapper is thin and the timing rules read like a legal contract."
+}

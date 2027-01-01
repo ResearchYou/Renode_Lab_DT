@@ -1,0 +1,184 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "rl13-l1--ioana-popescu--20270101T232039Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/raillock:rl13-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 77.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 47,
+      "minutes": 37.6,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 121710,
+        "output": 1602,
+        "reasoning": 3126
+      },
+      "wall_seconds": 81.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 288369,
+        "output": 4251,
+        "reasoning": 5435
+      },
+      "wall_seconds": 192.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T23:23:56Z",
+      "minute": 77.6,
+      "image_digest": "sha256:39522b16aa01c5a17dd3b69fcb740e74fc1b3a7386fcc23792c499fa6497485d",
+      "wall_seconds": 71.2,
+      "queue_seconds": 4.7,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 66.491,
+      "memory_peak_bytes": 942886912,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T23:21:37Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/raillock:rl13-l1",
+    "scenario": "raillock",
+    "gate": {
+      "commit": "f93b1b946895cd1175f9be31e3402264f7f3d07d",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:39522b16aa01c5a17dd3b69fcb740e74fc1b3a7386fcc23792c499fa6497485d",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/rl13mx/l1-first/output/batch/reference@s4",
+    "starter_run": "/home/ultra/lab-runs/rl13mx/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:39522b16aa01c5a17dd3b69fcb740e74fc1b3a7386fcc23792c499fa6497485d"
+  ],
+  "tokens_total": {
+    "input": 410079,
+    "output": 5853,
+    "reasoning": 8561
+  },
+  "wall_seconds": 274.7,
+  "queue_seconds_total": 4.7,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 78,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding when a route should be released and what the 'allowed' and 'due' wording meant for the panel bits.",
+        "minutes": 10,
+        "resolved_by": "re-reading the release rule and the example log"
+      }
+    ],
+    "confusing_terms": [
+      "allowed and due for release",
+      "proved",
+      "passed the signal",
+      "detection loss"
+    ],
+    "best_moment": "Seeing 24/24 and all the checks green on my very first twin run after one careful implementation.",
+    "worst_moment": "Reading the long problem statement and having to figure out the masks for the routes before writing any code.",
+    "suggestions": [
+      "The problem text is very long; a short summary table of the state machine would help a lot.",
+      "The build/run error messages could be friendlier for beginners."
+    ],
+    "session_rules": [
+      "The typing pace and allowance are stressful: writing the pure functions in one go made the block cost much more time, and I had to compress the C code into very long lines to fit the hard 50-line limit.",
+      "Having only 18 runs is generous, but the per-block limit of 4 runs felt tight when I wanted to test small changes.",
+      "The block start message showing the cost up front is useful, but I only noticed the typing cost after `check`."
+    ],
+    "quote": "It was scary at first because the statement is huge, but once the route table clicked the lab was actually fun and I was proud it passed first try."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}
