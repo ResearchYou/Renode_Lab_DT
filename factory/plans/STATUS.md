@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-01 11:18
+Last update: 2027-01-01 11:32
 
 ## Clock
 
@@ -23,9 +23,9 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 |---|---|---|
 | `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "2800 2". Running: UnderDeck `ud20` (level 3 done), UndaVerde `uv21` with its extra seeds `uv21s`. Then TurnKeeper `bn11` (`a6767fe3`, labkit 1.11.0), PressGuard `ps23` (two EXPECTED files, own compare script), GridSync `gs09`, AquaLine `aql29`, PinVault `pv13`, ColdGate `cg18`, TimeCage `tc14`, MeterLink `mt10` | |
 | `factory-carry-bms17`, `factory-carry-sp22` | VoltChain's three rounds (35 judged runs) and SkyPatch's (11) flown again on the images of record: only words on how a run ends changed. Reports in `~/lab-runs/carry/go-{bms17,sp22}.log`; what is carried goes into the gate | |
-| `rl02`, `sg03`, `helio2`, `uv22`, `tm16` | DeepSeek workers on briefs `w341` (RailLock, host model judged by what the yard can see), `w344` (StreamGate's judge), `w345` (HelioCharge, second probe with two panels), `w346` (UndaVerde's next image: labkit 1.12.0, late loops, the wishes of 18 sessions), `w348` (TideMark's next image: the power-on sentence that could cost a right firmware its check, labkit 1.12.0, late loops; tree `~/lab-wt/tidemark-marks`) | 12:00, 11:58, 12:00, 12:08, 12:08 |
+| `rl03`, `sg03`, `helio2`, `uv22`, `tm16` | DeepSeek workers on briefs `w349` (RailLock, after `rl02` `d55459ec`: a plan that shows why a section is held until the next one is occupied), `w344` (StreamGate's judge), `w345` (HelioCharge, second probe with two panels), `w346` (UndaVerde's next image: labkit 1.12.0, late loops, the wishes of 18 sessions), `w348` (TideMark's next image: the power-on sentence that could cost a right firmware its check, labkit 1.12.0, late loops; tree `~/lab-wt/tidemark-marks`) | 12:10, 11:58, 12:00, 12:08, 12:08 |
 
-Briefs `~/lab-reports/20261226/briefs/` (next number `w349`; `w347-bms18.txt` is written and waits for a token), reports `~/lab-reports/20261226/<id>.md`.
+Briefs `~/lab-reports/20261226/briefs/` (next number `w350`; `w347-bms18.txt` is written and waits for a token), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.1 GB available. One pytest at a time, no builds here. **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB).
 
