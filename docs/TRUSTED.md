@@ -135,4 +135,6 @@ with kit 1.14.0. `harness/` (tools, model, host suite, the yard's C#, `given/` =
 participant files and `tests/`) is root's and closed to other users. The yard is compiled once in the build. The IDE
 image ([`docker/Dockerfile.ide`](../docker/Dockerfile.ide), [`docker-compose.yml`](../docker-compose.yml)) holds the
 level's starter and statement. The manifest is [`scenario.yaml`](../scenario.yaml), the participant's notes are
-[`renode/README.md`](../renode/README.md). Statements and hints are the next build step.
+[`renode/README.md`](../renode/README.md). The statements are
+[level 1](../ide/problem/problem.md) and [level 2](../levels/2/problem/problem.md), their sources
+[`STATEMENT-SOURCES.md`](STATEMENT-SOURCES.md). Hints are the next build step.

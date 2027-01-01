@@ -1,13 +1,17 @@
-# Statement sources (rl10)
+# Statement sources (rl11)
 
 `SPEC.md` is `~/Renode_Lab_DT-factory/factory/plans/raillock/SPEC.md`; `yard.py` is
 `trusted/model/yard.py`; `rl.h` is `firmware/include/rl.h`; `grade.py` is `trusted/tools/grade.py`;
 `checks.py` and `judge.py` are under `trusted/tools/`. `MEASUREMENTS.md`, `REFERENCE.md` and
-`SPEC-DELTA-rl0*.md` are files of `docs/`; `TRUSTED.md` describes the yard's files. Run ids
-`rl04-p6` (level 1) and `rl04-p7` (level 2) are the flown seed 1 reference logs copied under
-`tests/data/statement/` as `ref1_s1.log.gz` and `ref2_s1.log.gz` (TRUSTED.md:77-78). Rows with
-level 1 or 2 hold only there; "both" holds in both statements. The statement's numbers are checked
-by `tests/test_statement.py` T1 to T7; E1 to E5 are recomputed with `yard.py`.
+`SPEC-DELTA-rl0*.md` are files of `docs/`. The seed 1 reference logs of the bench of record are
+`~/lab-runs/rl08/rl08-fin-l1/output/batch/ref-s1/output/rail.log` and
+`~/lab-runs/rl08/rl08-fin-l2/output/batch/ref-s1/output/rail.log`, copied gzip with mtime 0 under
+`tests/data/statement/` as `ref1_s1.log.gz` and `ref2_s1.log.gz`. Rows with level 1 or 2 hold only
+there; "both" holds in both statements. The statement's numbers are checked by
+`tests/test_statement.py` T1 to T7; E1 to E5 are recomputed with `yard.py`. T2 asks for the
+contract's processor-budget sentence word for word; T5 asks for the brief's terms text word for
+word. The rl11 pass rewrote the prose in whole sentences and changed three facts listed under
+Differences.
 
 ## Story, files, interface, terms
 
@@ -23,7 +27,7 @@ by `tests/test_statement.py` T1 to T7; E1 to E5 are recomputed with `yard.py`.
 |both|`rl_pure.c` compiled on host without Zephyr; only `rl_pure.h`, `rl.h`, standard headers|grade.py:218-224|same|
 |both|`main.c` calls `rl_bench_init`, `rl_start` once, `rl_scan` for ever on main thread; stack 4096; may sleep; no interrupt|firmware/src/main.c:6-16; firmware/prj.conf:11; SPEC.md:100-103|same|
 |both|`RL_ACCEPTED`, `RL_REFUSED`, `RL_FAILED` meanings; 0/1/2|rl.h:19; yard.py:156-159, 2130-2171|same; level 2 adds cancel accepted: yard.py:2121-2129|
-|both|mandatory terms, one line each; aspect, debounce (level 2), point fault, detection loss, latency_us also defined; level 2 adds flicker, cancel, release, lock after a cancel, point loss|SPEC.md:34-52, 258-278; yard.py:20-39; checks.py:18-34; judge.py:66-109|definitions worded from the model|
+|both|terms text of the brief verbatim for its 18 entries; extra entries: aspect, lock, grant/grantable/cleared, allowed/due, passed the signal, detection loss, point fault, near miss, destination, seed/plan; trains, standing, collision and derailment are in the section Trains, the answer values in What you get; level 2 adds flicker, cancel, lock after a cancel, point loss, debounce. Non-terms (clock lines, latency_us, mask, pure function, host, starter, bench/model/twin/harness/grader) explained inline, no entry; report words under The checks|brief w369:15-35; SPEC.md:34-52, 258-278; yard.py:20-39; checks.py:18-34; judge.py:66-109|terms text exact but for level 2's half sentence at Release (T5); extra definitions worded from the model|
 |both|yes is any nonzero value|rl.h:43-48; SPEC-DELTA-rl05.md:9-13|same|
 |both|both detection bits of a point at 1 not judged|SPEC.md:559-564; SPEC-DELTA-rl05.md:15-25|same|
 
@@ -51,8 +55,8 @@ by `tests/test_statement.py` T1 to T7; E1 to E5 are recomputed with `yard.py`.
 |both|request unanswered 10 s dropped; 3 in a row `GIVEUP`; fails all but run-completes|SPEC.md:202; yard.py:49-50; judge.py:76-80|same|
 |both|STAMP every 100 ms; END within 120 s cap|SPEC.md:147-148, 203, 237; yard.py:48, 51; grade.py:308-311|same|
 |both|140 s / 150 s processor budget; reference about 33 to 35 s / 33.5 to 38.1 s; dearest accepted 45.2 s / 46.7 s; wall 420 s / 450 s|grade.py:57, 91-96; MEASUREMENTS.md:13-14, 33-39|same|
-|both|awake over 60 % fails run-completes; 16 pace marks of 7.625 s|grade.py:59-66, 246-248, 289-290; MEASUREMENTS.md:44-45|same; contract sentence says half, grade.py sets 0.6; statement uses 60 %|
-|both|budget stop: quarter reached, busy over 60 %, late reset loop; otherwise not judged, run again|SCENARIO_CONTRACT.md:93-95; grade.py:306-314|same with 60 % from grade.py:64|
+|both|the contract's processor-budget sentence word for word ("your processor was found busy for more than half of the time ...")|SCENARIO_CONTRACT.md:93-97|verbatim (T2)|
+|both|separate busy limit: awake over 60 % at a pace mark fails run-completes at once; 16 pace marks of 7.625 s|grade.py:59-66, 246-248, 289-290; MEASUREMENTS.md:44-45|second sentence separate from the contract sentence; both true|
 |both|wall limit not judged; jump outside RAM/flash fails at once naming address|SCENARIO_CONTRACT.md:404-405; grade.py:302-305; docs test_grade.py:315-323|same|
 
 ## Pure functions and examples E1 to E7
@@ -69,9 +73,9 @@ by `tests/test_statement.py` T1 to T7; E1 to E5 are recomputed with `yard.py`.
 |both|E3 four masks 6,7,61,58; route 1 padding AW|yard.py:106-110; T3|recomputed|
 |both|E4 five calls, P1 moving (0,0), route 2 ignores P2, route 0 red, AE occupied mask 31|yard.py:113-121; T3|recomputed|
 |both|E5 routes 1 and 8 mask 54|yard.py:26-29, 21; SPEC.md:158|recomputed; same mask appears in l1s1 reference at 2129993|
-|1|timeline request 2 `REQ` to release, 10 lines|run rl04-p6, tests/data/statement/ref1_s1.log.gz at 1060008..23409777|same, lines copied|
-|2|E6 route 1 flickers and release lines, request 5 to A stop|run rl04-p7, tests/data/statement/ref2_s1.log.gz at 9440015..20750013|same, lines copied|
-|2|E7 cancel with train in approach, request 8 to 11|run rl04-p7, tests/data/statement/ref2_s1.log.gz at 0..33279775|same, lines copied|
+|1|timeline request 2 `REQ` to release, 11 lines; accepted 1.070998 s, green 2.960985 s, red 0.981 ms after T1 occupied, release 10.455 ms after M leave|ref1_s1.log.gz at 1060508..23414779|lines copied; T4 checks order|
+|2|E6 route 1 flickers and release lines, request 5 to train 1 stop; long flicker 1.8 s, short 360 ms, T1 release 1.250904 s after free|ref2_s1.log.gz at 9445417..20749915|lines copied; T4 checks order|
+|2|E7 cancel with train in approach, request 8 to 11; cancel 0.5 s after L1 green, red 3.994 ms after cancel, release 8.256912 s after cancel, mask 7 to 4|ref2_s1.log.gz at 0 (train spawn)..33253177|lines copied; T4 checks order|
 
 ## Rules and limits
 
@@ -92,7 +96,7 @@ by `tests/test_statement.py` T1 to T7; E1 to E5 are recomputed with `yard.py`.
 |both|20 ms scan allowed beyond each bound|SPEC.md:376-384; yard.py:44|same|
 |both|requests never fall near a change; answer independent of look|SPEC.md:333-343, 386-387; yard.py:2891-2949|same, as a promise without numbers|
 |both|request answered in the look that sees it; refused if not grantable now, never queued|SPEC.md:270-271; yard.py:1927-1957, 2172-2182|same|
-|both|point fault `PFAULT` starts 20 ms before request, lasts 6.5 s; detection 0|SPEC.md:196, 674; yard.py:75-76; TRUSTED.md:76-78|same to model; flown seed 1 gz shows PFAULT at same microsecond as REQ in rl04-p6/p7 (old ordering)|
+|both|point fault `PFAULT` starts 20 ms before request, lasts 6.5 s; detection 0|SPEC.md:196, 674; yard.py:75-76; ref1_s1.log.gz PFAULT 34054324 vs REQ 34074324; ref2_s1.log.gz PFAULT 1060508 vs REQ 1080508|new bench logs match model (20 ms lead)|
 |both|6 s timeout runs only until needed detection first comes; later loss red 100 ms, fails nothing|SPEC.md:271-278; yard.py:2111-2166, 2332-2370|same|
 |2|R6 section released only after occupied, free 1 s unbroken, next route section occupied (or last); allowed 1.0 s, due 1.5 s (window 1.0 to 1.5 s)|SPEC.md:248, 258-263; yard.py:68-69, 1900-1901, 2630-2650|same|
 |2|why 1 s condition: short flicker 250..600 ms with front in next section|SPEC.md:192, 197, 248; yard.py:254, 300-301|same|
@@ -101,13 +105,13 @@ by `tests/test_statement.py` T1 to T7; E1 to E5 are recomputed with `yard.py`.
 |2|1 s rule governs release and acceptance only; aspect/drive/approach read circuit as is; free since start counts after 1 s|SPEC.md:277-278; yard.py:1943-1951, 244-251; reference/firmware-l2/src/raillock.c:10-14, 184-186, 244-247|same|
 |2|gain request one section earlier, counts by same 1 s rule|SPEC.md:248; yard.py:1932-1941; 289-292|same|
 |2|R7 cancel with nobody in approach clears bits and red within 100 ms; with train red 100 ms and lock 8.0 to 8.5 s|SPEC.md:249; yard.py:66-67; yard.py:1874-1888, 2503-2571|same|
-|2|cancel of a route not set is accepted; nobody in approach says nothing of train inside (goes on)|SPEC.md:273-274; yard.py:2121-2129; reference/firmware-l2/src/raillock.c:113-125|same; difference for train already inside when approach free: statement follows judge yard.py:1874-1882 (bits clear at cancel+100 ms), SPEC.md:274 says released behind; no plan case; see OPEN|
+|2|promise: every cancel comes after the route's signal went green and never while the route's own train is inside the route; cancel of a route not set accepted; cancelled route needs its points no longer, so a still-on drive goes off (R12)|SPEC.md:273-274; yard.py:289-292, 302-306, 312-318, 2121-2129; 300-seed check script ~/lab-scratch/rl10/check_cancel.py (900 cancels: 600 sigon, 300 brake, signal green 900, inside 0, fallbacks 0)|promise; old train-already-inside sentence removed per brief w369:43-44; R12 drive off yard.py:2123-2126, 1144-1146|
 |2|cancel with train past braking point runs past; if enters lock counts no more and released behind; before braking stops and waits|SPEC.md:249; yard.py:1877-1887, 2542-2571|same|
 |both|free choices: look period/phase or event design; points together/in turn; tables/switches; debounce with or without occupied edge; lock state shape; how 8 s/1 s timers kept; signal clearing up to 900 ms after proof|SPEC.md:258-263; yard.py:74|same|
 |both|every time in statement is at least 100 ms; look every 95 ms passes; interrupt not needed; empty loop idle but answers nothing|SPEC.md:100-103, 182, 271; SCENARIO_CONTRACT.md:151-153; rank tests rl08: loop_late rows|same|
 |both|checks table ids, weights, 24/30 points; red build/host-tests/trusted-inputs ends run; read from top; not shown earns nothing|checks.py:18-34; grade.py:185-230; SPEC.md:371-379, 396-398|same|
 |both|one 20 ms scan beyond each bound in checks|SPEC.md:376-384; yard.py:44|same|
-|both|host tests command and sample suite; grader output files; log line kinds and example lines|firmware/tests/run.sh; grade.py:291-300; renode/README.md:14-40|same; sample lines from rl04-p6/p7|
+|both|host tests command and sample suite; grader output files; log line field-by-field explanation under first log excerpt; example lines from bench of record|firmware/tests/run.sh; grade.py:291-300; renode/README.md:14-40; ref1_s1.log.gz, ref2_s1.log.gz|sample lines from rl08 fin seed 1|
 |both|what the twin cannot see (list); reset leaves yard, outputs fall, inputs re-driven; cap 120 s, two trains at once|SPEC.md:608-613; TRUSTED.md:45-47|same|
 |both|where to start ordered by check|SPEC.md:577-583; checks.py:18-34|guidance derived from rules|
 
@@ -115,7 +119,7 @@ by `tests/test_statement.py` T1 to T7; E1 to E5 are recomputed with `yard.py`.
 
 |Item|Statement says|Source|Status|
 |---|---|---|---|
-|budget stop busy share|"more than 60 %"|SCENARIO_CONTRACT.md:95 says "more than half"; grade.py:64 sets BUSY_LIMIT 0.6|difference: statement follows grade.py and task fact; contract sentence quoted with 60 %|
-|point fault lead in flown seed 1 gz|"starts 20 ms before its request"|yard.py:76, TRUSTED.md:77; ref1_s1.log.gz REQ n=8 and PFAULT both at 34052824|difference: statement follows model code; gz flown log has old same-time order; no check reads lead|
-|cancel with train already inside route, approach free|"a train already inside just goes on" (bits clear at cancel+100 ms)|SPEC.md:274 "released behind"; yard.py:1874-1882 clears at cancel+100 ms; reference cancel holds if rt->seen|difference; statement follows judge; plan has no cancel inside route; OPEN for model/SPEC reconciliation|
+|budget stop busy share|contract sentence says "busy for more than half of the time"; separate busy limit says 60 % at a pace mark|SCENARIO_CONTRACT.md:93-97 says half; grade.py:64 sets BUSY_LIMIT 0.6|both true; contract sentence word for word, busy limit separate (brief w369:41-42)|
+|point fault lead in seed 1 logs|"starts 20 ms before its request"|yard.py:76; ref1_s1.log.gz PFAULT 34054324, REQ 34074324; ref2_s1.log.gz PFAULT 1060508, REQ 1080508|matches model; old rl04 gz had same-time order|
+|cancel promise|"after the route's signal has already gone green, and the route's own train is not inside the route yet"|yard.py:289-292, 302-306, 312-318, 1874-1888; 300-seed script output|promise holds in 300 seeds; no case of cancel inside route; SPEC.md:274 "released behind" still applies only after entry; no OPEN difference|
 |level 2 starter points|11/30|MEASUREMENTS.md:55; SPEC-DELTA-rl08.md:3-5|same; earlier SPEC-DELTA-rl07.md:21 and REFERENCE.md:33 said 10, corrected|

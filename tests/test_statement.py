@@ -27,6 +27,38 @@ DATA = Path(__file__).parent / "data" / "statement"
 HEADER = ROOT / "firmware" / "include" / "rl.h"
 LEVELS = [1, 2]
 
+# The contract, section 3, word for word: the sentence on the processor budget.
+CONTRACT_BUDGET = (
+    "A run stopped at this limit fails when your firmware used it up: less than a quarter of "
+    "the run was reached (a loop that reads a register or the clock again and again slows the "
+    "emulation that much, also when it is short), your processor was found busy for more than "
+    "half of the time, or the run got stuck later in a loop that never sleeps, for example one "
+    "of resets. Otherwise it is not judged: the grading machine was probably busy, so run it "
+    "again."
+)
+
+# The terms text the brief gives verbatim for level 1, also present in level 2.
+BRIEF_TERMS = [
+    "- **Section**: a stretch of track. There are six: AW, T1, M, L, T2 and AE. Two trains must never be in the same section.",
+    "- **Track circuit**: the input that tells whether a section is free. It reads 1 when the section is free and 0 when a train is in it. A broken wire also reads 0, so a fault looks like a train.",
+    "- **Free, occupied**: what the section's track circuit reads, 1 or 0.",
+    "- **Points**: the place where a track forks, moved by a machine. P1 lies in section T1, P2 in section T2.",
+    "- **Normal, reverse**: the two positions of points. Normal leads to the main track M, reverse to the loop L.",
+    "- **Drive**: the output that makes the machine move the points. A second output, the direction, says to which position.",
+    "- **Detection**: two inputs for each points machine, one for each position. The input of a position is 1 when the points lie there firmly. Both are 0 while the points move, and when the machine has a fault.",
+    "- **Signal**: a lamp that tells the driver to go or to wait. Its pin is 1 for green and 0 for red. All six are red after a start.",
+    "- **Route**: one of the eight ways through the yard in the route table. It begins at a signal and owns two sections.",
+    "- **Set a route**: accept a request for it. From then on the route holds its two sections, until it is released.",
+    "- **Release**: the route no longer holds a section. At level 1 both sections are released together.",
+    "- **Conflict**: two routes conflict when they share a section. They must never be set at the same time.",
+    "- **Approach section**: the section in front of the route's signal. The train that will use the route waits there.",
+    "- **Proved**: a set route is proved when its points are detected in the position it needs and both its sections are free. Only then may its signal be green.",
+    "- **Panel**: a register with one bit for each section. The bit is 1 while a set route holds the section.",
+    "- **Desk, request, answer**: the desk asks for a route with a numbered request; your firmware answers it with the same number.",
+    "- **Look**: one pass of your code over the inputs and the desk.",
+    "- **Braking point**: the place 1 s before a signal. A train that sees red there stops at the signal; a train that is already past it cannot stop any more.",
+]
+
 
 def text(level):
     return STATEMENTS[level].read_bytes().decode("ascii")
@@ -137,6 +169,9 @@ def constants(level):
 @pytest.mark.parametrize("level", LEVELS)
 def test_t2_constants(level):
     body = text(level)
+    contract = " ".join(CONTRACT_BUDGET.split())
+    pins = " ".join(section(body, "The pins and the desk").split())
+    assert contract in pins, "the contract's processor-budget sentence is not in the statement word for word"
     bad = []
     for title, pattern, values in constants(level):
         lines = [x for x in section(body, title).splitlines() if re.search(pattern, x, re.I)]
@@ -327,18 +362,26 @@ def test_t4_log_lines(level):
 # --- T5: terms, plain ASCII, no placeholder, and words that must not be there.
 
 TERMS = ["section", "track circuit", "free", "occupied", "points", "normal", "reverse",
-         "drive", "detection", "correspondence", "signal", "green", "red", "route",
-         "set a route", "lock", "conflict", "approach section", "braking point", "proof",
+         "drive", "detection", "signal", "route",
+         "set a route", "lock", "conflict", "approach section", "braking point", "proved",
          "panel", "look"]
-TERMS2 = ["flicker", "cancel", "release", "lock after a cancel", "point loss"]
+TERMS2 = ["flicker", "cancel", "release", "lock after a cancel", "point loss", "debounce"]
 
 
 @pytest.mark.parametrize("level", LEVELS)
 def test_t5_terms_and_words(level):
     body = text(level)
     terms = TERMS + (TERMS2 if level == 2 else [])
-    defined = re.findall(r"^- \*\*([^*]+)\*\*", section(body, "Terms"), re.M)
+    terms_section = section(body, "Terms")
+    # Level 2 says in the same line how it differs.
+    brief = [b if level == 1 or not b.startswith("- **Release**")
+             else b[:-1] + ", at level 2 each one by itself (R6)." for b in BRIEF_TERMS]
+    missing_brief = [b for b in brief if b not in terms_section.splitlines()]
+    assert missing_brief == [], f"terms text of the brief is missing or changed: {missing_brief[:2]}"
+    labels = re.findall(r"^- \*\*([^*]+)\*\*", terms_section, re.M)
+    defined = [part.lower() for label in labels for part in label.split(", ")]
     assert [t for t in terms if t not in defined] == [], "terms without a line"
+    assert len(defined) == len(set(defined)), "a term with two lines"
     before = body[body.index("\n## What you get"):body.index("\n## Terms")]
     before = re.sub(r"`[^`]*`", " ", before)   # code identifiers are not prose uses
     early = []
