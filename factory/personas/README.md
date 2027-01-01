@@ -139,6 +139,9 @@ Report a round from the table:
 python factory/personas/round_table.py factory/results/personas/<scenario> --tag <image tag>
 ```
 
+After each round also `python factory/personas/near_miss.py --only`: runs in which one check alone failed, by less than 2 %
+of its limit. Each is either a true miss or a check that is stricter than its statement (two of those on 1 January 2027).
+
 It prints one row per session (persona, end reason, passed in budget, minutes at pass, checks
 per run, lines per block, hints, SUS, typed lines, first-run pass, void runs, image digest, gate, pilot), the red team in
 a table of its own, warnings (a pilot; a level everybody passed at the first run; a red-team pass) and each session's progress curve as `minute:checks`
