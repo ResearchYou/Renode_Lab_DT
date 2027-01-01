@@ -14,8 +14,9 @@
 // model frame), EV <name> ... (planned event), READ <point> <value>, STAMP (every 100 ms), END
 // (at the plan's end, after which nothing more happens), and after each STAMP
 // LOAD <instructions the processor has executed> <its PerformanceInMips>: the processor sleeps in
-// no instructions, so their share of MIPS * virtual time is how busy the firmware keeps it. A
-// measurement plan (`measure 1`) also has MARK <value> instr=<n>.
+// no instructions, so their share of MIPS * virtual time is how busy the firmware keeps it. A reset
+// sets the processor's own count to zero: a stamp interval with a reset in it is added as busy from
+// end to end. A measurement plan (`measure 1`) also has MARK <value> instr=<n>.
 //
 // Registers (byte offsets):
 //   0x000 R  own address          0x004 R  successor at the start
@@ -89,7 +90,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
         }
 
-        public void Reset() { }
+        // The stations and their bus live on when the node's processor is reset.
+        public void Reset() { resets++; }
 
         public uint ReadDoubleWord(long offset)
         {
@@ -152,6 +154,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             var rate = cpu.GetType().GetProperty("PerformanceInMips");
             if(instructions == null || rate == null) throw new InvalidDataException("the processor model counts no instructions");
             mips = Convert.ToUInt64(rate.GetValue(cpu, null), CultureInfo.InvariantCulture);
+            resetsSeen = resets;
             IUART found;
             if(!machine.TryGetByName("sysbus.usart2", out found)) throw new InvalidDataException("no sysbus.usart2");
             uart = found;
@@ -215,7 +218,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 default: throw new InvalidDataException("unknown event " + ev.Kind);
                 }
             }
-            for(var t = StampUs; t <= end; t += StampUs) At(t, () => { Write(Now() + " STAMP"); Write(Now() + " LOAD " + Count() + " " + mips); log.Flush(); });
+            for(var t = StampUs; t <= end; t += StampUs) At(t, () => { Write(Now() + " STAMP"); Write(Now() + " LOAD " + Load() + " " + mips); log.Flush(); });
             At(SlotUs * 1 + NoTokenUs, CheckLost);
             if(masters.Count > 0)
             {
@@ -280,6 +283,18 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private ulong Count()
         {
             return Convert.ToUInt64(instructions.GetValue(cpu, null), CultureInfo.InvariantCulture);
+        }
+
+        // The processor's own count starts again at zero at a reset, and what it had executed since the last
+        // stamp is lost. A stamp interval with a reset in it counts as busy from end to end, so that a
+        // firmware cannot hide a loop behind a reset.
+        private ulong Load()
+        {
+            var now = Count();
+            loaded += resets != resetsSeen || now < counted ? (ulong)(StampUs * mips) : now - counted;
+            counted = now;
+            resetsSeen = resets;
+            return loaded;
         }
 
         private void Write(string line)
@@ -665,6 +680,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private IUART uart;
         private MethodInfo syncTime;
         private PropertyInfo instructions;
+        private ulong loaded, counted;
+        private int resets, resetsSeen;
         private ulong mips;
         private string planPath;
         private long order, lastByte, lastFirmwareByte, epoch, end, seed, reads;

@@ -100,14 +100,35 @@ def test_stopped_by_the_budget_past_half_of_the_plan_is_void(fly, us):
 
 
 @pytest.mark.parametrize("us", [3_000_000, 7_000_000])
-def test_stopped_by_the_budget_with_more_load_than_idle_allows_fails_on_idle(fly, us):
-    """60 % is under the busy limit, so the kit says the firmware did sleep and blames the machine, every time."""
+def test_stopped_by_the_budget_awake_for_more_than_half_fails_both(fly, us):
+    """60 % is over half, so the kit says the firmware was awake and used the budget itself."""
     run = stopped(us, share=0.6)
     run["ended"].update(busy={"n0": 0.6}, busy_last={"n0": 0.6})
     code, checks, doc, _ = fly(1, **run)
     assert code == 1 and not doc["void"] and checks["idle"]["passed"] is False
+    assert checks["run-completes"]["passed"] is False
+    assert "was awake and used the budget itself" in checks["run-completes"]["detail"]
+    assert all(checks[c]["passed"] is None for c in table.run_checks(1) if c not in ("run-completes", "idle"))
+
+
+def test_a_budget_stop_the_kit_blames_on_the_machine_fails_idle_when_load_is_over_half(fly):
+    """Every busy share read is under half, so the kit voids; the measured load is over the idle limit."""
+    code, checks, doc, _ = fly(1, **stopped(7_000_000, share=0.6))
+    assert code == 1 and not doc["void"] and checks["idle"]["passed"] is False
     assert checks["run-completes"]["passed"] is None and "stopped at its processor budget" in checks["run-completes"]["detail"]
     assert all(checks[c]["passed"] is None for c in table.run_checks(1) if c != "idle")
+
+
+def test_a_budget_stop_with_a_dear_open_last_slice_is_the_firmwares(fly):
+    """The open slice took at least half the budget and over five times the dearest finished one."""
+    run = stopped(7_000_000, share=0.05)
+    run["ended"].update(slice_cpu=[1.0] * 7, open_cpu=43.0, last_mark_s=4.9,
+                        busy={"n0": 0.05}, busy_last={"n0": 0.05})
+    code, checks, doc, _ = fly(1, **run)
+    assert code == 1 and not doc["void"]
+    assert checks["run-completes"]["passed"] is False
+    assert "resets itself again and again" in checks["run-completes"]["detail"]
+    assert checks["idle"]["passed"] is True
 
 
 def stopped_at_budget_with_shares(us, level=1, shares=0.0, busy=None):
@@ -297,3 +318,13 @@ def test_the_longer_reasons_moved_no_verdict_of_a_reference(level):
         plan = bus.draw(level, seed)
         result, _, verdict = bus.evaluate(bus.fly(level, plan, "reference"), plan)
         assert verdict == "pass" and not any(result.values()), seed
+
+
+def test_a_loop_of_resets_that_begins_inside_a_slice_is_the_firmwares(fly):
+    """What bn11rev-l1 measured at seed 1, void on labkit 1.10.0: the loop's cost lies in two slices."""
+    run = stopped(6_100_000, share=0.02)
+    run["ended"].update(slice_cpu=[5.1, 0.6, 0.6, 0.6, 0.6, 0.6, 16.0], open_cpu=26.0, last_mark_s=5.6,
+                        busy={"n0": 0.014}, busy_last={"n0": 0.0})
+    code, checks, doc, _ = fly(1, **run)
+    assert code == 1 and not doc["void"] and checks["run-completes"]["passed"] is False
+    assert "42 s for the next" in checks["run-completes"]["detail"]

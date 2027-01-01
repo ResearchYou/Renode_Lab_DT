@@ -11,7 +11,7 @@ is not graded.
 | the harness tree `/workspace/harness` (grader, table, judge, plan writer, `bus.py`, host suite, `BusPeer.cs`, the level's given files) | readable by root only; compared before and after the build (`trusted-inputs`, with `/opt/labkit` and the toolchains) |
 | `bus.log` | written by the stations from their own side; the firmware has no way to write it |
 | the plan | drawn after every participant process is dead |
-| `labkit` | the base image's, version 1.9.0; compared before and after the build like the harness |
+| `labkit` | the base image's, version 1.11.0; compared before and after the build like the harness |
 | Renode's exit, the script's end marker, processor seconds | `labkit.resc` and `labkit.completion` |
 
 The participant gives two files (`src/tk_frame.c`, `src/turnkeeper.c`), regular files of at most
@@ -19,8 +19,10 @@ The participant gives two files (`src/tk_frame.c`, `src/turnkeeper.c`), regular 
 runs inside the emulator. Voids (exit 3): a build stopped at 150 s; less wall time left of 290 s
 than the level's budget; a wall limit or crash of the emulator; no finishing line of the stations;
 a trusted line of the plan missing from `bus.log`; no `LOAD` lines after a complete run; a run stopped
-at its budget that the kit does not count against the firmware (from half of its plan on, or with every
-busy share read at or under 90 %), unless the load is over the limit of `idle`, which then fails.
+at its budget that labkit 1.11.0 does not count against the firmware (it counts it when no pace mark
+was read before half of the plan, when a busy share was above half at a mark, or when from some slice
+on every slice cost more than five times the dearest before it, together at least half the budget),
+unless the load is over the limit of `idle`, which then fails.
 
 ## `idle`: the processor's load
 
@@ -31,8 +33,14 @@ instructions between the first and the last `LOAD` over `mips` x the virtual tim
 ([`judge.load`](../trusted/tools/judge.py)), judged when that time is at least 0.5 s, limit 0.50. It
 does not depend on the host: the same firmware and seed gave the same counts in two pods (`bn06-probe-a`,
 `-b`, `-c`). The host model has no load: `idle` is a check of the twin, as `run-completes` is. The
-firmware cannot write or reset the count. The kit reads the same counter at its nine pace marks and
-stops a run that has been busy more than 90 % of the time; then `idle` fails with that share.
+firmware cannot write the count. A reset of the processor sets `ExecutedInstructions` to zero, so the
+bench adds up the steps itself and takes a 100 ms step with a reset in it as busy from end to end: a
+loop cannot be hidden behind a reset. The kit reads the processor's own counter at its nine pace marks
+(and adds up over a fall) and stops a run that has been busy more than 90 % of the time; then `idle`
+fails with that share.
+
+A reset the firmware asks for restarts it from flash and keeps the RAM, as on the board
+(`RESET_MACRO` in [`gen_resc.py`](../trusted/tools/gen_resc.py)); the bus and its clock go on.
 
 ## The pieces and the harness
 

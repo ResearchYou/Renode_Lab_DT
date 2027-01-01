@@ -12,10 +12,14 @@ and judged by bus.evaluate() from bus.log and the plan alone.
 
 A firmware that never sleeps is told by its instruction count: the run is cut into ten slices and
 stopped when its processor has been busy more than BUSY_LIMIT of the virtual time so far (labkit
-1.9.0).  A run stopped there fails run-completes and idle.  A run stopped at its processor budget,
-a constant of the level, fails run-completes when labkit.completion blames the firmware, fails
-`idle` when its load is over that check's limit, and is void otherwise.  A wall limit, a crash of
-the emulator, a build stopped at its limit or a missing trusted event void the evaluation.
+1.11.0).  A run stopped there fails run-completes and idle.  A run stopped at its processor budget,
+a constant of the level, is the firmware's when labkit.completion says so: no pace mark was read
+and less than half of the plan was reached, a participant machine was busy more than half of the
+time at a mark, or from some slice on every slice cost more than five times the dearest one before,
+together at least half the budget (a loop that began late, for example one of resets).  Such a stop
+fails run-completes.  Otherwise it fails `idle` when its load is over that check's limit and is void if
+not.  A wall limit, a crash of the emulator, a build stopped at its limit or a missing trusted
+event void the evaluation.
 
 Environment, set outside the participant's files: TK_SEED=<n> flies that seed.
 TK_RUN_ANYWAY=1 flies the run after a red host suite (mutant rows only; results.run_info says so).
@@ -71,7 +75,7 @@ MAX_FILE_BYTES = 1 << 20
 # stays above the budget while the evaluation is in time. Never cut by what the evaluation has
 # already used.
 CPU_BUDGET_S = {1: 50.0, 2: 150.0}
-# The share of the virtual time the processor may be busy before the run is stopped (labkit 1.9.0).
+# The share of the virtual time the processor may be busy before the run is stopped (labkit 1.11.0).
 # This scenario grades idleness itself (idle, limit half); the kit's limit only ends a firmware that
 # never sleeps early and tells a slow grading machine from a slow firmware.
 BUSY_LIMIT = 0.9
@@ -256,7 +260,8 @@ def emulate(results: Results, work: Path, wall: dict, level: int, started: float
     print(f"the bus log of this run: {OUT / 'bus.log'}")
     results.run_info(renode_cpu_seconds=done["cpu_seconds"], renode_cpu_budget=budget,
                      renode_busy_limit=BUSY_LIMIT, renode_busy=done.get("busy", {}),
-                     renode_busy_last=done.get("busy_last", {}))
+                     renode_busy_last=done.get("busy_last", {}), renode_slice_cpu=done.get("slice_cpu", []),
+                     renode_open_cpu=done.get("open_cpu"))
     results.log("firmware console", folder / "console.log", tail_lines=40)
     ending = completion.judge(done, [completion.TrustedLog("bus log", log, stamp=STAMP, reached=False)],
                               planned_s=planned_s)
@@ -281,7 +286,9 @@ def emulate(results: Results, work: Path, wall: dict, level: int, started: float
         return results.stop_after("emulated run", table.table(level), OUT)
     # A run stopped by its budget is void where labkit.completion blames the grading machine: processor
     # seconds grow with a node's load, by a factor of two at most, and the budget is three times the dearest
-    # accepted design. A load over the limit of `idle` is the firmware's own on any host: it fails.
+    # accepted design. A busy share above half at a mark or a run that turned dear for good (labkit 1.11.0) is
+    # already the firmware's (ending.cause == "firmware" above); a load over the limit of `idle` in the
+    # platform branch is the firmware's own on any host: it fails.
     if ending.cause == "platform" and done["cpu_exceeded"] and load and load[0] / load[1] > run_judge.LOAD_LIMIT:
         record_idle(results, seed, load, ending.reached_s or 0.0)
         code = results.stop_after("check idle", table.table(level), OUT)

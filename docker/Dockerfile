@@ -1,7 +1,7 @@
 # The TurnKeeper scenario image, one per level: --build-arg LAB_LEVEL=1 (default) or 2.
 # The pick stage keeps the other level's starter out of the image's layers (the starter of
 # level 2 holds a solution of level 1).  No reference, alternative or wrong firmware is copied.
-ARG BASE=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.9.0
+ARG BASE=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.11.0
 
 FROM ${BASE} AS pick
 ARG LAB_LEVEL=1

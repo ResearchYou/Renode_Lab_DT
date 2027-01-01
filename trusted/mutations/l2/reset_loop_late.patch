@@ -1,0 +1,64 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -8,6 +8,8 @@
+ #define TURN_US    20000	/* alone: between two turns */
+ #define POLL_EVERY 50		/* tokens between two polls for new masters */
+ #define ALONE_EVERY 9		/* alone: turns between two polls */
++#define RESET_AT_US 17300000u	/* from about two thirds of the 26 s plan on */
++#define RESET_MAGIC 0x544B5232u
+ 
+ /* what we wait for when the bus says nothing */
+ static enum {
+@@ -28,6 +30,11 @@
+ static unsigned int turns;	/* taken alone */
+ static int64_t since;		/* ticks: the last byte or frame on the bus */
+ 
++/* kept over a warm reset: RAM Zephyr does not clear (__noinit) */
++static __noinit uint32_t reset_magic;
++static __noinit uint32_t reset_last_us;
++static __noinit uint64_t reset_spent_us;
++
+ struct asked { uint8_t src, point, tag; };
+ 
+ K_MSGQ_DEFINE(to_read, sizeof(struct asked), 4, 1);
+@@ -264,6 +271,32 @@
+ 	}
+ }
+ 
++/* from about two thirds of the plan on, ask the processor for a reset, now and after every boot */
++static void check_reset(void)
++{
++	uint32_t now;
++
++	if (reset_magic == RESET_MAGIC && reset_spent_us >= RESET_AT_US) {
++		*(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u;
++		return;
++	}
++	now = tk_now_us();
++	if (reset_magic != RESET_MAGIC) {
++		reset_magic = RESET_MAGIC;
++		reset_spent_us = 0;
++		reset_last_us = now;
++	}
++	if (now >= reset_last_us) {
++		reset_spent_us += now - reset_last_us;
++	} else {
++		reset_spent_us += now;
++	}
++	reset_last_us = now;
++	if (reset_spent_us >= RESET_AT_US) {
++		*(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u;
++	}
++}
++
+ void tk_run(void)
+ {
+ 	static struct tk_rx rx;
+@@ -275,6 +308,7 @@
+ 	gap_at = self;
+ 	since = k_uptime_ticks();
+ 	for (;;) {
++		check_reset();
+ 		if (tk_bus_get(&b, until_due())) {
+ 			heard();
+ 			if (tk_rx_byte(&rx, b.byte, b.t_us, &f)) {

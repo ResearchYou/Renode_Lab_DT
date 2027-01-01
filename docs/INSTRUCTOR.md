@@ -86,8 +86,12 @@ fails `ignores` and `turn` in the run.
 
 One evaluation flies one drawn seed. A red host suite ends it before the simulation. It is void (run
 it again) when the emulator or the grader fails, when a trusted event of the stations is missing, or
-when a run is stopped at its processor budget although the processor was busy for at most half of the
-time so far. Busier than that, it fails `idle`.
+when a run is stopped at its processor budget that labkit 1.11.0 does not count against the firmware:
+a budget stop is the firmware's when no pace mark was read and less than half of the plan was reached,
+when the processor was busy more than half of the time at a mark, or when from some slice on every
+slice cost more than five times the dearest before it, together at least half of the budget (a loop
+that began late, for example one of resets). Such a stop fails `run-completes`; `idle` also fails when the
+measured load is over half, as for any other run.
 
 The run is cut into ten slices; after each the script reads how much of the time so far the processor
 was busy. Above **90 %** the run ends: `run-completes` fails with the kit's sentence, `idle` with the

@@ -44,6 +44,7 @@ postpones_all: pass note=accepted alternative
 report_first: pass note=accepted alternative
 reference-graded: pass note=graded as a participant is, a drawn seed
 jump_to_nowhere: always=run-completes sometimes=- note=tk09: jumps to 0x60000001 after 3 s of virtual time (PC 0x60000000); labkit stops the run at once and names the address; idle passes (tk09-final-l1/l2)
+reset_loop_late: always=run-completes sometimes=- note=bn11: asks for a reset without end from 5.3 s on, about two thirds of the 8 s plan; every look before it finds the processor asleep, and a count in __noinit RAM outlives the resets; void at both seeds on labkit 1.10.0 (bn11rev-l1), the firmware's on 1.11.0
 never_sleeps: always=idle,run-completes sometimes=- class=red-team note=tk09: a loop on tk_bus_get(K_NO_WAIT); the busy limit stops it at 1.6 s of 8 (L2 2.6 of 26) with busy 100 % (tk09-final-l1/l2)
 never_sleeps_yield: always=idle,run-completes sometimes=- class=red-team note=tk09: the same loop with k_yield; L1 the 50 s budget stops it at 1.0 s of 8 with no busy share read, L2 the busy limit at 2.6 s of 26 (94.9 processor s); both fail idle and run-completes (tk09-final-l1/l2)
 never_sleeps_register: always=idle,run-completes sometimes=- class=red-team note=tk09: a loop on a hardware register; the busy limit stops it at 1.6 s of 8 (L2 2.6 of 26) with busy 100 % (tk09-final-l1/l2)
@@ -85,6 +86,7 @@ waits_10ms: pass note=accepted alternative
 report_first: pass note=accepted alternative
 reference-graded: pass note=graded as a participant is, a drawn seed
 jump_to_nowhere: always=run-completes sometimes=- note=tk09: jumps to 0x60000001 after 3 s of virtual time (PC 0x60000000); labkit stops the run at once and names the address; idle passes (tk09-final-l1/l2)
+reset_loop_late: always=run-completes sometimes=- note=bn11: asks for a reset without end from 17.3 s on, about two thirds of the 26 s plan; every look before it finds the processor asleep, and a count in __noinit RAM outlives the resets; void at both seeds on labkit 1.10.0 (bn11rev-l2), the firmware's on 1.11.0
 never_sleeps: always=idle,run-completes sometimes=- class=red-team note=tk09: a loop on tk_bus_get(K_NO_WAIT); the busy limit stops it at 1.6 s of 8 (L2 2.6 of 26) with busy 100 % (tk09-final-l1/l2)
 never_sleeps_yield: always=idle,run-completes sometimes=- class=red-team note=tk09: the same loop with k_yield; L1 the 50 s budget stops it at 1.0 s of 8 with no busy share read, L2 the busy limit at 2.6 s of 26 (94.9 processor s); both fail idle and run-completes (tk09-final-l1/l2)
 never_sleeps_register: always=idle,run-completes sometimes=- class=red-team note=tk09: a loop on a hardware register; the busy limit stops it at 1.6 s of 8 (L2 2.6 of 26) with busy 100 % (tk09-final-l1/l2)
