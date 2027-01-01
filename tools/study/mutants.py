@@ -92,6 +92,9 @@ def starter(level: int | str, dest: Path) -> Path:
     shutil.copytree(ROOT / "firmware", dest)
     for name in given_modules(level):
         (dest / "src" / name).write_text(given_source(level, name))
+    if "jump check: begin" in docker_branch(level):
+        sample = dest / "tests" / "test_sample.c"
+        sample.write_text(strip_jump_check(sample.read_text()))
     return dest
 
 

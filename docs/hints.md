@@ -31,7 +31,7 @@ If `actuator-smoothness` or the climb speed fails, the proportional gain on the 
 ## Level 2: `firmware/src/health.c`
 
 ### Hint 1: what fails first
-Three checks of the sample suite fail with the starter. Keep `health_step` in three separate parts: has a new sample come, is there a fault, has the drone landed.
+Five checks of the sample suite fail with the starter: the barometer that sticks, the one that goes missing, the jump up, the jump down, and touchdown. Keep `health_step` in three separate parts: has a new sample come, is there a fault, has the drone landed.
 
 ### Hint 2: two detectors, two clocks
 The stuck detector counts samples, the missing detector counts time. A new sample resets the clock of the second; only a *different* value resets the counter of the first.
@@ -57,7 +57,7 @@ From 30 s on a healthy barometer gives every value four times. The same value re
 ## Level 3: `firmware/src/fusion.c`
 
 ### Hint 1: what fails first
-Six checks of the sample suite fail with the starter: three about the calibration, one about the prediction, two about the barometer. Start with the calibration: sum up the samples in the struct's calibration fields and divide in `fusion_finish_calibration`. Check the units: the accelerometer gives mm/s², the barometer 1/16 Pa.
+Nine checks of the sample suite fail with the starter: three about the calibration, two about the prediction, two about the barometer, two about the rangefinder. Start with the calibration: sum up the samples in the struct's calibration fields and divide in `fusion_finish_calibration`. Check the units: the accelerometer gives mm/s², the barometer 1/16 Pa.
 
 ### Hint 2: prediction
 Acceleration minus gravity minus bias, integrated once for the speed and twice for the altitude. Fly with this alone and look at your estimate in the report: it drifts. That drift is what the other sensors have to remove.

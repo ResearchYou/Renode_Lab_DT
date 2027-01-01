@@ -7,6 +7,13 @@
 
 #include <stdint.h>
 
+/*
+ * State that must survive from one control_step call to the next: the current mode, the
+ * landed latch, the speed-error integral, the last throttle and the last pulse sent.
+ * There is no field for an earlier mode or for a ramp on purpose: mode_changed compares
+ * this call's mode with the mode before the call, and the spin-up ramp is the difference
+ * between the new pulse and pulse_us.
+ */
 typedef struct {
 	int initialized;
 	int mode;

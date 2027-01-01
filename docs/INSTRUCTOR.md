@@ -147,6 +147,20 @@ Exit code 3 and "void" mean the platform failed: Renode crashed or hit the wall 
 
 A busy share is the instructions the one processor `quad` executed by a pace mark divided by what it could execute in the virtual time so far (100 MIPS). Each flight is cut into ten 6 s slices and the share is recorded in `results.json`; no limit is set. The three modules are plain functions called every 2 ms: the reference sleeps between samples and is busy 2.1 % of the time, while `step_slow` burns 1 ms in each 2 ms step and is 60.5 %, over the kit's 60 % limit, yet must fail only `loop-timing` as `EXPECTED` says. A step that never returns keeps the plant flying to 60 s (busy 90.9 %, the last slice 100 %) in 36 s of processor time, well under the budget, and fails `loop-timing` and the flight checks the student can see. No `k_yield` or polling loop around Zephyr can be written in the modules, so there is nothing for a busy limit to stop early.
 
+## The host suite refused a right filter (ud21)
+
+At `ud20-l3`, session ioana-popescu lost her first run (48 of 50: `rangefinder value 50 is used` and
+`rangefinder value 4000 is used`, both measured 0) because her Kalman filter had zero covariance after
+calibration: `est_range` called `fusion_update_range` once, straight after calibration with no
+prediction in between, and a zero covariance gives zero gain, so the estimate did not move. Her
+firmware passed every flight check on the twin at every replayed seed; on her second run she set
+`p00 = 0.01, p11 = 0.10` in `fusion_init` and `fusion_finish_calibration` and passed (16 of 16). The
+check now flies: it calibrates, predicts one second at rest with the calibration accelerometer
+samples, feeds the value every 40 ms, and compares the altitude reached with the same second without
+any value. Used means at least half the way from the without-value estimate to the value; ignored
+means within 1 mm of the without-value estimate. Right designs with zero and large first covariance
+and a fixed-gain complementary filter pass; the five wrong boundary filters fail their own line.
+
 ## Mistakes to expect
 
 1. **Integrating during saturation.** `no_antiwindup` overshoots after the brownout and breaks the climb limit.

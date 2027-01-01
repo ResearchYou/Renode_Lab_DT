@@ -36,9 +36,13 @@ class Check:
     low: float
     high: float
     unit: str = ""
+    ok: Callable[..., bool] | None = None
+    expected: str | None = None
 
     @property
     def limit(self) -> str:
+        if self.expected is not None:
+            return self.expected
         unit = f" {self.unit}" if self.unit else ""
         if self.low == self.high:
             return f"{self.low:g}{unit}"
@@ -162,8 +166,9 @@ def build(seed: int, level: int | str | None = None) -> tuple[list[Case], list[C
     calls: dict[str, tuple[str, tuple]] = {}
     checks: list[Check] = []
 
-    def check(name, on, measure, low=-math.inf, high=math.inf, unit=""):
-        checks.append(Check(name, (on,) if isinstance(on, str) else tuple(on), measure, low, high, unit))
+    def check(name, on, measure, low=-math.inf, high=math.inf, unit="", ok=None, expected=None):
+        checks.append(Check(name, (on,) if isinstance(on, str) else tuple(on), measure, low, high, unit, ok,
+                            expected))
 
     # Fusion.
     bias, p0, calib, _, _ = _sensors(rng, _climb, 0.1)
@@ -207,8 +212,19 @@ def build(seed: int, level: int | str | None = None) -> tuple[list[Case], list[C
     for mm, used in ((49, 0), (50, 1), (4000, 1), (4001, 0), (INVALID, 0)):
         calls[f"range{mm}"] = ("est_range", (*calib, mm))
         label = "0xFFFFFFFF" if mm == INVALID else str(mm)
-        check(f"rangefinder value {label} is {'used' if used else 'ignored'} (1 used, 0 ignored)", f"range{mm}",
-              lambda v: int(abs(_unpack("f", v[0])[0]) > 1e-4), used, used)
+        value_m = mm * 0.001 if mm != INVALID else 0.0
+
+        def ok(v, used=used, value_m=value_m):
+            z, base = _unpack("f", v[0])[0], _unpack("f", v[0])[1]
+            if used:
+                span = value_m - base
+                return (z - base) / span >= 0.5 if span else abs(z - base) <= 1e-6
+            return abs(z - base) <= 0.001
+
+        check(f"rangefinder value {label} is {'used' if used else 'ignored'}", f"range{mm}",
+              lambda v: _unpack("f", v[0])[0], unit="m", ok=ok,
+              expected=(f"at least half way from the estimate without values to {value_m:g} m" if used
+                        else "within 0.001 m of the estimate without values"))
 
     # Control: closed loop on a vehicle drawn from the flight's own ranges.
     def vehicle(base, **script):
@@ -316,7 +332,8 @@ def build(seed: int, level: int | str | None = None) -> tuple[list[Case], list[C
 
     last = 29 * 10  # the step of the last fresh sample
     check("steps with new_baro_sample, for 63 samples", "held3", lambda v: sum(f & 1 for f in v[0]), 63, 63)
-    check("fault after 3 repeats of a value (0 none)", "held3", lambda v: max(f & 4 for f in v[0]) // 4, 0, 0)
+    check("A, A, A, A is harmless, A, A, A, A, A is a fault (0 none)", "held3",
+          lambda v: max(f & 4 for f in v[0]) // 4, 0, 0)
     # found on the fourth repeat, or before the next sample: a design may judge the barometer every 20 ms
     check("repeats of a value until the stuck fault", "held4", lambda v: (fault_at(v[0]) - last) / 10, 4, 4.9)
     check("steps with new_fault", "held4", lambda v: sum(f >> 1 & 1 for f in v[0]), 1, 1)
@@ -385,8 +402,9 @@ def measure(checks: list[Check], answers: Verdict) -> list[dict]:
         actual = ""
         if missing is None:
             try:
-                value = check.measure(*(got[c].values for c in check.calls))
-                ok = check.low <= value <= check.high  # False for NaN
+                args = [got[c].values for c in check.calls]
+                value = check.measure(*args)
+                ok = check.ok(*args) if check.ok is not None else check.low <= value <= check.high  # False for NaN
                 actual = f"{value:.4g}{' ' + check.unit if check.unit else ''}"
             except (ArithmeticError, IndexError, TypeError, ValueError, struct.error) as err:
                 ok, actual = False, f"an answer of the wrong form ({type(err).__name__})"

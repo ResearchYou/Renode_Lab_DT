@@ -1,0 +1,15 @@
+Level: 3
+Base: reference
+Why: Accepts 49 mm, the nearest value below 50 mm.
+
+--- a/src/fusion.c
++++ b/src/fusion.c
+@@ -210,7 +210,7 @@ void fusion_update_range(fusion_state_t *s, uint32_t range_mm)
+ 	if (!s->calibrated) {
+ 		return;
+ 	}
+-	if (range_mm == 0xFFFFFFFFu || range_mm < 50u || range_mm > 4000u) {
++	if (range_mm == 0xFFFFFFFFu || range_mm < 49u || range_mm > 4000u) {
+ 		return;
+ 	}
+ 	const float z_meas = (float)range_mm * 0.001f;

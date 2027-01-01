@@ -12,7 +12,7 @@
 
 #include <stdint.h>
 
-#define HEALTH_STUCK_SAMPLES 4      /* consecutive equal new values -> stuck */
+#define HEALTH_STUCK_SAMPLES 4      /* A, A, A, A is harmless, A, A, A, A, A is a fault */
 #define HEALTH_MISSING_TIMEOUT_S 0.50f
 #define HEALTH_FAILSAFE_DESCENT_VZ (-0.40f) /* m/s, inside the 0.2..0.8 m/s band */
 #define HEALTH_TOUCHDOWN_Z_M (-0.015f)

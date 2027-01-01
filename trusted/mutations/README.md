@@ -1,6 +1,6 @@
 # The mutation set
 
-68 small wrong changes. Each patch says what it does (`Why:`), which level's participant could write it
+71 small wrong changes. Each patch says what it does (`Why:`), which level's participant could write it
 (`Level:`) and what it applies to (`Base:` the reference, or that level's starter for `short_*`).
 `EXPECTED` holds the verdict of each; its first line says whether it was predicted or measured.
 
@@ -64,6 +64,7 @@ is defined. The host suite passes them; the flights must not.
 | | `jump_after_a_pause` | after every pause of the slow barometer the last 0.3 s hold one value |
 | a jump up or down | `jump_only_up` | the sign is drawn; the host suite tries both |
 | 100 us in 10 ms | `ramp_110` | the spin-up |
-| 4000 mm is valid, 4001 is not | `range_4001_used` | the suite's row (a flight cannot tell 1 mm) |
+| 50 to 4000 mm is valid, 49 and 4001 are not | `range_49_used`, `range_4001_used` | the suite's row (a flight cannot tell 1 mm) |
+| 50 and 4000 mm are valid | `range_50_ignored`, `range_4000_ignored` | the suite's row (a flight cannot tell 1 mm) |
 | failsafe command at most 0.8 m/s | `failsafe_clamp_085` | the suite's row (the given `health.c` never asks for more) |
 | climb at most 2.5 m/s, sink at most 1.2 m/s | `climb_265`, `sink_120` | the step up; the step down and the drop |

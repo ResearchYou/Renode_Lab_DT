@@ -71,13 +71,31 @@ static void est_fly(const lk_args *in)
     lk_ret_bytes(floats, (size_t)out * 4);
 }
 
-/* cal acc[], cal baro[], one rangefinder value -> z after it, starting from rest */
+/* cal acc[], cal baro[], one rangefinder value -> z after one second of prediction at rest
+ * (the calibration accelerometer samples) with the value every 20th step, then z from the
+ * same second with no rangefinder value */
 static void est_range(const lk_args *in)
 {
-    fusion_state_t s;
+    const int32_t *acc = (const int32_t *)lk_bytes(in, 0);
+    size_t na = lk_len(in, 0) / 4;
+    fusion_state_t s, none;
+    uint32_t mm = (uint32_t)lk_int(in, 2);
+
+    if (na == 0) {
+        lk_die("input too short");
+    }
     calibrate(&s, in);
-    fusion_update_range(&s, (uint32_t)lk_int(in, 2));
-    lk_ret_bytes(&s.z, 4);
+    none = s;
+    for (int step = 1; step <= 500; step++) {
+        int32_t a = acc[(size_t)(step - 1) % na];
+        fusion_predict(&s, a, DT);
+        if (step % 20 == 0) {
+            fusion_update_range(&s, mm);
+        }
+        fusion_predict(&none, a, DT);
+    }
+    float out[2] = {s.z, none.z};
+    lk_ret_bytes(out, sizeof out);
 }
 
 /* A closed loop with a point-mass vehicle.  The judge flies the returned pulses through its own

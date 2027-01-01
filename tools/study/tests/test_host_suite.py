@@ -44,15 +44,67 @@ def test_a_simple_correct_filter_passes(host_suite, tmp_path):
 @pytest.mark.parametrize("name,check,measured", [
     ("ramp_110", "largest pulse rise in 10 ms", "110 us"),
     ("failsafe_clamp_085", "failsafe speed command, largest distance from failsafe_vz limited to -0.8..-0.2", "0.05 m/s"),
-    ("stuck_after_3", "fault after 3 repeats of a value (0 none)", "1"),
+    ("stuck_after_3", "A, A, A, A is harmless, A, A, A, A, A is a fault (0 none)", "1"),
     ("missing_after_045", "fault after 0.46 s without a sample (0 none)", "1"),
-    ("range_4001_used", "rangefinder value 4001 is ignored (1 used, 0 ignored)", "1"),
+    ("range_4001_used", "rangefinder value 4001 is ignored", "4.151 m"),
     ("fault_not_latched", "missing fault is still set after a new sample (1 set)", "0"),
     ("failsafe_not_latched", "mode after baro_fault went back to 0 (3 FAILSAFE_LAND)", "2"),
     ("no_hold_mode", "mode after the takeoff (2 HOLD)", "1"),
 ])
 def test_the_nearest_wrong_value_is_caught_and_shown(host_suite, mutant, name, check, measured):
     assert red(host_suite(mutant(name)))[check] == measured
+
+
+def right_design(tmp_path, name):
+    """The right fusion designs of step 1c that the rangefinder boundary must admit."""
+    tree = Path(shutil.copytree(REFERENCE, tmp_path / name))
+    fixtures = Path(__file__).parent / "fixtures"
+    if name == "zero first covariance":  # the zero-covariance filter that ud20-l3 r01 had refused
+        shutil.copyfile(fixtures / "zero_covariance_fusion.c", tree / "src" / "fusion.c")
+        return tree, ()
+    if name == "large first covariance":
+        path = tree / "src" / "fusion.c"
+        text = path.read_text()
+        text = text.replace("#define INIT_Z_VAR (0.01f * 0.01f)", "#define INIT_Z_VAR (1.0f)")
+        text = text.replace("#define INIT_VZ_VAR (0.01f * 0.01f)", "#define INIT_VZ_VAR (1.0f)")
+        path.write_text(text)
+        return tree, ()
+    shutil.copyfile(fixtures / "simple_fusion.c", tree / "src" / "fusion.c")
+    return tree, ("-DSIMPLE_KZ_RANGE=0.2f", "-DSIMPLE_KV_RANGE=0.0f")
+
+
+@pytest.mark.parametrize("name", ["zero first covariance", "large first covariance", "complementary gain 0.2"])
+def test_right_designs_pass_the_rangefinder_boundary_at_ten_seeds(host_suite, tmp_path, name):
+    tree, cflags = right_design(tmp_path, name)
+    for seed in range(1, 11):
+        assert not red(host_suite(tree, seed, *cflags)), (name, seed)
+
+
+def test_the_reference_passes_the_rangefinder_boundary_at_ten_seeds(host_suite):
+    for seed in range(1, 11):
+        assert not red(host_suite(REFERENCE, seed)), seed
+
+
+@pytest.mark.parametrize("name,check", [
+    ("range_49_used", "rangefinder value 49 is ignored"),
+    ("range_50_ignored", "rangefinder value 50 is used"),
+    ("range_4000_ignored", "rangefinder value 4000 is used"),
+    ("range_4001_used", "rangefinder value 4001 is ignored"),
+    ("range_invalid_used", "rangefinder value 0xFFFFFFFF is ignored"),
+])
+def test_each_wrong_rangefinder_boundary_fails_its_own_line_at_ten_seeds(host_suite, mutant, name, check):
+    for seed in range(1, 11):
+        rows = red(host_suite(mutant(name), seed))
+        assert check in rows, (name, seed, rows)
+        assert rows[check].endswith(" m"), (name, seed, rows[check])
+        if name == "range_invalid_used":
+            # It accepts every value above 50 mm (4001 included) and uses 0xFFFFFFFF as a distance.
+            assert set(rows) == {
+                check, "rangefinder value 4001 is ignored",
+                "altitude error with the rangefinder in range (RMS)",
+                "altitude error above 5.5 m on the barometer (RMS)"}, (seed, rows)
+        else:
+            assert set(rows) == {check}, (name, seed, rows)
 
 
 @pytest.mark.parametrize("name", ["arm_no_antiwindup", "arm_stuck_never", "arm_bias_ignored"])

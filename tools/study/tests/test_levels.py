@@ -138,25 +138,29 @@ def test_no_reference_line_is_in_the_documents_or_the_starter(capsys):
 
 def sample_suite(tree, tmp_path):
     exe = tmp_path / "sample"
+    tests = Path(tree) / "tests" if (Path(tree) / "tests").is_dir() else ROOT / "firmware/tests"   # a level's own copy
     subprocess.run(["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", f"-I{ROOT / 'firmware/include'}", "-o", str(exe),
-                    *(f"{tree}/src/{m}.c" for m in OPEN.values()), str(ROOT / "firmware/tests/test_main.c"),
-                    str(ROOT / "firmware/tests/test_sample.c"), "-lm"], check=True)
+                    *(f"{tree}/src/{m}.c" for m in OPEN.values()), str(tests / "test_main.c"),
+                    str(tests / "test_sample.c"), "-lm"], check=True)
     return subprocess.run([str(exe)], capture_output=True, text=True).stdout
 
 
 def test_the_sample_suite_passes_with_the_reference(tmp_path):
     out = sample_suite(REFERENCE, tmp_path)
-    assert "SUMMARY pass=16 fail=0" in out, out
+    assert "SUMMARY pass=28 fail=0" in out, out
 
 
 @pytest.mark.parametrize("level", OPEN)
 def test_the_sample_suite_shows_what_a_level_has_to_do(level, tmp_path):
     out = sample_suite(mutants.starter(level, tmp_path / "tree"), tmp_path)
-    assert out.count("FAIL ") == {1: 4, 2: 3, 3: 6}[level], out  # the numbers hint 1 gives
+    assert out.count("FAIL ") == {1: 4, 2: 5, 3: 9}[level], out  # the numbers hint 1 gives
+    checks = 28 if level == 2 else 26   # levels 1 and 3 are given a health.c without the jump detector
+    assert out.count("PASS ") + out.count("FAIL ") == checks, out
+    assert f"It has {checks} checks" in (ROOT / "ide" / "problem" / f"problem-l{level}.md").read_text()
 
 
 def test_the_sample_suite_sees_windup(tmp_path):
-    assert "FAIL the throttle leaves its limit" in sample_suite(mutants.make("no_antiwindup", tmp_path / "tree"), tmp_path)
+    assert "FAIL  the throttle leaves its limit" in sample_suite(mutants.make("no_antiwindup", tmp_path / "tree"), tmp_path)
 
 
 def test_the_build_context_has_no_attack_mutant_or_accepted_solution():

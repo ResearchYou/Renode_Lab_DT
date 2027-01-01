@@ -19,7 +19,7 @@ The other limits are the airframe's specification: climb and sink speed, spin-up
 
 ## The flight
 
-| Time (s) | What happens |
+| Time (s) (one moment in each range is drawn for every run) | What happens |
 |---|---|
 | 0 to 1 | On the platform, disarmed. The sensors are calibrated. |
 | 1 | `RC_ARM` becomes 1, set point 1.5 m |
@@ -47,13 +47,13 @@ An STM32F4 (Cortex-M4F, board `stm32f4_disco`) runs Zephyr 4.4.1. Sensors and mo
 | `0x04` | `STATUS` | R | New data: bit 0 accelerometer, bit 1 barometer, bit 2 rangefinder, bit 3 pilot. Reading clears the bits and the interrupt. |
 | `0x08`, `0x0C` | `IMU_SEQ`, `ACC_Z` | R | Accelerometer: sample counter; acceleration including gravity, signed, mm/s² (about 9810 at rest). 500 Hz. |
 | `0x10`, `0x14` | `BARO_SEQ`, `BARO_P` | R | Barometer: sample counter; pressure in 1/16 Pa. 50 Hz, noise 4 Pa (0.34 m) per sample, 20 ms late. |
-| `0x18`, `0x1C` | `RANGE_SEQ`, `RANGE_MM` | R | Rangefinder: sample counter; distance to the water in mm, `0xFFFFFFFF` when it is not between 50 and 4000. 25 Hz, noise 10 mm. |
+| `0x18`, `0x1C` | `RANGE_SEQ`, `RANGE_MM` | R | Rangefinder: sample counter; distance to the water in mm, `0xFFFFFFFF` when it is not between 50 and 4000. 25 Hz, noise 10 mm. The water surface and the platform are both z = 0. |
 | `0x20`, `0x24`, `0x28` | `RC_SEQ`, `RC_ARM`, `RC_ALT_MM` | R | Pilot: command counter; 1 armed, 0 disarmed; altitude set point in mm |
 | `0x30` to `0x3C` | `MOTOR0` to `MOTOR3` | R/W | Pulse in µs, 1000 (off) to 2000 (full) |
 | `0x40` | `MODE` | W | 0 DISARMED, 1 TAKEOFF, 2 HOLD, 3 FAILSAFE_LAND, 4 LANDED |
 | `0x44` | `LOOP` | W | The `IMU_SEQ` whose control step has just ended |
 
-`include/quad_hub.h` has the names and scales. Altitude is in metres above the platform, up is positive; pressure falls by 11.9 Pa per metre (`QUAD_PA_PER_M`).
+`include/quad_hub.h` has the names and scales. Altitude is in metres above the platform, up is positive; pressure falls by 11.9 Pa per metre (`QUAD_PA_PER_M`). The `*_SEQ` registers are counters (new sample or new pilot command), not time.
 
 ## How the modules are called
 
@@ -68,6 +68,7 @@ Once per second it prints `fc t=<ms> z=<cm> vz=<cm/s> mode=<n>` on the UART. The
 ## Your module
 
 **Only `src/fusion.c`, `src/control.c` and `src/health.c` are taken from your files.** `CMakeLists.txt`, `prj.conf`, `hub.c`, `motors.c` and the headers are the grader's own copies. Keep your state in the struct the header defines, or in `static` variables that the init function resets.
+At level 3 only `firmware/src/fusion.c` is yours to write; `firmware/src/control.c`, `firmware/src/health.c` and the headers are the grader's.
 
 ### `firmware/src/fusion.c`
 
@@ -76,18 +77,18 @@ The accelerometer is fast and drifts, the barometer is noisy and does not, the r
 - `fusion_init` clears the state; the barometer is enabled.
 - `fusion_calibrate_acc`, `fusion_calibrate_baro` collect raw samples while the drone stands on the platform (about 500 and 50).
 - `fusion_finish_calibration` computes `bias_ms2` (mean measured acceleration minus 9.81 m/s²) and `p0_pa` (mean pressure, Pa), sets `z` and `vz` to 0 and `calibrated` to 1.
-- `fusion_predict` moves `z` and `vz` ahead by `dt` with the acceleration minus gravity and bias. The accelerometer shows a spike of more than 25 m/s² when the drone touches the platform; ignore such a sample.
+- `fusion_predict` moves `z` and `vz` ahead by `dt` with the acceleration minus gravity and bias. The accelerometer's raw reading (gravity included) shows a spike of more than 25 m/s² when the drone touches the platform; ignore such a sample.
 - `fusion_update_baro` turns the pressure into an altitude and corrects the state with it, unless the barometer is disabled. The reading is 20 ms old (`FUSION_BARO_DELAY_STEPS`); taking that into account is optional and gains about 2 cm in a fast climb.
 - `fusion_update_range` corrects the state with a distance from 50 to 4000 mm, both included, and ignores every other value.
 - `fusion_set_baro_enabled` switches the barometer off (0) or on (1). After a fault the stuck value must not move the estimate any more.
-- `baro_offset` is what the barometer shows above the true altitude. You can learn it from the first rangefinder sample on, whenever the last valid one is at most 0.06 s old (one rangefinder period is 0.04 s), and keep it while the rangefinder sees nothing. No check asks for it by itself.
+- `baro_offset` is what the barometer shows above the true altitude: `baro_alt - baro_offset = true altitude`. You can learn it from the first rangefinder sample on, whenever the last valid one is at most 0.06 s old (one rangefinder period is 0.04 s), and keep it while the rangefinder sees nothing. Average it over many pairs: one pair keeps the noise of that pair (0.34 m on one sample) for the whole flight. No check asks for it by itself.
 - `baro_updates` and `range_updates` count the samples used. They are for your own tests.
 
 ## The checks
 
 16 checks, 30 points. The run passes when all of them pass. The checks on the flights use the log of the physics model, not what your firmware prints. "At most" and "within" include the limit.
 
-The *settled altitude* is the mean true altitude over the last second or two before or after an event, as given in brackets. The *mean altitude error* is the mean of true altitude minus set point.
+Times in brackets in the table are windows of the flight, in seconds from the start. The *settled altitude* is the mean true altitude over the window named beside it (for example [7–8 s]). The *mean altitude error* is the mean of true altitude minus set point.
 
 | Check | Points | Passes when |
 |---|---:|---|
@@ -118,7 +119,7 @@ For `fusion.c`: bias within 0.01 m/s² and platform pressure within 4 Pa; altitu
 
 ## How to work
 
-1. Look at the sample suite: `cd /workspace/firmware/tests && make && ./test_sample`. It has 16 checks, takes seconds, and prints `PASS` or `FAIL` for each. It is yours to change and is not graded.
+1. Look at the sample suite: `cd /workspace/firmware/tests && make && ./test_sample`. It has 26 checks, takes seconds, and prints `PASS` or `FAIL` with the measured number and the limit on each line. It is yours to change and is not graded.
 2. Write the calibration first, then the prediction, then the rangefinder, then the barometer.
 3. Press **Run** in the IDE. The report has a line per check with measured values and limits, the true altitude, your estimate, the throttle and the mode changes.
 4. The report shows a seed. `QUAD_SEED=<seed> bash /workspace/scripts/entrypoint.sh` in the run image repeats the same two flights; without it every run draws new ones.
@@ -135,5 +136,11 @@ For `fusion.c`: bias within 0.01 m/s² and platform pressure within 4 Pa; altitu
 | RMS | Root mean square: the square root of the mean of the squares |
 | Saturation | The throttle is at 0 or 1 and cannot follow the controller any further |
 | Windup | An integral that kept growing during saturation and must first be undone afterwards |
+| Anti-windup | Keeping the integral from growing while the throttle is saturated |
 | Feed-forward | A fixed throttle near hover, added so that the integral only has to find the rest |
+| Cascade | Two loops in a row: the outer sets a speed, the inner the throttle |
+| RC | The pilot's radio control: arm switch and altitude set point (`RC_*`) |
+| Total variation | The sum of the throttle's absolute changes each millisecond |
+| Process noise | How much the filter expects acceleration and the estimate to change between samples |
+| Kalman gain | How much of a new measurement the filter applies to the estimate |
 | Set point | The altitude the pilot asks for |

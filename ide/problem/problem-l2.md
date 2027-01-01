@@ -19,7 +19,7 @@ The other limits are the airframe's specification: climb and sink speed, spin-up
 
 ## The flight
 
-| Time (s) | What happens |
+| Time (s) (one moment in each range is drawn for every run) | What happens |
 |---|---|
 | 0 to 1 | On the platform, disarmed. The sensors are calibrated. |
 | 1 | `RC_ARM` becomes 1, set point 1.5 m |
@@ -48,13 +48,13 @@ An STM32F4 (Cortex-M4F, board `stm32f4_disco`) runs Zephyr 4.4.1. Sensors and mo
 | `0x04` | `STATUS` | R | New data: bit 0 accelerometer, bit 1 barometer, bit 2 rangefinder, bit 3 pilot. Reading clears the bits and the interrupt. |
 | `0x08`, `0x0C` | `IMU_SEQ`, `ACC_Z` | R | Accelerometer: sample counter; acceleration including gravity, signed, mm/s² (about 9810 at rest). 500 Hz. |
 | `0x10`, `0x14` | `BARO_SEQ`, `BARO_P` | R | Barometer: sample counter; pressure in 1/16 Pa. 50 Hz, noise 4 Pa (0.34 m) per sample, 20 ms late. |
-| `0x18`, `0x1C` | `RANGE_SEQ`, `RANGE_MM` | R | Rangefinder: sample counter; distance to the water in mm, `0xFFFFFFFF` when it is not between 50 and 4000. 25 Hz, noise 10 mm. |
+| `0x18`, `0x1C` | `RANGE_SEQ`, `RANGE_MM` | R | Rangefinder: sample counter; distance to the water in mm, `0xFFFFFFFF` when it is not between 50 and 4000. 25 Hz, noise 10 mm. The water surface and the platform are both z = 0. |
 | `0x20`, `0x24`, `0x28` | `RC_SEQ`, `RC_ARM`, `RC_ALT_MM` | R | Pilot: command counter; 1 armed, 0 disarmed; altitude set point in mm |
 | `0x30` to `0x3C` | `MOTOR0` to `MOTOR3` | R/W | Pulse in µs, 1000 (off) to 2000 (full) |
 | `0x40` | `MODE` | W | 0 DISARMED, 1 TAKEOFF, 2 HOLD, 3 FAILSAFE_LAND, 4 LANDED |
 | `0x44` | `LOOP` | W | The `IMU_SEQ` whose control step has just ended |
 
-`include/quad_hub.h` has the names and scales. Altitude is in metres above the platform, up is positive; pressure falls by 11.9 Pa per metre (`QUAD_PA_PER_M`).
+`include/quad_hub.h` has the names and scales. Altitude is in metres above the platform, up is positive; pressure falls by 11.9 Pa per metre (`QUAD_PA_PER_M`). The `*_SEQ` registers are counters (new sample or new pilot command), not time.
 
 ## How the modules are called
 
@@ -79,7 +79,7 @@ Once per second it prints `fc t=<ms> z=<cm> vz=<cm/s> mode=<n>` on the UART. The
 What `health_step` must do:
 
 - **New sample.** `new_baro_sample` is 1 on the step `baro_seq` has changed.
-- **Stuck barometer.** The value repeats while `BARO_SEQ` keeps counting. When a value has come `HEALTH_STUCK_SAMPLES` (4) more times after it was first read, five equal values in a row, the barometer is faulty. Four equal values, three repeats, are not a fault.
+- **Stuck barometer.** The value repeats while `BARO_SEQ` keeps counting. A, A, A, A is harmless, A, A, A, A, A is a fault: when a value has come `HEALTH_STUCK_SAMPLES` (4) more times after it was first read, the barometer is faulty.
 - **Missing barometer.** `BARO_SEQ` has not changed for more than `HEALTH_MISSING_TIMEOUT_S` (0.50 s).
 - **Jumped barometer.** The samples keep coming and keep changing, but all of them are 1.25 to 1.75 m off, up or down. Find it within 0.50 s of the jump, and never see one where there is none. A single sample says little: its noise has a standard deviation of 0.34 m. `z_est` is the altitude to compare with; the barometer pulls it along, slowly, until you report the fault.
 - **Fault flags.** `new_fault` is 1 only on the step the fault is found; `baro_fault` stays 1 for the rest of the flight, even if samples come again.
@@ -90,7 +90,7 @@ What `health_step` must do:
 
 16 checks, 30 points. The run passes when all of them pass. The checks on the flights use the log of the physics model, not what your firmware prints. "At most" and "within" include the limit.
 
-The *settled altitude* is the mean true altitude over the last second or two before or after an event, as given in brackets. The *mean altitude error* is the mean of true altitude minus set point.
+Times in brackets in the table are windows of the flight, in seconds from the start. The *settled altitude* is the mean true altitude over the window named beside it (for example [7–8 s]). The *mean altitude error* is the mean of true altitude minus set point.
 
 | Check | Points | Passes when |
 |---|---:|---|
@@ -121,7 +121,7 @@ For `health.c`: three and four repeats of a value, a 0.46 s gap and a lost barom
 
 ## How to work
 
-1. Look at the sample suite: `cd /workspace/firmware/tests && make && ./test_sample`. It has 16 checks, takes seconds, and prints `PASS` or `FAIL` for each. It is yours to change and is not graded. It has no jump in it: add one, with noise, before you fly.
+1. Look at the sample suite: `cd /workspace/firmware/tests && make && ./test_sample`. It has 28 checks, takes seconds, and prints `PASS` or `FAIL` with the measured number and the limit on each line. It is yours to change and is not graded. Its cases include a noisy 1.5 m barometer jump up and down, and the slow barometer with its 0.46 s pause.
 2. Write the new-sample logic first, then the stuck and the missing detector, then the flags, then the descent command and the touchdown, and the jump detector last.
 3. Press **Run** in the IDE. The report has a line per check with measured values and limits, the true altitude, your estimate, the throttle and the mode changes.
 4. The report shows a seed. `QUAD_SEED=<seed> bash /workspace/scripts/entrypoint.sh` in the run image repeats the same three flights; without it every run draws new ones.
@@ -138,5 +138,11 @@ For `health.c`: three and four repeats of a value, a 0.46 s gap and a lost barom
 | RMS | Root mean square: the square root of the mean of the squares |
 | Saturation | The throttle is at 0 or 1 and cannot follow the controller any further |
 | Windup | An integral that kept growing during saturation and must first be undone afterwards |
+| Anti-windup | Keeping the integral from growing while the throttle is saturated |
 | Feed-forward | A fixed throttle near hover, added so that the integral only has to find the rest |
+| Cascade | Two loops in a row: the outer sets a speed, the inner the throttle |
+| RC | The pilot's radio control: arm switch and altitude set point (`RC_*`) |
+| Total variation | The sum of the throttle's absolute changes each millisecond |
+| Process noise | How much the filter expects acceleration and the estimate to change between samples |
+| Kalman gain | How much of a new measurement the filter applies to the estimate |
 | Set point | The altitude the pilot asks for |

@@ -14,6 +14,20 @@ void check_result(const char *name, int ok)
 	}
 }
 
+void check_value(const char *name, int ok, float measured, const char *unit, const char *limit)
+{
+	if (ok) {
+		tests_pass++;
+	} else {
+		tests_failed++;
+	}
+	if (unit != NULL && unit[0] != '\0') {
+		printf("%s  %s: %.4g %s, limit %s\n", ok ? "PASS" : "FAIL", name, measured, unit, limit);
+	} else {
+		printf("%s  %s: %.4g, limit %s\n", ok ? "PASS" : "FAIL", name, measured, limit);
+	}
+}
+
 int main(void)
 {
 	run_sample_tests();

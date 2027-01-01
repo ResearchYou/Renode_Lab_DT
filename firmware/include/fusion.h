@@ -30,7 +30,8 @@ typedef struct {
 
 	float z;
 	float vz;
-	float baro_offset; /* metres: baro_alt - baro_offset = true z */
+	float baro_offset; /* metres: baro_alt - baro_offset = true z; average many pairs,
+			      one pair keeps its own noise (0.34 m) for the whole flight */
 
 	/* Symmetric 2x2 covariance [z, vz]. */
 	float p00, p01, p11;

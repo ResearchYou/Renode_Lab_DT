@@ -13,7 +13,7 @@
 #define QUAD_HUB_BASE 0x50000000u
 #define QUAD_HUB_ID_VALUE 0x51484231u /* "QHB1" */
 
-/* Register offsets. */
+/* Register offsets.  Every *_SEQ register is a counter (new sample or pilot command), not time. */
 #define QUAD_REG_ID        0x00u
 #define QUAD_REG_STATUS    0x04u
 #define QUAD_REG_IMU_SEQ   0x08u
@@ -45,7 +45,8 @@
 #define QUAD_MODE_FAILSAFE     3u
 #define QUAD_MODE_LANDED       4u
 
-/* Sensor scales and limits from the datasheet / SPEC section 4. */
+/* Sensor scales and limits from the datasheet / SPEC section 4.
+ * ACC_Z is the raw reading including gravity; the water surface and the platform are both z = 0. */
 #define QUAD_HUB_IRQ_LINE       62
 #define QUAD_IMU_HZ             500
 #define QUAD_IMU_DT_S           (1.0f / 500.0f)
