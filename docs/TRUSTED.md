@@ -143,6 +143,6 @@ level's starter and statement. The manifest is [`scenario.yaml`](../scenario.yam
 
 [`INSTRUCTOR.md`](INSTRUCTOR.md) says what the scenario grades, which checks every wrong program fails, how to run a row, the
 budgets and the busy limit, and what makes a run void. The rows are patches in [`trusted/mutations/`](../trusted/mutations/);
-their `EXPECTED` is written by [`expected_rows.py`](../trusted/tools/expected_rows.py).
+their `EXPECTED` is written by [`expected_rows.py`](../tests/expected_rows.py).
 [`tests/pack.py`](../tests/pack.py) writes the pack of a level, and [`tests/test_mutants.py`](../tests/test_mutants.py)
 checks the patches, the names, the pack and the host suite of every row.

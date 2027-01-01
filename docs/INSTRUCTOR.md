@@ -14,7 +14,7 @@ section-by-section release after 1 s free with the next section occupied (the fl
 cancel at once or with an 8 s lock under a train, the passed-signal memory, and point detection loss while green.
 The rows of SPEC section 6 live in `trusted/mutations/l1` and `l2` (one patch each on the references), with
 their expectations in `trusted/mutations/EXPECTED`, written from the host model at seeds 1 and 2 by
-`trusted/tools/expected_rows.py`. `tests/pack.py` writes the pack; `tests/test_mutants.py` checks the patches,
+`tests/expected_rows.py`. `tests/pack.py` writes the pack; `tests/test_mutants.py` checks the patches,
 the names, the pack and the host suite of every row. A row that changes `src/rl_pure.c` fails `host-tests`
 and is flown with `RL_RUN_ANYWAY=1`.
 

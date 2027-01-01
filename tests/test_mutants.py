@@ -40,6 +40,11 @@ def patch_names(level):
                   + list(yard.RED_TEAM[level]) + SPECIAL + PURE + TARGET_ONLY)
 
 
+def test_expected_is_what_its_generator_writes():
+    import expected_rows
+    assert EXPECTED.read_text(encoding="utf-8") == expected_rows.expected()
+
+
 class NoBox:
     """hostjudge's sandbox without the sandbox: for a test, never for a verdict."""
 
