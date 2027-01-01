@@ -126,8 +126,11 @@ def test_each_level_2_and_3_patch_applies_and_compiles(tmp_path, patch):
     app = tmp_path / "app"
     shutil.copytree(ROOT / f"reference/firmware-{patch.parent.name}", app)
     subprocess.run(["git", "apply", "-p1", str(patch)], cwd=app, check=True)
+    kernel = tmp_path / "kernel/zephyr/kernel.h"  # poll_yield calls k_yield(); the host has no Zephyr
+    kernel.parent.mkdir(parents=True)
+    kernel.write_text("void k_yield(void);\n")
     for name in ("src/control.c", "src/frame.c"):
-        subprocess.run(["cc", "-std=gnu11", "-Wall", "-Wextra", "-Werror", f"-I{app / 'include'}", "-c",
+        subprocess.run(["cc", "-std=gnu11", "-Wall", "-Wextra", "-Werror", f"-I{app / 'include'}", f"-I{tmp_path / 'kernel'}", "-c",
                         str(app / name), "-o", str(tmp_path / "x.o")], check=True)
 
 
