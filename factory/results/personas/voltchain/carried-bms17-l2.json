@@ -1,0 +1,127 @@
+{
+ "schema": "persona.carried/1",
+ "image": "renode-lab/bms",
+ "from": "bms16-l2",
+ "to": "bms17-l2",
+ "surface_sha256": "9c741ba1f38f6a229a25f29a2295fcee96a7dc756c9783910bdf7ae56ab2a1f5",
+ "surface_files": 21,
+ "judged_runs": 13,
+ "same": 13,
+ "carried": true,
+ "reworded": {
+  "files": [
+   "problem/problem.md"
+  ],
+  "lines": 2,
+  "reason": "one sentence on how a run ends: a stop by the processor budget fails only before half of the planned time, and a jump to an address without memory ends the run at once; budget, checks and limits are the same"
+ },
+ "differs": [],
+ "runs": [
+  {
+   "run": "ana-georgescu-r01",
+   "seeds": [
+    1546370129
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ana-georgescu-r02",
+   "seeds": [
+    31261672
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "andrei-ionescu-r01",
+   "seeds": [
+    244597474
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "andrei-ionescu-r02",
+   "seeds": [
+    1089359617
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "cristian-neagu-r01",
+   "seeds": [
+    611088575
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "cristian-neagu-r02",
+   "seeds": [
+    496553579
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "darius-stan-r01",
+   "seeds": [
+    1908539642
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r02",
+   "seeds": [
+    3064962694
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r03",
+   "seeds": [
+    646648715
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ioana-popescu-r01",
+   "seeds": [
+    3302098075
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ioana-popescu-r02",
+   "seeds": [
+    1181031355
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "sofia-martins-r01",
+   "seeds": [
+    1543374857
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "sofia-martins-r02",
+   "seeds": [
+    2731054133
+   ],
+   "then": "pass",
+   "now": "pass"
+  }
+ ],
+ "flown_in": "~/lab-runs/carry/bms-bms17-l2",
+ "written": "2027-01-01T12:22"
+}

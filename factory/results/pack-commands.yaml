@@ -102,29 +102,29 @@ scenarios:
         expected: ['trusted/tests/mutations/EXPECTED']
         image: renode-lab/pressguard:ps19-l4
   UnderDeck:
-    worktree: ~/lab-audit/underdeck
-    commit: 197dbc11b21e9978d345c7f667aefa5fbfa2d1a7
+    worktree: ~/lab-wt/underdeck-third
+    commit: d65894be822e0516e7adb76beb83b798477c3786
     generator: 'python3 tools/study/mutants.py prepare {out} --level {level}'
-    note: 'levels 1-3, one pack a level, rows carry only QUAD_SEED; images from d950737e, whose generator had no starter row and no reference at seed 2 (flown as l<n>-extra)'
+    note: 'levels 1-3, one pack a level, rows carry only QUAD_SEED; 172 rows with the controls'
     levels:
       1:
-        pack: ~/lab-runs/ud16/pack-b/l1
+        pack: ~/lab-runs/ud20mxp/pack/l1
         rows: ['ROWS.tsv']
         given: ['CMakeLists.txt', 'prj.conf', 'include/*', 'src/hub.c', 'src/motors.c']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/underdeck:ud16-l1
+        image: renode-lab/underdeck:ud20-l1
       2:
-        pack: ~/lab-runs/ud16/pack-b/l2
+        pack: ~/lab-runs/ud20mxp/pack/l2
         rows: ['ROWS.tsv']
         given: ['CMakeLists.txt', 'prj.conf', 'include/*', 'src/hub.c', 'src/motors.c']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/underdeck:ud16-l2
+        image: renode-lab/underdeck:ud20-l2
       3:
-        pack: ~/lab-runs/ud16/pack-b/l3
+        pack: ~/lab-runs/ud20mxp/pack/l3
         rows: ['ROWS.tsv']
         given: ['CMakeLists.txt', 'prj.conf', 'include/*', 'src/hub.c', 'src/motors.c']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/underdeck:ud16-l3
+        image: renode-lab/underdeck:ud20-l3
   GridSync:
     worktree: ~/lab-wt/gridsync-scn
     commit: 6f5286bcad830c7fcb01883e42e79fee25a6d86b
@@ -267,28 +267,29 @@ scenarios:
         image: renode-lab/pinvault:pv12-l2
   UndaVerde:
     worktree: ~/lab-wt/undaverde-scn
-    commit: c0f46ef12c8bb041c942e4049d817b6ef4180203
+    commit: 1becacc3d6aa18daf3ef8a3d4e545b544b069581
+    expected_commit: 1becacc3
     generator: 'python3 tests/pack.py {level} {out}'
-    note: 'levels 1-3, one pack a level; 142 rows, 23, 18 and 9 mutants'
+    note: 'levels 1-3, one pack a level; 146 rows, 23, 18 and 9 mutants; uv20 plus grid_edge. EXPECTED at the image commit: the tree has the rows of uv22'
     levels:
       1:
-        pack: ~/lab-runs/uv20/pack/l1
+        pack: ~/lab-runs/uv21/pack/l1
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/undaverde:uv20-l1
+        image: renode-lab/undaverde:uv21-l1
       2:
-        pack: ~/lab-runs/uv20/pack/l2
+        pack: ~/lab-runs/uv21/pack/l2
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/undaverde:uv20-l2
+        image: renode-lab/undaverde:uv21-l2
       3:
-        pack: ~/lab-runs/uv20/pack/l3
+        pack: ~/lab-runs/uv21/pack/l3
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/undaverde:uv20-l3
+        image: renode-lab/undaverde:uv21-l3
   MedPanel:
     worktree: ~/lab-wt/medpanel-scn
     commit: c5a4e9a7d3c26e8c7a6dff7a54e9535b6f14b649

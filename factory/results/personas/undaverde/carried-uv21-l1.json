@@ -1,0 +1,72 @@
+{
+ "schema": "persona.carried/1",
+ "image": "renode-lab/undaverde",
+ "from": "uv20-l1",
+ "to": "uv21-l1",
+ "surface_sha256": "bd77da5ba3872f905ddd3286c78150cc607ebd5b8fd66112f04d167f5dc0d281",
+ "surface_files": 14,
+ "judged_runs": 7,
+ "same": 7,
+ "carried": true,
+ "differs": [],
+ "runs": [
+  {
+   "run": "ana-georgescu-r01",
+   "seeds": [
+    675516008
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "andrei-ionescu-r01",
+   "seeds": [
+    487788988
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "cristian-neagu-r01",
+   "seeds": [
+    432571220
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "darius-stan-r01",
+   "seeds": [
+    157065720
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r02",
+   "seeds": [
+    1864618106
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ioana-popescu-r01",
+   "seeds": [
+    1292265268
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "sofia-martins-r01",
+   "seeds": [
+    1190489133
+   ],
+   "then": "pass",
+   "now": "pass"
+  }
+ ],
+ "flown_in": "~/lab-runs/carry/undaverde-uv21-l1",
+ "written": "2027-01-01T12:38"
+}

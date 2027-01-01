@@ -54,7 +54,7 @@ scenarios:
     personas: underdeck
     image: underdeck
     replay:    {past_red_suite: QUAD_FLY_ANYWAY=1, seed: QUAD_SEED}
-    record:    {worktree: ~/lab-audit/underdeck, ref: 197dbc11, images: {1: ud16-l1, 2: ud16-l2, 3: ud16-l3}}   # o15 (5c33cd90) until 31 Dec 11:58
+    record:    {worktree: ~/lab-wt/underdeck-third, ref: 1f48af2c, images: {1: ud20-l1, 2: ud20-l2, 3: ud20-l3}}   # ud16 (197dbc11) until 1 Jan 12:42
   quakenet:
     title: QuakeNet
     personas: quakenet
@@ -148,7 +148,7 @@ scenarios:
     personas: undaverde
     image: undaverde
     replay:    {past_red_suite: UV_RUN_ANYWAY=1, seed: UV_SEED}
-    record:    {worktree: ~/lab-wt/undaverde-scn, ref: 9ede10d6, images: {1: uv20-l1, 2: uv20-l2, 3: uv20-l3}}   # uv18 (145c9d35) until 1 Jan 07:16
+    record:    {worktree: ~/lab-wt/undaverde-scn, ref: 39a24e17, images: {1: uv21-l1, 2: uv21-l2, 3: uv21-l3}}   # uv20 (9ede10d6) until 1 Jan 12:25
   timecage:
     title: TimeCage
     personas: timecage
