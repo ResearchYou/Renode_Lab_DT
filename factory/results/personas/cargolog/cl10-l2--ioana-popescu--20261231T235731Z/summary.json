@@ -1,0 +1,242 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cl10-l2--ioana-popescu--20261231T235731Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/cargolog:cl10-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 93.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 22,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 350621,
+        "output": 2584,
+        "reasoning": 18434
+      },
+      "wall_seconds": 293.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 25,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 235621,
+        "output": 899,
+        "reasoning": 756
+      },
+      "wall_seconds": 19.6,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 36,
+      "minutes": 28.8,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 201991,
+        "output": 1149,
+        "reasoning": 1899
+      },
+      "wall_seconds": 88.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 25,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 208570,
+        "output": 757,
+        "reasoning": 136
+      },
+      "wall_seconds": 9.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 6,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 325622,
+        "output": 1404,
+        "reasoning": 533
+      },
+      "wall_seconds": 104.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T23:57:42Z",
+      "minute": 0.0,
+      "image_digest": "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b",
+      "wall_seconds": 50.5,
+      "queue_seconds": 4.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 45.823,
+      "memory_peak_bytes": 957538304,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T00:04:55Z",
+      "minute": 93.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b",
+      "wall_seconds": 66.0,
+      "queue_seconds": 6.0,
+      "n": 2,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 60.013,
+      "memory_peak_bytes": 978939904,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/cargolog:cl10-l2",
+    "scenario": "cargolog",
+    "gate": {
+      "commit": "8baa4016c423188c5e16c99ec197b0dc6bcc79db",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cl10mx/l2-first/output/batch/reference@s977",
+    "starter_run": "/home/ultra/lab-runs/cl10mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b"
+  ],
+  "tokens_total": {
+    "input": 1322425,
+    "output": 6793,
+    "reasoning": 21758
+  },
+  "wall_seconds": 515.6,
+  "queue_seconds_total": 10.7,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 93,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Understanding the page format, code word and depot rule well enough to design collection and cut recovery without touching cl_pure.c",
+        "minutes": 25,
+        "resolved_by": "rereading the format section and examining the starter mount/write code"
+      },
+      {
+        "what": "Deciding how a collection can survive a cut without losing pages or using a marked sector",
+        "minutes": 20,
+        "resolved_by": "designing a blank-page reserve and copying live pages out of a victim before erasing it"
+      }
+    ],
+    "confusing_terms": [
+      "collection and victim wording",
+      "the depot's rule about two flips",
+      "code word bits and protected positions"
+    ],
+    "best_moment": "The first run with the full collection code passed all 16 checks and 33 of 33 points, including the cut and double-flip tests.",
+    "worst_moment": "The starter run failed at write 433 with 'answered full', which made me worry that the whole space-reuse part was missing and hard to build safely.",
+    "suggestions": [
+      "Add one small worked example of a collection after a cut, showing which copies the depot would choose.",
+      "Explain a bit more clearly at the start why the starter passes everything except answers and double."
+    ],
+    "session_rules": [
+      "The block clock and typing allowance were a bit stressful; I often stopped coding earlier than I wanted just to stay near 25 lines per block.",
+      "Knowing there were 18 runs and 6 hints was reassuring, but thinking about the typed-line count while designing was distracting."
+    ],
+    "quote": "It looks scary with the flash chip and cuts, but once you understand the page format and build a safe collection loop, it is a really satisfying lab."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

@@ -1,0 +1,37 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 93,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Understanding the page format, code word and depot rule well enough to design collection and cut recovery without touching cl_pure.c", "minutes": 25, "resolved_by": "rereading the format section and examining the starter mount/write code"},
+    {"what": "Deciding how a collection can survive a cut without losing pages or using a marked sector", "minutes": 20, "resolved_by": "designing a blank-page reserve and copying live pages out of a victim before erasing it"}
+  ],
+  "confusing_terms": [
+    "collection and victim wording",
+    "the depot's rule about two flips",
+    "code word bits and protected positions"
+  ],
+  "best_moment": "The first run with the full collection code passed all 16 checks and 33 of 33 points, including the cut and double-flip tests.",
+  "worst_moment": "The starter run failed at write 433 with 'answered full', which made me worry that the whole space-reuse part was missing and hard to build safely.",
+  "suggestions": [
+    "Add one small worked example of a collection after a cut, showing which copies the depot would choose.",
+    "Explain a bit more clearly at the start why the starter passes everything except answers and double."
+  ],
+  "session_rules": [
+    "The block clock and typing allowance were a bit stressful; I often stopped coding earlier than I wanted just to stay near 25 lines per block.",
+    "Knowing there were 18 runs and 6 hints was reassuring, but thinking about the typed-line count while designing was distracting."
+  ],
+  "quote": "It looks scary with the flash chip and cuts, but once you understand the page format and build a safe collection loop, it is a really satisfying lab."
+}

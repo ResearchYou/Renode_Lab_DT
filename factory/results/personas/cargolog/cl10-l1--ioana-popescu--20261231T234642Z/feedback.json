@@ -1,0 +1,34 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 144,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Understanding the Hamming code word positions and the parity bit for cl_code and decode", "minutes": 25, "resolved_by": "problem.md examples E1 and E2"},
+    {"what": "cl_flash_program sent a program frame with length 0, so the chip ignored it and R2 failed", "minutes": 10, "resolved_by": "output/chip.log IGNORED command=0x02 length=4 and problem.md chip commands"}
+  ],
+  "confusing_terms": ["code word", "place", "syndrome", "protected bits", "torn page", "marked sector", "depot's rule"],
+  "best_moment": "Seeing all 12 checks go green with 24/24 after fixing the program frame length.",
+  "worst_moment": "The first twin run failed R1, R2, R3 and R8 even though the build and host tests passed, and for a moment I did not understand why nothing was stored on the chip.",
+  "suggestions": [
+    "Add one more worked example of a page cut after 202 to 249 bytes and why it decodes or not.",
+    "In cl_flash.c, note clearly that frame() uses the same len for both tx and rx data, so a write-only program must pass CL_PAGE as len."
+  ],
+  "session_rules": [
+    "The 50-line hard allowance per block meant cl_pure.c was split across two blocks and cl_ftl.c took a whole block.",
+    "The typing pace of 25 lines per block made me think about the cost of writing long functions before starting.",
+    "The run limit of 18 was not a problem; I used 2 twin runs and 1 check."
+  ],
+  "quote": "It was much harder than the previous labs, especially the code word, but the report told me exactly where to look and passing all 24 points felt great."
+}

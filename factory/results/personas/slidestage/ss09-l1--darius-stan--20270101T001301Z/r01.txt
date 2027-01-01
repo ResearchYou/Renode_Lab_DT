@@ -1,0 +1,35 @@
+sandbox: participant code runs as uid 33628, own network: True
+[PASS] The firmware builds: the firmware built
+[PASS] R9: the pure functions return the right values on the host: 114 of 114 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104842 trusted files unchanged
+SS_SEED=411935431 (replays this run)
+renode: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 118.005, 'cpu_seconds': 116.042, 'cpu_budget_seconds': 410.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.094, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 2.4, 'virtual_seconds': 41.0, 'reached_seconds': None}
+[PASS] The simulation runs to the end of its plan: Renode reached 2.5 s
+[PASS] R1: every request is answered once with the right status: passed
+[PASS] R2: true position at ANS is the rounded target: passed
+[PASS] R3: ANS position converts back to the true displacement: passed
+[PASS] R4: no lost step during the run: passed
+[PASS] R5: every STEP pulse has ENABLE high: passed
+[PASS] R6: soft limits refused with no motion: passed
+[PASS] R7: 20 ms pause after a change of direction: passed
+[PASS] R8: every move answered within its deadline: passed
+LAB_RESULT scenario=slidestage variant=level-1 passed=1 score=23/23 checks=12/12 verdict=pass
+=== Report ===
+23 of 23 points
+[PASS] The firmware builds
+    hint: Only src/ss_pure.c, src/ss_pure.h and src/slidestage.c of your tree are built, with the harness's own other files.
+[PASS] R9: the pure functions return the right values on the host
+    hint: Each line names a case and what your function returned.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] R1: every request is answered once with the right status
+[PASS] R2: true position at ANS is the rounded target
+[PASS] R3: ANS position converts back to the true displacement
+[PASS] R4: no lost step during the run
+[PASS] R5: every STEP pulse has ENABLE high
+[PASS] R6: soft limits refused with no motion
+[PASS] R7: 20 ms pause after a change of direction
+[PASS] R8: every move answered within its deadline
+Full log: logs/run-01.log
+Full report: output/report.html

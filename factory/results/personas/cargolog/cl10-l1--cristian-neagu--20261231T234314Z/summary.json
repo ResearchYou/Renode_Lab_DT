@@ -1,0 +1,215 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cl10-l1--cristian-neagu--20261231T234314Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/cargolog:cl10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 81.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 95,
+      "minutes": 38.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 139480,
+        "output": 2461,
+        "reasoning": 5260
+      },
+      "wall_seconds": 171.8,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 29,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 105242,
+        "output": 880,
+        "reasoning": 596
+      },
+      "wall_seconds": 21.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 58,
+      "minutes": 23.2,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 176355,
+        "output": 1748,
+        "reasoning": 997
+      },
+      "wall_seconds": 155.9,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T23:46:53Z",
+      "minute": 81.2,
+      "image_digest": "sha256:e4b702b9d39ef3213ad3d3716a6cd880cfbb3b222c248edd86c38f482dacbe7c",
+      "wall_seconds": 53.6,
+      "queue_seconds": 6.9,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 46.701,
+      "memory_peak_bytes": 983113728,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-31T23:45:55Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-31T23:46:14Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-31T23:46:41Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/cargolog:cl10-l1",
+    "scenario": "cargolog",
+    "gate": {
+      "commit": "8baa4016c423188c5e16c99ec197b0dc6bcc79db",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:e4b702b9d39ef3213ad3d3716a6cd880cfbb3b222c248edd86c38f482dacbe7c",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cl10mx/l1-first/output/batch/reference@s977",
+    "starter_run": "/home/ultra/lab-runs/cl10mx/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:e4b702b9d39ef3213ad3d3716a6cd880cfbb3b222c248edd86c38f482dacbe7c"
+  ],
+  "tokens_total": {
+    "input": 421077,
+    "output": 5089,
+    "reasoning": 6853
+  },
+  "wall_seconds": 349.3,
+  "queue_seconds_total": 6.9,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Working out the Hamming code word positions and the depot's decode rule from the statement",
+        "minutes": 20,
+        "resolved_by": "statement examples E1-E3"
+      }
+    ],
+    "confusing_terms": [
+      "place",
+      "depot's rule",
+      "code word",
+      "mark"
+    ],
+    "best_moment": "The pure functions went 25/25 on the first check and then the whole twin run came back 24/24 first try.",
+    "worst_moment": "Realising I typed 95 lines in the first block and that cost 38 minutes of the session.",
+    "suggestions": [
+      "Show a small diagram of which bit positions are check bits versus protected bits in the code word.",
+      "Let the report show per-check results before and after cuts so I don't have to scroll the whole log.",
+      "Make the host test output list a failing case's input bytes, not just its name."
+    ],
+    "session_rules": [
+      "The 50 typed lines per 20-minute block pace is non-obvious; typing 95 lines in one block cost 38 minutes, which I only saw from typing-left.",
+      "Minimum block cost is 20 minutes even when I only typed 29 lines.",
+      "Runs (22), checks (6 per block) and hints (5) were generous; I only used 1 run and 0 hints."
+    ],
+    "quote": "If you can pattern-match the page format, you can get 24/24 in one run, just watch the typing budget."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

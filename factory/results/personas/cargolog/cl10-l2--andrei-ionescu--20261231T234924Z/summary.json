@@ -1,0 +1,149 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cl10-l2--andrei-ionescu--20261231T234924Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/cargolog:cl10-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 30.57,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 107,
+      "minutes": 30.6,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 475598,
+        "output": 5061,
+        "reasoning": 26002
+      },
+      "wall_seconds": 453.4,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T23:55:21Z",
+      "minute": 30.57,
+      "image_digest": "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b",
+      "wall_seconds": 89.7,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 83.531,
+      "memory_peak_bytes": 986075136,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/cargolog:cl10-l2",
+    "scenario": "cargolog",
+    "gate": {
+      "commit": "8baa4016c423188c5e16c99ec197b0dc6bcc79db",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cl10mx/l2-first/output/batch/reference@s977",
+    "starter_run": "/home/ultra/lab-runs/cl10mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b"
+  ],
+  "tokens_total": {
+    "input": 475598,
+    "output": 5061,
+    "reasoning": 26002
+  },
+  "wall_seconds": 453.4,
+  "queue_seconds_total": 6.2,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 31,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      1,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "the depot's rule wording about a code word that finds one flip in bits 12..15 and the torn code word after 202..249 bytes took a second read",
+      "realistic differences between a cut inside erase and a failed erase were not obvious until I re-read the terms"
+    ],
+    "best_moment": "The whole level-2 design built and passed all 33 points on the first run, including the cut, flip and retirement checks.",
+    "worst_moment": "Nothing actually broke, but the statement is long and written as a spec table while the interesting invariants around cuts during collection are buried at the end.",
+    "suggestions": [
+      "Put the level-2 design pitfalls (spare sectors, half-filled sectors, equal sequence numbers) in a short checklist near the 'How to run' section.",
+      "Give one intentionally broken level-2 example report so I can see what a torn-write or collection-cut failure looks like before running.",
+      "Mention up front that the starter's pure functions already pass the level-2 host suite, so I do not waste time auditing code that is fine."
+    ],
+    "session_rules": [
+      "The 70-line pace and 140-line allowance charged my single 107-line writing burst as 30.6 minutes, which is odd for someone who writes the whole FTL layer in one go like I do in the IDE.",
+      "The block clock and typing allowance are not part of the lab itself; they added admin noise around an otherwise clean engineering task."
+    ],
+    "quote": "It is a solid bare-metal flash FTL problem: the Zephyr side barely matters, but the cut/flip/bad-sector rules are realistic enough that I would put this on my CV."
+  },
+  "feedback_problems": [],
+  "sus": 82.5
+}

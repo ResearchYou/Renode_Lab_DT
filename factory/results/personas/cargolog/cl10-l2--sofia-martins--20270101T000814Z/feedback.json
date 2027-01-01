@@ -1,0 +1,49 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 130,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 3, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "My collection loop erased two sectors forever because the victim had live=1 and 15 blank pages, so stale=16-live-free=0 and the blank count never rose; the run report only said request 1310 was never answered and I had to read cargo.log to see the repeating ERASE/PROG pair.",
+      "minutes": 25,
+      "resolved_by": "reading output/cargo.log and deriving net blanks = 16 - live - free"
+    },
+    {
+      "what": "After two flipped bits and a cut, page 72 read empty instead of damaged: the starter map only knew pages that cl_check returns CL_GOOD, and a fully programmed page with two flips returns CL_BAD.",
+      "minutes": 15,
+      "resolved_by": "reading output/cargo.log around FLIP lpn=72 and the depot rule in problem.md"
+    }
+  ],
+  "confusing_terms": [
+    "FTL in cl_ftl.c is never expanded",
+    "SPI / spi1 is not expanded (I know it from Arduino, but not every student will)",
+    "devicetree node and chip select PA4 are not explained",
+    "stale page versus blank page versus torn page needed several rereads",
+    "the phrase 'a write cut before its answer reads old or new, whole' was hard to connect to the damaged/empty rule"
+  ],
+  "best_moment": "Seeing run 3 pass all 16 checks and 33 of 33 points after changing only the victim choice to require stale pages.",
+  "worst_moment": "Watching the firmware alternate ERASE sector 3 and ERASE sector 4 in cargo.log for a whole request timeout and not understanding at first why the blank count stayed at 31.",
+  "suggestions": [
+    "Expand FTL and SPI on first use, and explain devicetree node/chip select in the renode README.",
+    "In the report, when a request is never answered, show the last few chip events (for example the repeating ERASE/PROG lines) instead of only the request number.",
+    "Make the missing-statement note happen earlier: the task statement should explicitly say that collection must choose a victim with stale pages, not only a low live count."
+  ],
+  "session_rules": [
+    "The clock and blocks are the study's, not the lab's: 240 minutes planned, 480 maximum, 20-minute blocks, and a typing pace of about 30 typed lines per block with a hard allowance of 60; going over the pace made the block cost more minutes (my block 5 cost 29 minutes for 44 lines).",
+    "The harness limited me to 16 runs of the twin with at most 4 per block, 6 hints, and a terminal that accepts only run-twin, hint, check and typing-left; I could not use ls/cat/grep in the terminal and had to open log files with the file tools.",
+    "The typing counter counts new or rewritten code lines but deletions and moving lines are free; a block over the allowance is refused or restored, which made me split edits across blocks even when the file did not compile yet."
+  ],
+  "quote": "It is a hard but fair lab: the maths of the Hamming code and the collection equation are beautiful, but read the log files carefully because when collection loops the report only tells you the request number."
+}

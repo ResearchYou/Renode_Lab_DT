@@ -32,7 +32,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | TurnKeeper | record fe0dad8 (turnkeeper/scenario), level 1: bn10-l1, level 2: bn10-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | SteadyCut | record 2e8f677 (steadycut/scenario), level 1: mt07-l1, level 2: mt07-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | CargoLog | record 8baa401 (stm32f4/cargolog), level 1: cl10-l1, level 2: cl10-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| SlideStage | record 30ad0f0 (stm32f4/slidestage), level 1: ss09-l1, level 2: ss09-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| SlideStage | record 30ad0f0 (stm32f4/slidestage), level 1: ss09-l1, level 2: ss09-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 
 UNKNOWN means the evidence is missing, not that the item is probably fine.
 
@@ -861,7 +861,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 14 of 16 checks, as the starter run on disk
-- (g) ceiling and floor: **PASS**. cl10-l1: 2 of 2 passed in budget, 0 on the first run, hints taken: 2, failed a local check before the first judged run: 1 of 2 sessions; cl10-l2: 2 of 2 passed in budget, 0 on the first run, hints taken: 1
+- (g) ceiling and floor: **PASS**. cl10-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 2, failed a local check before the first judged run: 2 of 6 sessions; cl10-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 1
 - (h) reference margin: **PASS**. measured on cl10-l1, cl10-l2; smallest margin: answers pages programmed, nothing is erased 52% (worst 124, limit 256 pages, 7 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:45; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/checks.py:71, trusted/tools/grade.py:9, trusted/tools/grade.py:42; run-completes is a check
@@ -889,7 +889,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 6 of 16 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round
+- (g) ceiling and floor: **PASS**. ss09-l1: 3 of 3 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 3 sessions; ss09-l2: 1 of 1 passed in budget, 0 on the first run, hints taken: 2
 - (h) reference margin: **PASS**. measured on ss09-l1, ss09-l2; smallest margin: deadline move time 28% (worst 81953, limit 114203 us, 7 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:45; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/checks.py:71, trusted/tools/grade.py:9, trusted/tools/grade.py:42; run-completes is a check

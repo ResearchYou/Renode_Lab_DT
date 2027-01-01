@@ -399,3 +399,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > Repeatability, decided (31 Dec 22:16, `rep2`): the number of `RunFor` commands is the cause (rule 14 of the contract). SkyPatch gets its power cuts from Renode's own list of timed actions (`MasterTimeSource.ExecuteInSyncedState`), a run of ten slices, and stops all processors at the end. The same call belongs into the kit as a helper (`w333` or the version after it): `Resc.power_cut` works only between two `run_for`, and every cut that way costs a boundary.
 
 > QuietTick, next image (31 Dec 22:16): the reference's processor time in the statements is 14.4 and 13.3 s, not 14.2 and 12.5.
+
+> CargoLog (1 Jan 03:18): first round done, twelve of twelve passed. Ten wishes for the next image in `stm32f4/cargolog`, `docs/NEXT-TAG.md` (starter include, `frame()`, four definitions, three examples, chip events behind "never answered"); they change hints, so they wait for an image that needs a new round anyway.

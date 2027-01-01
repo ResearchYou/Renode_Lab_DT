@@ -1,0 +1,280 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cl10-l2--sofia-martins--20270101T000814Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/cargolog:cl10-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 130.66,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 458217,
+        "output": 3343,
+        "reasoning": 15624
+      },
+      "wall_seconds": 222.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 21,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 324102,
+        "output": 1823,
+        "reasoning": 9238
+      },
+      "wall_seconds": 87.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 25,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 280335,
+        "output": 1618,
+        "reasoning": 1988
+      },
+      "wall_seconds": 21.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 21,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 217093,
+        "output": 1150,
+        "reasoning": 545
+      },
+      "wall_seconds": 11.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 44,
+      "minutes": 29.3,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 297688,
+        "output": 1063,
+        "reasoning": 906
+      },
+      "wall_seconds": 12.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 6,
+      "lines_changed": 32,
+      "minutes": 21.3,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 1227421,
+        "output": 3926,
+        "reasoning": 5666
+      },
+      "wall_seconds": 370.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T00:08:54Z",
+      "minute": 0.0,
+      "image_digest": "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b",
+      "wall_seconds": 54.6,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 48.507,
+      "memory_peak_bytes": 967798784,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T00:14:27Z",
+      "minute": 124.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b",
+      "wall_seconds": 82.8,
+      "queue_seconds": 6.7,
+      "n": 2,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 76.087,
+      "memory_peak_bytes": 998756352,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T00:18:50Z",
+      "minute": 130.66,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b",
+      "wall_seconds": 78.4,
+      "queue_seconds": 6.4,
+      "n": 3,
+      "block": 6,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 72.049,
+      "memory_peak_bytes": 983937024,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/cargolog:cl10-l2",
+    "scenario": "cargolog",
+    "gate": {
+      "commit": "8baa4016c423188c5e16c99ec197b0dc6bcc79db",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cl10mx/l2-first/output/batch/reference@s977",
+    "starter_run": "/home/ultra/lab-runs/cl10mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b"
+  ],
+  "tokens_total": {
+    "input": 2804856,
+    "output": 12923,
+    "reasoning": 33967
+  },
+  "wall_seconds": 725.7,
+  "queue_seconds_total": 19.2,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 130,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      3,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "My collection loop erased two sectors forever because the victim had live=1 and 15 blank pages, so stale=16-live-free=0 and the blank count never rose; the run report only said request 1310 was never answered and I had to read cargo.log to see the repeating ERASE/PROG pair.",
+        "minutes": 25,
+        "resolved_by": "reading output/cargo.log and deriving net blanks = 16 - live - free"
+      },
+      {
+        "what": "After two flipped bits and a cut, page 72 read empty instead of damaged: the starter map only knew pages that cl_check returns CL_GOOD, and a fully programmed page with two flips returns CL_BAD.",
+        "minutes": 15,
+        "resolved_by": "reading output/cargo.log around FLIP lpn=72 and the depot rule in problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "FTL in cl_ftl.c is never expanded",
+      "SPI / spi1 is not expanded (I know it from Arduino, but not every student will)",
+      "devicetree node and chip select PA4 are not explained",
+      "stale page versus blank page versus torn page needed several rereads",
+      "the phrase 'a write cut before its answer reads old or new, whole' was hard to connect to the damaged/empty rule"
+    ],
+    "best_moment": "Seeing run 3 pass all 16 checks and 33 of 33 points after changing only the victim choice to require stale pages.",
+    "worst_moment": "Watching the firmware alternate ERASE sector 3 and ERASE sector 4 in cargo.log for a whole request timeout and not understanding at first why the blank count stayed at 31.",
+    "suggestions": [
+      "Expand FTL and SPI on first use, and explain devicetree node/chip select in the renode README.",
+      "In the report, when a request is never answered, show the last few chip events (for example the repeating ERASE/PROG lines) instead of only the request number.",
+      "Make the missing-statement note happen earlier: the task statement should explicitly say that collection must choose a victim with stale pages, not only a low live count."
+    ],
+    "session_rules": [
+      "The clock and blocks are the study's, not the lab's: 240 minutes planned, 480 maximum, 20-minute blocks, and a typing pace of about 30 typed lines per block with a hard allowance of 60; going over the pace made the block cost more minutes (my block 5 cost 29 minutes for 44 lines).",
+      "The harness limited me to 16 runs of the twin with at most 4 per block, 6 hints, and a terminal that accepts only run-twin, hint, check and typing-left; I could not use ls/cat/grep in the terminal and had to open log files with the file tools.",
+      "The typing counter counts new or rewritten code lines but deletions and moving lines are free; a block over the allowance is refused or restored, which made me split edits across blocks even when the file did not compile yet."
+    ],
+    "quote": "It is a hard but fair lab: the maths of the Hamming code and the collection equation are beautiful, but read the log files carefully because when collection loops the report only tells you the request number."
+  },
+  "feedback_problems": [],
+  "sus": 52.5
+}

@@ -1,0 +1,34 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 41,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [5, 1, 5, 1, 5, 1, 5, 1, 5, 2],
+  "nps": 9,
+  "stuck_points": [],
+  "confusing_terms": [
+    "\"first interval counts from the rising edge of ENABLE\" took a re-read to see it means the first pulse must wait ss_interval_us(0) after ENABLE rises",
+    "the down-ramp interval table ends a move at v(k+1) ~223 steps/s while the start-stop limit is 100 steps/s; it works in the twin but reads oddly against the stated limit"
+  ],
+  "best_moment": "Everything went green on the first twin run: 23/23, no lost steps, no hints needed.",
+  "worst_moment": "Rewriting the interval function without libm to be safe on the target, only to find the whole block charged 38 minutes for 152 typed lines.",
+  "suggestions": [
+    "Show the DIR setup time and ENABLE settle delay trade-off in the statement or bench, or note explicitly that the twin models them as zero.",
+    "In the statement, add a sentence explaining why the canonical down-ramp can end above 100 steps/s and that ENABLE must stay high or wait before toggling.",
+    "Report the exact typed-line count before a block is charged so a participant can trim code while still inside the normal pace."
+  ],
+  "session_rules": [
+    "The 80-line pace per 20-minute block is tight for a complete pure-function plus motion-control solution; 152 lines in one block cost 38 minutes.",
+    "One run and zero hints were enough, so the run budget of 10 and hint budget of 2 were generous."
+  ],
+  "quote": "A precise, well-instrumented stepper-motion lab that an experienced firmware engineer can finish in one sitting, with a few stated simplifications that mentors should explain."
+}

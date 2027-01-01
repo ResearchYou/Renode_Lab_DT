@@ -1,0 +1,186 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ss09-l1--darius-stan--20270101T001301Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/slidestage:ss09-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 65.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 39.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 116446,
+        "output": 2141,
+        "reasoning": 655
+      },
+      "wall_seconds": 29.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 26,
+      "minutes": 26.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 146291,
+        "output": 1442,
+        "reasoning": 3821
+      },
+      "wall_seconds": 218.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T00:14:03Z",
+      "minute": 65.0,
+      "image_digest": "sha256:615bf6e69fa82ebb9fa915776c91420e1e95adc41734b235adb16d1668e56d10",
+      "wall_seconds": 154.8,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 148.704,
+      "memory_peak_bytes": 920440832,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T00:13:19Z",
+      "exit_code": 0,
+      "wall_seconds": 7.4,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/slidestage:ss09-l1",
+    "scenario": "slidestage",
+    "gate": {
+      "commit": "30ad0f051815fe07963afc0e76ca152243b30eb9",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:615bf6e69fa82ebb9fa915776c91420e1e95adc41734b235adb16d1668e56d10",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ss09mx/l1-first/output/batch/reference@s977",
+    "starter_run": "/home/ultra/lab-runs/ss09mx/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:615bf6e69fa82ebb9fa915776c91420e1e95adc41734b235adb16d1668e56d10"
+  ],
+  "tokens_total": {
+    "input": 262737,
+    "output": 3583,
+    "reasoning": 4476
+  },
+  "wall_seconds": 247.5,
+  "queue_seconds_total": 6.1,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 65,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Understanding how to make pulses in C without knowing Zephyr or timers; I just used k_busy_wait like a Python sleep loop after reading ss_bench.c",
+        "minutes": 15,
+        "resolved_by": "reading ss_bench.c and problem.md R15"
+      }
+    ],
+    "confusing_terms": [
+      "tick",
+      "prescaler",
+      "NVIC",
+      "ENABLE back=1",
+      "reversal pause",
+      "ideal move"
+    ],
+    "best_moment": "First twin run came back 23/23 green, I did not expect the busy-wait loop to just work.",
+    "worst_moment": "Reading the wall of text in problem.md before finding the E1-E4 examples, the formulas were buried.",
+    "suggestions": [
+      "Put the pure-function formulas and examples before the story",
+      "Show a tiny example of how to wait microseconds in C",
+      "Less prose about level 2 hardware that is not used"
+    ],
+    "session_rules": [
+      "The 40-line block allowance is tight, writing one file ate nearly the whole block",
+      "The 20-line pace counting is okay but annoying when a first draft is longer"
+    ],
+    "quote": "Too much text at the start but the formulas are copy-paste and the twin gives a green/red verdict like an online judge, so it was actually fun."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

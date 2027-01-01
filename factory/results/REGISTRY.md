@@ -368,9 +368,9 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | TurnKeeper | `bn08-l2` | 6 | 6 | 6 | 63 | 67.9 | 3 | 0 | 0 |
 | SteadyCut | `mt07-l1` (current) | 6 | 6 | 6 | 45.8 | 65.8 | 0 | 0 | 0 |
 | SteadyCut | `mt07-l2` (current) | 6 | 6 | 6 | 33.1 | 67.5 | 2 | 0 | 0 |
-| CargoLog | `cl10-l1` (current) | 2 | 2 | 2 | 102.2 | 63.8 | 2 | 0 | 0 |
-| CargoLog | `cl10-l2` (current) | 2 | 2 | 2 | 31.9 | 60 | 1 | 0 | 0 |
-| SlideStage | no round | | | | | | | | |
+| CargoLog | `cl10-l1` (current) | 6 | 6 | 6 | 100.3 | 68.8 | 2 | 0 | 3 |
+| CargoLog | `cl10-l2` (current) | 6 | 6 | 6 | 33.6 | 63.8 | 1 | 0 | 1 |
+| SlideStage | `ss09-l1` (current) | 3 | 3 | 3 | 38 | 76.7 | 0 | 0 | 3 |
 
 ## Image tags seen
 
@@ -402,4 +402,4 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | TurnKeeper | `bn10-l1`, `bn10-l2` | none | `bn06-l1`, `bn06-l2`, `bn08-l1`, `bn08-l2` | `bn05e-l1`, `bn08-l1`, `bn08-l2`, `k19-tk09-l1` | none |
 | SteadyCut | `mt07-l1`, `mt07-l2` | none | `mt07-l1`, `mt07-l2` | `mt05-l1`, `mt06-l`, `mt06-l1`, `mt06-l2`, `mt07-l1`, `mt07-l2` | none |
 | CargoLog | `cl10-l1`, `cl10-l2` | none | `cl10-l1`, `cl10-l2` | `cl10-l1` | none |
-| SlideStage | `ss09-l1`, `ss09-l2` | none | none | `ss06c-l1`, `ss06c-l2`, `ss09-l1` | none |
+| SlideStage | `ss09-l1`, `ss09-l2` | none | `ss09-l1` | `ss06c-l1`, `ss06c-l2`, `ss09-l1` | none |

@@ -1,0 +1,162 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ss09-l1--andrei-ionescu--20270101T002153Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/slidestage:ss09-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 29.71,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 104,
+      "minutes": 29.7,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 457290,
+        "output": 3785,
+        "reasoning": 18128
+      },
+      "wall_seconds": 725.8,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T00:32:57Z",
+      "minute": 29.71,
+      "image_digest": "sha256:615bf6e69fa82ebb9fa915776c91420e1e95adc41734b235adb16d1668e56d10",
+      "wall_seconds": 50.5,
+      "queue_seconds": 5.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 44.863,
+      "memory_peak_bytes": 940539904,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T00:32:50Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/slidestage:ss09-l1",
+    "scenario": "slidestage",
+    "gate": {
+      "commit": "30ad0f051815fe07963afc0e76ca152243b30eb9",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:615bf6e69fa82ebb9fa915776c91420e1e95adc41734b235adb16d1668e56d10",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ss09mx/l1-first/output/batch/reference@s977",
+    "starter_run": "/home/ultra/lab-runs/ss09mx/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:615bf6e69fa82ebb9fa915776c91420e1e95adc41734b235adb16d1668e56d10"
+  ],
+  "tokens_total": {
+    "input": 457290,
+    "output": 3785,
+    "reasoning": 18128
+  },
+  "wall_seconds": 725.8,
+  "queue_seconds_total": 5.6,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 30,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "the wording of R3 'every answer carries true position by ss_steps_to_um' versus R2 'true position is the rounded target step' took a re-read",
+      "the 20 us quantum on timer interrupts in the Renode notes sounded alarming next to the 1 us tick until the run passed"
+    ],
+    "best_moment": "The first twin run came back 23/23 with every motion, pause and deadline check green, exactly like a clean STM32 bring-up.",
+    "worst_moment": "Skimming the long rules table and realizing the bench expects raw TIM2 register work while the starter shows Zephyr includes, which made me waste a minute wondering whether devicetree timers were mandatory.",
+    "suggestions": [
+      "Say explicitly that direct TIM2 register access is allowed and that Zephyr's devicetree timer is not required.",
+      "Put the ENABLE/first-interval rule in one short box instead of scattering it across the rotor section.",
+      "Show one sample stage.log with a reversal so the pause rule is obvious without reading the rule table twice."
+    ],
+    "session_rules": [
+      "Charging a block 30 minutes because 104 typed lines exceeded the 70-line pace is odd; I finished the whole lab in one sitting but got billed 1.5 blocks.",
+      "The hard 140-line block allowance would be awkward if someone writes the target side in a big chunk as I do; I had to compact code just to stay under it.",
+      "12 runs and 3 hints are generous; I used only one run and no hints.",
+      "The 9-topic hint ladder is hidden unless you ask, which is fine, but the block-start message should remind me of the topics."
+    ],
+    "quote": "It is a clean bare-metal stepper problem that happens to be built in Zephyr; I passed 23/23 on the first run, no hints needed."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

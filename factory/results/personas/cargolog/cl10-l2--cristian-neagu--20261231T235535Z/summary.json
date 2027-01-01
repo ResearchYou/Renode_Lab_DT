@@ -1,0 +1,190 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cl10-l2--cristian-neagu--20261231T235535Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/cargolog:cl10-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 31.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 78,
+      "minutes": 31.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 476867,
+        "output": 3743,
+        "reasoning": 12872
+      },
+      "wall_seconds": 206.9,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 180542,
+        "output": 555,
+        "reasoning": 276
+      },
+      "wall_seconds": 95.7,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T23:55:45Z",
+      "minute": 0.0,
+      "image_digest": "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b",
+      "wall_seconds": 52.8,
+      "queue_seconds": 4.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 48.269,
+      "memory_peak_bytes": 959692800,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T23:59:04Z",
+      "minute": 31.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b",
+      "wall_seconds": 74.3,
+      "queue_seconds": 5.5,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 68.8,
+      "memory_peak_bytes": 982351872,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/cargolog:cl10-l2",
+    "scenario": "cargolog",
+    "gate": {
+      "commit": "8baa4016c423188c5e16c99ec197b0dc6bcc79db",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cl10mx/l2-first/output/batch/reference@s977",
+    "starter_run": "/home/ultra/lab-runs/cl10mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:0f1174115dc17dee1e067e1e002fb49afabfd2ad1d9526dee9a7874ef603364b"
+  ],
+  "tokens_total": {
+    "input": 657409,
+    "output": 4298,
+    "reasoning": 13148
+  },
+  "wall_seconds": 302.6,
+  "queue_seconds_total": 10.0,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 51,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "two-flip page read empty after a cut because the starter dropped it at mount",
+        "minutes": 10,
+        "resolved_by": "reading the report and cargo.log"
+      }
+    ],
+    "confusing_terms": [
+      "collection",
+      "code word",
+      "mark",
+      "depot"
+    ],
+    "best_moment": "Seeing all 33 points turn green on the second run after adding collection and erase handling.",
+    "worst_moment": "Getting the first run back with answers and double red and having to reconstruct why the starter never erased anything.",
+    "suggestions": [
+      "Make the report highlight that a seed can hide a failure so a single green run does not mean the code is safe.",
+      "Put a short map of the starter's mount/write/read flow at the top of cl_ftl.c."
+    ],
+    "session_rules": [
+      "The typing pace and 100-line allowance felt fine, though the extra minutes charged for 78 lines in block 1 were a surprise.",
+      "The blocks and run budget were generous enough to finish in two runs."
+    ],
+    "quote": "It runs fast and the checks point straight at the broken page; once you add collection and erase-failure handling it just goes green."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

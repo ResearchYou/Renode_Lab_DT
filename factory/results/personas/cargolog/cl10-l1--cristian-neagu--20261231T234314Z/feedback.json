@@ -1,0 +1,34 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Working out the Hamming code word positions and the depot's decode rule from the statement", "minutes": 20, "resolved_by": "statement examples E1-E3"}
+  ],
+  "confusing_terms": ["place", "depot's rule", "code word", "mark"],
+  "best_moment": "The pure functions went 25/25 on the first check and then the whole twin run came back 24/24 first try.",
+  "worst_moment": "Realising I typed 95 lines in the first block and that cost 38 minutes of the session.",
+  "suggestions": [
+    "Show a small diagram of which bit positions are check bits versus protected bits in the code word.",
+    "Let the report show per-check results before and after cuts so I don't have to scroll the whole log.",
+    "Make the host test output list a failing case's input bytes, not just its name."
+  ],
+  "session_rules": [
+    "The 50 typed lines per 20-minute block pace is non-obvious; typing 95 lines in one block cost 38 minutes, which I only saw from typing-left.",
+    "Minimum block cost is 20 minutes even when I only typed 29 lines.",
+    "Runs (22), checks (6 per block) and hints (5) were generous; I only used 1 run and 0 hints."
+  ],
+  "quote": "If you can pattern-match the page format, you can get 24/24 in one run, just watch the typing budget."
+}

@@ -1,0 +1,256 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cl10-l1--ioana-popescu--20261231T234642Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/cargolog:cl10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 144.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 41,
+      "minutes": 32.8,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 235557,
+        "output": 1870,
+        "reasoning": 4464
+      },
+      "wall_seconds": 132.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 46,
+      "minutes": 36.8,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 118855,
+        "output": 860,
+        "reasoning": 954
+      },
+      "wall_seconds": 41.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 20,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 128858,
+        "output": 760,
+        "reasoning": 3636
+      },
+      "wall_seconds": 53.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 26,
+      "minutes": 20.8,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 147304,
+        "output": 791,
+        "reasoning": 2398
+      },
+      "wall_seconds": 31.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 43,
+      "minutes": 34.4,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 837091,
+        "output": 2776,
+        "reasoning": 3719
+      },
+      "wall_seconds": 253.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-31T23:53:05Z",
+      "minute": 144.0,
+      "image_digest": "sha256:e4b702b9d39ef3213ad3d3716a6cd880cfbb3b222c248edd86c38f482dacbe7c",
+      "wall_seconds": 45.2,
+      "queue_seconds": 6.5,
+      "n": 1,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 8,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 38.673,
+      "memory_peak_bytes": 942186496,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-31T23:54:08Z",
+      "minute": 144.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:e4b702b9d39ef3213ad3d3716a6cd880cfbb3b222c248edd86c38f482dacbe7c",
+      "wall_seconds": 53.6,
+      "queue_seconds": 6.2,
+      "n": 2,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 47.381,
+      "memory_peak_bytes": 977461248,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 3,
+      "started": "2026-12-31T23:49:44Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/cargolog:cl10-l1",
+    "scenario": "cargolog",
+    "gate": {
+      "commit": "8baa4016c423188c5e16c99ec197b0dc6bcc79db",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:e4b702b9d39ef3213ad3d3716a6cd880cfbb3b222c248edd86c38f482dacbe7c",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cl10mx/l1-first/output/batch/reference@s977",
+    "starter_run": "/home/ultra/lab-runs/cl10mx/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:e4b702b9d39ef3213ad3d3716a6cd880cfbb3b222c248edd86c38f482dacbe7c"
+  ],
+  "tokens_total": {
+    "input": 1467665,
+    "output": 7057,
+    "reasoning": 15171
+  },
+  "wall_seconds": 512.4,
+  "queue_seconds_total": 12.7,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 144,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Understanding the Hamming code word positions and the parity bit for cl_code and decode",
+        "minutes": 25,
+        "resolved_by": "problem.md examples E1 and E2"
+      },
+      {
+        "what": "cl_flash_program sent a program frame with length 0, so the chip ignored it and R2 failed",
+        "minutes": 10,
+        "resolved_by": "output/chip.log IGNORED command=0x02 length=4 and problem.md chip commands"
+      }
+    ],
+    "confusing_terms": [
+      "code word",
+      "place",
+      "syndrome",
+      "protected bits",
+      "torn page",
+      "marked sector",
+      "depot's rule"
+    ],
+    "best_moment": "Seeing all 12 checks go green with 24/24 after fixing the program frame length.",
+    "worst_moment": "The first twin run failed R1, R2, R3 and R8 even though the build and host tests passed, and for a moment I did not understand why nothing was stored on the chip.",
+    "suggestions": [
+      "Add one more worked example of a page cut after 202 to 249 bytes and why it decodes or not.",
+      "In cl_flash.c, note clearly that frame() uses the same len for both tx and rx data, so a write-only program must pass CL_PAGE as len."
+    ],
+    "session_rules": [
+      "The 50-line hard allowance per block meant cl_pure.c was split across two blocks and cl_ftl.c took a whole block.",
+      "The typing pace of 25 lines per block made me think about the cost of writing long functions before starting.",
+      "The run limit of 18 was not a problem; I used 2 twin runs and 1 check."
+    ],
+    "quote": "It was much harder than the previous labs, especially the code word, but the report told me exactly where to look and passing all 24 points felt great."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

@@ -1,0 +1,241 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cl10-l1--sofia-martins--20270101T000109Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/cargolog:cl10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 119.34,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 31,
+      "minutes": 20.7,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 238145,
+        "output": 2590,
+        "reasoning": 7514
+      },
+      "wall_seconds": 91.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 49,
+      "minutes": 32.7,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 278939,
+        "output": 2121,
+        "reasoning": 5593
+      },
+      "wall_seconds": 154.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 33,
+      "minutes": 22.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 137111,
+        "output": 939,
+        "reasoning": 1992
+      },
+      "wall_seconds": 24.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 43,
+      "minutes": 28.7,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 252590,
+        "output": 1441,
+        "reasoning": 3387
+      },
+      "wall_seconds": 43.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 23,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 320439,
+        "output": 1347,
+        "reasoning": 290
+      },
+      "wall_seconds": 70.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T00:06:33Z",
+      "minute": 119.34,
+      "image_digest": "sha256:e4b702b9d39ef3213ad3d3716a6cd880cfbb3b222c248edd86c38f482dacbe7c",
+      "wall_seconds": 53.7,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 48.359,
+      "memory_peak_bytes": 979304448,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 2,
+      "started": "2027-01-01T00:04:07Z",
+      "exit_code": 1,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T00:05:01Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/cargolog:cl10-l1",
+    "scenario": "cargolog",
+    "gate": {
+      "commit": "8baa4016c423188c5e16c99ec197b0dc6bcc79db",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:e4b702b9d39ef3213ad3d3716a6cd880cfbb3b222c248edd86c38f482dacbe7c",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cl10mx/l1-first/output/batch/reference@s977",
+    "starter_run": "/home/ultra/lab-runs/cl10mx/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:e4b702b9d39ef3213ad3d3716a6cd880cfbb3b222c248edd86c38f482dacbe7c"
+  ],
+  "tokens_total": {
+    "input": 1227224,
+    "output": 8438,
+    "reasoning": 18776
+  },
+  "wall_seconds": 383.7,
+  "queue_seconds_total": 5.3,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 124,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      3,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "cl_correct returned CL_BROKEN for a single flipped bit because I compared the recomputed parity bit; the check bits also depend on the data, so the parity change is not always 1. I had to switch to the parity of the stored codeword.",
+        "minutes": 12,
+        "resolved_by": "host sample test correct_one failure and re-deriving the extended Hamming rule"
+      }
+    ],
+    "confusing_terms": [
+      "lpn is used in the prototype table before the term 'logical page number' is defined",
+      "the word 'place' in the pure-functions table needed a careful reread",
+      "bit numbering (whether bit 0 is the least significant bit of a byte) is never stated explicitly",
+      "'the code word speaks first' and 'decodes' needed several rereads; the E5 cut-late example helped",
+      "'one place flipped' in cl_correct versus 'two places flipped' in cl_check took a moment to map to the depot rule"
+    ],
+    "best_moment": "All 25 host sample tests turning green after I fixed the stored-codeword parity check.",
+    "worst_moment": "Seeing correct_one fail with CL_BROKEN and thinking my position mapping for the Hamming code was wrong.",
+    "suggestions": [
+      "Define lpn in the prototype table or before it.",
+      "State explicitly that bit 0 of a byte is the least significant bit in the protected-bits mapping.",
+      "Define 'place' at first use in the prose, not only in the pure-functions table.",
+      "Add one small worked example of cl_check on a clean page with one flip in a data bit, showing the syndrome and stored parity."
+    ],
+    "session_rules": [
+      "The typing pace is tight: one debugging fix in block 2 pushed the block from 20 to about 33 minutes, which feels harsh for editing a few lines of a correction function.",
+      "Having a hard 60-line block allowance was fine, but I had to count lines in my head and hold back on writing comments or extra tests.",
+      "16 runs for the whole session was generous for me since I passed in 1 run; 6 checks per block were also more than enough."
+    ],
+    "quote": "The statement is long and has a few undefined-at-first-use abbreviations, but once I wrote the Hamming equations down carefully the lab was very rewarding and passed cleanly."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

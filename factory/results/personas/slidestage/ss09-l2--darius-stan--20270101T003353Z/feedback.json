@@ -1,0 +1,35 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 160,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 3,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 4, 2, 4, 4, 3, 2, 4, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Homing y the second time: the switch starts closed and my reversal after the back-off lost a step; the R10 message kept repeating the switch edge list", "minutes": 40, "resolved_by": "hint 2 and adding y moves"},
+    {"what": "Getting the second axis and line moves working in C with one timer after only knowing Python", "minutes": 50, "resolved_by": "reading the stage log and rewriting the timer interrupt"}
+  ],
+  "confusing_terms": ["trapezoid", "minor axis", "back-off", "bounce/debounce", "ideal move", "latch wording in R13"],
+  "best_moment": "Run 6 went 35/35 all at once after the timers and mark fault finally clicked.",
+  "worst_moment": "Run 3 lost steps and then homed x the wrong way for 4900 steps because DIR and my cached dir disagreed.",
+  "suggestions": [
+    "Show a tiny C pointer/types cheat sheet since the starter uses structs and arrays.",
+    "Make the R10 message say which home rule failed (speed, back-off count, debounce, or final position) instead of just listing switch edges.",
+    "Give a sample stage.log for level 2 alongside the starter so the event format is obvious from the start."
+  ],
+  "session_rules": [
+    "I used about 160 minutes of character time, including blocks that cost extra because I typed over the 20-line pace.",
+    "The 40-line hard allowance caught me twice; having to move ss_start to the next block just to stay under 40 felt artificial.",
+    "Only 6 hints and 18 runs is okay, but run 2 cost 430 s CPU and the report gave a 'platform busy' message that confused me until I changed busy waits to sleeps."
+  ],
+  "quote": "The lab is a cool stepper simulator and the verdict tells you what happened, but level 2 is a lot of hardware for a first C program."
+}

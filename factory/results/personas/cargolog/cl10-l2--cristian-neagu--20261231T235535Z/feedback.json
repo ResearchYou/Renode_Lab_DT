@@ -1,0 +1,24 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 51,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "two-flip page read empty after a cut because the starter dropped it at mount", "minutes": 10, "resolved_by": "reading the report and cargo.log"}],
+  "confusing_terms": ["collection", "code word", "mark", "depot"],
+  "best_moment": "Seeing all 33 points turn green on the second run after adding collection and erase handling.",
+  "worst_moment": "Getting the first run back with answers and double red and having to reconstruct why the starter never erased anything.",
+  "suggestions": ["Make the report highlight that a seed can hide a failure so a single green run does not mean the code is safe.", "Put a short map of the starter's mount/write/read flow at the top of cl_ftl.c."],
+  "session_rules": ["The typing pace and 100-line allowance felt fine, though the extra minutes charged for 78 lines in block 1 were a surprise.", "The blocks and run budget were generous enough to finish in two runs."],
+  "quote": "It runs fast and the checks point straight at the broken page; once you add collection and erase-failure handling it just goes green."
+}
