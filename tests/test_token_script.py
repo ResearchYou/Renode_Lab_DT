@@ -40,17 +40,27 @@ def test_a_seed_repeats_and_two_seeds_differ():
     assert ts.build(5)[1].nonce != ts.build(6)[1].nonce
 
 
-def test_sequence_numbers_repeat_only_where_the_script_says():
+def test_sequence_numbers_count_up_for_all_requests_but_the_named_exceptions():
     for seed in SEEDS:
-        requests = {r.label: r for r in ts.build(seed)}
-        assert requests["REPLAY_SAME_SEQ"].seq == requests["AUTH_102"].seq
-        assert len({r.seq for r in requests.values()}) == len(requests) - 1
+        requests = ts.build(seed)
+        first = requests[0].seq
+        by_label = {r.label: r for r in requests if r.drawn_after is None}
+        repeats = [r for r in requests if r.repeats_seq]
+        assert len(repeats) == 2
+        for number, request in enumerate(requests):
+            if request.fault == "same_seq":
+                assert request.seq == by_label["AUTH_102"].seq
+            elif request.repeats_seq:
+                assert request.seq == by_label[request.source].seq
+            else:
+                assert request.seq == (first + number) & 0xFF
 
 
 def test_the_cuts_and_the_ring_at_each_cut():
     requests = ts.build(1)
-    assert ts.cut_rows(requests) == [6, 20]
-    assert len(ts.ring_after(requests, 6)) == 4
-    assert [r.label for r in ts.ring_after(requests, 20)] == [
+    cuts = ts.cut_rows(requests)
+    assert [requests[n - 1].label for n in cuts] == ["AUTH_103", "AUTH_109"]
+    assert len(ts.ring_after(requests, cuts[0])) == 4
+    assert [r.label for r in ts.ring_after(requests, cuts[1])] == [
         "NONCE_NEW_CHALLENGE", "NONCE_LAST_BYTE", "AUTH_104", "AUTH_105", "AUTH_106", "AUTH_107",
         "AUTH_108", "AUTH_109"]

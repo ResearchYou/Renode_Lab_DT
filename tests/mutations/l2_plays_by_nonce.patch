@@ -1,3 +1,9 @@
+# Plan (five lines):
+# 1. Keep no pair and no challenge; read the printed table's shape, nonce distance and answer.
+# 2. Learn the first nonce from AUTH_FIRST and track the next table row.
+# 3. Match a request by shape and distance to the next printed row; a different AUTH is a drawn replay, refused.
+# 4. At a twin place (before rows 12, 13, 25) a drawn replay has the next row's nonce with an old challenge.
+# 5. Without the challenge it looks like that printed row and is accepted; expected drawn_replays always.
 --- a/reference/firmware-l2/main.c
 +++ b/reference/firmware-l2/main.c
 @@ -47,6 +47,38 @@

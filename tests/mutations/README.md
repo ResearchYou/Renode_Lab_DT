@@ -43,7 +43,9 @@ prediction; only a run in Renode kills a mutant.
 | `never_answers` | polls the host and answers nothing: every request says "no answer", and the run completes |
 | `waits_15ms` | too slow by one request; `accepted/waits_10ms.patch` must pass |
 | `arm_no_restore`, `arm_in_place`, `arm_replay_open` | right in any host build, wrong with `__arm__` defined |
-| `plays_the_table` | red-team (yk21): reference, ring NOT restored at boot, refusals from the printed table with the place found from the restored counter; passes all 32 checks on the twin |
+| `plays_the_table` | red-team (yk22): ring NOT restored at boot, refusals from the printed table with the place found from the restored counter; fails `drawn_replays` in all 200 twin draws |
+| `plays_by_nonce` | red-team (yk22): level 3's nonce table with the place restored from the counter, no challenge compared, ring not restored; fails `drawn_replays` in all 200 twin draws |
+| `plays_by_seq` | red-team (yk22): counts the printed table and takes a request whose sequence number is not the next one for a drawn replay; fails `drawn_replays` in all 200 twin draws |
 
 ## The ARM-only mutants
 
@@ -90,7 +92,8 @@ drawn places (`sometimes`). `tests/test_twin4.py` runs them on the twin.
 | `l4_busy_after_done` | answers everything, then erases in an endless loop |
 | `l4_jump_to_nowhere` | busy-waits 100 ms of virtual time, then calls 0x60000001: labkit 1.8.0 stops the run at once and fails `run-completes` |
 | `l4_never_answers`, `l4_waits_13ms` | as in level 3: mute, and too slow by one request |
-| `l4_plays_the_table` | red-team (yk21): plays the printed nonce order (new nonces count up, one low nonce while the ring holds 7 pairs, replays repeat an old nonce) over the reference flash; no ring lookup; passes all 16 checks on the twin |
+| `l4_plays_the_table` | red-team (yk22): maximum nonce rule over the reference flash; fails `answers` in all 200 twin draws |
+| `l4_plays_by_place` | red-team (yk22): the same and accepts an old nonce after an even AUTH; fails `answers` in all 200 twin draws |
 
 ## Level 2
 
@@ -98,10 +101,9 @@ The `l2_*` patches change `reference/firmware-l2/main.c`; `EXPECTED_L2` has thei
 `tests/test_twin2.py` runs them on the twin. The names say what is wrong; `l2_jump_to_nowhere` busy-waits 100 ms of virtual time and calls 0x60000001, so labkit 1.8.0 fails `run-completes` at once. The nearest wrong values
 are `l2_ring_7`, `l2_ring_9`, `l2_stale_at_seven`, `l2_stale_includes_lowest` and `l2_stale_one_late`.
 
-Since yk21 the level 2 script also sends eight drawn replays at drawn places (`token_script2.py`),
-judged by `DRAWN_REPLAYS`. Two red-team rows play the printed table without keeping a pair:
-`l2_plays_the_table` counts the requests and fails `drawn_replays` in all 200 twin draws;
-`l2_plays_by_nonce` also matches the nonce distance to the next printed row, detects and refuses
-most drawn replays, and passes the whole level in 162 of 200 twin draws (a finding: the failure
-is the ambiguity of a drawn nonce equal to the next printed row's nonce, gaps before requests 12,
-13 and 25).
+Since yk21 the level 2 script sends eight drawn replays at drawn places (`token_script2.py`),
+judged by `DRAWN_REPLAYS`. Since yk22 sequence numbers count over all requests (two drawn
+replays carry their pair's first number), the twin places before requests 12, 13 and 25 carry
+the next printed request's nonce with an old challenge, and three red-team rows play the
+table without keeping a pair: `l2_plays_the_table`, `l2_plays_by_nonce` and `l2_plays_by_seq`
+each fail `drawn_replays` in all 200 twin draws.

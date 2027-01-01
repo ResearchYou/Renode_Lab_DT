@@ -6,7 +6,9 @@ Run the untouched firmware once. 13 checks pass and three fail: `CUT_TWICE`, `CU
 record. Everything you change is in persist_state and restore_state in firmware/main.c.
 
 ## Hint 2: find the moments
-Search both functions for `flash_erase_sector`. There are two calls. For each one, ask where the
+Eight new AUTHs bring the nonce of a pair the ring still holds with a new challenge; they are
+new pairs and must be accepted (the pair, not the nonce, decides). Search both functions for
+`flash_erase_sector`. There are two calls. For each one, ask where the
 newest record is when the erase begins, and which call puts it back. If the power fails between
 the two, nothing is left. A copy in RAM does not help: the RAM is lost.
 

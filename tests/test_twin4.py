@@ -25,7 +25,7 @@ TABLE = matrix.parse_expected((MUTATIONS / "EXPECTED_L4").read_text()).mutants
 # The twin has no processor budget: it cannot judge a firmware that fails run-completes.
 CLOCK = {"l4_waits_13ms", "l4_never_answers"}     # nor a clock
 EXPECTED = {n: (e.always, e.sometimes) for n, e in TABLE.items()
-            if e.always and e.always != {"run-completes"} and n not in CLOCK}
+            if (e.always or e.sometimes) and e.always != {"run-completes"} and n not in CLOCK}
 
 
 def failed(firmware: Path, seed: int, *, arm: bool = True) -> set[str]:
@@ -57,17 +57,17 @@ def test_other_correct_designs_pass(patch, tmp_path):
 
 def test_every_mutant_has_an_expected_line():
     assert set(TABLE) == {"l4_determinism", "l4_waits_10ms"} | {p.stem for p in [*MUTATIONS.glob("l4_*.patch"), *DESIGNS]}
-    assert set(TABLE) - set(EXPECTED) == {"l4_busy_after_done", "l4_jump_to_nowhere", "l4_determinism", "l4_waits_10ms", "l4_plays_the_table"} | CLOCK | {p.stem for p in DESIGNS}
+    assert set(TABLE) - set(EXPECTED) == {"l4_busy_after_done", "l4_jump_to_nowhere", "l4_determinism", "l4_waits_10ms"} | CLOCK | {p.stem for p in DESIGNS}
 
 
 @pytest.mark.parametrize("name", sorted(EXPECTED))
 def test_mutant(name, tmp_path):
     subprocess.run([str(MUTATIONS / "apply.sh"), name, str(tmp_path)], check=True)
     always, sometimes = EXPECTED[name]
-    assert always, "a mutant that is caught on some seeds only is not caught"
+    assert always or sometimes, "a mutant that is caught on some seeds only is not caught"
     for seed in SEEDS:
         found = failed(tmp_path / "reference/firmware-l4", seed)
-        assert always <= found <= always | sometimes
+        assert found and always <= found <= always | sometimes
 
 
 def test_the_arm_only_mutant_looks_right_on_the_host(tmp_path):

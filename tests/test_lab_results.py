@@ -57,10 +57,11 @@ def test_a_pass(tmp_path):
 
 
 def test_a_fail_names_the_function_to_look_at_and_what_was_expected(tmp_path):
-    log = host_log().replace("IN row=7 ", "XX row=7 ")
-    log = log[:log.index("OUT row=8 ")]
-    log = re.sub(r"(OUT row=7 .*)", r"\1 t=1000250", log)
-    log += "MOCK_USB_HOST: LATE row=7 label=x\n"
+    row = next(n for n, r in enumerate(ts.build(3), 1) if r.label == "LOW_NONCE_NOT_FULL")
+    log = host_log().replace(f"IN row={row} ", f"XX row={row} ")
+    log = log[:log.index(f"OUT row={row + 1} ")]
+    log = re.sub(rf"(OUT row={row} .*)", r"\1 t=1000250", log)
+    log += f"MOCK_USB_HOST: LATE row={row} label=x\n"
     code, doc = run(tmp_path, log=log)
     assert (code, doc["verdict"]) == (1, "fail")
     check = next(c for c in doc["checks"] if c["id"] == "low_nonce_not_full")

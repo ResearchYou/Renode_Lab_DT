@@ -120,8 +120,9 @@ def legacy_requests() -> list[ts.Request]:
     fills = {"c100": 0x20, "c101": 0x21, "c102": 0x22, "c103": 0x23, "c0ff": 0x1F, "c103b": 0x33,
              "c104": 0x24, "c105": 0x25, "c106": 0x26, "c107": 0x27, "c108": 0x28, "c109": 0x29,
              "c103c": 0x43, "c10a": 0x2A}
+    printed, _ = ts.printed_requests(0, ts.ROWS[:26], cut_after=("AUTH_103",))
     requests = []
-    for number, (row, drawn) in enumerate(zip(ts.ROWS[:26], ts.build(0)), 1):
+    for number, (row, drawn) in enumerate(zip(ts.ROWS[:26], printed), 1):
         label, _, offset, name, *_ = row
         fill = fills[name.split(".")[0]] if name else 0x10
         challenge = bytes(fill + i for i in range(32))

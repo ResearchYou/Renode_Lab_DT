@@ -148,6 +148,7 @@ checks_level3:
   - ring_holds_eight
   - ring_order
   - bad_guard
+  - drawn_replays
   - state_in_flash
   - flash_program
   - flash_wear
@@ -206,6 +207,7 @@ baseline:
     - auth_101
     - auth_102
     - auth_103
+    - low_nonce_not_full
     - replay_no_touch
     - bad_crc_replay
     - unknown_cmd

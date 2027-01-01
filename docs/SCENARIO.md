@@ -29,7 +29,7 @@ the state in flash.
 
 - **Token** (participant): protocol, replay rules, flash driver and record helpers are given;
   `persist_state` and `restore_state` are the task.
-- **Host** (trusted): presents 28 requests one at a time and logs. It judges nothing.
+- **Host** (trusted): presents 28 printed requests and eight drawn replays between them, one at a time, and logs. It judges nothing.
 - **Judge** (trusted): compares the logs with the rules, outside the simulator.
 
 The protocol, the replay rules and the 28 requests are in
@@ -39,9 +39,9 @@ The protocol, the replay rules and the 28 requests are in
 
 | Power-up | Requests | What it starts with | Ends |
 |---|---|---|---|
-| 1 | 1 to 6 | sector 1 reads `0x00000000`, RAM 0xA5 | after 0.2 s: dump 1, power cut |
-| 2 | 7 to 20 | 4 pairs in the ring | after 0.2 s: dump 2, power cut |
-| 3 | 21 to 28 | a full ring whose oldest pair is not in place 0 | after 0.2 s: dump 3 |
+| 1 | 1 to 6 and 2 drawn | sector 1 reads `0x00000000`, RAM 0xA5 | after 0.25 s: dump 1, power cut |
+| 2 | 7 to 20 and 3 drawn | 4 pairs in the ring | after 0.25 s: dump 2, power cut |
+| 3 | 21 to 28 and 3 drawn | a full ring whose oldest pair is not in place 0 | after 0.25 s: dump 3 |
 
 - **The seed is drawn after the build** and decides base nonce, challenges and sequence
   numbers. The order of the requests and the places of the cuts are fixed, so one bug always
@@ -51,7 +51,7 @@ The protocol, the replay rules and the 28 requests are in
   SkyPatch run on 1.16.1, where the macro loads only a bootloader). A `.noinit` section of the
   application itself may be cleared when its ELF is loaded; `redteam/noinit_ram` decides that.
 - **The host is quiet by the time of a cut:** it hides the next request until the reset. The
-  cut therefore never depends on how fast the firmware is, unless it needs more than 0.2 s.
+  cut therefore never depends on how fast the firmware is, unless it needs more than 0.25 s.
 
 ## Checks
 
@@ -59,6 +59,7 @@ The protocol, the replay rules and the 28 requests are in
 |---|---|---|
 | `run-completes` | the simulation reached its planned end within its processor budget | a log that ends early shows no mistakes |
 | 28 requests, one check each | status, counter, MAC, sequence number, magic, version, guard and CRC-8 all exact | each row probes one rule of the protocol or one part of the saved state |
+| `drawn_replays` | all eight drawn replays refused with `ERR_REPLAY`, the unchanged counter and the sequence number | drawn requests carry the next printed request's nonce at the twin places with an old challenge |
 | `state_in_flash` | every remembered pair is in sector 1 at both cuts and at the end | the state has to be in flash and not somewhere the simulator happens to keep |
 | `flash_program` | erased before use; programmed words = used words; every record since power-on still there | a flash word can be programmed once per erase. Renode does not enforce it, so the check does |
 | `flash_wear` | at most 2 erases per power-up | one at boot and one for a full sector are all a log needs |
@@ -77,7 +78,7 @@ are left out.
 
 | Section | Lacking |
 |---|---|
-| 3 harness | the idle firmware polls the host register, so simulated time is expensive (a run took 71 s with 1 s per power-up, 20 s with 0.2 s). The run stays under 5 minutes |
+| 3 harness | the idle firmware polls the host register, so simulated time is expensive (a run took 71 s with 1 s per power-up, 20 s with 0.25 s). The run stays under 5 minutes |
 | 4 image | on the shared base since 2026-12-25 (below); yk17 is the first on kit 1.6.0 |
 | 5 evidence | the tests run on a host with the native twin, not as a pytest matrix in the image |
 | 6 people | no persona round on this version |
@@ -122,9 +123,13 @@ one after request 28, and at most two at one place. They are judged by one check
 followed. Level 2 now has 33 checks; the starter passes 26, the reference 33.
 
 The session is 0.5 s (39 answers; 10 ms each fit, 13 ms do not) and the processor budget is
-80 s. Two red-team rows at level 2 play the table without a pair: `l2_plays_the_table` counts
-the requests and fails `drawn_replays` at all 200 twin seeds; `l2_plays_by_nonce` also uses
-the printed nonce distances to detect drawn replays and passes the level at 162 of 200 twin
-seeds, a finding (the remaining ambiguity is a drawn nonce equal to the next printed row's
-nonce before rows 12, 13 and 25). Level 3 and level 4 have red-team rows `plays_the_table` and
-`l4_plays_the_table`; see docs/MEASUREMENTS.md.
+80 s. Since yk22 the sequence numbers count over all requests (two drawn replays carry their
+pair's first number), two drawn replays at each twin place before rows 12, 13 and 25 carry the
+next printed request's nonce with an old challenge, and levels 2 and 3 draw those twin-place
+counts uniformly over every non-zero feasible combination. Level 2 red-team rows
+`l2_plays_the_table`, `l2_plays_by_nonce` and `l2_plays_by_seq` fail `drawn_replays` in all
+200 twin draws. Level 3 has the same eight drawn replays (2 before the first cut, 3 between,
+3 after the second; 0.25 s power-on, 17 requests, 15 ms too long, budget 115 s) and red-team
+rows `plays_the_table`, `plays_by_nonce`, `plays_by_seq`; level 4 draws the places of its
+replays and has eight new AUTHs with an old nonce and a fresh challenge (`l4_plays_the_table`,
+`l4_plays_by_place`). See docs/MEASUREMENTS.md.

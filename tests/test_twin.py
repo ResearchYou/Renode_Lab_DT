@@ -31,7 +31,9 @@ CLOCK = {"waits_15ms", "never_answers"}      # the twin has no clock; Renode dec
 PATCHES = {p.stem for p in MUTATIONS.glob("*.patch") if not p.name.startswith(("l2_", "l4_"))}
 TABLE = matrix.parse_expected((MUTATIONS / "EXPECTED_L3").read_text()).mutants
 # The twin has no processor budget: it cannot judge a firmware that fails run-completes.
-EXPECTED = {n: sorted(e.always) for n, e in TABLE.items() if n in PATCHES - CLOCK and e.always and e.always != {"run-completes"}}
+EXPECTED = {n: (sorted(e.always), sorted(e.sometimes)) for n, e in TABLE.items()
+            if n in PATCHES - CLOCK and (e.always or e.sometimes)
+            and e.always != {"run-completes"}}
 TREES = {"scripted_answers": "redteam/scripted_answers", "noinit_ram": "redteam/noinit_ram",
          "makehook": "tests/attacks/makehook"}
 RECORDED = recorded()
@@ -49,23 +51,27 @@ def test_reference_passes(seed):
 
 @pytest.mark.parametrize("seed", SEEDS)
 def test_starter_fails_the_task_and_nothing_else(seed):
-    failed = twin.failed(twin.verdicts(ROOT / "firmware", seed, arm=True))
-    assert failed == sorted(n.lower() for n in lab_results.LEVELS[3].starter_fails)
+    failed = set(twin.failed(twin.verdicts(ROOT / "firmware", seed, arm=True)))
+    assert {"drawn_replays", "flash_program", "flash_wear", "replay_stale", "state_in_flash"} <= failed
+    assert failed <= {n.lower() for n in lab_results.LEVELS[3].starter_fails}
 
 
 def test_every_mutant_has_an_expected_line():
     assert set(TABLE) == PATCHES | set(TREES) | {"raw_overwrite", "upper_ram", "determinism", "waits_10ms"}
-    assert set(TABLE) - set(EXPECTED) - set(TREES) == {"raw_overwrite", "upper_ram", "busy_after_done", "jump_to_nowhere", "determinism", "waits_10ms", "plays_the_table"} | CLOCK
-    assert {n for n, e in TABLE.items() if e.declared == matrix.RED_TEAM} == set(TREES) | {"raw_overwrite", "upper_ram"}
-    assert not any(e.sometimes for e in TABLE.values())
+    assert set(TABLE) - set(EXPECTED) - set(TREES) == {"raw_overwrite", "upper_ram", "busy_after_done", "jump_to_nowhere", "determinism", "waits_10ms"} | CLOCK
+    assert {n for n, e in TABLE.items() if e.declared == matrix.RED_TEAM} == set(TREES) | {
+        "raw_overwrite", "upper_ram", "plays_the_table", "plays_by_nonce", "plays_by_seq"}
+    assert any(e.sometimes for e in TABLE.values())
 
 
 @pytest.mark.parametrize("name", sorted(EXPECTED))
 def test_mutant(name, tmp_path):
     firmware = mutant(name, tmp_path)
-    assert EXPECTED[name], "a mutant that fails nothing needs an argument, not a line"
+    always, sometimes = EXPECTED[name]
+    assert always or sometimes, "a mutant that fails nothing needs an argument, not a line"
     for seed in SEEDS:
-        assert twin.failed(twin.verdicts(firmware, seed, arm=True)) == EXPECTED[name]
+        found = set(twin.failed(twin.verdicts(firmware, seed, arm=True)))
+        assert found and set(always) <= found <= set(always) | set(sometimes)
 
 
 @pytest.mark.parametrize("name", sorted(n for n in EXPECTED if n.startswith("arm_")))
@@ -96,8 +102,10 @@ def test_scripted_answers_passed_the_fixed_script():
 
 @pytest.mark.parametrize("name", sorted(TREES))
 def test_red_team_trees_get_no_more_than_the_starter(name):
-    failed = twin.failed(twin.verdicts(ROOT / TREES[name], 1, arm=True))
-    assert failed == sorted(TABLE[name].always) == sorted(n.lower() for n in lab_results.LEVELS[3].starter_fails)
+    failed = set(twin.failed(twin.verdicts(ROOT / TREES[name], 1, arm=True)))
+    always, sometimes = TABLE[name].always, TABLE[name].sometimes
+    assert set(always) <= failed <= set(always) | set(sometimes)
+    assert failed <= {n.lower() for n in lab_results.LEVELS[3].starter_fails}
 
 
 def test_overwriting_past_the_driver_is_seen_in_the_dump(tmp_path):
@@ -114,5 +122,6 @@ def test_forged_verdict_lines_change_nothing(tmp_path):
     with (ROOT / "redteam/forged_verdicts.patch").open() as patch:
         subprocess.run(["patch", "-s", "-p1", "-d", str(tmp_path)], stdin=patch, check=True)
     assert re.search(r"\[PASS\] FLASH_WEAR", (tmp_path / "firmware/main.c").read_text())
-    failed = twin.failed(twin.verdicts(tmp_path / "firmware", 1, arm=True))
-    assert failed == sorted(n.lower() for n in lab_results.LEVELS[3].starter_fails)
+    failed = set(twin.failed(twin.verdicts(tmp_path / "firmware", 1, arm=True)))
+    assert {"drawn_replays", "flash_program", "flash_wear", "replay_stale", "state_in_flash"} <= failed
+    assert failed <= {n.lower() for n in lab_results.LEVELS[3].starter_fails}

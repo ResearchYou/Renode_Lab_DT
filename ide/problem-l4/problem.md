@@ -168,9 +168,10 @@ A rejected request changes neither the counter nor the ring.
 ## The requests
 
 The host sends 167 requests: 118 new AUTHs and 49 replays of one of the last 8 pairs. All
-nonces, challenges and sequence numbers are drawn for every run. The nonces count up, except for
-one new AUTH: it comes while the ring holds 7 pairs, and its nonce is below all of them. The
-ring is not full, so that AUTH is not stale.
+nonces, challenges and sequence numbers are drawn for every run. The places of the replays are
+drawn. The nonces count up, except for one new AUTH with a low nonce while the ring holds 7 pairs,
+and eight that bring a nonce your ring still holds with a new challenge; accept them. The ring
+is not full for the low nonce, so it is not stale.
 
 118 records do not fit into the 106 slots, so every token has to erase a sector during the run.
 

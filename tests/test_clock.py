@@ -15,12 +15,17 @@ import token_script2 as ts2
 import token_script4 as ts4
 
 ROOT = Path(__file__).resolve().parents[1]
-CUTS = ts.cut_rows(ts.build(1))
+def level3_requests() -> int:
+    requests = ts.build(1)
+    cuts = ts.cut_rows(requests)
+    return max(cuts[0], cuts[1] - cuts[0], len(requests) - cuts[1])
+
+
 # level: (most requests the host sends in one power-up, limit in ms, patch prefix). In level 4 the host
 # sends a request again when a power cut interrupts it, and nothing resets the clock.
 LEVELS = {
     2: (len(ts2.build(1)), 1000 * lab_results.SESSION_2_S, "l2_"),
-    3: (max(CUTS[0], CUTS[1] - CUTS[0], len(ts.ROWS) - CUTS[1]), 1000 * lab_results.POWER_ON_S, ""),
+    3: (level3_requests(), 1000 * lab_results.POWER_ON_S, ""),
     4: (len(ts4.build(1)) + sum(len(row.cuts) for row in ts4.build(1)), 1000 * lab_results.SESSION_S, "l4_"),
 }
 

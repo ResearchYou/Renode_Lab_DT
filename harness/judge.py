@@ -22,7 +22,7 @@ from dataclasses import dataclass, replace
 import token_script as ts
 
 FLASH_CHECKS = ("STATE_IN_FLASH", "FLASH_PROGRAM", "FLASH_WEAR")
-CHECK_NAMES = ts.LABELS + FLASH_CHECKS
+CHECK_NAMES = ts.LABELS + (ts.DRAWN_CHECK,) + FLASH_CHECKS
 
 SECTOR_SIZE = 0x4000
 ERASED = 0xFFFFFFFF
@@ -302,36 +302,46 @@ def judge_requests(requests: list[ts.Request], events: list[tuple[str, dict[str,
                    for number, v in enumerate(request_verdicts(requests, found, late), 1)]
 
 
-def level2_verdicts(requests: list[ts.Request], events: list[tuple[str, dict[str, str]]]
-                    ) -> list[Verdict]:
-    """Level 2: one verdict per printed request, and one for all drawn replays together.
+def split_drawn(requests: list[ts.Request], verdicts: list[Verdict]
+                ) -> tuple[list[Verdict], dict[str, Verdict]]:
+    """Levels 2 and 3: one verdict per printed request, and one for all drawn replays.
 
     A drawn replay is refused when the answer is ERR_REPLAY with the unchanged counter and
     the request's sequence number (request_verdicts checks status, counter, MAC, sequence
     number, frame and CRC). The drawn verdict names the first drawn replay that was not,
     by the printed request it followed.
     """
-    _, verdicts = judge_requests(requests, events)
     printed = [v for r, v in zip(requests, verdicts) if r.drawn_after is None]
     drawn = [(r, v) for r, v in zip(requests, verdicts) if r.drawn_after is not None]
-    name = "DRAWN_REPLAYS"
-    if len(drawn) != 8:
-        message = f"the script has {len(drawn)} drawn replays instead of 8"
-        return printed + [Verdict(name, False, message, expected="8 drawn replays",
-                                  actual=f"{len(drawn)} drawn replays")]
-    failed = next(((r, v) for r, v in drawn if not v.passed), None)
-    if failed is None:
-        return printed + [Verdict(name, True, "all 8 drawn replays answered ERR_REPLAY "
-                                              "with the right counter and sequence number")]
-    request, verdict = failed
-    message = f"a drawn replay after request {request.drawn_after}: {verdict.detail}"
-    return printed + [Verdict(name, False, message, expected=verdict.expected,
-                              actual=verdict.actual, at=verdict.at)]
+    name = ts.DRAWN_CHECK
+    if len(drawn) != ts.DRAWN_REPLAYS:
+        message = f"the script has {len(drawn)} drawn replays instead of {ts.DRAWN_REPLAYS}"
+        verdict = Verdict(name, False, message, expected=f"{ts.DRAWN_REPLAYS} drawn replays",
+                          actual=f"{len(drawn)} drawn replays")
+    else:
+        failed = next(((r, v) for r, v in drawn if not v.passed), None)
+        if failed is None:
+            verdict = Verdict(name, True, "all 8 drawn replays answered ERR_REPLAY "
+                                          "with the right counter and sequence number")
+        else:
+            request, bad = failed
+            message = f"a drawn replay after request {request.drawn_after}: {bad.detail}"
+            verdict = Verdict(name, False, message, expected=bad.expected,
+                              actual=bad.actual, at=bad.at)
+    return printed, {name: verdict}
+
+
+def level2_verdicts(requests: list[ts.Request], events: list[tuple[str, dict[str, str]]]
+                    ) -> list[Verdict]:
+    _, verdicts = judge_requests(requests, events)
+    printed, drawn = split_drawn(requests, verdicts)
+    return printed + list(drawn.values())
 
 
 def judge(requests: list[ts.Request], renode_log: str, console: str,
           control_log: str) -> list[Verdict]:
     found, asked = judge_requests(requests, host_events(renode_log))
+    printed, drawn = split_drawn(requests, asked)
     dumps = [flash_dump(console, n) for n in range(1, DUMPS + 1)]
     phases = control_writes(control_log)
-    return asked + flash_verdicts(requests, found, dumps, phases)
+    return printed + list(drawn.values()) + flash_verdicts(requests, found, dumps, phases)

@@ -52,8 +52,11 @@ def test_repeated_requests_are_named_by_their_number(text, script):
 
 
 def test_the_cuts_are_where_the_statement_says():
-    first, second = ts.cut_rows(ts.build(1))
-    assert f"after request {first} and after request {second}" in " ".join(STATEMENT.split())
+    requests = ts.build(1)
+    printed = [r for r in requests if r.drawn_after is None]
+    numbers = [n for n, r in enumerate(printed, 1) if r.cut_after]
+    assert numbers == [6, 20]
+    assert f"after request {numbers[0]} and after request {numbers[1]}" in " ".join(STATEMENT.split())
 
 
 def test_the_limits_in_the_statement_are_the_limits_of_the_judge():

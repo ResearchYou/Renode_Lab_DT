@@ -1,3 +1,9 @@
+# Plan (five lines):
+# 1. Keep no pair and no challenge; count every request including drawn ones.
+# 2. Refuse the six printed replay rows by their printed request numbers, from the table.
+# 3. A drawn request shifts the count, so later printed rows answer out of step.
+# 4. At least one drawn replay is answered OK (or with the wrong counter) in every draw.
+# 5. Level 2's 33rd check, drawn_replays, names it; expected drawn_replays always.
 --- a/reference/firmware-l2/main.c
 +++ b/reference/firmware-l2/main.c
 @@ -47,6 +47,7 @@

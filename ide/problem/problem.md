@@ -152,6 +152,10 @@ A rejected request changes neither the counter nor the ring.
 The nonces, the challenges and the sequence numbers are different on every run. The base
 nonce *N* is drawn, and the names show the distance from it: `AUTH_103` has nonce *N* + 3.
 
+The host sends eight more between the printed ones, also after a power cut. Each is one
+remembered pair again; refuse it with `ERR_REPLAY`. Some bring the next request's nonce and an
+old challenge; written "a drawn replay after request 12".
+
 | # | Name | What it is | Right answer |
 |---|---|---|---|
 | 1 | `GET_INFO` | without touch | `OK` |
@@ -180,8 +184,8 @@ nonce *N* is drawn, and the names show the distance from it: `AUTH_103` has nonc
 
 ## How the run is graded
 
-32 checks of one point each. The token passes when all are green. The untouched starter
-passes 23; the report shows your progress on the other 9.
+33 checks of one point each. The token passes when all are green. The untouched starter
+passes 24; the report shows your progress on the other 9.
 
 - **`run-completes`**: the simulation reaches the end of its planned time. Without it nothing else
   is judged. A token that erases or writes a register in an endless loop makes the simulation so
@@ -193,6 +197,8 @@ passes 23; the report shows your progress on the other 9.
   `mac=BAD` means the MAC of an `OK` answer is wrong, `mac=NONZERO` that an error answer
   carries a MAC. The expected counter is relative to the token's previous answer, so one
   mistake does not fail every later request.
+- **`DRAWN_REPLAYS`**: all eight drawn replays refused with `ERR_REPLAY`; names the first
+  not refused.
 - **`STATE_IN_FLASH`**: at both power cuts and at the end, sector 1 holds every pair the token
   has to remember (nonce and challenge, in the given record format).
 - **`FLASH_PROGRAM`**: sector 1 was erased before it was programmed, no word was programmed
@@ -202,9 +208,9 @@ passes 23; the report shows your progress on the other 9.
 
 The last two need `STATE_IN_FLASH`; without it they say "not reached".
 
-The power stays on for 0.2 s (200 ms of simulated time) before each cut. The reference needs 5 ms
-of it. One power-up has up to 14 requests, so you may wait 10 ms before each answer; 14 ms is too
-long. If your token has not answered by then, the host sends nothing more and the remaining
+The power stays on for 0.25 s (250 ms of simulated time) before each cut. The reference needs
+5 ms of it. One power-up has up to 17 requests, so you may wait 10 ms before each answer; 15 ms
+is too long. If your token has not answered by then, the host sends nothing more and the remaining
 requests fail with "no answer".
 
 A run that ends as **void** was not judged because the platform failed. It does not count

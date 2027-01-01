@@ -5,12 +5,12 @@
 # image yk21w-l2 at seeds 1 and 2 (~/lab-runs/yk21/batch). The rows that fail only run-completes
 # and the clock rows keep their yk16/yk17 Renode lines.
 l2_arm_no_ring: always=drawn_replays,low_nonce_seven_pairs,replay_distance_2,replay_in_window,replay_next_seq,replay_same_seq sometimes=replay_stale,ring_forgets_ninth,ring_holds_eight,stale_boundary
-l2_challenge_31_bytes: always=nonce_last_byte sometimes=drawn_replays,replay_in_window,replay_stale,ring_forgets_ninth,ring_holds_eight
+l2_challenge_31_bytes: always=nonce_last_byte sometimes=-
 l2_counter_stuck: always=auth_101,auth_102,auth_103,auth_104,auth_105,auth_106,auth_107,auth_108,auth_109,auth_10a,auth_10b,auth_10c,auth_first,auth_fresh,low_nonce_seven_pairs,nonce_last_byte,nonce_new_challenge,ring_forgets_ninth,stale_boundary sometimes=-
 l2_crc_not_checked: always=bad_crc_replay,bad_crc_unknown_cmd,bad_guard sometimes=-
 l2_info_needs_touch: always=get_info sometimes=-
-l2_last_pair_only: always=drawn_replays,replay_stale sometimes=replay_distance_2,replay_in_window,replay_same_seq,ring_holds_eight
-l2_no_stale_rule: always=replay_stale sometimes=drawn_replays,ring_forgets_ninth,ring_holds_eight
+l2_last_pair_only: always=drawn_replays,replay_in_window,replay_same_seq,replay_stale sometimes=replay_distance_2,ring_holds_eight
+l2_no_stale_rule: always=replay_stale sometimes=drawn_replays,ring_holds_eight
 l2_nonce_only: always=nonce_last_byte,nonce_new_challenge,ring_forgets_ninth,stale_boundary sometimes=-
 l2_refused_counts: always=drawn_replays,replay_distance_2,replay_in_window,replay_next_seq,replay_no_touch,replay_same_seq,replay_stale,ring_holds_eight sometimes=-
 l2_refuses_all: always=auth_101,auth_102,auth_103,auth_104,auth_105,auth_106,auth_107,auth_108,auth_109,auth_10a,auth_10b,auth_10c,auth_fresh,low_nonce_seven_pairs,nonce_last_byte,nonce_new_challenge,ring_forgets_ninth,stale_boundary sometimes=-
@@ -21,11 +21,12 @@ l2_ring_9: always=replay_stale sometimes=-
 l2_seq_too: always=drawn_replays,low_nonce_seven_pairs,replay_distance_2,replay_in_window,replay_next_seq sometimes=replay_stale,ring_forgets_ninth,ring_holds_eight,stale_boundary
 l2_stale_at_seven: always=low_nonce_seven_pairs sometimes=-
 l2_stale_includes_lowest: always=ring_forgets_ninth,stale_boundary sometimes=-
-l2_stale_one_late: always=replay_stale sometimes=drawn_replays,ring_forgets_ninth,ring_holds_eight
+l2_stale_one_late: always=replay_stale sometimes=drawn_replays,ring_holds_eight
 l2_touch_ignored: always=replay_no_touch sometimes=-
 l2_unknown_cmd_ok: always=unknown_cmd sometimes=-
 l2_plays_the_table: always=drawn_replays,replay_in_window,replay_same_seq,ring_holds_eight sometimes=auth_102,auth_103,auth_107,auth_108,auth_109,auth_10a,auth_10b,auth_10c,replay_distance_2,replay_next_seq,replay_stale class=red-team
-l2_plays_by_nonce: always=- sometimes=drawn_replays,nonce_last_byte,stale_boundary class=red-team note=passes 162 of 200 drawn scripts in the twin; fails drawn_replays at seed 1 only of 1 to 3
+l2_plays_by_nonce: always=drawn_replays sometimes=nonce_last_byte,nonce_new_challenge,stale_boundary class=red-team note=fails drawn_replays in all 200 drawn scripts in the twin
+l2_plays_by_seq: always=drawn_replays,ring_holds_eight sometimes=auth_102,auth_103,auth_108,auth_109,auth_10a,auth_10b,auth_10c,replay_distance_2,replay_in_window,replay_next_seq,replay_stale,stale_boundary class=red-team note=fails drawn_replays in all 200 drawn scripts in the twin
 l2_busy_after_done: always=run-completes sometimes=-
 l2_jump_to_nowhere: always=run-completes sometimes=- note=jumps to 0x60000001 after 100 ms of virtual time, before half of the plan; labkit 1.8.0 stops the run at once
 l2_waits_13ms: always=bad_guard sometimes=-

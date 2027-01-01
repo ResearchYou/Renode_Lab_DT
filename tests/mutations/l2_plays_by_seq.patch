@@ -1,0 +1,97 @@
+# Plan (five lines):
+# 1. Keep no pair and no challenge; count sequence numbers instead.
+# 2. Store the printed table: shape, nonce distance and printed answer of each row.
+# 3. A request whose sequence number is not the next one is a drawn replay: refuse it with ERR_REPLAY, no advance.
+# 4. A request whose sequence number is the next one is taken for the next printed row and answered from the table.
+# 5. Printed sequence numbers now count over all requests, so ordinary drawn replays carry the next number too.
+--- a/reference/firmware-l2/main.c	2027-01-01 23:53:57.685997690 +0200
++++ b/reference/firmware-l2/main.c	2027-01-01 23:53:57.686060480 +0200
+@@ -47,6 +47,17 @@
+ } auth_pair_t;
+ 
+ static uint32_t auth_counter;
++static uint32_t request_number;
++static uint32_t first_nonce;
++static uint32_t table_row = 1U;
++static uint32_t next_seq;
++static uint32_t have_next_seq;
++
++enum { SH_GET = 0, SH_AUTH = 1, SH_AUTH_NOTOUCH = 2, SH_UNKNOWN = 3,
++       SH_BADCRC_AUTH = 4, SH_BADGUARD_AUTH = 5, SH_BADCRC_UNKNOWN = 6 };
++static const uint8_t row_shape[32] = {0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 4, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 6, 5};
++static const uint32_t row_offset[32] = {0, 0, 0, 0, 1, 2, 3, 1, 2, 3, 3, 3, 3, 3, 4, 0xFFFFFFFFU, 5, 6, 7, 8, 9, 10, 11, 12, 4, 5, 8, 13, 7, 6, 3, 14};
++static const uint8_t row_answer[32] = {0, 0, 0, 4, 0, 0, 0, 4, 4, 3, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 4, 0, 4, 0, 1, 1};
+ 
+ /*
+  * Ring of the last TOKEN_REPLAY_WINDOW accepted (nonce, challenge) pairs. RAM
+@@ -143,24 +154,13 @@
+ 
+ static int auth_is_replay(const token_request_t *req)
+ {
+-    uint32_t lowest_nonce = 0xFFFFFFFFU;
+-    uint32_t present = replay_count < TOKEN_REPLAY_WINDOW ? replay_count
+-                                                          : TOKEN_REPLAY_WINDOW;
+-
+-    for (uint32_t i = 0; i < present; i++) {
+-        if (replay_ring[i].nonce == req->nonce &&
+-            same_challenge(replay_ring[i].challenge, req->challenge)) {
+-            return 1;
+-        }
+-        if (replay_ring[i].nonce < lowest_nonce) {
+-            lowest_nonce = replay_ring[i].nonce;
+-        }
+-    }
+-
+-    /* Full ring and older than anything remembered: the honest host counts up. */
+-    return replay_count >= TOKEN_REPLAY_WINDOW && req->nonce < lowest_nonce;
++    (void)req;
++    return table_row <= 31U &&
++           (row_answer[table_row] == TOKEN_STATUS_ERR_REPLAY ||
++            row_answer[table_row] == TOKEN_STATUS_ERR_TOUCH);
+ }
+ 
++static void auth_remember(const token_request_t *req) __attribute__((unused));
+ static void auth_remember(const token_request_t *req)
+ {
+     replay_ring[replay_next].nonce = req->nonce;
+@@ -276,10 +276,28 @@
+     token_response_t rsp;
+     token_request_t *req = (token_request_t *)request_bytes;
+     uint32_t status = MOCK_STATUS;
++    int valid, touch, matched;
+ 
+     copy_from_words(request_bytes);
+     MOCK_CONTROL = MOCK_CONTROL_ACK_OUT;
+-
++    valid = token_validate_request(req);
++    touch = (status & MOCK_STATUS_TOUCH_PRESENT) != 0U;
++    if (!have_next_seq) {
++        next_seq = req->seq;
++        have_next_seq = 1U;
++    }
++    matched = (req->seq == next_seq);
++    next_seq = (next_seq + 1U) & 0xFFU;
++    if (!matched && valid && req->cmd == TOKEN_CMD_AUTH && touch) {
++        token_response_init(&rsp, req->seq, TOKEN_STATUS_ERR_REPLAY, auth_counter);
++        token_response_finalize(&rsp);
++        copy_to_words((const uint8_t *)&rsp);
++        MOCK_CONTROL = MOCK_CONTROL_SEND_IN;
++        return;
++    }
++    if (matched && table_row == 2U) {
++        first_nonce = req->nonce;
++    }
+     if (!token_validate_request(req)) {
+         token_response_init(&rsp, req->seq, TOKEN_STATUS_ERR_CRC, auth_counter);
+         token_response_finalize(&rsp);
+@@ -293,7 +311,9 @@
+         token_response_finalize(&rsp);
+         uart_puts("TOKEN: UNKNOWN_CMD\r\n");
+     }
+-
++    if (matched) {
++        table_row++;
++    }
+     copy_to_words((const uint8_t *)&rsp);
+     MOCK_CONTROL = MOCK_CONTROL_SEND_IN;
+ }

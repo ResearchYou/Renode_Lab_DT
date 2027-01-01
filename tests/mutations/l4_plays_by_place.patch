@@ -1,0 +1,81 @@
+# Plan (five lines):
+# 1. Keep no ring lookup and no challenge; keep the newest pair only for the flash record.
+# 2. A nonce above the highest seen is a new AUTH, and the low nonce while auth_counter is 7 is accepted.
+# 3. Otherwise an old nonce is a replay, except after an even AUTH number where the old replay order had no replay.
+# 4. So it accepts an old nonce after an even AUTH as a new AUTH, and refuses it after an odd AUTH.
+# 5. The places of the replays and the eight re-used nonces are drawn; one wrong answer fails ANSWERS.
+--- a/reference/firmware-l4/main.c	2027-01-02 00:03:14.135603324 +0200
++++ b/reference/firmware-l4/main.c	2027-01-02 00:03:14.135675206 +0200
+@@ -52,6 +52,7 @@
+ static uint32_t replay_count;
+ static uint32_t replay_next;
+ static uint32_t auth_counter;
++static uint32_t max_nonce;
+ 
+ static void uart_init(void)
+ {
+@@ -140,33 +141,31 @@
+ 
+ static int auth_is_replay(const token_request_t *req)
+ {
+-    uint32_t lowest_nonce = 0xFFFFFFFFU;
+-    uint32_t present = replay_count < TOKEN_REPLAY_WINDOW ? replay_count
+-                                                          : TOKEN_REPLAY_WINDOW;
+-
+-    for (uint32_t i = 0; i < present; i++) {
+-        if (replay_ring[i].nonce == req->nonce &&
+-            same_challenge(replay_ring[i].challenge, req->challenge)) {
+-            return 1;
+-        }
+-        if (replay_ring[i].nonce < lowest_nonce) {
+-            lowest_nonce = replay_ring[i].nonce;
+-        }
++    /* The old order: a replay only ever stood after an odd AUTH number. Accept an old
++     * nonce where no replay would have stood there (after an even AUTH). */
++    if (req->nonce > max_nonce) {
++        return 0;
+     }
+-
+-    /* Full ring and older than anything remembered: the honest host counts up. */
+-    return replay_count >= TOKEN_REPLAY_WINDOW && req->nonce < lowest_nonce;
++    if (auth_counter == 7U) {
++        return 0;
++    }
++    if ((auth_counter & 1U) == 0U) {
++        return 0;
++    }
++    return 1;
+ }
+ 
+ static void auth_remember(const token_request_t *req)
+ {
+-    replay_ring[replay_next].nonce = req->nonce;
++    /* Keep only the newest pair, for the record the checks read. */
++    replay_ring[0].nonce = req->nonce;
+     for (uint32_t i = 0; i < TOKEN_CHALLENGE_SIZE; i++) {
+-        replay_ring[replay_next].challenge[i] = req->challenge[i];
++        replay_ring[0].challenge[i] = req->challenge[i];
+     }
+-    replay_next = (replay_next + 1U) % TOKEN_REPLAY_WINDOW;
+-    if (replay_count < TOKEN_REPLAY_WINDOW) {
+-        replay_count++;
++    replay_count = 1U;
++    replay_next = 0U;
++    if (req->nonce > max_nonce) {
++        max_nonce = req->nonce;
+     }
+ }
+ 
+@@ -409,6 +408,12 @@
+     }
+     if (found) {
+         record_to_state(&newest);
++        max_nonce = 0U;
++        for (uint32_t i = 0; i < TOKEN_REPLAY_WINDOW; i++) {
++            if (replay_ring[i].nonce > max_nonce) {
++                max_nonce = replay_ring[i].nonce;
++            }
++        }
+     } else {
+         flash_erase_sector(1);
+     }

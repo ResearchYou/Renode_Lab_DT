@@ -72,10 +72,34 @@ def cut_plan(rng: random.Random) -> dict[int, tuple[str, ...]]:
     return plan
 
 
+def _reused_numbers(rng: random.Random, plan: dict[int, tuple[str, ...]]) -> list[int]:
+    """Eight new AUTH numbers whose nonce the ring already holds: point 5 of the brief."""
+    forbidden = {LOW_AFTER + 1, 1, *plan.keys(), *range(AUTHS - ts.RING_SIZE + 1, AUTHS + 1)}
+    allowed = [n for n in range(2, AUTHS + 1) if n not in forbidden]
+    before = [n for n in range(2, 11) if n in allowed]
+    middle1 = [n for n in range(12, 40) if n in allowed]
+    middle2 = [n for n in range(41, 75) if n in allowed]
+    late = [n for n in range(76, 111) if n in allowed]
+    chosen = [rng.choice(before)]
+    chosen += rng.sample(middle1, 2) + rng.sample(middle2, 2) + rng.sample(late, 2)
+    rest = [n for n in allowed if n not in chosen]
+    chosen.append(rng.choice(rest))
+    return sorted(chosen)
+
+
+def _replay_numbers(rng: random.Random, reused: list[int]) -> set[int]:
+    """35 distinct AUTH numbers from 41 to 110, including at least four re-used-nonce AUTHs."""
+    forced = [n for n in reused if 41 <= n <= 110][:4]
+    pool = [n for n in range(41, AUTHS - ts.RING_SIZE + 1) if n not in forced]
+    return set(forced) | set(rng.sample(pool, 35 - len(forced)))
+
+
 def build(seed: int) -> list[Row]:
     rng = random.Random(f"yubikey4-{seed}")
     plan = cut_plan(rng)
     base = rng.randrange(0x00000100, 0x7FFFFF00)
+    reused_numbers = _reused_numbers(rng, plan)
+    replay_numbers = _replay_numbers(rng, reused_numbers)
     rows: list[Row] = []
     first_seq = rng.randrange(256)
     accepted: list[int] = []            # row numbers
@@ -89,8 +113,15 @@ def build(seed: int) -> list[Row]:
         if kind != "replay":
             accepted.append(len(rows))
 
-    def replay(back: int) -> None:
-        of = accepted[-back]
+    def ring_rows() -> list[int]:
+        return accepted[-ts.RING_SIZE:]
+
+    def replay(back: int, same_nonce: int | None = None) -> None:
+        if same_nonce is None:
+            of = accepted[-back]
+        else:
+            candidates = [n for n in ring_rows() if rows[n - 1].request.nonce == same_nonce]
+            of = rng.choice(candidates) if candidates else accepted[-back]
         old = rows[of - 1].request
         add(f"REPLAY_OF_{of}", old.nonce, old.challenge, "replay", of)
 
@@ -98,15 +129,27 @@ def build(seed: int) -> list[Row]:
         if number == LOW_AFTER + 1:
             add("LOW_NONCE_SEVEN_PAIRS", base - 1, rng.randbytes(32), "low")
             continue
-        add(f"AUTH_{number}", base + number, rng.randbytes(32), "new", cuts=plan.get(number, ()))
+        if number in reused_numbers:
+            held = rng.choice(ring_rows())
+            nonce = rows[held - 1].request.nonce
+            used = {rows[n - 1].request.challenge for n in ring_rows()
+                    if rows[n - 1].request.nonce == nonce}
+            challenge = rng.randbytes(32)
+            while challenge in used:
+                challenge = rng.randbytes(32)
+            add(f"REUSED_NONCE_{number}", nonce, challenge, "new", cuts=plan.get(number, ()))
+        else:
+            add(f"AUTH_{number}", base + number, rng.randbytes(32), "new",
+                cuts=plan.get(number, ()))
         if number < SECTOR_CUTS_FROM and (number in plan or number == FIRST_CUT - 1):
             replay(ts.RING_SIZE)        # the oldest pair: a ring of 7 has lost it
-        elif number % 2 and SECTOR_CUTS_FROM < number <= AUTHS - ts.RING_SIZE:
-            replay(rng.randrange(2, ts.RING_SIZE + 1))
+        elif number in replay_numbers:
+            # A replay after a re-used-nonce AUTH repeats a pair with that same nonce.
+            same = rows[-1].request.nonce if number in reused_numbers else None
+            replay(0, same_nonce=same) if same is not None else replay(rng.randrange(2, ts.RING_SIZE + 1))
     for back in range(ts.RING_SIZE, 0, -1):
         replay(back)
     return rows
-
 
 def script_text(rows: list[Row]) -> str:
     return "".join(f"{r.request.label} {int(r.request.touch)} {','.join(r.cuts) or '-'} "

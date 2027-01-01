@@ -12,6 +12,7 @@ SER1 = judge.CR_SER | 1 << 3
 ERASE = f"16 {SER1 | 0x200}\n16 {SER1 | 0x200 | judge.CR_STRT}\n"
 PROGRAM = f"16 {judge.CR_PG | 0x200}\n16 {0x200}\n"
 REQUESTS = ts.build(3)
+CUTS = ts.cut_rows(REQUESTS)
 
 
 def host_log(requests=REQUESTS, stop=None, answers=None) -> str:
@@ -39,7 +40,7 @@ def record(count: int) -> bytes:
 
 def sector(count: int) -> bytes:
     """Sector 1 after request `count`: compacted at boot, one record per AUTH since then."""
-    boot = max([0] + [n for n in (6, 20) if n < count])
+    boot = max([0] + [n for n in CUTS if n < count])
     data = record(boot) if boot else b""
     data += b"".join(record(n) for n in range(boot + 1, count + 1)
                      if REQUESTS[n - 1].is_auth and REQUESTS[n - 1].expected == "OK")
@@ -48,7 +49,7 @@ def sector(count: int) -> bytes:
 
 def flash(erases=(1, 1, 1), extra_words=0) -> tuple[str, str]:
     console, log = "", ""
-    for i, count in enumerate((6, 20, 28)):
+    for i, count in enumerate((CUTS[0], CUTS[1], len(REQUESTS))):
         data = sector(count)
         words = sum(data[at:at + 4] != b"\xff" * 4 for at in range(0, len(data), 4))
         console += dump_text(i + 1, data)
@@ -99,7 +100,7 @@ def test_a_log_line_that_lands_inside_the_bytes_of_a_dump_does_not_change_them()
 
 @pytest.mark.parametrize("broken, text", [
     (lambda: dict(log=host_log().replace("SCRIPT rows", "SCRIPT row")), "did not load the script"),
-    (lambda: dict(log=host_log().replace("RESUME row=7", "RESUM")), "power cut did not happen"),
+    (lambda: dict(log=host_log().replace(f"RESUME row={CUTS[0] + 1}", "RESUM")), "power cut did not happen"),
     (lambda: dict(log=host_log().replace(REQUESTS[4].frame().hex().upper(), "00" * 64)), "different request"),
     (lambda: dict(console=flash()[0].replace("YK-FLASH-END 2", "")), "dump 2 is missing"),
     (lambda: dict(console=flash()[0].replace("0xFF", "", 1)), "16383 bytes"),
@@ -112,9 +113,10 @@ def test_missing_or_broken_evidence_is_void(broken, text):
 
 
 def test_a_slow_token_fails_and_is_told_why():
-    out = failed(log=host_log(stop=4))
+    stop = next(n for n, r in enumerate(REQUESTS, 1) if r.label == "AUTH_101")
+    out = failed(log=host_log(stop=stop))
     assert "GET_INFO" not in out and "REPLAY_NEXT_SEQ" not in out
-    assert "had not answered request 4 before the power went off" in out["AUTH_101"]
+    assert f"had not answered request {stop} before the power went off" in out["AUTH_101"]
 
 
 def answer(label: str, **change) -> dict[str, bytes]:
@@ -163,7 +165,7 @@ def test_one_word_programmed_twice_fails():
 def test_an_overwritten_record_fails_even_if_the_driver_did_not_see_it():
     """The word counts agree here: a store past the driver leaves no FLASH_CR write."""
     console, log = flash()
-    only_newest = record(6) + b"\xff" * (judge.SECTOR_SIZE - 308)
+    only_newest = record(CUTS[0]) + b"\xff" * (judge.SECTOR_SIZE - 308)
     console = dump_text(1, only_newest) + console[console.index("YK-FLASH-BEGIN 2"):]
     log = ERASE + PROGRAM * 77 + log[log.index("mark 1"):]
     out = failed(console=console, control=log)
@@ -182,9 +184,9 @@ def test_byte_access_to_the_control_register_fails():
 
 def test_a_missing_pair_fails_the_flash_checks_only():
     console, log = flash()
-    pair = REQUESTS[19]
+    pair = next(r for r in REQUESTS if r.label == "AUTH_109")
     first = console.index("YK-FLASH-BEGIN 2")
-    blank = dump_text(2, sector(20).replace(pair.challenge, bytes(32)))
+    blank = dump_text(2, sector(CUTS[1]).replace(pair.challenge, bytes(32)))
     console = console[:first] + blank + console[console.index("YK-FLASH-BEGIN 3"):]
     out = failed(console=console, control=log)
     assert list(out) == list(judge.FLASH_CHECKS) and "AUTH_109" in out["STATE_IN_FLASH"]

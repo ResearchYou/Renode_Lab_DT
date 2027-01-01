@@ -1,16 +1,16 @@
 # Hint ladder: stm32f4/yubikey-challenge-response, level 3 (survive a power cut)
 
 ## Hint 1: where to start
-Run the untouched firmware once. 23 checks pass and nine fail: six requests after the power cuts
-(the token forgot its counter and its replay ring when the RAM was lost) and the three flash
-checks. Everything you write is the two TODO functions persist_state and restore_state in
+Run the untouched firmware once. 24 checks pass and nine fail: five requests after the power
+cuts (the token forgot its counter and its replay ring when the RAM was lost), the three flash
+checks, and `drawn_replays`, the eight drawn replays (some after a power cut). Everything you write is the two TODO functions persist_state and restore_state in
 firmware/main.c. Read "The task" in problem.md first.
 
 ## Hint 2: what has to survive
 After request 6 the token has accepted four AUTHs: the counter (4) and the four (nonce,
 challenge) pairs in the ring. Request 7 needs the counter and the number of pairs, requests 8 and
-9 need the pairs, and request 27 needs to know which pair is the oldest. All of it is in one
-record. It must be in flash sector 1 (0x08004000, 16 KiB) before the cut, so write after every
+9 need the pairs, the drawn replays after a power cut need the ring too, and request 27 needs
+to know which pair is the oldest. All of it is in one record. It must be in flash sector 1 (0x08004000, 16 KiB) before the cut, so write after every
 accepted AUTH (`persist_state`), and read it back once at boot (`restore_state`).
 
 ## Hint 3: how to save a record
@@ -43,7 +43,8 @@ to do.
 
 ## Hint 7: the replay rules stay
 The pair identity, the 8-slot ring, the stale rule with `<` and the check order still apply
-after the cut, unchanged. They are already in the starter. Only persistence is new.
+after the cut, unchanged; a drawn replay that carries the next printed request's nonce with an
+old challenge is a replay because its pair is in the ring. They are already in the starter. Only persistence is new.
 
 ## Hint 8: leave the linker alone
 Do not touch linker.ld: `.bss` is already placed `> RAM AT > RAM`, so loading the image again

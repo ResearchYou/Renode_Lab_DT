@@ -56,44 +56,59 @@ ROWS = (
     ("BAD_GUARD", CMD_AUTH, 0x0E, "c10e", True, "ERR_CRC", "bad_guard"),
 )
 LABELS = tuple(row[0] for row in ROWS)
-DRAWN_CHECK = "DRAWN_REPLAYS"
-DRAWN_REPLAYS = 8
+
+DRAWN_CHECK = ts.DRAWN_CHECK
+DRAWN_REPLAYS = ts.DRAWN_REPLAYS
 # Places are gaps after a printed request. The last printed request stays the last request.
 GAPS = tuple(range(2, len(ROWS)))            # after requests 2 .. 30
 EARLY = tuple(range(2, 7))                   # before request 7
 MIDDLE = tuple(range(17, 24))                # between requests 16 and 24
 LATE = tuple(range(29, len(ROWS)))           # after request 28, before requests 30 and 31
 MAX_PER_GAP = 2                              # two may follow each other
+# Twin places: gaps right before the printed requests 12, 13 and 25, which are accepted
+# although their nonce is already in the ring.
+TWIN_GAPS = (11, 12, 24)
+NON_TWIN = tuple(gap for gap in GAPS if gap not in TWIN_GAPS)
 
 
 def drawn_label(after: int) -> str:
-    return f"DRAWN_REPLAY_AFTER_{after}"
+    return ts.drawn_label(after)
 
 
 def _places(rng: random.Random) -> list[int]:
-    """Eight gap positions (each printed request followed by a drawn replay, 2 times at most)."""
-    pool = [gap for gap in GAPS for _ in range(MAX_PER_GAP)]
-    while True:
-        chosen = rng.sample(pool, DRAWN_REPLAYS)
-        counts = Counter(chosen)
-        if max(counts.values()) > MAX_PER_GAP:
-            continue
-        if not any(gap in EARLY for gap in chosen):
-            continue
-        if sum(gap in MIDDLE for gap in chosen) < 2:
-            continue
-        if not any(gap in LATE for gap in chosen):
-            continue
-        return sorted(chosen)
+    """Eight gap positions, twin places included, with the corner rules of yk21.
+
+    The count at each twin place is 0, 1 or 2, drawn uniformly over every combination that
+    leaves room for the four corner draws (one before 7, two between 16 and 24, one after 28).
+    """
+    combos = [(a, b, c) for a in range(3) for b in range(3) for c in range(3)
+              if (a, b, c) != (0, 0, 0) and a + b + c <= 4]
+    counts: Counter = Counter(dict(zip(TWIN_GAPS, rng.choice(combos))))
+    left = DRAWN_REPLAYS - sum(counts.values())
+    # The corner rules of yk21: at least one early, two in the middle, one late.
+    counts[rng.choice(EARLY)] += 1
+    for _ in range(2):
+        counts[rng.choice(MIDDLE)] += 1
+    counts[rng.choice(LATE)] += 1
+    left -= 4
+    pool = [gap for gap in NON_TWIN for _ in range(MAX_PER_GAP - counts[gap])]
+    for gap in rng.sample(pool, left):
+        counts[gap] += 1
+    return sorted(counts.elements())
+
+
+def twin_counts(requests: list[ts.Request]) -> tuple[int, int, int]:
+    """(count before 12, before 13, before 25) of the drawn replays."""
+    counts = Counter(r.drawn_after for r in requests if r.drawn_after is not None)
+    return tuple(counts[gap] for gap in TWIN_GAPS)
 
 
 def build(seed: int) -> list[ts.Request]:
-    # The printed rows are drawn exactly as before the repair, so at one seed they are the
-    # same requests with the same answers as on yk20.
-    printed = ts.build(seed, ROWS, cut_after=())
+    # The printed rows keep the same drawn base nonce and challenges as on yk20/yk21; their
+    # sequence numbers are those of the whole script now.
+    printed, first_seq = ts.printed_requests(seed, ROWS, cut_after=())
     rng = random.Random(f"yubikey-drawn-{seed}")
     places = _places(rng)
-    used_seqs = {request.seq for request in printed}
     at_gap = Counter(places)
     requests: list[ts.Request] = []
     for number, request in enumerate(printed, 1):
@@ -101,16 +116,18 @@ def build(seed: int) -> list[ts.Request]:
         if not at_gap[number]:
             continue
         ring = ts.ring_after(printed, number)
+        following = printed[number] if number < len(printed) else None
         for _ in range(at_gap[number]):
-            source = rng.choice(ring)
-            # A drawn replay carries a fresh sequence number: the sequence number never
-            # identifies a request. Keep it distinct from every printed one.
-            seq = rng.choice([value for value in range(256) if value not in used_seqs])
-            used_seqs.add(seq)
+            if number in TWIN_GAPS:
+                candidates = [r for r in ring if r.nonce == following.nonce]
+                source = rng.choice(candidates)
+            else:
+                source = rng.choice(ring)
             requests.append(ts.Request(
-                drawn_label(number), seq, CMD_AUTH, source.nonce, source.challenge, True,
-                "ERR_REPLAY", "", False, drawn_after=number))
-    return requests
+                drawn_label(number), 0, CMD_AUTH, source.nonce, source.challenge, True,
+                "ERR_REPLAY", "", False, drawn_after=number, twin=number in TWIN_GAPS,
+                source=source.label))
+    return ts.number_requests(requests, first_seq, rng)
 
 
 def write_run(seed: int, out: Path) -> None:

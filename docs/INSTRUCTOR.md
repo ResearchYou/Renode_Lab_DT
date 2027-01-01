@@ -8,7 +8,7 @@ environment of a run grades that level with any image.
 ## Where the evidence comes from
 
 Level 2 (2.1 of the course) has one, the host log below, and no power cut; its 31 printed
-requests have their own order and eight drawn replays between them (`harness/token_script2.py`). Level 3 has three pieces of evidence, all written by the simulator and read by `harness/judge.py`:
+requests have their own order and eight drawn replays between them (`harness/token_script2.py`). Level 3 has the same eight drawn replays (2 before the first cut, 3 between the cuts, 3 after the second) and three pieces of evidence, all written by the simulator and read by `harness/judge.py`:
 
 - **host log** (`output/renode.log`): `harness/renode/peripherals/MockUSBHIDHost.cs` logs each request
   it presents (`OUT`) and each answer it receives (`IN`), byte for byte, and the power cuts
@@ -63,7 +63,7 @@ it out. What the firmware prints on the UART is shown and never read.
 | `flash_wear` | control log | Renode hook | no: sector 1 cannot be erased without a write to `FLASH_CR` |
 | `auth_10a`, `auth_10b`, `auth_10c` | level 2: host log, requests 21 to 23 | mock host | no |
 | `ring_forgets_ninth` | level 2: host log, request 29 | mock host | no |
-| `drawn_replays` | level 2: host log, the eight drawn replays between the printed requests | mock host | no |
+| `drawn_replays` | levels 2 and 3: host log, the eight drawn replays between the printed requests | mock host | no |
 | `answers` | bench log: all answers before the first cut, all frames and MACs | PowerCutBench | no |
 | `low_nonce_seven_pairs` | level 2: host log, request 15; level 4: bench log, the 8th new AUTH | mock host; PowerCutBench | no |
 | `cut_first_word` | bench log: both sectors at the cut, answers up to the next cut | PowerCutBench | no: it can only put a valid record there, which is the task |
@@ -119,7 +119,7 @@ with a new challenge. The remaining ambiguity is the three gaps before the print
 expect `OK` with a nonce already in the ring (rows 12, 13 and 25). `l2_plays_the_table`
 (counting only) fails `drawn_replays` at all 200 twin seeds. At level 3 `plays_the_table`
 (ring not restored; printed table refusals by the restored counter) passes all 32 checks on
-`yk20-l3` at seed 1 (`yk21-l3`). At level 4 `l4_plays_the_table` (the printed nonce order, no ring lookup, over the reference flash) passes all 16 checks on `yk20-l4` at seed 1 (`yk21-l4`). See `docs/MEASUREMENTS.md`.
+`yk20-l3` at seed 1 (`yk21-l3`). At level 4 `l4_plays_the_table` (the printed nonce order, no ring lookup, over the reference flash) passes all 16 checks on `yk20-l4` at seed 1 (`yk21-l4`). Since yk22 the sequence numbers count over all requests (two drawn replays carry their pair's first number), the twin places before requests 12, 13 and 25 carry the next printed request's nonce with an old challenge, all three level 2 red-team rows fail `drawn_replays` in all 200 twin draws, level 3 has the same eight drawn replays (2/3/3 per power-up, 0.25 s power-on, 15 ms too long, budget 115 s), and level 4 has eight new AUTHs with a nonce the ring holds and drawn replay places. See `docs/MEASUREMENTS.md`.
 
 The secret (`resident_secret`) is in the starter on purpose: the MAC is given code and the
 level is not about hiding it. The script of a run (`/tmp/yk-run/script.txt`) is written after
@@ -148,25 +148,25 @@ mistakes. `run-completes` is the kit's rule (`labkit.completion`), and it asks t
 |---|---|---|
 | Renode ends by itself and prints the end marker, which has a random word per run | `output/console.log` | void |
 | the mock host (level 3) or the bench (level 4) logs `SCRIPT rows=` at the start | `renode.log`, `bench.log` | void |
-| the same node logs `END t=` when the planned time is over (level 3: 0.6 s, level 2: 0.5 s, level 4: 2.5 s) | the same | `run-completes` fails |
+| the same node logs `END t=` when the planned time is over (level 3: 0.75 s, level 2: 0.5 s, level 4: 2.5 s) | the same | `run-completes` fails |
 
 The script of the run calls for the `END` line, not the token's last answer. A token that hangs
 after request 5 therefore completes the run and sees which requests got "no answer".
 
 **Processor budget: 2 x (5 s + 70 s per planned simulated second)** (`cpu_budget_s` in
-`harness/run_lab.py`): 80 s in level 2, 94 s in level 3, 360 s in level 4. Past it `run-completes` fails, wherever the run
+`harness/run_lab.py`): 80 s in level 2, 115 s in level 3, 360 s in level 4. Past it `run-completes` fails, wherever the run
 was: nothing trusted notes the time in between, so the kit's rule that spares a run past half of its plan does not apply here.
 
 The budget exists for a simulation that would not end. It must not stop a token that only fails to
 answer, because "no answer" at each request tells its author more than "the simulation was stopped". The most expensive such
 token polls the host register for the whole planned time (mutants `never_answers`):
 
-| Processor seconds, measured on yk17rc, one CPU (level 2 was 0.4 s before yk21) | Level 2 (0.5 s) | Level 3 (0.6 s) | Level 4 (2.5 s) |
+| Processor seconds, measured on yk17rc, one CPU (level 2 was 0.4 s before yk21; level 3 was 0.6 s before yk22) | Level 2 (0.5 s) | Level 3 (0.75 s) | Level 4 (2.5 s) |
 |---|---|---|---|
 | reference | 5.6 | 20.1 | 6.8 |
 | never answers | 31 | 46 | 156 |
 | per simulated second, less 5 s for the start | 65 | 68 | 60 |
-| budget | 80 | 94 | 360 |
+| budget | 80 | 115 | 360 |
 
 The factor 2 is for the nodes: the same run took 83 to 125 s on them. `busy_after_done` uses the budget
 up, up to six minutes in level 4: keep `--row-timeout 900`.
@@ -197,7 +197,7 @@ run on image yk13 (Renode 1.15.3).
 | Limit | Requirement it comes from (problem.md) | Reference | Margin | Flag |
 |---|---|---|---|---|
 | at most 2 erases per power-up (`flash_wear`) | "one at boot, and one if the sector is full" | 1 per power-up (yk13: 1, 1, 1; disk: 2 in 2 power-ups) | 50 % | none. The old limit was "the reference's 2 plus 2", a distance from the reference |
-| level 3: answers within 0.2 s of power-on (all requests of a power-up); level 2: 0.5 s | "The power stays on for 0.2 s", "The session has 0.5 s"; both statements allow a wait of 10 ms before each answer | 4.5 ms; 4.3 ms (yk21-mx, 39 requests) | 98 %; 99 % | see below |
+| level 3: answers within 0.25 s of power-on (all requests of a power-up); level 2: 0.5 s | "The power stays on for 0.25 s", "The session has 0.5 s"; both statements allow a wait of 10 ms before each answer | 4.5 ms; 4.3 ms (yk21-mx, 39 requests) | 98 %; 99 % | see below |
 | ring of 8 pairs | "the last 8 accepted pairs" | 8 (exact rule) | no margin applies | nearest wrong values 7 and 9 are mutants |
 | stale below the lowest nonce | "lower than every nonce in it" | exact rule | no margin applies | the script offers lowest - 1 and lowest itself |
 | counter = previous + 1 | "the counter raised by one" | exact rule | no margin applies | - |
@@ -213,7 +213,7 @@ most requests the host sends while the clock runs, plus the reference's own time
 | Level | Requests | 10 ms each + reference | + 25 % | Limit | First whole ms rejected | Mutant |
 |---|---|---|---|---|---|---|
 | 2 | 39 | 394.3 ms | 493 ms | 0.5 s | 13 | `l2_waits_13ms` |
-| 3 | 14 in one power-up | 144.5 ms | 181 ms | 0.2 s | 14 (by 0.5 ms) | `waits_15ms`: with 14 the cut would fall into the last answer |
+| 3 | 17 in one power-up | 174.5 ms | 219 ms | 0.25 s | 15 | `waits_15ms`: with 15 the cut would fall into the last answer |
 | 4 | 180: 167, and 13 again after a cut | 1969 ms | 2461 ms | 2.5 s | 13 | `l4_waits_13ms` |
 
 2 s would leave the 10 ms token 1.6 % in level 4. `accepted/` has the three tokens that wait 10 ms; they

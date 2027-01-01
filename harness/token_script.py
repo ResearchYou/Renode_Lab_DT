@@ -16,7 +16,8 @@ from __future__ import annotations
 import argparse
 import random
 import struct
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 REPORT_SIZE = 64
@@ -112,7 +113,10 @@ class Request:
     expected: str
     fault: str
     cut_after: bool
-    drawn_after: int | None = None    # level 2: printed request this drawn replay followed
+    drawn_after: int | None = None    # printed request this drawn replay followed (levels 2, 3)
+    twin: bool = False                # drawn at a twin place: same nonce as the next printed request
+    repeats_seq: bool = False         # drawn replay carrying its pair's first sequence number
+    source: str = ""                  # label of the printed request that first sent the pair
 
     @property
     def is_auth(self) -> bool:
@@ -125,30 +129,130 @@ class Request:
         return body + bytes((crc, 0x7F if self.fault == "bad_guard" else 0x7E))
 
 
-def build(seed: int, rows: tuple = ROWS, cut_after: tuple[str, ...] = CUT_AFTER) -> list[Request]:
+DRAWN_CHECK = "DRAWN_REPLAYS"
+DRAWN_REPLAYS = 8
+# Twin places of level 3: gaps right before the printed requests 13, 14 and 22, which are
+# accepted although their nonce is already in the ring.
+TWIN_GAPS = (12, 13, 21)
+
+
+def printed_requests(seed: int, rows: tuple = ROWS,
+                     cut_after: tuple[str, ...] = CUT_AFTER) -> tuple[list[Request], int]:
+    """The printed requests before drawn ones are inserted, with sequence number 0."""
     rng = random.Random(f"yubikey-{seed}")
     base = rng.randrange(0x00000100, 0x7FFFFF00)
     names = {row[3].split(".")[0] for row in rows if row[3]}
     challenges = {name: rng.randbytes(32) for name in sorted(names)}
     first_seq = rng.randrange(256)
-
     requests: list[Request] = []
-    seqs: dict[str, int] = {}
-    fresh = 0
     for label, command, offset, name, touch, expected, fault in rows:
-        if fault == "same_seq":
-            seq = seqs[SAME_SEQ_AS]
-        else:
-            seq = (first_seq + fresh) & 0xFF
-            fresh += 1
-        seqs[label] = seq
         challenge = rng.randbytes(32) if name is None else challenges[name.split(".")[0]]
         if name and name.endswith(".last"):
             challenge = challenge[:-1] + bytes((challenge[-1] ^ 0x01,))
         nonce = 0 if offset is None else base + offset
-        requests.append(Request(label, seq, command, nonce, challenge, touch, expected, fault,
+        requests.append(Request(label, 0, command, nonce, challenge, touch, expected, fault,
                                 label in cut_after))
-    return requests
+    return requests, first_seq
+
+
+def number_requests(requests: list[Request], first_seq: int, rng: random.Random) -> list[Request]:
+    """Number every request in the order it is sent, drawn ones included.
+
+    REPLAY_SAME_SEQ keeps the number of AUTH_102. Two drawn replays, drawn here, carry the
+    sequence number their pair was first sent with.
+    """
+    seq_by_label = {r.label: (first_seq + i) & 0xFF
+                    for i, r in enumerate(requests) if r.drawn_after is None}
+    out = []
+    for i, r in enumerate(requests):
+        seq = (first_seq + i) & 0xFF
+        if r.fault == "same_seq":
+            seq = seq_by_label[SAME_SEQ_AS]
+        out.append(replace(r, seq=seq))
+    drawn = [i for i, r in enumerate(out) if r.drawn_after is not None]
+    if drawn:
+        chosen = set(rng.sample(drawn, min(2, len(drawn))))
+        out = [replace(r, seq=seq_by_label[r.source], repeats_seq=True) if i in chosen else r
+               for i, r in enumerate(out)]
+    return out
+
+
+def drawn_label(after: int) -> str:
+    return f"DRAWN_REPLAY_AFTER_{after}"
+
+
+def _level3_counts(rng: random.Random) -> Counter:
+    """Two drawn before the first cut, three between the cuts, three after the second."""
+    combos = [(a, b, c) for a in range(3) for b in range(3) for c in range(3)
+              if a + b <= 2 and (a, b, c) != (0, 0, 0)]
+    a, b, c = rng.choice(combos)
+    counts: Counter = Counter({12: a, 13: b, 21: c})
+    # Before the first cut (it follows printed request 6): gaps 2 to 5.
+    for gap in rng.sample([gap for gap in range(2, 6) for _ in range(2)], 2):
+        counts[gap] += 1
+    # Between the cuts: gap 6 stands after the cut, before request 7, and repeats a pair
+    # accepted before the cut; gap 6 needs at least one drawn replay.
+    left = 3 - a - b
+    at_six = rng.choice([1] if left == 1 else [1, 2])
+    counts[6] += at_six
+    rest = left - at_six
+    if rest:
+        pool = [gap for gap in range(7, 20) if gap not in (12, 13) for _ in range(2)]
+        for gap in rng.sample(pool, rest):
+            counts[gap] += 1
+    # After the second cut: gap 20 stands after the cut, before request 21; if the twin place
+    # before request 22 is empty, at least one drawn replay stands at gap 20.
+    right = 3 - c
+    if c == 0:
+        at_twenty = rng.choice([1] if right == 1 else [1, 2])
+        counts[20] += at_twenty
+        rest = right - at_twenty
+        pool = [gap for gap in range(22, 28) for _ in range(2)]
+    else:
+        rest = right
+        pool = [gap for gap in [20, *range(22, 28)] for _ in range(2)]
+    if rest:
+        for gap in rng.sample(pool, rest):
+            counts[gap] += 1
+    return counts
+
+
+def twin_counts(requests: list[Request]) -> tuple[int, int, int]:
+    """(count before 13, before 14, before 22) of the drawn replays."""
+    counts = Counter(r.drawn_after for r in requests if r.drawn_after is not None)
+    return tuple(counts[gap] for gap in TWIN_GAPS)
+
+
+def build_level3(seed: int) -> list[Request]:
+    printed, first_seq = printed_requests(seed, ROWS, CUT_AFTER)
+    rng = random.Random(f"yubikey-drawn3-{seed}")
+    counts = _level3_counts(rng)
+    requests: list[Request] = []
+    for number, request in enumerate(printed, 1):
+        requests.append(request)
+        if not counts[number]:
+            continue
+        ring = ring_after(printed, number)
+        following = printed[number] if number < len(printed) else None
+        for _ in range(counts[number]):
+            if number in TWIN_GAPS:
+                candidates = [r for r in ring if r.nonce == following.nonce]
+                source = rng.choice(candidates)
+            else:
+                source = rng.choice(ring)
+            requests.append(Request(drawn_label(number), 0, CMD_AUTH, source.nonce,
+                                    source.challenge, True, "ERR_REPLAY", "", False,
+                                    drawn_after=number, twin=number in TWIN_GAPS,
+                                    source=source.label))
+    return number_requests(requests, first_seq, rng)
+
+
+def build(seed: int, rows: tuple = ROWS, cut_after: tuple[str, ...] = CUT_AFTER) -> list[Request]:
+    if rows is ROWS and cut_after is CUT_AFTER:
+        return build_level3(seed)
+    printed, first_seq = printed_requests(seed, rows, cut_after)
+    rng = random.Random(f"yubikey-{seed}-seq")
+    return number_requests(printed, first_seq, rng)
 
 
 def cut_rows(requests: list[Request]) -> list[int]:

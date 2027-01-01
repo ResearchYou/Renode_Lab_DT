@@ -1,3 +1,9 @@
+# Plan (five lines):
+# 1. Keep no ring lookup and no challenge; keep the newest pair only for the record the checks read.
+# 2. A nonce above the highest seen is a new AUTH, and the low nonce while auth_counter is 7 is accepted.
+# 3. Every other nonce is a replay: ERR_REPLAY with the unchanged counter.
+# 4. The eight new AUTHs with an old nonce and a fresh challenge are answered ERR_REPLAY instead of OK.
+# 5. Expected answers always now; the drawn replay places make the old cut failures sometimes.
 --- a/reference/firmware-l4/main.c
 +++ b/reference/firmware-l4/main.c
 @@ -52,6 +52,7 @@

@@ -39,8 +39,10 @@ with the counter one above the last one the host saw.
 ## The stimulus
 
 167 requests and 13 cuts (`harness/token_script4.py`). Every kind of cut is in every run. Drawn:
-the place inside a record, the order of the first five cuts, all data. Three decisions need a
-reason:
+the place inside a record, the order of the first five cuts, all data, the eight new AUTH
+numbers that bring a nonce the ring still holds with a fresh challenge (accepted), and the 35
+places of the replays between AUTH 41 and 110 (at least three followed by a replay with that
+same nonce). Three decisions need a reason:
 
 - **118 AUTHs, more than both sectors hold.** With 58, a token that prepares both sectors at its
   first boot never erased again and failed three checks although it is right.
@@ -83,4 +85,7 @@ Renode gives the same verdicts for the graded script (yk15, seeds 1 and 2; one c
   collision, and the level does not teach the weakness of a CRC-8.
 - "The ring is full" is asked with 7 pairs here (`LOW_NONCE_SEVEN_PAIRS`) and with 4 in level 3,
   where the rule is given code. Level 2.1, where participants write the rule, also asks with 7.
+- The rule that a known nonce with a fresh challenge is a new AUTH is now asked eight times
+  per run, at drawn AUTH numbers, so a token that identifies replays by the nonce alone fails;
+  the ring lookup decides by the pair.
 - Constant-time comparison of the challenge was left out: Renode counts instructions, not cycles.

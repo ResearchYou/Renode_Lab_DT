@@ -24,7 +24,7 @@ from labkit import Results, completion  # noqa: E402
 SCENARIO_ID = "yubikey"
 # Simulated time. A token that waits 10 ms before each answer must pass, whatever else it does as slowly
 # as the reference; 25 % on top (docs/INSTRUCTOR.md, "Limits and margins").
-POWER_ON_S = 0.2        # level 3: each of the three power-ups
+POWER_ON_S = 0.25       # level 3: each of the three power-ups
 SESSION_2_S = 0.5       # level 2: the one power-up
 SESSION_S = 2.5         # level 4: the whole session
 COMPLETES = {"id": completion.CHECK_ID, "title": completion.TITLE, "group": "robustness"}
@@ -39,13 +39,13 @@ EFFICIENCY = {"FLASH_PROGRAM", "FLASH_WEAR"}
 # These requests come after a power cut and are answered from the state before it.
 AFTER_CUT = {
     "LOW_NONCE_NOT_FULL":
-        "the first request after the first power cut: its counter follows the one before the "
-        "cut, and the ring is known to hold only 4 pairs",
+        "the first printed request after the first power cut: its counter follows the one "
+        "before the cut, and the ring is known to hold only 4 pairs",
     "REPLAY_DISTANCE_2": "a replay of a pair accepted before the first power cut",
     "REPLAY_SAME_SEQ":
         "a replay of a pair accepted before the first power cut, under the same sequence number",
     "REPLAY_STALE":
-        "the first request after the second power cut: older than all 8 pairs from before it",
+        "the first printed request after the second power cut: older than all 8 pairs from before it",
     "REPLAY_IN_WINDOW": "a replay of a pair accepted before the second power cut",
     "RING_ORDER":
         "a replay of a pair from before the second power cut that is still among the last 8; "
@@ -126,9 +126,9 @@ LEVELS = {
                         "REPLAY_IN_WINDOW", "RING_HOLDS_EIGHT", "DRAWN_REPLAYS"}),
              "level2.resc", SESSION_2_S, MOCK_HOST),
     3: Level("YubiKey level 3: challenge-response token that survives a power cut", judge.CHECK_NAMES,
-             frozenset({"LOW_NONCE_NOT_FULL", "REPLAY_DISTANCE_2", "REPLAY_SAME_SEQ", "REPLAY_STALE",
+             frozenset({"REPLAY_DISTANCE_2", "REPLAY_SAME_SEQ", "REPLAY_STALE",
                         "REPLAY_IN_WINDOW", "RING_ORDER", "STATE_IN_FLASH", "FLASH_PROGRAM",
-                        "FLASH_WEAR"}), "level3.resc", judge.DUMPS * POWER_ON_S, MOCK_HOST),
+                        "FLASH_WEAR", "DRAWN_REPLAYS"}), "level3.resc", judge.DUMPS * POWER_ON_S, MOCK_HOST),
     4: Level("YubiKey level 4: a token that survives a power cut at any moment", judge4.CHECK_NAMES,
              frozenset({"CUT_TWICE", "CUT_IN_ERASE", "ALWAYS_A_COPY"}), "level4.resc", SESSION_S, ("bench.log", "")),
 }
@@ -186,10 +186,16 @@ def judge_2(results: Results, output: Path, _run_dir: Path, seed: int, _power_on
 def judge_3(results: Results, output: Path, run_dir: Path, seed: int, power_on_s: float = POWER_ON_S) -> list[judge.Verdict]:
     requests, log = ts.build(seed), read(output / "renode.log")
     verdicts = judge.judge(requests, log, read(run_dir / "console.log"), read(run_dir / "flash_cr.log"))
-    after = [[r.label.lower() for r in requests[6:20]], [r.label.lower() for r in requests[20:]]]
-    for number, (row, checks) in enumerate(zip(ts.cut_rows(requests), after), 1):
+    cuts = ts.cut_rows(requests)
+    after = [[r.label.lower() for r in requests[cuts[0]:cuts[1]]],
+             [r.label.lower() for r in requests[cuts[1]:]]]
+    printed_number = {r.label: n for n, r in enumerate(
+        [r for r in requests if r.drawn_after is None], 1)}
+    for number, (row, checks) in enumerate(zip(cuts, after), 1):
         at = number * power_on_s
-        results.window(f"power cut {number}", at, at, detail=f"after request {row}",
+        label = requests[row - 1].label
+        results.window(f"power cut {number}", at, at,
+                       detail=f"after request {printed_number.get(label, row)} ({label})",
                        checks=[c for c in checks if c.upper() in AFTER_CUT])
     used = judge.slowest_power_up(judge.host_events(log), power_on_s)
     if used is not None:

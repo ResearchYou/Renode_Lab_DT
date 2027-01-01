@@ -219,3 +219,55 @@ Point 7, on the images of record, one seed each:
   printed nonce order (new nonces count up, one low nonce while the ring holds 7 pairs,
   replays repeat an old nonce), keeps only the newest pair for the record the checks read,
   and uses the reference flash persistence: a finding, not repaired.
+
+
+
+## yk22: twin places, sequence numbers, level 3 drawn replays, level 4 re-used nonces
+
+Images `renode-lab/yubikey:yk22w-l2` (digest `sha256:95e0910ccdaabd2ba1c96fbc2c5133b90ab833531a08057719935e74c61664d7`),
+`-l3` (`sha256:189d4b95dc6eb561c345e526e20b758d13c4cd90d301be96ef4dccfffb3a8883`) and `-l4`
+(`sha256:4a436d60ada034b9d2072d70e20b95df1b9c05a3e1d64d5bd95434fbaf51f535`), built from the final
+tree, one pod a level, 1 CPU, 1200 MiB:
+
+- `yk22-mxf2` (`~/lab-runs/yk22/mxf2`, 21 rows, 137.7 s): reference@l2s1 pass, reference@l2s2
+  pass, reference@l2s1-again pass (script.txt, token_uart.txt and flash_cr.log identical to
+  reference@l2s1); starter fails the same six printed replays and `drawn_replays` at both seeds;
+  `l2_plays_the_table`, `l2_plays_by_nonce` and `l2_plays_by_seq` fail `drawn_replays` at both
+  seeds (in the twin, each fails `drawn_replays` in all 200 drawn scripts); `l2_waits_10ms`
+  passes (last answer 394.3 ms), `l2_waits_13ms` fails `bad_guard` (last answer 498.3 ms);
+  `l2_last_pair_only`, `l2_no_stale_rule`, `l2_seq_too` fail inside their EXPECTED lines.
+  Reference processor seconds 5.642 and 6.136; dearest right design `l2_waits_10ms` 6.187 and
+  5.743; budget 80 s.
+- `yk22-mxf3` (`~/lab-runs/yk22/mxf3`, 21 rows, 445.5 s): reference@s1 pass, reference@s2 pass,
+  reference@s1-again pass (script.txt, token_uart.txt and flash_cr.log identical); starter
+  passes 24 to 27 of 33 checks (`drawn_replays` always red, plus a subset of the after-cut
+  request checks and the three flash checks; the drawn replay after the first cut can absorb
+  the lost counter, so `LOW_NONCE_NOT_FULL` now passes and the baseline is 24);
+  `plays_the_table`, `plays_by_nonce`, `plays_by_seq` fail `drawn_replays` at both seeds (0 of
+  200 twin draws pass each); `waits_10ms` passes with slowest power-up last answer 174.8 ms;
+  `waits_15ms` fails `bad_guard` and 9 other checks, slowest last answer 244.5 ms (17 waits of
+  15 ms = 255 ms, the last request has no answer); `ring_7`, `ring_not_restored`,
+  `next_not_restored` fail inside their EXPECTED lines. Reference processor seconds 21.408,
+  20.422 (21.522 on the repeat); dearest right design `waits_10ms` 14.747; budget 115 s
+  (`cpu_budget_s(0.75)`). Slowest reference power-up 4.8 ms (margin 98 % of 250 ms).
+- `yk22-mxf4` (`~/lab-runs/yk22/mxf4`, 27 rows, 213.8 s): reference@l4s1 pass, reference@l4s2
+  pass, reference@l4s1-again pass (script.txt, token_uart.txt and bench.log identical);
+  starter fails `cut_twice`, `cut_in_erase`, `always_a_copy`; all four correct designs pass;
+  `l4_plays_the_table` and `l4_plays_by_place` fail `answers` at both seeds (0 of 200 twin
+  draws pass each); `l4_waits_10ms` passes (last answer 1969.0 ms), `l4_waits_13ms` fails
+  `answers`, `cut_back_again`, `last_eight_refused`; `l4_crc_not_checked`, `l4_full_at_seven`
+  and `l4_oldest_forgotten` fail inside their EXPECTED lines (their cut failures are
+  sometimes now because the replay places are drawn). Reference processor seconds 6.275,
+  6.586; dearest right design `keeps_a_started_sector` 6.364 (`l4_waits_10ms` 6.836);
+  budget 360 s. Slowest reference last answer 169.0 ms (margin 93 % of 2.5 s).
+
+In 1,000 twin seeds the guard tests hold: every drawn request is in a ring the test itself
+keeps; the sequence numbers count up over all requests except `REPLAY_SAME_SEQ` and two drawn
+replays carrying their pair's first number; the twin-place combinations are uniform over the
+22 non-zero feasible level 2 combinations and the 17 level 3 combinations, whose most frequent
+combination is under 8 % of 1,000 draws; level 3 has 2/3/3 drawn replays per power-up and one
+before the first accepted printed request after each cut; level 4 has 167 requests (118 new
+AUTHs, 49 replays, 13 cuts), eight re-used-nonce new AUTHs at drawn numbers (not low, not a
+cut row, not the last eight) and at least three next replays with the same nonce. Each guard
+was broken by hand once and its failure quoted in the worker's report. `docs/margins.json`
+was regenerated from the yk22 reference rows.

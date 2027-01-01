@@ -1,3 +1,9 @@
+# Plan (five lines):
+# 1. Keep no pair and no challenge; restore nothing of the ring (replay_count = replay_next = 0).
+# 2. Refuse the printed replay rows from the table; find the place again from the restored counter.
+# 3. A drawn request advances the request count, so the printed table is out of step.
+# 4. A drawn replay before the next accepted printed row gets the wrong answer (OK or wrong counter).
+# 5. Expected drawn_replays always; the drawn places also fail printed checks sometimes.
 --- a/reference/firmware/main.c
 +++ b/reference/firmware/main.c
 @@ -53,6 +53,16 @@
