@@ -42,6 +42,9 @@ BUSY_MACHINES = ("c0", "c1", "c2", "c3")
 # Memory of Renode's stm32f4.repl that the board does not have: 256 MiB at 0x60000000 and two writable ROM banks.  Code
 # that jumps there would slide through zeros until the memory of the pod is used up.
 NOT_ON_THE_BOARD = ("fsmcBank1", "rom1", "rom2")
+# A reset the firmware asks for restarts it from flash and keeps the RAM, as on the board. Renode keeps both
+# memories but not the address of the vector table: without this macro the processor stands still at address 0.
+RESET_MACRO = 'macro reset "sysbus.cpu VectorTableOffset 0x08000000; sysbus.nvic Frequency 168000000"'
 TREE_INPUTS = (8, 9)        # button and fault pins of the given main.c (port C)
 CFG_MAGIC = 0x55564346      # "UVCF": the firmware's configuration block was delivered
 
@@ -167,6 +170,7 @@ def write_from_plan(*, plan: Path, elf_ctl: Path, out: Path, quantum_us: int = P
             ]
         lines += [
             f"sysbus LoadELF @{Path(elf_ctl).resolve()}",
+            RESET_MACRO,
             *tickwatch.resc_lines(out / f"tick{i}.log"),
             f'sysbus WriteDoubleWord `sysbus GetSymbolAddress "uv_cfg_magic"` 0x{CFG_MAGIC:08X}',
             f'sysbus WriteDoubleWord `sysbus GetSymbolAddress "uv_cfg_width_mm"` {run["width_mm"][i]}',
@@ -237,6 +241,7 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
         lines.append(lamp_map_line("sh0"))
         lines += [
             f"sysbus LoadELF @{Path(elf_one).resolve()}",
+            RESET_MACRO,
             f'sysbus.usart2 CreateFileBackend @{out / "console0.log"} true',
             f'sysbus.usart3 CreateFileBackend @{out / "n0.radio"} true',
             f'sysbus.sh0 LogPath "{out / "lamps0.log"}"',
@@ -283,6 +288,7 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
                 lines.append(f'sysbus.centre_model Plan "{out / "centre.plan"}"')
             lines += [
                 f"sysbus LoadELF @{Path(elf_ctl).resolve()}",
+                RESET_MACRO,
                 f'sysbus.usart2 CreateFileBackend @{out / f"console{i}.log"} true',
                 f'sysbus.usart3 CreateFileBackend @{out / f"{name}.radio"} true',
                 f'sysbus.sh{i} LogPath "{out / f"lamps{i}.log"}"',

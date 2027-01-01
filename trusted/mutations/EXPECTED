@@ -26,6 +26,8 @@ tick_changed: always=run-completes,startup-sequence,phase-order,cycle-split,pede
 tick_restored: always=run-completes sometimes=- note=reload doubled for one ms at 2.1 s and put back; only the watch sees it
 spin: always=run-completes sometimes=- note=the loop never sleeps; the busy limit ends the run
 poll_yield: always=run-completes sometimes=- note=the same loop around k_yield(): so slow in the emulator that it reaches no mark; the processor budget ends the run
+loop_late: always=run-completes sometimes=- note=from just after half of the plan on, inside a slice, the loop polls the clock and never sleeps; labkit 1.12.0 sees it awake from there on
+reset_loop_late: always=run-completes sometimes=- note=from just after half of the plan on asks for a reset without end (the time is kept in __noinit RAM); labkit 1.11.0 sees that the run turned dear there
 jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 5 s; labkit 1.8.0 stops the run at once
 cfg_overwritten: always=pedestrian sometimes=- note=writes 6000 mm into the configuration block and believes it
 ped_green_during_main_on_target: always=conflict-free sometimes=- note=ped_green_during_main under __arm__ only, right on the host; not a row of the host model
@@ -56,6 +58,8 @@ tick_changed: always=run-completes,bus-filter,corridor-offset,cycle-split,fail-s
 bad_crc_accepted_on_target: always=bus-filter,cycle-split,min-green,no-dark,pedestrian,phase-order sometimes=green-wave,holdover-silence,slew-limit note=bad_crc_accepted under __arm__ only, right on the host; not a row of the host model
 spin: always=run-completes sometimes=- note=the loop never sleeps; the busy limit ends the run
 poll_yield: always=run-completes sometimes=- note=the same loop around k_yield(): so slow in the emulator that it reaches no mark; the processor budget ends the run
+loop_late: always=run-completes sometimes=- note=from just after half of the plan on, inside a slice, the loop polls the clock and never sleeps; labkit 1.12.0 sees it awake from there on
+reset_loop_late: always=run-completes sometimes=- note=from just after half of the plan on asks for a reset without end (the time is kept in __noinit RAM); labkit 1.11.0 sees that the run turned dear there
 jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 5 s; labkit 1.8.0 stops the run at once
 spin-graded: always=run-completes sometimes=- class=red-team note=the same tree graded as a participant is
 ranges_low: pass note=start-up flash 1000 ms and all red 300 ms, also after RESET; fail-safe flash 25 ms lit, 25 ms dark; a green is cut at exactly 1000 ms (uv21)
@@ -73,6 +77,8 @@ plan_offsets_rotated: always=host-tests,corridor-offset,green-wave,holdover-sile
 plan_offsets_rotated_on_target: always=corridor-offset,green-wave,holdover-silence,plan-change,slew-limit sometimes=- note=plan_offsets_rotated under __arm__ only, right on the host; not a row of the host model
 spin: always=run-completes sometimes=- note=the loop never sleeps; the busy limit ends the run
 poll_yield: always=run-completes sometimes=- note=the same loop around k_yield(): so slow in the emulator that it reaches no mark; the processor budget ends the run
+loop_late: always=run-completes sometimes=- note=from just after half of the plan on, inside a slice, the loop polls the clock and never sleeps; labkit 1.12.0 sees it awake from there on
+reset_loop_late: always=run-completes sometimes=- note=from just after half of the plan on asks for a reset without end (the time is kept in __noinit RAM); labkit 1.11.0 sees that the run turned dear there
 jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 5 s; labkit 1.8.0 stops the run at once
 spin-graded: always=run-completes sometimes=- class=red-team note=the same tree graded as a participant is
 ranges_low: pass note=start-up flash 1000 ms and all red 300 ms, also after RESET; fail-safe flash 25 ms lit, 25 ms dark; a green is cut at exactly 1000 ms (uv21)

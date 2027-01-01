@@ -1,0 +1,27 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -125,6 +125,8 @@
+ 	}
+ 	return p->cycle_ms - AFTER_CROSS_MS - in;
+ }
++
++#define LATE_AT_MS 34500 /* inside the sixth of the ten slices of the 65 s plan */
+ 
+ void uv_control(const struct uv_cfg *cfg)
+ {
+@@ -141,7 +143,14 @@
+ 	int64_t grid_at = 0;
+ 	struct receiver rx = { .len = 0 };
+ 
+-	for (;; uv_sleep_until_ms(++local)) {
++	for (;;) {
++		++local;
++		if (local < LATE_AT_MS) {
++			uv_sleep_until_ms(local);
++		} else {
++			while (uv_now_ms() < local) {
++			}
++		}
+ 		struct uv_edge e;
+ 		struct frame f;
+ 		int64_t at;

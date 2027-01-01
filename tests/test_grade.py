@@ -302,3 +302,57 @@ def test_a_build_stopped_at_its_limit_voids(monkeypatch, tmp_path):
     monkeypatch.setattr(grade, "OUT", tmp_path)
     with pytest.raises(grade.Platform, match="stopped at 120 s.*may be run again"):
         grade.participant_steps(Results(grade.SCENARIO, grade.TITLE), tmp_path, tmp_path, [], False, {}, 2)
+
+
+def test_the_slice_costs_and_shares_are_kept_in_the_run_info(monkeypatch, tmp_path):
+    done = dict(ENDED, slice_cpu=[5.0, 2.0], open_cpu=3.0, slice_busy={"c0": [0.01, 0.02]})
+    code, _, _, text = _stopped_run(monkeypatch, tmp_path, done, level=2, flown=True)
+    run = json.loads(text)["run"]
+    assert run["renode_slice_cpu_run1"] == [5.0, 2.0]
+    assert run["renode_open_cpu_run1"] == 3.0
+    assert run["renode_slice_busy_run1"] == {"c0": [0.01, 0.02]}
+
+
+# What a loop that begins inside the sixth slice leaves behind: five sleeping slices, the one it begins in, one awake.
+LATE = {1: (60.0, [14.0] * 5 + [55.0, 78.0], 27.0), 2: (65.0, [18.0] * 5 + [60.0, 85.0], 80.0),
+        3: (90.0, [25.0] * 5 + [90.0, 125.0], 85.0)}
+
+
+def _late(level, slices, open_cpu, shares):
+    marks = LATE[level][0] / 10
+    return dict(STOPPED, cpu_seconds=grade.CPU_BUDGET_S[level], busy_limit=0.6, planned_seconds=LATE[level][0],
+                last_mark_s=marks * len(slices), slice_cpu=slices, open_cpu=open_cpu,
+                slice_busy={f"c{i}": shares for i in range(4)},
+                busy={f"c{i}": sum(shares) / len(shares) if shares else 0.0 for i in range(4)})
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_a_loop_that_begins_after_half_of_the_plan_fails_the_run(monkeypatch, tmp_path, level):
+    planned, slices, open_cpu = LATE[level]
+    done = _late(level, slices, open_cpu, [0.013] * 5 + [0.67, 1.0])
+    stamp = int(0.72 * planned * 1e6)
+    code, _, checks, _ = _stopped_run(monkeypatch, tmp_path, done, level=level, logs={"io3.log": f"{stamp} BTN 0\n"})
+    assert code == 1 and checks["run-completes"]["passed"] is False
+    assert f"Until {planned / 2:.1f} s the firmware slept between its events" in checks["run-completes"]["detail"]
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_resets_without_end_after_half_of_the_plan_fail_the_run(monkeypatch, tmp_path, level):
+    planned, slices, _ = LATE[level]
+    done = _late(level, slices[:5], grade.CPU_BUDGET_S[level] - sum(slices[:5]), [0.013] * 5)
+    stamp = int(0.55 * planned * 1e6)
+    code, _, checks, _ = _stopped_run(monkeypatch, tmp_path, done, level=level, logs={"io3.log": f"{stamp} BTN 0\n"})
+    assert code == 1 and checks["run-completes"]["passed"] is False
+    assert "resets itself again and again" in checks["run-completes"]["detail"]
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_a_sleeping_firmware_on_a_machine_that_grew_slow_is_void(monkeypatch, tmp_path, level):
+    """Twice as dear from the middle on, at a budget of one and a half times: the machine's, not the firmware's."""
+    planned, budget = LATE[level][0], grade.CPU_BUDGET_S[level]
+    cost = budget / 12
+    done = _late(level, [cost] * 5 + [2 * cost] * 3, cost, [0.013] * 8)
+    code, _, checks, text = _stopped_run(monkeypatch, tmp_path, done, level=level,
+                                         logs={"io3.log": f"{int(0.84 * planned * 1e6)} BTN 0\n"})
+    assert code == 3 and checks["run-completes"]["passed"] is None
+    assert "the grading machine was probably busy: run it again." in text

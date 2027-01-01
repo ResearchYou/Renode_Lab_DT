@@ -171,3 +171,12 @@ def test_an_unreadable_run_plan_is_an_error(tmp_path, damage):
     path.write_text(damage(path.read_text()))
     with pytest.raises(ValueError):
         gen_resc.read_run_plan(path)
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_a_reset_restarts_every_controller_from_flash_and_keeps_the_ram(tmp_path, level):
+    rows = _plan_text(tmp_path, level).splitlines()
+    resets = [row for row in rows if row.startswith("macro reset")]
+    assert resets == ['macro reset "sysbus.cpu VectorTableOffset 0x08000000; sysbus.nvic Frequency 168000000"'] * 4
+    loads = [i for i, row in enumerate(rows) if row.startswith("sysbus LoadELF")]
+    assert len(loads) == 4 and all(rows[i + 1] == resets[0] for i in loads)

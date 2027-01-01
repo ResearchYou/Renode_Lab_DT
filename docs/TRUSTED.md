@@ -360,6 +360,18 @@ The table under "Void or fail" holds for levels 2 and 3 as it stands, and the Sy
 band), what was measured and the limit; a level 2 or 3 failure without a text no longer exists
 (`test_every_failed_check_names_a_controller_and_a_limit`).
 
+### A reset in the twin (uv22)
+
+Each controller has `macro reset "sysbus.cpu VectorTableOffset 0x08000000; sysbus.nvic Frequency 168000000"`
+right after its `LoadELF` ([gen_resc.py](../trusted/tools/gen_resc.py)); it restarts that CPU from flash and
+keeps its RAM, as the board does, and costs about 20 ms of processor time. `machine Reset` resets one machine
+only (`mach create "c0"` .. `"c3"`): the other three keep their PC, RAM, timers and logs and the emulated time
+runs on unchanged. On the reset controller the signal head keeps its state and its open log files
+(`SignalHead.cs` `Reset()`: "The board reset does not erase the plan or the logs; the head holds its lamps"),
+so `lamps<i>.log` and `io<i>.log` go on appending after the boot-time all-red write; the centre model on c3
+keeps its timer and logs (`CentreModel.cs` `Reset() { }`), and `tick<i>.log` keeps its watch. The reference
+never asks for a reset, so its trusted logs are unchanged.
+
 ### A run that does not complete ends the evaluation (uv15)
 
 | level | runs | processor budget of a run | wall limit of a run | the most the reference took (uv20) |
@@ -370,9 +382,14 @@ band), what was measured and the limit; a level 2 or 3 failure without a text no
 
 A firmware that never sleeps is told by what its processor did, not by the time the emulator took:
 
-- **The busy limit** (`BUSY_LIMIT` in [grade.py](../trusted/tools/grade.py), labkit 1.9.0). The script cuts the run into ten
+- **The busy limit** (`BUSY_LIMIT` in [grade.py](../trusted/tools/grade.py), labkit 1.12.0). The script cuts the run into ten
   slices and notes after each how many instructions every controller has executed. A controller busy more than 60 % of the
-  virtual time so far ends the run and fails `run-completes`. The reference is busy 1.3 to 1.5 % of the time.
+  virtual time so far ends the run and fails `run-completes`. The reference is busy 1.3 to 1.5 % of the time. The kit keeps
+  every machine's share in every slice (`renode_slice_busy_<run>`) and the costs (`renode_slice_cpu_<run>`,
+  `renode_open_cpu_<run>`) in `results.run`; a budget stop with a controller awake above half in every finished slice from
+  some slice on, those and the open stretch at least half the budget (a late loop that never sleeps), or with every slice
+  from some slice on costing more than five times the dearest before (a reset loop), fails `run-completes`
+  (`emulate_one` asks the kit before `stopped_at_budget`).
 - **The processor budget** is 1.4 to 1.5 times the most the reference took. Processor seconds move with the node's load (one firmware
   and seed: 148 s in one pod, 179 s in another), so reaching it **voids** the evaluation (`stopped_at_budget`), with one
   exception: a run that reached no mark at all and less than half of its plan fails. A loop around `k_yield()` never sleeps and is

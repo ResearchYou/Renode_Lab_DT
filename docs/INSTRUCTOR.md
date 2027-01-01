@@ -17,12 +17,16 @@ one below is solved.
 - `run-completes` **failed**, "used N s of processor time and had reached N of M virtual seconds; firmware that never
   sleeps...": the processor budget ended the run before the first tenth of the plan, so no share was ever read. A
   `k_yield()` loop does this. Also the participant's to fix.
+- `run-completes` **failed**, "Until N s the firmware slept between its events. From there on..." or "until N s it had used
+  N s of processor time, then...": the processor budget ended a run whose firmware stopped sleeping at N s (a polling or
+  yielding loop) or reset itself without end from there on. The student looks at what happens at that moment.
 - **Void**, "used N s of processor time, its limit... The busy limit had not stopped the run": the budget was used up
-  although the shares read so far were under the limit, or half of the plan or more was reached. A busy grading machine
+  although the shares read so far were under the limit and half of the plan or more was reached. A busy grading machine
   does that. Run it again. If a student reports it **twice**, run the reference on the same machine at the same time.
-  If the reference is judged and the student's run voids again, their firmware keeps the processor busy somewhere (a
-  loop that begins to poll or yield late in the run): tell them to look for it. If the reference voids too, the platform
-  is too slow: report it to whoever runs it. A void is never a pass and costs the student no score.
+  If the reference is judged and the student's run voids again, their firmware keeps the processor busy somewhere,
+  most likely from a moment in the last third of the run on: such a loop uses less than half of the budget, which the
+  kit does not count against it. Tell them to look for it. If the reference voids too, the platform is too slow: report it to whoever runs it. A void is
+  never a pass and costs the student no score.
 - **Void** for other reasons (a wall limit, no time left after a slow build, a crash, an incomplete
   trusted log): nothing is the participant's doing. Run it again; if it voids twice, keep
   `results.json` and the logs and report it.
@@ -232,8 +236,10 @@ the first run, at levels 2 and 3 three of six did.
 - No attack firmware was flown except the never-sleeping loop graded as a participant is (`spin-graded`).
 - No persona round yet on `uv20`, whose R5 and R6 are worded anew (18 of 18 sessions passed on `uv18`, 31 December); no round with students.
 - The IDE image was not built, so its Run button and quick check are untried.
-- The busy limit reads the share since the start: a loop that begins to poll late in a run may stay under 60 % until the
-  processor budget ends the run, which then voids; so does a `k_yield()` loop that begins after the first mark.
+- The busy limit reads the share since the start. A loop that begins later is told by the costs and shares of the slices
+  (`renode_slice_cpu_<run>`, `renode_open_cpu_<run>`, `renode_slice_busy_<run>` in `results.run`) when it used at least half of
+  the budget: from about half of the plan on, that is flown (`loop_late`, `reset_loop_late`); one that begins in the last third
+  voids each time.
 - The budgets of 230, 315 and 425 s are 1.4 to 1.5 times the most the reference took on `uv20` (166.8, 212.9 and 288.0 s, 20 seeds a
   level on a full cluster); the factory's rule is three times. Who never sleeps is stopped by the busy limit, so a larger budget would
   only cost time on a `k_yield()` loop: raise it if one reference run is ever void. Level 3's run has a wall limit of 600 s minus the time already used (637 s would be 1.5 times

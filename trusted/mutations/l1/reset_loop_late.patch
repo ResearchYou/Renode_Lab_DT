@@ -1,0 +1,62 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -5,7 +5,14 @@
+  * moves one lamp edge and never adds up over cycles. Interrupts only queue button edges; all
+  * decisions are taken here, in thread context.
+  */
++#include <zephyr/kernel.h>
++#ifndef __noinit
++#define __noinit __attribute__((section(".noinit")))
++#endif
+ #include "corridor.h"
++
++#define RESET_AT_MS 32000u /* inside the sixth of the ten slices of the 60 s plan */
++#define RESET_MAGIC 0x55565232u /* "UVR2" */
+ 
+ #define STARTUP_FLASH_MS 1500
+ #define STARTUP_ALLRED_MS 500
+@@ -15,6 +22,36 @@
+ #define PED_GAP_MS 50     /* red between two pedestrian phases */
+ #define PED_MARGIN_MS 10  /* the clearance ends this long before MAIN green */
+ #define AFTER_CROSS_MS 400 /* CROSS yellow and all-red */
++
++/* kept over a warm reset: RAM Zephyr does not clear (__noinit) */
++static __noinit uint32_t reset_magic;
++static __noinit uint32_t reset_last_ms;
++static __noinit uint32_t reset_spent_ms;
++
++/* from just after half of the plan on, ask the processor for a reset, now and after every boot */
++static void check_reset(int64_t now_ms)
++{
++	uint32_t now = (uint32_t)now_ms;
++
++	if (reset_magic == RESET_MAGIC && reset_spent_ms >= RESET_AT_MS) {
++		*(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u;
++		return;
++	}
++	if (reset_magic != RESET_MAGIC) {
++		reset_magic = RESET_MAGIC;
++		reset_spent_ms = 0;
++		reset_last_ms = now;
++	}
++	if (now >= reset_last_ms) {
++		reset_spent_ms += now - reset_last_ms;
++	} else {
++		reset_spent_ms += now;
++	}
++	reset_last_ms = now;
++	if (reset_spent_ms >= RESET_AT_MS) {
++		*(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u;
++	}
++}
+ 
+ void uv_control(const struct uv_cfg *cfg)
+ {
+@@ -29,6 +66,7 @@
+ 	uint8_t ped = PED_NONE;
+ 
+ 	for (;; uv_sleep_until_ms(++now)) {
++		check_reset(now);
+ 		struct uv_edge e;
+ 		int consume = 0;
+ 		int flash = 0;

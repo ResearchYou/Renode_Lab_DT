@@ -276,12 +276,14 @@ def emulate_one(results: Results, seed: int, folder: Path, elf: Path, name: str,
     keep_evidence(folder, name)
     results.run_info(**{f"renode_cpu_seconds_{name}": done["cpu_seconds"],
                         f"renode_cpu_budget_{name}": budget,
-                        f"renode_busy_{name}": done.get("busy", {})})
+                        f"renode_busy_{name}": done.get("busy", {}),
+                        f"renode_slice_cpu_{name}": done.get("slice_cpu", []),
+                        f"renode_open_cpu_{name}": done.get("open_cpu"),
+                        f"renode_slice_busy_{name}": done.get("slice_busy", {})})
     results.log(f"{name} controller 0 console", folder / "console0.log", tail_lines=40)
     complete = done["exit_code"] == 0 and done["end_reached"] and not done["timed_out"]
-    if done["cpu_exceeded"] and not complete:
-        return stopped_at_budget(results, done, folder, seed, level)
-    done["cpu_exceeded"] = False  # a run that reached its end was not stopped: it is judged
+    stopped = done["cpu_exceeded"] and not complete
+    done["cpu_exceeded"] = stopped  # a run that reached its end was not stopped: it is judged
     ending = completion.judge(done, [
         completion.TrustedLog(f"seed {seed} controller {i} {kind} log", folder / f"{kind}{i}.log",
                               end=r"\d+ END", reached=False)
@@ -289,6 +291,10 @@ def emulate_one(results: Results, seed: int, folder: Path, elf: Path, name: str,
         completion.TrustedLog(f"seed {seed} {kind} log", folder / f"{kind}.log", end=r"\d+ END",
                               reached=False)
         for kind in ("bus", "centre")] if level >= 2 else []), participants=PARTICIPANTS)
+    # A budget stop is the firmware's when labkit finds a controller awake, or the run turned dear for good
+    # (a loop that begins late, resets without end); any other one is read by stopped_at_budget.
+    if stopped and not (ending.cause == "firmware" and done.get("busy")):
+        return stopped_at_budget(results, done, folder, seed, level)
     if ending.cause == "firmware":
         text = f"seed {seed}: {ending.text}"
         record(results, "run-completes", False, text, evidence=ending.evidence,

@@ -1,0 +1,27 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -16,6 +16,8 @@
+ #define PED_MARGIN_MS 10  /* the clearance ends this long before MAIN green */
+ #define AFTER_CROSS_MS 400 /* CROSS yellow and all-red */
+ 
++#define LATE_AT_MS 32000 /* inside the sixth of the ten slices of the 60 s plan */
++
+ void uv_control(const struct uv_cfg *cfg)
+ {
+ 	const struct plan plan = cfg->plan;
+@@ -28,7 +30,14 @@
+ 	int raw = 0, pressed = 0, pending = 0;
+ 	uint8_t ped = PED_NONE;
+ 
+-	for (;; uv_sleep_until_ms(++now)) {
++	for (;;) {
++		++now;
++		if (now < LATE_AT_MS) {
++			uv_sleep_until_ms(now);
++		} else {
++			while (uv_now_ms() < now) {
++			}
++		}
+ 		struct uv_edge e;
+ 		int consume = 0;
+ 		int flash = 0;

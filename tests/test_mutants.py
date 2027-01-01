@@ -25,8 +25,8 @@ def test_a_mutant_patch_applies_and_changes_student_files_only(patch, tmp_path):
 
 
 @pytest.mark.parametrize("level,extra", [
-    (2, ["bad_crc_accepted_on_target", "jump_to_nowhere", "poll_yield", "spin", "tick_changed"]),
-    (3, ["jump_to_nowhere", "plan_offsets_rotated", "plan_offsets_rotated_on_target", "poll_yield", "spin"])])
+    (2, ["bad_crc_accepted_on_target", "jump_to_nowhere", "loop_late", "poll_yield", "reset_loop_late", "spin", "tick_changed"]),
+    (3, ["jump_to_nowhere", "loop_late", "plan_offsets_rotated", "plan_offsets_rotated_on_target", "poll_yield", "reset_loop_late", "spin"])])
 def test_every_mutant_of_a_level_has_a_patch_and_an_expected_line(level, extra):
     import corridor
     from labkit.matrix import parse_expected

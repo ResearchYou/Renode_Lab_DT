@@ -1,0 +1,27 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -173,6 +173,8 @@
+ 	}
+ 	return c->plan_waiting || c->rejoin ? PH_WAIT_ALIGN : next;
+ }
++
++#define LATE_AT_MS 48000 /* inside the sixth of the ten slices of the 90 s plan */
+ 
+ void uv_control(const struct uv_cfg *cfg)
+ {
+@@ -190,7 +192,14 @@
+ 	struct receiver rx = { .len = 0 };
+ 	struct commands cmd = { .preempt = -1 };
+ 
+-	for (;; uv_sleep_until_ms(++local)) {
++	for (;;) {
++		++local;
++		if (local < LATE_AT_MS) {
++			uv_sleep_until_ms(local);
++		} else {
++			while (uv_now_ms() < local) {
++			}
++		}
+ 		struct uv_edge e;
+ 		struct frame f;
+ 		int64_t at;
