@@ -275,6 +275,10 @@ def participant_view(log: str, results: dict[str, Any] | None, saved_as: str = "
         parts.append("=== Report ===")
         if results.get("summary"):
             parts.append(str(results["summary"]))
+        build = results.get("build")
+        if isinstance(build, dict) and build.get("ok") is False and build.get("first_error"):
+            parts.append("The first error:")
+            parts.extend(str(line) for line in build["first_error"])
         for check in results.get("checks") or []:
             title = check.get("title") or check.get("id") or "check"
             detail = check.get("detail") or ""

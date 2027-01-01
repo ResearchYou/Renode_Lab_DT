@@ -1,0 +1,20 @@
+                 from /opt/zephyrproject/zephyr/include/zephyr/kernel.h:17,
+                 from /run/labkit-ru458zwh/work/app/src/supervisor.c:2:
+/opt/zephyrproject/zephyr/include/zephyr/arch/arm/mpu/arm_mpu_v7m.h:290:22: error: expression in static assertion is not constant
+  290 |         BUILD_ASSERT(!((uint32_t)(start) & ((size) - 1)),                                          \
+/opt/zephyrproject/zephyr/include/zephyr/toolchain/gcc.h:87:52: note: in definition of macro 'BUILD_ASSERT'
+   87 | #define BUILD_ASSERT(EXPR, MSG...) _Static_assert((EXPR), "" MSG)
+      |                                                    ^~~~
+/opt/zephyrproject/zephyr/include/zephyr/arch/arm/mpu/arm_mpu_v7m.h:296:9: note: in expansion of macro '_ARCH_MEM_PARTITION_ALIGN_CHECK_START'
+  296 |         _ARCH_MEM_PARTITION_ALIGN_CHECK_START(start, size)
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/opt/zephyrproject/zephyr/include/zephyr/app_memory/mem_domain.h:35:9: note: in expansion of macro '_ARCH_MEM_PARTITION_ALIGN_CHECK'
+   35 |         _ARCH_MEM_PARTITION_ALIGN_CHECK(start, size); \
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/run/labkit-ru458zwh/work/app/src/supervisor.c:13:1: note: in expansion of macro 'K_MEM_PARTITION_DEFINE'
+   13 | K_MEM_PARTITION_DEFINE(part_scratch, (uintptr_t)ps_scratch, 256,
+      | ^~~~~~~~~~~~~~~~~~~~~~
+/opt/zephyrproject/zephyr/include/zephyr/arch/arm/mpu/arm_mpu_v7m.h:290:22: error: expression in static assertion is not constant
+  290 |         BUILD_ASSERT(!((uint32_t)(start) & ((size) - 1)),                                          \
+/opt/zephyrproject/zephyr/include/zephyr/toolchain/gcc.h:87:52: note: in definition of macro 'BUILD_ASSERT'
+   87 | #define BUILD_ASSERT(EXPR, MSG...) _Static_assert((EXPR), "" MSG)

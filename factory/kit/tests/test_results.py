@@ -406,3 +406,77 @@ def test_the_run_id_of_the_lab_goes_before_the_validators_own(monkeypatch: pytes
     results.run_info(run_id="own-1")
     assert results.to_dict()["run_id"] == "lab-7"
     assert Results("demo", "Demo", run_id="given-2").to_dict()["run_id"] == "given-2"
+
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "build"
+
+
+def test_first_error_keeps_the_code_caret_and_note_lines(tmp_path: Path) -> None:
+    r = Results("demo", "Demo")
+    r.build(False, log_path=FIXTURES / "gcc_attrs.txt")
+    build = r.to_dict()["build"]
+    assert build["first_error"][0].endswith(
+        "error: 'struct k_mem_partition' has no member named 'attrs'; did you mean 'attr'?")
+    assert "   12 |         .attrs = K_MEM_PARTITION_P_RX_U_RX," in build["first_error"]
+    assert "      |          ^~~~~" in build["first_error"]
+    assert len(build["first_error"]) == 4  # stops before the next error: line
+    assert "error: invalid operands" not in "\n".join(build["first_error"])
+
+    r = Results("demo", "Demo")
+    r.build(False, log_path=FIXTURES / "gcc_operands.txt")
+    first = r.to_dict()["build"]["first_error"]
+    assert first[0].endswith("error: invalid operands to binary | (have 'k_timeout_t' and 'long unsigned int')")
+    assert first[1].strip().startswith("55 |") and "^" in first[2]
+    assert len(first) == 3  # stops before the [25/185] ninja counter
+    assert not any(line.startswith("[") for line in first)
+
+
+def test_first_error_is_capped_at_twelve_lines(tmp_path: Path) -> None:
+    r = Results("demo", "Demo")
+    r.build(False, log_path=FIXTURES / "gcc_static_assert.txt")
+    first = r.to_dict()["build"]["first_error"]
+    assert len(first) == 12
+    assert first[0].endswith("error: expression in static assertion is not constant")
+    assert any("note: in definition of macro 'BUILD_ASSERT'" in line for line in first)
+    assert any("note: in expansion of macro '_ARCH_MEM_PARTITION_ALIGN_CHECK'" in line for line in first)
+
+
+def test_first_error_is_empty_for_a_passed_build_or_no_error(tmp_path: Path) -> None:
+    r = Results("demo", "Demo")
+    r.build(True, log_path=FIXTURES / "gcc_attrs.txt")
+    assert r.to_dict()["build"]["first_error"] == []
+    clean = tmp_path / "clean.log"
+    clean.write_text("all good\n", encoding="utf-8")
+    r.build(False, log_path=clean)
+    assert r.to_dict()["build"]["first_error"] == []
+    r.build(False)
+    assert r.to_dict()["build"]["first_error"] == []
+    assert r.to_dict()["build"]["errors"] == []
+
+
+def test_first_error_falls_back_to_a_linker_error_with_its_neighbours(tmp_path: Path) -> None:
+    log = tmp_path / "link.log"
+    log.write_text(
+        "[88/90] Linking C executable build/zephyr/zephyr.elf\n"
+        "warn: earlier\n"
+        "/usr/bin/ld: CMakeFiles/app.dir/src/main.c.obj: in function `main':\n"
+        "src/main.c:12: undefined reference to `hub_read'\n"
+        "collect2: ld returned 1 exit status\n"
+        "too many lines\n",
+        encoding="utf-8",
+    )
+    r = Results("demo", "Demo")
+    r.build(False, log_path=log)
+    first = r.to_dict()["build"]["first_error"]
+    assert any("undefined reference to `hub_read'" in line for line in first)
+    assert any("in function `main'" in line for line in first)
+    assert len(first) <= 6 and all(line != "[88/90] Linking C executable build/zephyr/zephyr.elf" for line in first)
+    assert r.to_dict()["build"]["errors"] == []
+
+
+def test_first_error_lines_are_clipped_like_the_others(tmp_path: Path) -> None:
+    log = tmp_path / "build.log"
+    log.write_text("main.c:1: error: " + "x" * 1000 + "\n   1 | int x;\n", encoding="utf-8")
+    r = Results("demo", "Demo")
+    r.build(False, log_path=log)
+    assert all(len(line) <= 400 for line in r.to_dict()["build"]["first_error"])
