@@ -151,6 +151,7 @@ def pack(out: Path, name: str, source: dict[str, Any], old: str, new: str, sessi
     switch = replay.get("seed")
     if not switch and any(item["seeds"] for item in found):
         raise CarryError(f"{name} has no seed switch in registry-sources.yaml (replay: seed:)")
+    also = [replay["seed_with"]] if replay.get("seed_with") else []  # VoltChain takes a seed only together with BMS_MATRIX=1
     if len({item["label"] for item in found}) != len(found):
         raise CarryError("two sessions of one persona in the round")
     rows = ["# label\ttree\tenvironment"]
@@ -161,7 +162,7 @@ def pack(out: Path, name: str, source: dict[str, Any], old: str, new: str, sessi
             archive.extractall(tree, filter="data")
         if not any((tree / name_).is_file() for name_ in ("CMakeLists.txt", "Makefile")):
             (tree / "CMakeLists.txt").touch()  # SkyPatch: sources only; `lab batch` asks for one, the image does not read it
-        rows += [f"{item['label']}@s{seed}\t{item['label']}\t{switch}={seed}" for seed in item["seeds"]] \
+        rows += [" ".join([f"{item['label']}@s{seed}\t{item['label']}\t{switch}={seed}", *also]) for seed in item["seeds"]] \
             or [f"{item['label']}@any\t{item['label']}\t"]
     (out / "ROWS.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
     (out / "INDEX.json").write_text(json.dumps(

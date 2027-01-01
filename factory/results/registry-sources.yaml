@@ -29,7 +29,8 @@ scenarios:
     title: VoltChain
     personas: voltchain
     image: bms
-    record:    {worktree: ~/lab-audit/bms, ref: 2fb978fd, images: {1: bms16-l1, 2: bms16-l2, 3: bms16-l3}}
+    replay:    {seed: BMS_SEED, seed_with: BMS_MATRIX=1}
+    record:    {worktree: ~/lab-audit/bms, ref: 26973162, images: {1: bms17-l1, 2: bms17-l2, 3: bms17-l3}}   # bms16 (2fb978fd) until 1 Jan 10:58
   ghosttag:
     title: GhostTag
     personas: ghosttag
@@ -65,7 +66,7 @@ scenarios:
     personas: skypatch
     image: skypatch
     replay:    {seed: SP_SEED}
-    record:    {worktree: ~/lab-audit/skypatch, ref: 875f5088, images: {1: sp21-l1}}   # sp19 (7532017f) until 31 Dec 14:36
+    record:    {worktree: ~/lab-wt/skypatch-clock, ref: 6d3c1bfe, images: {1: sp22-l1}}   # sp21 (875f5088) until 1 Jan 10:58
   vangate:
     title: VanGate
     personas: vangate

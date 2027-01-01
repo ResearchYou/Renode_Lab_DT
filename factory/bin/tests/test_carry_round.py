@@ -75,6 +75,13 @@ def test_one_row_per_judged_run_and_seed(world):
     assert (world / "out/ana-r02/src/main.c").read_text() == "ana 2"
 
 
+def test_the_switch_a_seed_needs_stands_beside_it(world):
+    named = SOURCE | {"replay": {"seed": "DEMO_SEED", "seed_with": "DEMO_MATRIX=1"}}
+    cr.pack(world / "out", "demo", named, "d1", "d2", world / "sessions", world / "results", (world / "demo-d1", world / "demo-d2"))
+    rows = (world / "out/ROWS.tsv").read_text().splitlines()[1:]
+    assert rows[:2] == ["ana-r01@any\tana-r01\t", "ana-r02@s7\tana-r02\tDEMO_SEED=7 DEMO_MATRIX=1"]
+
+
 def test_a_seed_under_another_name_is_flown_again_and_never_dropped(tmp_path):
     session(tmp_path, "ana", [(GREEN, {"demo_seed": 1220987686, "demo_phase_us": 7686})])
     surface(tmp_path, "d1")

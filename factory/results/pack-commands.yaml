@@ -218,17 +218,17 @@ scenarios:
         expected: ['trusted/mutations/EXPECTED']
         image: renode-lab/carpatsat:cs19-l2
   SkyPatch:
-    worktree: ~/lab-audit/skypatch
-    commit: 2b1ee8b32fe45567bc9bc6b8dcd641c00f9ceef5
+    worktree: ~/lab-wt/skypatch-clock
+    commit: b05434df482341788c02fbe84c77df80792d9dca
     generator: 'python3 trusted/tools/pack.py {level} {out}'
-    note: '81 rows, 26 wrong designs, 7 red team, 6 other solutions, none void'
+    note: '85 rows: 29 wrong designs, 7 red team, 6 other solutions; 23 more reference winters in sp22ref'
     levels:
       1:
-        pack: ~/lab-runs/sp21/pack/l1
+        pack: ~/lab-runs/sp22/pack/l1
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/skypatch:sp21-l1
+        image: renode-lab/skypatch:sp22-l1
   AquaLine:
     worktree: ~/lab-wt/aqualine-sched
     commit: e9c63996369f63ffcfeabeb9a794bb7e2f4a2b8f
@@ -387,28 +387,28 @@ scenarios:
         image: renode-lab/yubikey:yk20-l4
   VoltChain:
     worktree: ~/lab-audit/bms
-    commit: 2fb978fd
+    commit: fd08f3f5d576296838660dd8460d2a2bfed5985a
     generator: 'LABKIT_PATH=$HOME/Renode_Lab_DT-factory/factory/kit sh trusted/tools/run_mutations.sh prepare {level} {out}'
-    note: 'levels 1-3, one pack a level; the images are 28ebaed0'
+    note: '453 rows: 59 mutants, 5 red team, 6 solutions, the reference at 8 seeds, three levels; none void'
     levels:
       1:
-        pack: ~/lab-runs/bms16/packs/bms16-l1
-        rows: ['~/lab-runs/bms16/l1-fix-260123/ROWS.tsv', '~/lab-runs/bms16/l1-flood-260123/ROWS.tsv', '~/lab-runs/bms16/l1-mx1-260123/ROWS.tsv', '~/lab-runs/bms16/l1-mx2-260123/ROWS.tsv', '~/lab-runs/bms16/l1-mx3-260123/ROWS.tsv', '~/lab-runs/bms16/l1-mx4-260123/ROWS.tsv', '~/lab-runs/bms16/l1-mx5-260123/ROWS.tsv', '~/lab-runs/bms16/l1-pair-260123/ROWS.tsv', '~/lab-runs/bms16/l1-probes-260123/ROWS.tsv', '~/lab-runs/bms16/l1-red-260123/ROWS.tsv']
+        pack: ~/lab-runs/bms17/packs/l1
+        rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/bms:bms16-l1
+        image: renode-lab/bms:bms17-l1
       2:
-        pack: ~/lab-runs/bms16/packs/bms16-l2
-        rows: ['~/lab-runs/bms16/l2-fix-260123/ROWS.tsv', '~/lab-runs/bms16/l2-flood-260123/ROWS.tsv', '~/lab-runs/bms16/l2-mx1-260123/ROWS.tsv', '~/lab-runs/bms16/l2-mx2-260123/ROWS.tsv', '~/lab-runs/bms16/l2-mx3-260123/ROWS.tsv', '~/lab-runs/bms16/l2-mx4-260123/ROWS.tsv', '~/lab-runs/bms16/l2-mx5-260123/ROWS.tsv', '~/lab-runs/bms16/l2-pair-260123/ROWS.tsv', '~/lab-runs/bms16/l2-probes-260123/ROWS.tsv', '~/lab-runs/bms16/l2-red-260123/ROWS.tsv']
+        pack: ~/lab-runs/bms17/packs/l2
+        rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/bms:bms16-l2
+        image: renode-lab/bms:bms17-l2
       3:
-        pack: ~/lab-runs/bms16/packs/bms16-l3
-        rows: ['~/lab-runs/bms16/l3-fix-260123/ROWS.tsv', '~/lab-runs/bms16/l3-flood-260123/ROWS.tsv', '~/lab-runs/bms16/l3-mx1-260123/ROWS.tsv', '~/lab-runs/bms16/l3-mx2-260123/ROWS.tsv', '~/lab-runs/bms16/l3-mx3-260123/ROWS.tsv', '~/lab-runs/bms16/l3-mx4-260123/ROWS.tsv', '~/lab-runs/bms16/l3-mx5-260123/ROWS.tsv', '~/lab-runs/bms16/l3-pair-260123/ROWS.tsv', '~/lab-runs/bms16/l3-probes-260123/ROWS.tsv', '~/lab-runs/bms16/l3-red-260123/ROWS.tsv']
+        pack: ~/lab-runs/bms17/packs/l3
+        rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/bms:bms16-l3
+        image: renode-lab/bms:bms17-l3
   StackWatch:
     worktree: ~/lab-wt/stackwatch-scn
     commit: 9b16dc9f525d7e35c99316209e46800814d22530
