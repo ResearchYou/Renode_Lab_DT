@@ -411,5 +411,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > of the sky, two panels, limit 0.95, 3 s and 2 s to react. Specification and host model next (`w352-helio3`). Open for it: why single
 > draws kill three sweep settings and 5 % of `pnov_steady`; the higher maximum must lie in the lower half at least once a run.
 > **StreamGate** (C10), 1 Jan 11:53: judge repaired and in the hub; build step 1 is `w351-sg04` (bench board, capture, first risk: 50 ms beside a 12 s stall).
-> **RailLock** (C11), 1 Jan 12:01: second host model in review's last round (`rl03`); build step 1 is `w350-rl04` (the yard in C#).
+> **RailLock** (C11), 1 Jan 12:01: host model done (`f939f807`), 2,000 seeds running; build step 1 is `w350-rl04` (the yard in C#).
 > Order of building: RailLock and StreamGate side by side (different boards, different trees), then HelioCharge.
