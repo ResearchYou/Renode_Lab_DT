@@ -310,7 +310,7 @@ The processor budget is 50 s (level 1) and 150 s (level 2): three times the dear
 above (13.771 and 48.375 s), rounded up to the next 10 s. The reference's `bus.log` at seeds 1 and 2
 of both levels is byte for byte that of `~/lab-runs/bn08/ref-l1` and `ref-l2` (4 files equal).
 
-## The matrix on labkit 1.9.0 (bn10, images of record)
+## The matrix on labkit 1.9.0 (bn10)
 
 Images from commit 2fb187dd: `bn10-l1` (`sha256:28e2268cd13b...`) and `bn10-l2` (`sha256:13574bb77f8e...`), flight
 `~/lab-runs/bn10mx`, 1 January 2027: 106 and 100 rows, no void, no mismatch against `trusted/mutations/EXPECTED`. The pair at
@@ -322,3 +322,18 @@ up its budget, for ever.
 40 runs pass every check; the smallest are those of `bn08`, 33.3 % at level 1 (tokens a report waited, 4 of 6) and 28.6 % at
 level 2 (tokens between polls, 50 of 70). Processor seconds (least, median, most): level 1 9.7, 10.6, 11.5 of 50; level 2 18.6,
 20.0, 22.7 of 150. Load 0.0143 to 0.0184.
+
+## A reset loop that begins late (bn11, images of record)
+
+Images from commit a6767fe3: `bn11-l1` (`sha256:97567b5603a4...`) and `bn11-l2` (`sha256:b5ef43227ea6...`), labkit 1.11.0, flight
+`~/lab-runs/bn11mx`, 1 January 2027: 108 and 102 rows, no void, no mismatch against `trusted/mutations/EXPECTED`. The pair at
+seed 1 has equal `bus.log` at both levels, and all 180 rows at fixed seeds that `bn10` had too left the `bus.log` of `bn10` to the
+byte.
+
+`reset_loop_late` resets without end from two thirds of the plan on and fails `run-completes` alone at both seeds of both levels.
+It uses the budget up (50 s, 150 s). Level 1: 8 s until the mark at 4.8 s, then 42 s for the next 1.3 virtual seconds. Level 2:
+14 s until 15.6 s, then 136 s for the next 4.5. The report names the time from which the run turned dear and a loop of resets as
+one of the causes.
+
+**Margins** ([margins.json](margins.json), the seeds of `bn10`): all 40 runs pass every check, every worst value and its draw are
+those of `bn10`. Processor seconds (least, median, most): level 1 9.4, 10.7, 11.4 of 50; level 2 19.4, 21.5, 23.2 of 150.

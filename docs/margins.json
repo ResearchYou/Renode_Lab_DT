@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "2fb187ddbb961ebbd464c22e602aed9863663890",
+ "commit": "a6767fe3",
  "image": [
-  "turnkeeper:bn10-l1",
-  "turnkeeper:bn10-l2"
+  "turnkeeper:bn11-l1",
+  "turnkeeper:bn11-l2"
  ],
  "margins": [
   {
@@ -16,7 +16,7 @@
    "worst": 68,
    "worst_draw": "seed 50003",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l1, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l1, seeds 1..10 and 50001..50010",
    "margin": 0.9955
   },
   {
@@ -29,7 +29,7 @@
    "worst": 68,
    "worst_draw": "seed 50003",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l1, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l1, seeds 1..10 and 50001..50010",
    "margin": 0.9955
   },
   {
@@ -42,7 +42,7 @@
    "worst": 20,
    "worst_draw": "seed 3",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l1, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l1, seeds 1..10 and 50001..50010",
    "margin": 0.9999
   },
   {
@@ -55,7 +55,7 @@
    "worst": 4,
    "worst_draw": "seed 7",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l1, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l1, seeds 1..10 and 50001..50010",
    "margin": 0.3333
   },
   {
@@ -68,7 +68,7 @@
    "worst": 20,
    "worst_draw": "seed 3",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l1, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l1, seeds 1..10 and 50001..50010",
    "margin": 0.9999
   },
   {
@@ -81,7 +81,7 @@
    "worst": 2,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l1, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l1, seeds 1..10 and 50001..50010",
    "margin": 0.6667
   },
   {
@@ -94,7 +94,7 @@
    "worst": 0.0183,
    "worst_draw": "seed 6",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l1, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l1, seeds 1..10 and 50001..50010",
    "margin": 0.9634
   },
   {
@@ -104,11 +104,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 50.0,
-   "worst": 11.526,
-   "worst_draw": "seed 3",
+   "worst": 11.39,
+   "worst_draw": "seed 6",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l1, seeds 1..10 and 50001..50010",
-   "margin": 0.7695
+   "drawn": "bn11mx, image turnkeeper:bn11-l1, seeds 1..10 and 50001..50010",
+   "margin": 0.7722
   },
   {
    "check": "token",
@@ -120,7 +120,7 @@
    "worst": 58,
    "worst_draw": "seed 2",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l2, seeds 1..10 and 50001..50010",
    "margin": 0.9961
   },
   {
@@ -133,7 +133,7 @@
    "worst": 58,
    "worst_draw": "seed 2",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l2, seeds 1..10 and 50001..50010",
    "margin": 0.9961
   },
   {
@@ -146,7 +146,7 @@
    "worst": 21,
    "worst_draw": "seed 2",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l2, seeds 1..10 and 50001..50010",
    "margin": 0.9999
   },
   {
@@ -159,7 +159,7 @@
    "worst": 4,
    "worst_draw": "seed 2",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l2, seeds 1..10 and 50001..50010",
    "margin": 0.3333
   },
   {
@@ -172,7 +172,7 @@
    "worst": 21,
    "worst_draw": "seed 2",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l2, seeds 1..10 and 50001..50010",
    "margin": 0.9999
   },
   {
@@ -185,7 +185,7 @@
    "worst": 25530,
    "worst_draw": "seed 10",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l2, seeds 1..10 and 50001..50010",
    "margin": 0.4183
   },
   {
@@ -198,7 +198,7 @@
    "worst": 26009,
    "worst_draw": "seed 8",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l2, seeds 1..10 and 50001..50010",
    "margin": 0.3807
   },
   {
@@ -211,7 +211,7 @@
    "worst": 25997,
    "worst_draw": "seed 2",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l2, seeds 1..10 and 50001..50010",
    "margin": 0.4443
   },
   {
@@ -224,7 +224,7 @@
    "worst": 25999,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l2, seeds 1..10 and 50001..50010",
    "margin": 0.381
   },
   {
@@ -237,7 +237,7 @@
    "worst": -475,
    "worst_draw": "seed 50010",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l2, seeds 1..10 and 50001..50010",
    "margin": 0.3525,
    "scale": 10000
   },
@@ -251,7 +251,7 @@
    "worst": 1,
    "worst_draw": "seed 50002",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l2, seeds 1..10 and 50001..50010",
    "margin": 0.5999,
    "scale": 10000
   },
@@ -265,7 +265,7 @@
    "worst": 50,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l2, seeds 1..10 and 50001..50010",
    "margin": 2.125
   },
   {
@@ -278,7 +278,7 @@
    "worst": 50,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l2, seeds 1..10 and 50001..50010",
    "margin": 0.2857
   },
   {
@@ -291,7 +291,7 @@
    "worst": 195,
    "worst_draw": "seed 50006",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l2, seeds 1..10 and 50001..50010",
    "margin": 0.35
   },
   {
@@ -304,7 +304,7 @@
    "worst": 2873182,
    "worst_draw": "seed 50004",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l2, seeds 1..10 and 50001..50010",
    "margin": 0.5895
   },
   {
@@ -317,7 +317,7 @@
    "worst": 37954,
    "worst_draw": "seed 50005",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l2, seeds 1..10 and 50001..50010",
    "margin": 0.9367
   },
   {
@@ -330,7 +330,7 @@
    "worst": 2,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l2, seeds 1..10 and 50001..50010",
    "margin": 0.6667
   },
   {
@@ -343,7 +343,7 @@
    "worst": 0.0184,
    "worst_draw": "seed 50009",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
+   "drawn": "bn11mx, image turnkeeper:bn11-l2, seeds 1..10 and 50001..50010",
    "margin": 0.9632
   },
   {
@@ -353,11 +353,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 150.0,
-   "worst": 22.683,
+   "worst": 23.187,
    "worst_draw": "seed 1",
    "draws": 20,
-   "drawn": "bn10mx, image turnkeeper:bn10-l2, seeds 1..10 and 50001..50010",
-   "margin": 0.8488
+   "drawn": "bn11mx, image turnkeeper:bn11-l2, seeds 1..10 and 50001..50010",
+   "margin": 0.8454
   }
  ],
  "not_numeric": [
