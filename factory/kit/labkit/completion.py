@@ -22,6 +22,10 @@ Who ended an incomplete run (the first row that fits):
 
     a CPU abort on a participant machine, or the only machine  the firmware
     a CPU abort on any other machine                            the platform
+    processor budget used up, open stretch over LATE_FACTOR    the firmware
+      times the dearest finished slice and at least half the budget
+    processor budget used up, a participant machine above      the firmware
+      AWAKE at the last mark
     processor budget used up before ``pace`` of the plan        the firmware
     processor budget used up, no time known from any log        the firmware
     processor budget used up at ``pace`` of the plan or later   the platform
@@ -54,6 +58,8 @@ from .results import Results
 CHECK_ID = "run-completes"
 TITLE = "The simulation runs to the end of its plan"
 BECAUSE = "emulated run"
+LATE_FACTOR = 5.0  # a loaded node adds at most a factor of 2 to processor seconds; a late loop adds far more
+AWAKE = 0.5  # a processor busy above this share of the run was awake and used the budget itself
 
 
 @dataclass(frozen=True)
@@ -220,9 +226,44 @@ def judge(run: dict[str, Any], trusted: Iterable[TrustedLog], *, planned_s: floa
     if over and (wrong or not run.get("end_reached")):
         used = (f"the simulation was stopped{where}: with this firmware it used {run['cpu_seconds']:.0f} s of "
                 f"processor time, the limit is {run['cpu_budget_seconds']:.0f} s.")
+        slices = run.get("slice_cpu")
+        open_cpu = run.get("open_cpu")
+        last_mark = run.get("last_mark_s")
+        budget = run.get("cpu_budget_seconds")
+        numbers = (isinstance(open_cpu, (int, float)) and not isinstance(open_cpu, bool)
+                   and isinstance(budget, (int, float)) and not isinstance(budget, bool)
+                   and isinstance(last_mark, (int, float)) and not isinstance(last_mark, bool)
+                   and isinstance(slices, list) and slices
+                   and all(isinstance(value, (int, float)) and not isinstance(value, bool) for value in slices))
+        if numbers and max(slices) > 0 and open_cpu > LATE_FACTOR * max(slices) and open_cpu >= 0.5 * budget:
+            step = last_mark / len(slices)
+            return ending("firmware",
+                          f"the simulation was stopped{where}: until {float(last_mark):.1f} s it had used "
+                          f"{sum(slices):.0f} s of processor time, then {open_cpu:.0f} s without getting {step:.3g} s "
+                          "further. From there on the firmware did something over and over that hardly lets virtual time "
+                          "pass: it resets itself again and again, it lives in an interrupt or a fault that comes back at "
+                          "once, or it polls in a loop with k_yield() and never sleeps.")
         busy = run.get("busy")
         busy_last = run.get("busy_last")
         limit = run.get("busy_limit")
+        if isinstance(busy, dict):
+            shares = []
+            for machine, value in busy.items():
+                if not isinstance(value, (int, float)) or isinstance(value, bool):
+                    continue
+                if participants is not None:
+                    if re.fullmatch(participants, str(machine)):
+                        shares.append((float(value), str(machine)))
+                elif len(busy) == 1:
+                    shares.append((float(value), str(machine)))
+            if shares and max(shares)[0] > AWAKE:
+                share, machine = max(shares)
+                share_pct = f"{round(share * 100, 1):g}"
+                return ending("firmware",
+                              f"{used} The firmware was awake and used the budget itself: its processor was busy "
+                              f"{share_pct} % of the time. The budget is three times the dearest accepted design, and a "
+                              "loaded node makes a run at most twice as dear, so a run that was awake and used it up is "
+                              "not the machine's fault.")
         if isinstance(busy, dict) and isinstance(limit, (int, float)) and not isinstance(limit, bool):
             values = [value for value in busy.values() if isinstance(value, (int, float)) and not isinstance(value, bool)]
             if isinstance(busy_last, dict):
@@ -231,7 +272,8 @@ def judge(run: dict[str, Any], trusted: Iterable[TrustedLog], *, planned_s: floa
             if values and all(value <= limit for value in values):
                 return ending("platform", f"{used} Every share of the processor at the pace marks was at or under "
                                           f"{round(limit * 100, 1):g} %, so the firmware did sleep: the grading machine "
-                                          "was busy: run it again.")
+                                          "was busy: run it again. If this happens every time, your firmware keeps the "
+                                          "processor busy somewhere.")
         if reached is None or not planned:
             return ending("firmware", f"{used} Firmware that never sleeps makes a simulation this slow. No trusted "
                                       "log says how far of its plan the run had come.")

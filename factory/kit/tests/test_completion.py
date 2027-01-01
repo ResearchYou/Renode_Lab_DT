@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from labkit import Results
-from labkit.completion import CHECK_ID, TrustedLog, judge
+from labkit.completion import AWAKE, CHECK_ID, LATE_FACTOR, TrustedLog, judge
 
 TABLE = [{"id": "build", "title": "Build", "group": "build"}, {"id": "no-flood", "title": "No flood", "weight": 3},
          {"id": CHECK_ID, "title": "x"}]
@@ -377,3 +377,107 @@ def test_a_spoiled_history_is_ignored(trusted, tmp_path, voids) -> None:
     old = tmp_path / "old.json"
     old.write_text(json.dumps({"scenario": {"id": "demo"}, "checks": [], "voids": voids}))
     assert [row["count"] for row in void_run(tmp_path / "out", elf, trusted, old)["voids"]] == [1]
+
+
+def flat_log(tmp_path: Path, name: str = "node.log") -> TrustedLog:
+    path = tmp_path / name
+    path.write_text("NODE BOOT\n", encoding="utf-8")
+    return TrustedLog("node", path, end="NODE END", boot="NODE BOOT")
+
+
+def overdue(**extra) -> dict:
+    return {**OVER, "planned_seconds": 20.0, "cpu_seconds": 180.3, "cpu_budget_seconds": 180.0, **extra}
+
+
+def test_a_late_loop_fails_with_the_numbers_of_the_record(tmp_path) -> None:
+    assert LATE_FACTOR == 5.0 and AWAKE == 0.5
+    node = flat_log(tmp_path)
+    ending = judge(overdue(slice_cpu=[4.5, 4.5], last_mark_s=4.0, open_cpu=171.0, reached_seconds=4.0), [node])
+    assert ending.cause == "firmware" and ending.reached_s == 4.0
+    assert ending.text == (
+        "the simulation was stopped at about 4.0 s of 20 s: until 4.0 s it had used 9 s of processor time, "
+        "then 171 s without getting 2 s further. From there on the firmware did something over and over that "
+        "hardly lets virtual time pass: it resets itself again and again, it lives in an interrupt or a fault "
+        "that comes back at once, or it polls in a loop with k_yield() and never sleeps.")
+
+
+def test_a_late_loop_is_told_in_whole_seconds(tmp_path) -> None:
+    ending = judge(overdue(slice_cpu=[7.4, 2.813, 4.01, 14.41], last_mark_s=69.864, open_cpu=151.448,
+                           reached_seconds=69.864), [flat_log(tmp_path)])
+    assert "until 69.9 s it had used 29 s of processor time, then 151 s without getting 17.5 s further." in ending.text
+
+
+def test_a_loaded_node_whose_slices_are_twice_as_dear_voids_as_before(tmp_path) -> None:
+    node = flat_log(tmp_path)
+    ending = judge(overdue(planned_seconds=100.0, reached_seconds=70.0, cpu_seconds=100.3,
+                           cpu_budget_seconds=100.0, slice_cpu=[25.0, 25.0], last_mark_s=70.0, open_cpu=50.0), [node])
+    assert ending.cause == "platform" and "probably busy: run it again" in ending.text
+    assert "resets itself" not in ending.text
+
+
+@pytest.mark.parametrize("slices", [[], [0.0]])
+def test_without_a_finished_slice_the_old_answer_stays(tmp_path, slices) -> None:
+    node = flat_log(tmp_path)
+    ending = judge(overdue(slice_cpu=slices, last_mark_s=4.0, open_cpu=171.0, reached_seconds=70.0), [node])
+    assert ending.cause == "platform" and "probably busy: run it again" in ending.text
+
+
+def test_an_old_record_without_the_keys_gets_the_old_text(tmp_path) -> None:
+    node = flat_log(tmp_path)
+    with_keys = judge(overdue(slice_cpu=[4.5, 4.5], last_mark_s=4.0, open_cpu=171.0, reached_seconds=4.0), [node])
+    old = judge(overdue(reached_seconds=4.0), [node])
+    assert with_keys.cause == old.cause == "firmware"
+    assert old.text == (
+        "the simulation was stopped at about 4.0 s of 20 s: with this firmware it used 180 s of processor time, "
+        "the limit is 180 s. Firmware that never sleeps makes a simulation this slow.")
+    assert "resets itself" in with_keys.text and "resets itself" not in old.text
+
+
+def test_an_awake_firmware_at_the_pace_fails_though_the_machine_is_loaded(tmp_path) -> None:
+    node = flat_log(tmp_path)
+    run = {**OVER, "planned_seconds": 30.0, "reached_seconds": 21.0, "busy": {"c0": 0.7},
+           "busy_last": {"c0": 0.7}, "busy_limit": 0.9}
+    ending = judge(run, [node])
+    assert ending.cause == "firmware"
+    assert "its processor was busy 70 % of the time" in ending.text
+    assert "not the machine's fault" in ending.text
+
+
+def test_an_asleep_firmware_at_the_pace_voids_as_before(tmp_path) -> None:
+    node = flat_log(tmp_path)
+    run = {**OVER, "planned_seconds": 30.0, "reached_seconds": 21.0, "busy": {"c0": 0.3},
+           "busy_last": {"c0": 0.3}, "busy_limit": 0.6}
+    ending = judge(run, [node])
+    assert ending.cause == "platform"
+    assert "Every share of the processor at the pace marks was at or under" in ending.text
+    assert "If this happens every time, your firmware keeps the processor busy somewhere." in ending.text
+
+
+def test_a_trusted_machine_awake_is_not_the_firmwares(tmp_path) -> None:
+    node = flat_log(tmp_path)
+    run = {**OVER, "planned_seconds": 30.0, "reached_seconds": 21.0, "busy": {"c0": 0.2, "c1": 0.9},
+           "busy_last": {"c0": 0.2, "c1": 0.9}, "busy_limit": 0.95}
+    ending = judge(run, [node], participants="c0")
+    assert ending.cause == "platform"
+    assert "Every share of the processor at the pace marks was at or under" in ending.text
+    assert "its processor was busy" not in ending.text
+
+
+def test_no_marks_with_a_budget_stop_is_judged_as_1_9_0(tmp_path) -> None:
+    node = flat_log(tmp_path)
+    run = {**OVER, "planned_seconds": 30.0, "reached_seconds": 21.0}
+    ending = judge(run, [node])
+    assert ending.cause == "platform" and "probably busy: run it again" in ending.text
+    assert "Every share" not in ending.text and "resets itself" not in ending.text
+
+
+def test_a_share_of_0_7_under_a_limit_of_0_9_is_the_firmwares_now(tmp_path) -> None:
+    node = flat_log(tmp_path)
+    run = {**OVER, "planned_seconds": 30.0, "reached_seconds": 21.0, "busy": {"c0": 0.7},
+           "busy_last": {"c0": 0.7}, "busy_limit": 0.9}
+    ending = judge(run, [node])
+    assert ending.cause == "firmware" and "its processor was busy 70 % of the time" in ending.text
+    # In 1.9.0 the shares rule came first and voided this run.
+    old = judge({**run, "busy": {"c0": 0.7, "c1": 0.7}}, [node])
+    assert old.cause == "platform" and "grading machine was busy" in old.text
+    assert "If this happens every time, your firmware keeps the processor busy somewhere." in old.text

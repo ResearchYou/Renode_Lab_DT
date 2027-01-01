@@ -693,3 +693,98 @@ def test_what_a_machine_executed_before_its_reset_counts(tmp_path: Path) -> None
                    for at, count in counts) + "exit 0\n"
     info = run_renode(path, tmp_path / "log", timeout_s=30, renode=fake_renode(tmp_path, body), busy_limit=1.0)
     assert info["busy"] == {"c0": 0.733333} and info["busy_last"] == {"c0": 1.0}
+
+
+def _cpu_script(tmp_path: Path, steps: list[tuple[str, object]], token: str) -> str:
+    """A fake Renode that writes proof marks and burns processor time for real."""
+    helper = tmp_path / "renode_cpu.py"
+    helper.write_text(
+        "import os, sys, time\n"
+        "proof = os.environ['LABKIT_END_FILE']\n"
+        f"token = {token!r}\n"
+        "def mark(items):\n"
+        "    with open(proof, 'a') as handle:\n"
+        "        handle.write(''.join(f'LABKIT-AT {token} at={at}\\n' for at in items))\n"
+        "def burn(seconds):\n"
+        "    end = time.process_time() + seconds\n"
+        "    while time.process_time() < end:\n"
+        "        pass\n"
+        f"steps = {steps!r}\n"
+        "for op, arg in steps:\n"
+        "    if op == 'mark':\n"
+        "        mark([arg])\n"
+        "    elif op == 'marks':\n"
+        "        mark(arg)\n"
+        "    elif op == 'sleep':\n"
+        "        time.sleep(arg)\n"
+        "    elif op == 'burn':\n"
+        "        burn(arg)\n",
+        encoding="utf-8",
+    )
+    return fake_renode(tmp_path, f"exec {sys.executable} {helper}\n")
+
+
+def _late_script(tmp_path: Path) -> tuple[Path, str]:
+    script = Resc().mach_create("a").quantum(0.0001).run_for(20, marks=10).finish()
+    text = script.text()
+    return script.write(tmp_path / "run.resc"), _mark_tokens(text)[0]
+
+
+def test_slice_cpu_records_each_finished_slice_and_the_open_tail(tmp_path: Path) -> None:
+    path, token = _late_script(tmp_path)
+    renode = _cpu_script(tmp_path, [
+        ("burn", 0.08), ("mark", 2.0), ("sleep", 0.25),
+        ("burn", 0.08), ("mark", 4.0), ("sleep", 0.25),
+        ("burn", 0.08), ("mark", 6.0), ("sleep", 0.25),
+        ("burn", 0.04),
+    ], token)
+    info = run_renode(path, tmp_path / "log", timeout_s=15, renode=renode)
+    assert info["exit_code"] == 0
+    assert info["last_mark_s"] == 6.0
+    assert len(info["slice_cpu"]) == 3
+    assert all(value == round(value, 3) and value > 0.04 for value in info["slice_cpu"])
+    assert info["open_cpu"] > 0.03
+    assert abs(sum(info["slice_cpu"]) + info["open_cpu"] - info["cpu_seconds"]) < 0.02
+
+
+def test_two_marks_seen_in_one_look_share_the_cpu_of_the_look(tmp_path: Path) -> None:
+    path, token = _late_script(tmp_path)
+    renode = _cpu_script(tmp_path, [
+        ("burn", 0.08), ("marks", [2.0, 4.0]),
+    ], token)
+    info = run_renode(path, tmp_path / "log", timeout_s=15, renode=renode)
+    assert info["slice_cpu"][0] > 0.05 and info["slice_cpu"][1] == 0.0
+    assert info["last_mark_s"] == 4.0 and len(info["slice_cpu"]) == 2
+
+
+def test_a_late_loop_is_blamed_on_the_firmware(tmp_path: Path) -> None:
+    path, token = _late_script(tmp_path)
+    renode = _cpu_script(tmp_path, [
+        ("burn", 0.12), ("mark", 2.0), ("sleep", 0.25),
+        ("burn", 0.12), ("mark", 4.0), ("sleep", 0.25),
+        ("burn", 5.0),
+    ], token)
+    info = run_renode(path, tmp_path / "log", timeout_s=15, cpu_budget_s=1.8, renode=renode)
+    assert info["cpu_exceeded"] and info["exit_code"] == 152
+    assert info["last_mark_s"] == 4.0 and len(info["slice_cpu"]) == 2
+    assert info["open_cpu"] > 5.0 * max(info["slice_cpu"])
+    assert info["open_cpu"] >= 0.9
+    node = tmp_path / "node.log"
+    node.write_text("NODE BOOT\n", encoding="utf-8")
+    ending = completion.judge(info, [completion.TrustedLog("node", node, end="NODE END", boot="NODE BOOT")])
+    assert ending.cause == "firmware" and ending.reached_s == 4.0
+    assert "the simulation was stopped at about 4.0 s of 20 s: until 4.0 s it had used" in ending.text
+    assert "without getting 2 s further" in ending.text and "resets itself again and again" in ending.text
+
+
+def test_marks_but_no_budget_stop_leave_a_complete_run_unchanged(tmp_path: Path) -> None:
+    path, token, marker = _marked_script(tmp_path)
+    lines = "".join(f"echo '{resc_module.MARK_WORD} {token} at={1.06 * k:.2f}' >> \"$LABKIT_END_FILE\"\n"
+                    for k in range(1, 10))
+    body = lines + f"echo '{marker} at=10.6' >> \"$LABKIT_END_FILE\"\necho '{marker}'\nexit 0\n"
+    info = run_renode(path, tmp_path / "log", timeout_s=15, renode=fake_renode(tmp_path, body))
+    assert info["end_reached"] is True and info["slice_cpu"] and info["open_cpu"] >= 0.0
+    node = tmp_path / "node.log"
+    node.write_text("NODE BOOT\nNODE END\n", encoding="utf-8")
+    ending = completion.judge(info, [completion.TrustedLog("node", node, end="NODE END", boot="NODE BOOT")])
+    assert ending.complete and ending.reached_s == 10.6

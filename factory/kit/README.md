@@ -18,7 +18,7 @@ Renode monitor-script builder. Standard-library Python only; install it into the
 | `score` | `{earned, possible, percent}` over the weights of judged checks (a not-judged check counts neither for nor against); `percent` is 0.0 with no checks. |
 | `summary` | `"N of M points"` plus the build failure or required-failure counts; on a void run, that the platform could not judge the run, that it does not count, and what to send the instructor (the text and the run id). |
 | `run_id` | Present when known (`Results(..., run_id=...)`, `run_info(run_id=...)` or `LAB_RUN_ID` from the platform): the platform run id to quote to the instructor. |
-| `build` | `{ok, seconds, warnings, errors, log_tail}` from the compiler log. |
+| `build` | `{ok, seconds, warnings, errors, first_error, log_tail}` from the compiler log. `first_error` is the first `error:` with its source, caret and `note:` lines (at most 12), or up to six lines around an `undefined reference` when no line has `error:`; `[]` when the build passed or nothing matched. |
 | `run` | Free-form `run_info(**fields)` data, e.g. `virtual_seconds`, `renode_exit`. |
 | `checks` | `[{id, title, group, passed, weight, required, detail, evidence, hint}]`, plus `expected`, `actual`, `at` and `see` where the validator gave them; `group` is one of `build`, `functional`, `timing`, `robustness`, `safety`, `security`, `efficiency`; `passed` is `null` for a check that could not be judged. |
 | `not_run` (in a check) | `true` when an earlier stage was red and the emulated run did not happen (`stop_after`). `passed` is `null`; the weight stays in `score.possible`. |
@@ -79,6 +79,8 @@ each trusted log ends; `stop` returns `None` (judge the run), 3 or 1:
 |---|---|
 | the processor budget (three times what the reference needs), before half of the planned time, or with no time known | failed check `run-completes` |
 | the processor budget, at half of the planned time or later (`pace`) | void |
+| the processor budget, with a finished slice and the stretch after the last mark costing more than `LATE_FACTOR` (5.0) times the dearest finished slice and at least half the budget (1.10.0) | failed check `run-completes`: the firmware loops without letting virtual time pass |
+| the processor budget, with a participant machine busy above `AWAKE` (0.5) at the last mark (1.10.0) | failed check `run-completes`: the firmware was awake and used the budget itself |
 | the output limit (64 MiB of logs, since 1.6.1) | failed check `run-completes` |
 | a busy share above `busy_limit` at a pace mark (1.9.0) | failed check `run-completes` |
 | the processor budget with every `busy` and `busy_last` share at or under the limit (1.9.0) | void (the grading machine was busy: run it again) |
@@ -92,6 +94,11 @@ A script can make its own pace marks: `Resc.run_for(seconds, marks=N)` splits th
 slices and has the monitor append `LABKIT-AT <token> at=<virtual seconds>` to the proof file after
 each slice but the last. `run_renode` then reports `reached_seconds` (0.0 if no mark was reached),
 and `completion.judge` counts it as a time beside the trusted logs' stamps for the budget rule.
+When at least one mark was read, `run_renode` also reports the processor time of each finished slice
+(`slice_cpu`, in order and rounded to 3 s; two marks seen in one 0.1 s look share that look's time on
+the first and put 0 on the others), the virtual time of the last mark (`last_mark_s`) and the
+processor time from the last mark to the end (`open_cpu`). These three keys are absent for a script
+without marks or an old run.json.
 Marks are opt-in: `marks=0` leaves a script byte for byte as before. The script must have set its
 quantum first: every mark lies on a whole number of quanta, because a slice that ends between two
 quanta gives another run. A script written by hand takes the same lines from
@@ -160,6 +167,36 @@ script without marks. What a scenario does, and what was measured: [RUNTIME.md](
 processes, and a correct run could not start its next command (void, twice in our flights). `Sandbox(uid=...)`
 still overrides it. The name `PARTICIPANT_UID` is gone: a harness that imports it (only AquaLine did) leaves
 `uid` out, and a test that expects 61234 reads the number from the run.
+
+**New in 1.10.0.** A firmware that runs normally for a while and then resets itself without end
+(a reset costs Renode much and executes few instructions, so the processor budget ends the run
+early while the busy shares look low) is told so instead of "run it again". With `slice_cpu`,
+`last_mark_s` and `open_cpu`, `completion.judge` fails `run-completes` when a finished slice exists,
+the dearest finished slice costs more than 0 (`max(slice_cpu) > 0`), the open stretch costs more
+than `LATE_FACTOR = 5.0` times the dearest finished slice and at least half of the processor budget:
+a loaded node adds at most about twice to every slice (measured 1.8 in BUDGET-AUDIT.md), while a
+late reset loop costs tens of times more. The first slice carries the boot and is the dearest of a
+normal run, which only makes the rule more careful (the first slice is one of the finished slices
+compared); a scenario whose last slice is genuinely dearer than the others is caught only at 5 times
+the dearest finished slice and half the budget. A record without the keys is judged as in 1.9.0.
+Measured on PinVault level 1 (kt20-new2, seeds 1 and 2): the reference's slices were dearest 8.53 s
+and 8.20 s (the first slice, with the boot), median 4.615 s and 4.565 s, and its open tail 4.234 s
+and 4.294 s, 0.50 and 0.52 of the dearest finished slice; the late reset loop (kt20-fix, the same
+two seeds) had open 151.448 s and 163.395 s against dearest finished slices 14.41 s and 6.90 s. A
+participant machine whose `busy` share at the last mark is above `AWAKE = 0.5` used its budget
+itself: `completion.judge` now fails `run-completes` for it with its share in the text ("its
+processor was busy 99.9 % of the time") before the shares rule and the half-plan rule, because the
+budget is three times the dearest accepted design and a loaded node makes a run at most twice as
+dear. Shares at or under 0.5, no share, or only trusted machines above it keep the old rules, and
+the shares rule's text now adds "If this happens every time, your firmware keeps the processor busy
+somewhere." (TideMark's `uart_flood` rule, `awake` in `grade.py`, now lives in the kit.) In the
+report, a failed build shows `build.first_error` first under "The first error" as preformatted text
+before the other error lines and the log; `Results.build(ok=False, log_path=...)` fills it from the
+first `error:` line with its source, caret and `note:` lines (at most 12, clipped to 400 characters,
+ending before the next `error:`/`warning:` or a line starting with `[`, `ninja:`, `FAILED:` or
+`cmake`), or, if no line has `error:`, up to six lines around the first `undefined reference`. It is
+`[]` when the build passed or nothing was found, and the persona run view prints it after the
+summary of a red build.
 
 **New in 1.9.0.** A firmware that never sleeps is told by its instruction count, not by how busy the
 cluster was. `pace_mark(token, busy=("c0",))`, `paced_run(..., busy=())` and `Resc.run_for(..., busy=())`

@@ -576,6 +576,10 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
         started = time.monotonic()
         cpu, stopped = 0.0, ""
         busy_exceeded = None
+        slice_cpu: list[float] = []
+        last_mark_s: float | None = None
+        last_mark_cpu = 0.0
+        seen_marks = 0
         with Path(log_path).open("wb") as log:
             output = _Output(Path(log_path), outputs)
             proc = subprocess.Popen(
@@ -599,6 +603,15 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
                     if abort is not None and abort_deadline is None:
                         abort_deadline = time.monotonic() + 2.0
                     cpu = max(cpu, _session_cpu(proc.pid))
+                    if token is not None:
+                        marks_now = _proof_marks(proof, token)
+                        if len(marks_now) > seen_marks:
+                            delta = cpu - last_mark_cpu
+                            for index, (at, _busy) in enumerate(marks_now[seen_marks:]):
+                                slice_cpu.append(round(delta if index == 0 else 0.0, 3))
+                            last_mark_cpu = cpu
+                            last_mark_s = marks_now[-1][0]
+                            seen_marks = len(marks_now)
                     written = output.look(proc.pid)
                     now = time.monotonic()
                     if written > output_limit_mib * 2**20:
@@ -618,6 +631,16 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
                         break
                     time.sleep(0.1)
                 proc.returncode = os.waitstatus_to_exitcode(status)
+                final_cpu = max(cpu, usage.ru_utime + usage.ru_stime)
+                if token is not None:
+                    marks_now = _proof_marks(proof, token)
+                    if len(marks_now) > seen_marks:
+                        delta = final_cpu - last_mark_cpu
+                        for index, (at, _busy) in enumerate(marks_now[seen_marks:]):
+                            slice_cpu.append(round(delta if index == 0 else 0.0, 3))
+                        last_mark_cpu = final_cpu
+                        last_mark_s = marks_now[-1][0]
+                        seen_marks = len(marks_now)
                 if abort is None:
                     abort = scan.poll(final=True)
             finally:
@@ -641,7 +664,7 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
                       "busy": BUSY_EXIT_CODE}.get(stopped, proc.returncode),
         "cpu_abort": abort,
         "wall_seconds": round(time.monotonic() - started, 3),
-        "cpu_seconds": round(max(cpu, usage.ru_utime + usage.ru_stime), 3),
+        "cpu_seconds": round(final_cpu, 3),
         "cpu_budget_seconds": cpu_budget_s,
         "timed_out": stopped == "wall",
         "cpu_exceeded": stopped == "cpu",
@@ -652,6 +675,9 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
     }
     if has_busy or busy_limit is not None:
         info.update(busy_limit=busy_limit, busy=busy_at, busy_last=busy_last, busy_exceeded=busy_exceeded)
+    if slice_cpu:
+        info.update(slice_cpu=slice_cpu, last_mark_s=last_mark_s,
+                    open_cpu=round(max(0.0, final_cpu - last_mark_cpu), 3))
     return info
 
 

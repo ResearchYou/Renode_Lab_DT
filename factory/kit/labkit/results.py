@@ -41,6 +41,8 @@ VOIDS_BEFORE_FINDING = 2
 
 LEVELS = ("info", "warn", "error")
 BUILD_ERROR_LINES = 10
+BUILD_FIRST_ERROR_LINES = 12
+BUILD_LINKER_LINES = 6
 BUILD_LOG_TAIL = 80
 TIMELINE_HEAD = 250
 TIMELINE_TAIL = 249
@@ -56,6 +58,34 @@ def _clip(text: str, limit: int = MAX_LINE) -> str:
 def _stride(count: int, limit: int) -> list[int]:
     """Evenly spaced indices covering the whole range, always with first and last."""
     return sorted({round(i * (count - 1) / (limit - 1)) for i in range(limit)})
+
+
+def _message_end(line: str) -> bool:
+    """A line that starts another build step or another diagnostic."""
+    return bool(_ERROR_RE.search(line) or _WARNING_RE.search(line)
+                or line.startswith(("[", "ninja:", "FAILED:", "cmake")))
+
+
+def _first_error(lines: list[str]) -> list[str]:
+    """The first compiler message with its source and note lines, or up to six lines around a linker error."""
+    start = next((i for i, line in enumerate(lines) if _ERROR_RE.search(line)), None)
+    if start is not None:
+        end = start + 1
+        while end < len(lines) and end - start < BUILD_FIRST_ERROR_LINES and not _message_end(lines[end]):
+            end += 1
+        return [_clip(line) for line in lines[start:end]]
+    start = next((i for i, line in enumerate(lines) if "undefined reference" in line), None)
+    if start is None:
+        return []
+    begin = max(0, start - 1)
+    if begin < start and _message_end(lines[begin]) and "undefined reference" not in lines[begin]:
+        begin = start
+    out: list[str] = []
+    for line in lines[begin:start + BUILD_LINKER_LINES]:
+        if len(out) >= BUILD_LINKER_LINES or (out and _message_end(line) and "undefined reference" not in line):
+            break
+        out.append(_clip(line))
+    return out
 
 
 def _validate_id(kind: str, ident: str) -> None:
@@ -77,7 +107,7 @@ class Results:
         self.scenario = {"id": scenario_id, "title": title, "variant": variant}
         self._run_id = str(run_id) if run_id else (os.environ.get("LAB_RUN_ID") or None)
         self._build: dict[str, Any] = {
-            "ok": True, "seconds": None, "warnings": 0, "errors": [], "log_tail": [],
+            "ok": True, "seconds": None, "warnings": 0, "errors": [], "first_error": [], "log_tail": [],
         }
         self._run: dict[str, Any] = {}
         self._checks: list[dict[str, Any]] = []
@@ -291,7 +321,10 @@ class Results:
             self._build["warnings"] = sum(1 for line in lines if _WARNING_RE.search(line))
             errors = [line for line in lines if _ERROR_RE.search(line)]
             self._build["errors"] = [_clip(line) for line in errors[:BUILD_ERROR_LINES]]
+            self._build["first_error"] = [] if ok else _first_error(lines)
             self._build["log_tail"] = [_clip(line) for line in lines[-BUILD_LOG_TAIL:]]
+        else:
+            self._build["first_error"] = []
 
     def _voids(self, earlier: dict[str, Any] | None) -> list[dict[str, Any]]:
         """Void runs per firmware: those the earlier document lists, and this one."""
@@ -455,6 +488,7 @@ class Results:
                 "seconds": self._build["seconds"],
                 "warnings": self._build["warnings"],
                 "errors": list(self._build["errors"]),
+                "first_error": list(self._build["first_error"]),
                 "log_tail": list(self._build["log_tail"]),
             },
             "run": dict(self._run),

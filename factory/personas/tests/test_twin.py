@@ -559,3 +559,22 @@ def test_no_pace_state_keeps_run_twin_unchanged(session: Path) -> None:
     assert "Typing this block" not in result.stdout
     assert len(read_state(session)["runs"]) == 1
     assert run_cmd(session, "typing-left").stdout == "No typing clock in this session.\n"
+
+
+def test_participant_view_prints_the_first_error_of_a_red_build() -> None:
+    view = twin.participant_view("", {
+        "summary": "0 of 2 points; build failed",
+        "build": {"ok": False, "first_error": [
+            "src/main.c:12:10: error: 'struct k_mem_partition' has no member named 'attrs'",
+            "   12 |         .attrs = K_MEM_PARTITION_P_RX_U_RX,",
+            "      |          ^~~~~",
+        ]},
+        "checks": [{"title": "build", "passed": False, "detail": "the build failed"}],
+    }, "logs/run-01.log")
+    assert "The first error:" in view
+    assert "error: 'struct k_mem_partition' has no member named 'attrs'" in view
+    assert "   12 |         .attrs = K_MEM_PARTITION_P_RX_U_RX," in view
+    assert "      |          ^~~~~" in view
+    assert view.index("0 of 2 points; build failed") < view.index("The first error:") < view.index("[FAIL] build")
+    assert twin.participant_view("", {"summary": "ok", "build": {"ok": False}, "checks": []},
+                                 "logs/run-01.log").count("The first error:") == 0

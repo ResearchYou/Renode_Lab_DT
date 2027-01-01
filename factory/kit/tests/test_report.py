@@ -68,7 +68,9 @@ def test_report_renders_minimal_document() -> None:
 
 def test_report_shows_build_failure_panel() -> None:
     doc = minimal(
-        build={"ok": False, "errors": ["main.c:3:1: error: expected ';'"], "log_tail": ["--- 0> main.c"]},
+        build={"ok": False, "errors": ["main.c:3:1: error: expected ';'"],
+               "first_error": ["main.c:3:1: error: expected ';'", "   3 | int x", "     |     ^"],
+               "log_tail": ["--- 0> main.c"]},
         checks=[{
             "id": "boot", "title": "Boots", "group": "functional", "passed": False,
             "weight": 1, "required": True, "detail": "", "evidence": ["plc: no boot"],
@@ -79,7 +81,12 @@ def test_report_shows_build_failure_panel() -> None:
     page = render(doc)
 
     assert "Build failed" in page
-    assert "error: expected &#x27;;&#x27;" in page or "error: expected &quot;;&quot;" in page
+    assert "The first error" in page
+    assert "<h3>The first error</h3><pre>main.c:3:1: error: expected &#x27;;&#x27;\n" \
+           "   3 | int x\n     |     ^</pre>" in page
+    assert page.index("The first error") < page.index("Hint: Compile first.")
+    assert page.count("main.c:3:1: error: expected") == 1  # the first error is not listed twice
+    assert "--- 0&gt; main.c" in page
     assert "Hint: Compile first." in page
     assert "Evidence (1)" in page
 
@@ -250,3 +257,9 @@ def test_a_failure_after_a_window_names_the_last_one_that_began() -> None:
     page = render(results.to_dict())
     assert "<dt>During</dt><dd>science pass (2 s to 6 s)</dd>" in page
     assert "<dt>Shortly after</dt><dd>CAL (3 s to 3.06 s)</dd>" in page
+
+
+def test_report_escapes_first_error_lines() -> None:
+    doc = minimal(build={"ok": False, "errors": [], "first_error": ["a.c:1: error: <tag> & x"], "log_tail": []})
+    page = render(doc)
+    assert "The first error" in page and "a.c:1: error: &lt;tag&gt; &amp; x" in page

@@ -209,10 +209,15 @@ def _build_panel(doc: dict[str, Any]) -> str:
     build = doc.get("build") or {}
     if build.get("ok") is not False:
         return ""
-    errors = [f"<li>{_esc(line)}</li>" for line in build.get("errors") or []]
+    first_lines = [str(line) for line in (build.get("first_error") or [])]
+    first = ""
+    if first_lines:
+        first = "<h3>The first error</h3><pre>" + "\n".join(_esc(line) for line in first_lines) + "</pre>"
+    errors = [f"<li>{_esc(line)}</li>" for line in build.get("errors") or [] if str(line) not in first_lines]
     listing = f"<ul>{''.join(errors)}</ul>" if errors else ""
     tail = "<br>".join(_esc(line) for line in (build.get("log_tail") or []))
-    return f'<section><h2>Build failed</h2><div class="panel failed">{listing}<pre>{tail}</pre></div></section>'
+    return (f'<section><h2>Build failed</h2><div class="panel failed">{first}{listing}'
+            f'<pre>{tail}</pre></div></section>')
 
 
 def _seconds(value: Any) -> str:
