@@ -5,6 +5,18 @@ Discovery, Zephyr 4.4.1) sits on the office RS-485 bus with other controllers. N
 master: whoever holds the token talks. The controller takes its turn, passes the token on and
 answers when it is polled or asked for a value.
 
+**Terms.** BACnet is a standard protocol for building automation. MS/TP (Master-Slave/Token-Passing)
+is BACnet's serial link: the stations pass one token round the bus and only its holder may talk.
+A CRC (cyclic redundancy check) is a check value computed from the bytes of a frame; a receiver
+computes it again and compares, and a changed byte nearly always changes it. A reflected CRC takes
+the bits lowest first (shifts right); its polynomial is written the same reflected way, for example
+`0x8408` for the 16-bit check. One byte through a reflected CRC, with `poly` the reflected polynomial:
+
+    crc ^= byte
+    repeat 8 times:
+        if bit 0 of crc is 1: crc = (crc >> 1) ^ poly
+        else: crc = crc >> 1
+
 The rules are *in the style of* MS/TP, BACnet's token-passing serial link. Every number you need is
 here, and the lab grades these rules, not the real standard. The constants come from an open
 implementation, not from the standard's text. Known differences:
@@ -37,8 +49,9 @@ the data, data check low byte, data check high byte.
 - Data check: CRC-16, reflected `0x8408`, start `0xFFFF`, over the data, sent inverted, low byte first.
 - Types: 0 token, 1 poll for master, 2 reply to poll, 5 data expecting reply (a request), 6 data,
   7 reply postponed.
-- Data of frames for you is 16 bytes or fewer. Frames for others are up to 501 bytes long and you
-  must count through them.
+- A frame for you carries at most 16 data bytes. A longer one is never for you, whatever its address:
+  count through its data and both check bytes without looking inside, and deliver nothing. Frames for
+  others are up to 501 bytes long.
 
 `tk_header_crc` and `tk_data_crc` return the check value **before** the inversion.
 
@@ -63,7 +76,7 @@ A slow point (`0x80`..`0xFF`; the runs ask for `0x80`..`0xEF`) cannot be read in
 data as any other answer. Two requests for slow points can be waiting at once.
 
 At most six of your tokens may pass while a report is queued or a slow answer is ready; which of the
-two goes first is yours to choose. A broadcast request is a request to address 255.
+two goes first is yours to choose. A broadcast request is a request to address 255 and is ignored (R8).
 
 ## Requirements
 
@@ -136,11 +149,12 @@ of the virtual time so far (looked at every tenth of the run). Firmware that sle
 events stays far below that: the reference is busy about 2 % of the time. A run also ends at
 once, and fails, when your code jumps to an address where the chip has neither RAM nor flash;
 the report names the address. A run may use 50 s of processor time of the emulator (the
-reference has needed up to 12.6 s). A run stopped at this limit before the first of those looks
-fails: some loops that never sleep slow the emulation that much. Stopped later, it fails when
-your processor was busy for more than half of the time (R17); otherwise it is not judged:
-the grading machine was probably busy, so run it again. R17 still grades the whole run, by
-the instructions your processor executed; these limits only end a run early.
+reference has needed up to 12.6 s). A run stopped at this limit fails when your firmware used
+it up: no look was reached (some loops that never sleep slow the emulation that much), your
+processor was found busy for more than half of the time (R17), or the run got stuck later in a
+loop that never sleeps, for example one of resets. Otherwise it is not judged: the grading
+machine was probably busy, so run it again. R17 still grades the whole run, by the
+instructions your processor executed; these limits only end a run early.
 
 **Waiting (R17).** The bench counts the instructions the processor executes (the `LOAD` lines of
 `bus.log`); a sleeping processor executes none. `idle` compares their number between the first and

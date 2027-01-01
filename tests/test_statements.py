@@ -117,10 +117,34 @@ def test_the_statement_numbers_match_the_models_constants(level):
         assert "150 s of processor time" in text and "up to 26.0 s" in text
     import grade
     assert f"busy more than {grade.BUSY_LIMIT:.0%}".replace("%", " %") in text
-    assert "before the first of those looks fails" in text
-    assert "Stopped later, it fails when your processor was busy for more than half of the time (R17); otherwise it is not judged" in text
+    assert "fails when your firmware used it up: no look was reached" in text
+    assert "busy for more than half of the time (R17), or the run got stuck later in a loop that never sleeps, for example one of resets" in text
+    assert "Otherwise it is not judged" in text
     assert "jumps to an address where the chip has neither RAM nor flash; the report names the address" in text
     assert "R17 still grades the whole run" in text
+
+
+def test_the_statements_carry_the_glossary_and_the_sixteen_byte_limit():
+    one = " ".join((ROOT / "ide/problem/problem.md").read_text().split())
+    two = " ".join((ROOT / "levels/2/problem/problem.md").read_text().split())
+    for word in ("BACnet is a standard protocol", "MS/TP (Master-Slave/Token-Passing)",
+                 "CRC (cyclic redundancy check)", "reflected polynomial", "crc ^= byte"):
+        assert word in one
+    assert "A broadcast request is a request to address 255 and is ignored (R8)" in one
+    assert "A frame for you carries at most 16 data bytes" in one
+    assert "A longer one is never for you, whatever its address" in one and "deliver nothing" in one
+    assert "are in level 1's statement" in two
+
+
+def test_level_2_states_the_search_rule_once_and_the_work_example():
+    text = " ".join((ROOT / "levels/2/problem/problem.md").read_text().split())
+    assert "the first poll goes to the address after the silent station" in text
+    assert "the last being the silent station itself" in text
+    assert "15 polls at most before you are alone" in text
+    assert "In the tables, the time a rule gives is what to aim at; the time window in its limit column is what the check accepts" in text
+    assert "your address is 3 and your silent successor is 5" in text
+    assert "polls 6, 7, ..., 15, 0, 1, 2, 4, 5" in text
+    assert "Alone on the bus, keep the token: send no token frame to anybody" in text
 
 
 R17 = ("| R17 | Your node waits without keeping the processor busy: it is idle for at least half of the run | "

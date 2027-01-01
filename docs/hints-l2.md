@@ -13,7 +13,8 @@ again until it has passed (`idle`): sleep in that one wait.
 
 ## Hint 3
 (`retry`) After you pass the token, the successor has 25 to 30 ms to send its first byte. Any byte
-means it lives. If none comes, send the token once more; after a second silence give up on it.
+means it lives. If none comes, send the token once more; after a second silence start the search
+at the address after it.
 
 ## Hint 4
 (`search`) Searching is polling: start at the address after the silent one, skip your own, move on
@@ -21,8 +22,9 @@ after each silence, and stop at the first reply. The station that replied is you
 the token at once.
 
 ## Hint 5
-(`search`, `sole`) If every other address has stayed silent, you are alone. Alone, there is no token
-to pass: take turns of your own, send your reports, and keep polling one address now and then.
+(`search`, `sole`) If every other address has stayed silent, you are alone. Alone, keep the token
+and send no token frame to anybody: take turns of your own, send your reports, and keep polling one
+address now and then.
 
 ## Hint 6
 (`new-master`, `poll-rate`) The addresses between you and your successor are empty as far as you

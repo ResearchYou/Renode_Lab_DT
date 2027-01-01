@@ -26,15 +26,15 @@ uint32_t tk_now_us(void);
 uint8_t  tk_address(void);
 uint8_t  tk_successor(void);                               /* the ring at the start */
 int16_t  tk_point_read(uint8_t point);                     /* sleeps about 300 ms for slow points */
-bool     tk_outbox_get(struct tk_msg *m);                  /* false: nothing queued */
+bool     tk_outbox_get(struct tk_msg *m);                  /* takes the oldest report out; false: nothing queued */
 
 /* tk_frame.c, the student's (pure, in the host suite) */
 uint8_t  tk_header_crc(const uint8_t *p, size_t n);
 uint16_t tk_data_crc(const uint8_t *p, size_t n);
 size_t   tk_frame_build(uint8_t *out, uint8_t type, uint8_t dst, uint8_t src, const uint8_t *data, size_t len);
 bool     tk_rx_byte(struct tk_rx *rx, uint8_t byte, uint32_t t_us, struct tk_frame *out);
-uint8_t  tk_next_address(uint8_t a, uint8_t self);        /* L2 */
-uint32_t tk_slot_us(uint8_t self);                        /* L2 */
+uint8_t  tk_next_address(uint8_t a, uint8_t self);        /* level 2 only; not needed in level 1 */
+uint32_t tk_slot_us(uint8_t self);                        /* level 2 only; not needed in level 1 */
 
 /* turnkeeper.c, the student's */
 void     tk_run(void);                                     /* called by main in a thread of its own */

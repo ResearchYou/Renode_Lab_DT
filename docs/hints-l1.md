@@ -16,8 +16,8 @@ collect the header, check it, and only then believe the length.
 
 ## Hint 4
 (`ignores`) A header with a wrong check value means start hunting again. A good header with a length
-over 16 is a frame for somebody: count through all of its data and both check bytes without looking
-at them, so that nothing inside it is taken for a frame.
+over 16 is for somebody else: count through all of its data and both check bytes without looking at
+them, and it is not delivered to you, so that nothing inside it is taken for a frame.
 
 ## Hint 5
 (`frame-gap`) Each byte comes with its time. If too long has passed since the previous byte, what
