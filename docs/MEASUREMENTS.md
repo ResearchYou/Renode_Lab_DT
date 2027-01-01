@@ -13,7 +13,8 @@ prediction written before the first build is [rl08-prediction.md](rl08-predictio
 | `rl08b-l1` | 1 | `sha256:eae28d29d546ae3a176be67216ad284d5bbac598a46e273797be731f7bd872c1` | 36 | 140 s, wall 420 s |
 | `rl08b-l2` | 2 | `sha256:819d2d2b2f2250558fbf239e177b538c851a085d36b1e37e6b697f5d84706647` | 294 | 150 s, wall 450 s |
 
-`rl08a` and `rl08b` differ only in `CPU_BUDGET_S` and the comment beside it in `trusted/tools/grade.py` (and in tests and
+**Images of this step: `rl08-l1` and `rl08-l2`, built from commit `7ed7c812`.** Their digests are those of `rl08b-l1` and
+`rl08b-l2`, so every number below holds for them. `rl08a` and `rl08b` differ only in `CPU_BUDGET_S` and the comment beside it in `trusted/tools/grade.py` (and in tests and
 documents, which no image holds).
 
 ## Calibration (`rl08-cal2-l1`, `-l2`, seed 1, `rl08a`)
