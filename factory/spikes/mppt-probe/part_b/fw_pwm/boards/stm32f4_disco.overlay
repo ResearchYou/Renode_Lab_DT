@@ -1,0 +1,8 @@
+&timers4 {
+	status = "okay";
+	pwm4: pwm {
+		status = "okay";
+		pinctrl-0 = <&tim4_ch1_pd12>;
+		pinctrl-names = "default";
+	};
+};
