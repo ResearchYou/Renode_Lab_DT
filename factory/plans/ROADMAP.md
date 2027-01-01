@@ -413,3 +413,8 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > **StreamGate** (C10), 1 Jan 11:53: judge repaired and in the hub; build step 1 is `w351-sg04` (bench board, capture, first risk: 50 ms beside a 12 s stall).
 > **RailLock** (C11), 1 Jan 12:01: host model done (`f939f807`), 2,000 seeds running; build step 1 is `w350-rl04` (the yard in C#).
 > Order of building: RailLock and StreamGate side by side (different boards, different trees), then HelioCharge.
+
+> Backlog (1 Jan 17:05, rule 10c): **a fake at its best constant.** Rows whose free constant was chosen once and never scanned: QuakeNet
+> `clock-pilot`, `drift-table`, `pd-from-peak`; AquaLine `open_loop`, `dose_tape`; UnderDeck `redteam_guess_missing`, `redteam_guess_stuck`
+> (rates of 1,000 native draws, one guess each); GaraVoce `l2_guesses_gain`; SlideStage `constant_example_table`; GridSync's attacks. For each: scan
+> the constant in the host model over 20 draws, put the best one into the row, or name the situation that has to change. One worker, four scenarios a brief.

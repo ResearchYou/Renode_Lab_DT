@@ -276,6 +276,11 @@ differs; a regression run, which carries nothing). A real submission that passed
   every comparison of a check, not its best known one. (UndaVerde's R10 promised the green wave to whoever keeps the grid
   within 5 ms; its check had 2 ms to spare and failed seven runs of persona sessions in which nothing else was wrong, and the
   table showed the band's width only, 1 Jan.)
+- **Rule 10c, a fake at its best.** A wrong design with a free constant (a fixed output, a fraction, a table, a guess) counts as caught
+  only when its best constant is: the host model scans the constant over the judged draws (`--tune`), the row carries the winner,
+  and the scan's table goes into the SPEC. Whoever reviews scans for themselves; "fails on every seed" says nothing about the
+  constant beside it. If the best one passes, the situations change, not the row. (HelioCharge's fixed duty "chosen in hindsight"
+  failed every draw at 470 and 360; at 500 and 410 it passed 20 of 20, and level 1 could be solved without the thing it teaches, 1 Jan.)
 - **Item (m), repeatable.** Several machines run with serial execution, and every tag's first pack has two equal reference rows
   whose evidence is compared byte for byte. (GhostTag's two gateway logs differed while all verdicts agreed.)
 - **Rule 11, packs.** A scenario commits one command that writes a level's pack (`factory/results/pack-commands.yaml`), and a pack flies only
