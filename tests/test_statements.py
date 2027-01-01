@@ -99,8 +99,9 @@ def test_the_statement_carries_the_budget_the_spans_and_the_idle_words(level):
     flat = " ".join(t.split())
     assert f"{grade.CPU_BUDGET_S[level]:g} s of processor time" in flat
     assert f"busy more than {grade.BUSY_LIMIT:.0%}".replace("%", " %") in flat
-    assert "before the first of those looks fails" in flat
-    assert "Stopped later, it fails when your processor was busy for more than half of the time (R17)" in flat
+    assert "fails when your firmware used it up: no look was reached" in flat
+    assert "your processor was busy for more than half of the time (R17), or the run got stuck later in a loop that never sleeps" in flat
+    assert "Otherwise it is not judged" in flat
     assert "jumps to an address where the chip has neither RAM nor flash; the report names the address" in flat
     assert "R17 still grades the whole run" in flat
     assert f"{judge.LOAD_SPAN_US / 1e6:g} s of log" in t

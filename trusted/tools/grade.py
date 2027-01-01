@@ -13,10 +13,10 @@ motor.evaluate() from motor.log and the plan alone.
 
 A firmware that never sleeps is told by its instruction count: the run is cut into ten slices and
 stopped when its processor has been busy more than BUSY_LIMIT of the virtual time so far (labkit
-1.9.0).  A run stopped there fails run-completes and idle.  A run stopped at its processor budget,
-a constant of the level, fails run-completes when labkit.completion blames the firmware, fails
-`idle` when its load is over that check's limit, and is void otherwise.  A wall limit, a crash of
-the emulator, a build stopped at its limit or a missing trusted event void the evaluation.
+1.10.0).  A run stopped there fails run-completes and idle.  A run stopped at its processor budget,
+a constant of the level, fails run-completes when labkit.completion blames the firmware (`idle`
+is then judged up to the stop) and is void otherwise.  A wall limit, a crash of the emulator, a
+build stopped at its limit or a missing trusted event void the evaluation.
 
 Environment, set outside the participant's files: SC_SEED=<n> flies that seed.
 SC_RUN_ANYWAY=1 flies the run after a red host suite (mutant rows only; results.run_info says so).
@@ -71,7 +71,7 @@ MAX_FILE_BYTES = 1 << 20
 # commutation_in_thread, 23.894 s -> 71.7 -> 80 s.  Level 2: limit_off_until_look, 59.954 s ->
 # 179.9 -> 180 s.  Never cut by what the evaluation has already used.
 CPU_BUDGET_S = {1: 80.0, 2: 180.0}
-# The share of the virtual time the processor may be busy before the run is stopped (labkit 1.9.0).
+# The share of the virtual time the processor may be busy before the run is stopped (labkit 1.10.0).
 # This scenario grades idleness itself (idle, limit half); the kit's limit only ends a firmware that
 # never sleeps early and tells a slow grading machine from a slow firmware.  SC_BUSY_LIMIT=0 flies a
 # row without it (mt09's comparison of the starter with and without the limit).
@@ -296,16 +296,6 @@ def emulate(results: Results, work: Path, wall: dict, level: int, started: float
         elif load:
             record_idle(results, seed, load, ending.reached_s or 0.0)
         return results.stop_after("emulated run", table.table(level), OUT)
-    # A run stopped by its budget is void where labkit.completion blames the grading machine: processor
-    # seconds grow with a node's load, by a factor of two at most, and the budget is three times the dearest
-    # accepted design. A load over the limit of `idle` is the firmware's own on any host: it fails.
-    if ending.cause == "platform" and done["cpu_exceeded"] and load and load[0] / load[1] > run_judge.LOAD_LIMIT:
-        record_idle(results, seed, load, ending.reached_s or 0.0)
-        code = results.stop_after("check idle", table.table(level), OUT)
-        next(c for c in results._checks if c["id"] == "run-completes")["detail"] = (
-            f"seed {seed}: the simulation was stopped at its processor budget at about "
-            f"{ending.reached_s:.1f} s of {planned_s:g} s.{last}")
-        return code
     renode_log = folder / "renode.log"
     if ending.cause == "platform" or not lines or not renode_log.is_file() \
             or "MOTOR_PLANT_FINISHED" not in renode_log.read_text(errors="replace"):

@@ -53,7 +53,7 @@ replays one. A red build or host suite stops the run before the simulation (the 
 are not run). A void run (run again) comes from the platform or a missing trusted event.
 
 The run is cut into ten slices; after each the script reads how much of the time so far the
-processor was busy (labkit 1.9.0). Above **90 %** the run ends: `run-completes` fails with the
+processor was busy (labkit 1.10.0). Above **90 %** the run ends: `run-completes` fails with the
 kit's sentence, `idle` fails with the share, the other checks are not run. The reference and
 the accepted designs are at 1.9 to 2.4 % (level 1) and 1.9 to 5.7 % (level 2, the 200 us looks).
 `idle` itself (at most half, over the whole run) is unchanged; the busy limit only ends early
@@ -65,8 +65,10 @@ accepted design on the labkit 1.9.0 image, up to the next 10 s (`commutation_in_
 23.894 s -> 71.7 -> 80 s; `limit_off_until_look`, 59.954 s -> 179.9 -> 180 s). The reference
 needed up to 23.777 s (level 1) and 30.277 s (level 2) over all mt09 reference runs; the
 statements round these up to 25 s and 32 s. A run stopped at its processor budget fails
-`run-completes` when no pace mark had been read (a `k_yield` loop) and fails `idle` when the
-processor had been busy for more than half of the time so far; it is void otherwise.
+`run-completes` when no pace mark had been read (a `k_yield` loop), when the processor had been
+busy for more than half of the time so far (then `idle` fails too), or when the slice that was open
+had taken at least half of the budget and five times the dearest before it (a loop that began late,
+for example one of resets); it is void otherwise.
 
 | Level | Row | Busy share | Limit | Processor s | Wall s (Renode) |
 |---|---|---:|---:|---:|---:|

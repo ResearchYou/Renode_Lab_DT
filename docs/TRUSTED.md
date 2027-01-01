@@ -25,7 +25,7 @@
 | `docs/mt08-prediction.md`, `docs/SPEC-DELTA-mt08.md` | mt08's predictions before the flights and the mt08 report of what changed and was measured |
 | `docs/margins.json`, `tests/margins.py` | lab.margins/1 over the reference rows at seeds 1..20 a level on `mt07-l1`/`mt07-l2`, written by `tests/margins.py` from the mt08 batches (`mt08-margins-l1`, `-l2`), whose labels are `reference@s<seed>` |
 | `renode/README.md` | the emulated hardware for the participant (no model or plan) |
-| `docker/Dockerfile`, `docker/scripts/entrypoint.sh` | one scenario image per level from `zephyr4.4.1-renode1.16.1-kit1.9.0` (labkit is the base image's); `/workspace/scripts/entrypoint.sh` runs `grade.py` |
+| `docker/Dockerfile`, `docker/scripts/entrypoint.sh` | one scenario image per level from `zephyr4.4.1-renode1.16.1-kit1.10.0` (labkit is the base image's); `/workspace/scripts/entrypoint.sh` runs `grade.py` |
 | `firmware/tests/run.sh`, `test_pure.c` | the participant's host suite and runner: 16 cases at level 1, 23 at level 2 (16+7); no case pins a free choice of D6 |
 | `reference/firmware-l1/`, `-l2/` | the references in the student's two files (`sc_pure.c`, `steadycut.c`); no reference is in any image |
 | `reference/alternatives-l<N>/<name>/` | accepted alternatives as full sets of the student's files; level 2 has six (not `limit_on_the_line`, which moved in D3) |
@@ -112,7 +112,7 @@ Renode logs) are copied to `/workspace/output`; the run is judged by `trusted/to
 (`SC_RUN_ANYWAY=1` flies anyway and is recorded in `results.run_info.matrix_only`). A budget stop
 fails `run-completes` when no pace mark had been read and `idle` when the load is over that
 check's limit, and is void otherwise. The Dockerfile builds one level per image from
-`10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.9.0`; it copies only the named
+`10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.10.0`; it copies only the named
 harness files, the level's starter and the statement, never `reference/`, an
 alternative, a wrong patch, `.git-credentials` or the model's plan. The image's `/workspace`
 holds the participant tree in `/workspace/firmware` (`firmware_seed` the same), the statement in

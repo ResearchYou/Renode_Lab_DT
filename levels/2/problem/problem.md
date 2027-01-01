@@ -133,11 +133,12 @@ of the virtual time so far (looked at every tenth of the run). Firmware that sle
 events stays far below that: the reference is busy about 2 % of the time. A run also ends at
 once, and fails, when your code jumps to an address where the chip has neither RAM nor flash;
 the report names the address. A run may use 180 s of processor time of the emulator (the
-reference has needed up to 32 s). A run stopped at this limit before the first of those looks
-fails: some loops that never sleep slow the emulation that much. Stopped later, it fails when
-your processor was busy for more than half of the time (R17); otherwise it is not judged: the
-grading machine was probably busy, so run it again. R17 still grades the whole run, by the
-instructions your processor executed; these limits only end a run early.
+reference has needed up to 32 s). A run stopped at this limit fails when your firmware used it
+up: no look was reached (some loops that never sleep slow the emulation that much), your
+processor was busy for more than half of the time (R17), or the run got stuck later in a loop
+that never sleeps, for example one of resets. Otherwise it is not judged: the grading machine
+was probably busy, so run it again. R17 still grades the whole run, by the instructions your
+processor executed; these limits only end a run early.
 
 **Waiting (R17).** The bench counts the instructions the processor executes (the `LOAD`
 lines of `motor.log`); a sleeping processor executes none. `idle` compares their number
