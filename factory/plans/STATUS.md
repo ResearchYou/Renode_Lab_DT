@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-01 15:12
+Last update: 2027-01-01 15:17
 
 ## Clock
 
@@ -26,14 +26,14 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | `rl07` | Sonnet worker on `w356`: RailLock's reference in C, starters, typed lines, margins; tree `~/lab-wt/raillock-scn` | 19:40 |
 | `helio3` | Sonnet worker on `w352`: HelioCharge's specification and host model, tree `~/lab-wt/mppt-probe` | 18:30 |
 
-Briefs `~/lab-reports/20261226/briefs/` (next number `w357`; `w347` waits for a token, `w355-sg05` for a free place), reports `~/lab-reports/20261226/<id>.md`.
+Briefs `~/lab-reports/20261226/briefs/` (next number `w360`; `w347`, `w357` to `w359` wait for a token, `w355-sg05` for a free Sonnet place), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.1 GB available. Two test suites at most (`pt-wait.sh`), no builds here. **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB).
 
 ## Next, in this order
 
 1. **Review `helio3`**; in its judge look for what RailLock's got wrong: a duty counted from the firmware's answer instead of its trusted cause. Then `sg05` on `w355` (StreamGate: repairs its host model, tree `~/lab-wt/stream-spec` at the hub's head, flies every accepted design; build step 1 is `c18e7bbf`). Review `rl07`; RailLock's yard, host suites, grader (`05cdaecf`) and specification (`d4055b5f`) are in, the next step is its image: processor budget, mutants, statement.
-2. **With a new token**, in this order, never more than six streams, probe before each: the rounds of `~/lab-sessions/logs/rounds-0101.tsv` (two at a time; all seven can start: SlideStage `ss10`, TurnKeeper `bn11`, UnderDeck `ud20`); workers `bms18` on `w347` (VoltChain: pace marks, busy limit, late loops, a true budget).
+2. **With a new token**, in this order, never more than six streams, probe before each: the rounds of `~/lab-sessions/logs/rounds-0101.tsv` (two at a time; all seven can start: SlideStage `ss10`, TurnKeeper `bn11`, UnderDeck `ud20`); workers, four at most beside two sessions: `bms18` on `w347` (VoltChain), `mp17` on `w357` (MedPanel), `lk20` on `w358` (MeterLink), `cs20` on `w359` (CarpatSat): labkit 1.13.0, late loops and resets, a true budget, and for the last three a program that only claims to solve the task. They share `next113-common.txt`.
 3. **Flights as they end**: `aql29`, `ps23`, `pv13`, then the rest. Record steps: compare, margins, documents, `record-image`, `pack-check`, surfaces, `PROMOTED`, carry or round lines, gate, `ide-check`.
 4. Of record since 1 January: TideMark `tm15`, PartiSafe `pt05`, GaraVoce `gv08`, TurnKeeper `bn11`, GhostTag `gt28`, UndaVerde `uv21`, VoltChain `bms17`, SkyPatch `sp22`, SlideStage `ss10`, UnderDeck `ud20`.
 5. **Every scenario's next image**: labkit 1.13.0 (a loop that begins late; a firmware that sleeps and is dear to simulate) with the contract's sentence on the budget, one line that says what a reset does, rows `loop_late` and `reset_loop_late` begun inside a slice (contract, twin). `uv22` and `tm16` have it; the seven before them in the queue are on 1.8.0 to 1.11.0 and fly as they are. A late row needs its arithmetic (LEDGER 12:01). TimeCage can take it with `awake=0.75`.
