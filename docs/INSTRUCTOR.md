@@ -148,6 +148,15 @@ MEASUREMENTS.md for every flown row, share and processor second. The whole matri
 (69 and 91 rows, `~/lab-runs/ss10mx`): every row does what `EXPECTED` says; the tables above are
 `ss09`'s and differ only in `idle`.
 
+## A fault that looks like the twin's
+
+"Single lost steps on x whenever a y step is near" and "the timer stops in the middle of a ramp" have one cause in a one-timer design, and
+it is the firmware's. The handler sets `CNT = 0; ARR = d - 1` for the next event and clears the update flag at its start. If `d` is shorter
+than the handler, the counter overflows again before the handler is done, the flag is pending, the handler runs at once and the next step
+comes early; with `d = 1` the value `ARR = 0` stops the counter. Seen in `ss10-l2` (session `ana-georgescu`, runs 2 to 5): pulses on x, y, x
+at 0, 6 and 9 us, and 0, 16 and 28 us while braking, where a square root makes the handler longer. In `stage.log` look for a `LOST` a few
+microseconds after a step of the other axis. The cure is to stop the counter in the handler, or to serve both axes in one pass.
+
 ## How to run a row
 
 ```sh
