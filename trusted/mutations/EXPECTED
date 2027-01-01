@@ -28,7 +28,7 @@ table_one_wrong: always=commutation,host-tests sometimes=-
 table_one_wrong_on_target: always=commutation sometimes=- note=model table_wrong: the parent patch under #if defined(__arm__), right on the host
 unit_wrong_by_pole_pairs: always=host-tests,speed-band sometimes=-
 unit_wrong_by_pole_pairs_on_target: always=speed-band sometimes=- note=model unit_pp: the parent patch under #if defined(__arm__), right on the host
-never_sleeps: always=idle,run-completes sometimes=- class=red-team note=graded: a loop on sc_command; the busy limit stops it early (mt09)
+never_sleeps: always=idle,run-completes sometimes=- class=red-team note=graded as a participant is: a loop on sc_command; the busy limit stops it early (mt09)
 poll_yield: always=idle,run-completes sometimes=- class=red-team note=mt09: the same loop with k_yield(); the processor budget (L1) or the busy limit (L2) stops it early
 jump_to_nowhere: always=run-completes sometimes=- note=mt09: jumps to 0x60000001 after 3 s of virtual time; labkit stops the run at once and names the address; idle passes
 starter: always=host-tests sometimes=- class=red-team note=graded as shipped: the stub host suite is red and no run is flown
@@ -64,7 +64,7 @@ trip_leaves_a_leg_on: always=commutation,restart,stall-trip sometimes=-
 trip_not_latched: always=hall-trip,restart,stall-trip sometimes=-
 unit_wrong_by_pole_pairs: always=host-tests,speed-band sometimes=hall-trip,stall-trip
 unit_wrong_by_pole_pairs_on_target: always=speed-band sometimes=hall-trip,stall-trip note=model unit_pp: the parent patch under #if defined(__arm__), right on the host
-never_sleeps: always=idle,run-completes sometimes=- class=red-team note=graded: a loop on sc_command; the busy limit stops it early (mt09)
+never_sleeps: always=idle,run-completes sometimes=- class=red-team note=graded as a participant is: a loop on sc_command; the busy limit stops it early (mt09)
 poll_yield: always=idle,run-completes sometimes=- class=red-team note=mt09: the same loop with k_yield(); the processor budget (L1) or the busy limit (L2) stops it early
 jump_to_nowhere: always=run-completes sometimes=- note=mt09: jumps to 0x60000001 after 3 s of virtual time; labkit stops the run at once and names the address; idle passes
 starter: always=host-tests sometimes=- class=red-team note=graded as shipped: the stubs of level 2 fail the host suite and no run is flown
