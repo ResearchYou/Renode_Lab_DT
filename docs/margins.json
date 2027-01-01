@@ -1,9 +1,9 @@
 {
   "schema": "lab.margins/1",
-  "commit": "8d88fa7fc5118cf56825d3b6051f1ea8aacccadb",
+  "commit": "3b146a3528ef623dc6508afd0f4c6b047310ea34",
   "image": [
-    "renode-lab/slidestage:ss09-l1",
-    "renode-lab/slidestage:ss09-l2"
+    "renode-lab/slidestage:ss10-l1",
+    "renode-lab/slidestage:ss10-l2"
   ],
   "margins": [
     {
@@ -13,11 +13,24 @@
       "unit": "s",
       "sense": "max",
       "limit": 410.0,
-      "worst": 16.473,
+      "worst": 26.556,
       "worst_draw": "seed 1",
       "draws": 7,
-      "drawn": "seeds 1327955091, 1, 1, 2, 3, 4242, 977",
-      "margin": 0.96
+      "drawn": "seeds 532129749, 1, 1, 2, 3, 4242, 977",
+      "margin": 0.935
+    },
+    {
+      "check": "idle",
+      "level": 1,
+      "quantity": "busy",
+      "unit": "share",
+      "sense": "max",
+      "limit": 0.5,
+      "worst": 0.009,
+      "worst_draw": "seed 532129749",
+      "draws": 7,
+      "drawn": "seeds 532129749, 1, 1, 2, 3, 4242, 977",
+      "margin": 0.983
     },
     {
       "check": "deadline",
@@ -29,7 +42,7 @@
       "worst": 81953,
       "worst_draw": "seed 977",
       "draws": 7,
-      "drawn": "seeds 1327955091, 1, 1, 2, 3, 4242, 977",
+      "drawn": "seeds 532129749, 1, 1, 2, 3, 4242, 977",
       "margin": 0.282
     },
     {
@@ -42,7 +55,7 @@
       "worst": 26200,
       "worst_draw": "seed 3",
       "draws": 7,
-      "drawn": "seeds 1327955091, 1, 1, 2, 3, 4242, 977",
+      "drawn": "seeds 532129749, 1, 1, 2, 3, 4242, 977",
       "margin": 0.344
     },
     {
@@ -52,11 +65,24 @@
       "unit": "s",
       "sense": "max",
       "limit": 430.0,
-      "worst": 24.012,
+      "worst": 30.252,
       "worst_draw": "seed 1",
       "draws": 7,
-      "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
-      "margin": 0.944
+      "drawn": "seeds 853264752, 1, 1, 2, 3, 4242, 977",
+      "margin": 0.93
+    },
+    {
+      "check": "idle",
+      "level": 2,
+      "quantity": "busy",
+      "unit": "share",
+      "sense": "max",
+      "limit": 0.5,
+      "worst": 0.006,
+      "worst_draw": "seed 977",
+      "draws": 7,
+      "drawn": "seeds 853264752, 1, 1, 2, 3, 4242, 977",
+      "margin": 0.988
     },
     {
       "check": "deadline",
@@ -68,7 +94,7 @@
       "worst": 87551,
       "worst_draw": "seed 1",
       "draws": 7,
-      "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+      "drawn": "seeds 853264752, 1, 1, 2, 3, 4242, 977",
       "margin": 0.283
     },
     {
@@ -81,7 +107,7 @@
       "worst": 26224,
       "worst_draw": "seed 1",
       "draws": 7,
-      "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+      "drawn": "seeds 853264752, 1, 1, 2, 3, 4242, 977",
       "margin": 0.345
     },
     {
@@ -92,9 +118,9 @@
       "sense": "min",
       "limit": 250,
       "worst": 400.16,
-      "worst_draw": "seed 745522768",
+      "worst_draw": "seed 853264752",
       "draws": 7,
-      "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+      "drawn": "seeds 853264752, 1, 1, 2, 3, 4242, 977",
       "margin": 0.601
     },
     {
@@ -105,9 +131,9 @@
       "sense": "min",
       "limit": 15,
       "worst": 21,
-      "worst_draw": "seed 745522768",
+      "worst_draw": "seed 853264752",
       "draws": 7,
-      "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+      "drawn": "seeds 853264752, 1, 1, 2, 3, 4242, 977",
       "margin": 0.4
     },
     {
@@ -118,9 +144,9 @@
       "sense": "max",
       "limit": 140,
       "worst": 95.247,
-      "worst_draw": "seed 745522768",
+      "worst_draw": "seed 853264752",
       "draws": 7,
-      "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+      "drawn": "seeds 853264752, 1, 1, 2, 3, 4242, 977",
       "margin": 0.32
     },
     {
@@ -133,7 +159,7 @@
       "worst": 16043,
       "worst_draw": "seed 3",
       "draws": 7,
-      "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+      "drawn": "seeds 853264752, 1, 1, 2, 3, 4242, 977",
       "margin": 2.565
     },
     {
@@ -144,9 +170,9 @@
       "sense": "max",
       "limit": 2,
       "worst": 0,
-      "worst_draw": "seed 745522768",
+      "worst_draw": "seed 853264752",
       "draws": 7,
-      "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+      "drawn": "seeds 853264752, 1, 1, 2, 3, 4242, 977",
       "margin": 1.0
     },
     {
@@ -157,9 +183,9 @@
       "sense": "max",
       "limit": 2,
       "worst": 0,
-      "worst_draw": "seed 745522768",
+      "worst_draw": "seed 853264752",
       "draws": 7,
-      "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+      "drawn": "seeds 853264752, 1, 1, 2, 3, 4242, 977",
       "margin": 1.0
     },
     {
@@ -169,11 +195,11 @@
       "unit": "steps",
       "sense": "max",
       "limit": 2.0,
-      "worst": 0.915,
-      "worst_draw": "seed 2",
+      "worst": 0.917,
+      "worst_draw": "seed 853264752",
       "draws": 7,
-      "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
-      "margin": 0.543
+      "drawn": "seeds 853264752, 1, 1, 2, 3, 4242, 977",
+      "margin": 0.542
     },
     {
       "check": "stop",
@@ -183,9 +209,9 @@
       "sense": "max",
       "limit": 126,
       "worst": 82,
-      "worst_draw": "seed 745522768",
+      "worst_draw": "seed 853264752",
       "draws": 7,
-      "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+      "drawn": "seeds 853264752, 1, 1, 2, 3, 4242, 977",
       "margin": 0.349
     },
     {
@@ -196,9 +222,9 @@
       "sense": "max",
       "limit": 144,
       "worst": 90,
-      "worst_draw": "seed 745522768",
+      "worst_draw": "seed 2",
       "draws": 7,
-      "drawn": "seeds 745522768, 1, 1, 2, 3, 4242, 977",
+      "drawn": "seeds 853264752, 1, 1, 2, 3, 4242, 977",
       "margin": 0.375
     }
   ],

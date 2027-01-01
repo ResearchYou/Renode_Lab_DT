@@ -22,12 +22,12 @@ import grade  # noqa: E402
 gen_plan, judge = flown_margins.gen_plan, flown_margins.judge
 CPU = "run-completes: processor seconds of the run s"
 QUANTITIES = {
-    1: (CPU, "deadline: move time us", "pause: before a reversal us"),
-    2: (CPU, "deadline: move time us", "pause: before a reversal us", "home: fast approach steps/s",
+    1: (CPU, "idle: busy share", "deadline: move time us", "pause: before a reversal us"),
+    2: (CPU, "idle: busy share", "deadline: move time us", "pause: before a reversal us", "home: fast approach steps/s",
         "home: back-off steps", "home: slow approach steps/s", "home: closed before the answer us",
         "home: steps from the switch", "home: steps between two homes", "path: steps off the line",
         "stop: steps after STOP", "slip: steps after the slip")}
-UNITS = ("steps/s", "us", "s")          # the last word of a name; everything else counts steps
+UNITS = ("steps/s", "us", "s", "share")          # the last word of a name; everything else counts steps
 
 
 def split(name):

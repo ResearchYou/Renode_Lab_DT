@@ -264,3 +264,16 @@ does not know the budget.
 level 2 `reference pass 1000/1000, mutants caught on every seed 21/21, alternatives passing every
 seed 7/7`. `idle: busy share` worst case 0.02 for reference/alternatives. Pytest before the changes:
 229 passed in 21.41 s, rc=0; after: 243 passed in 31.45 s, rc=0.
+
+### The full matrix on `ss10` (commit `3b146a35`, 1 January 2027, `~/lab-runs/ss10mx`)
+
+69 and 91 rows; every row does what `EXPECTED` says, nothing survives, none is void. The reference at seven
+seeds a level (two fixed twice, five drawn) leaves the margins of `ss09`, the least 28 % (`deadline`), and the
+processor busy for at most 0.9 % of the time against the 50 % of `idle` ([margins.json](margins.json)). The
+dearest accepted designs cost 30.8 s (`thread_per_step`) and 59.5 s (`polls_switch`, which waits awake while it
+homes) of 410 and 430 processor seconds; the budgets are set by the firmware that never sleeps and still
+reads its whole report, `poll_yield`.
+
+For the next image: the run script has no reset macro, so a firmware that resets itself leaves a dead node;
+with one, `LOAD` has to add up over a reset (the processor's count starts again at zero), as
+`BusPeer.Load` of TurnKeeper does, or a loop hides from `idle` behind it.

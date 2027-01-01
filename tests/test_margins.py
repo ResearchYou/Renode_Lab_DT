@@ -12,13 +12,12 @@ import margins  # noqa: E402
 DOC = json.loads((ROOT / "docs/margins.json").read_text(encoding="utf-8"))
 FIXED = {"before a reversal": 19_500, "back-off steps": 15, "fast approach": 250, "slow approach": 140,
          "closed before the answer": 4_500, "steps from the switch": 2, "steps between two homes": 2,
-         "steps off the line": 2.0}
+         "steps off the line": 2.0, "busy": 0.5}
 
 
 def test_every_check_is_numeric_or_named_as_not():
     numeric = {row["check"] for row in DOC["margins"]}
-    # docs/margins.json predates idle (ss10) and is not ours to regenerate; every other check is named.
-    assert sorted((numeric | set(DOC["not_numeric"])) | {"idle"}) == sorted(checks.TABLE)
+    assert sorted(numeric | set(DOC["not_numeric"])) == sorted(checks.TABLE)
     assert not numeric & set(DOC["not_numeric"])
 
 

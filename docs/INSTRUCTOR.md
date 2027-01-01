@@ -144,7 +144,9 @@ and passes.
 `no_pause_on_reversal` still fails `pause` only, `always_refused` still fails its old set, and the
 level 1 starter still fails `host-tests` only; the level 2 starter passes `idle` and still fails the
 same ten checks (11 of 37 points). Home failures now name the rule and log line time first. See
-MEASUREMENTS.md for every flown row, share and processor second.
+MEASUREMENTS.md for every flown row, share and processor second. The whole matrix flew again on `ss10`
+(69 and 91 rows, `~/lab-runs/ss10mx`): every row does what `EXPECTED` says; the tables above are
+`ss09`'s and differ only in `idle`.
 
 ## How to run a row
 
