@@ -1,0 +1,36 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 84,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Designing the jumped-barometer detector without false alarms: I worried that z_est following the bad barometer would hide the 1.25-1.75 m jump, and the sample suite had no jump test.", "minutes": 12, "resolved_by": "added my own noisy jump test to test_sample.c and tuned the threshold until both jump up and jump down passed"}
+  ],
+  "confusing_terms": [
+    "windup and integrator anti-windup (the problem explains it in Words, but I had to read it twice)",
+    "the difference between baro_alt and z_est during the faults",
+    "failsafe latched until touchdown"
+  ],
+  "best_moment": "Seeing the twin report all 16 checks PASS on my first run, with the jump detected in 0.060 s and all three landings before 50 s.",
+  "worst_moment": "The long nervous pause before my first twin run because the host tests did not test a jump and I was not sure my 0.55 m threshold would survive real drift and fusion.",
+  "suggestions": [
+    "Add a noisy jump up/down case to the sample host suite so students can test the hardest detector before flying.",
+    "In the report, show a short plain-language summary of what my module did at each fault time, not only the pass/fail lines."
+  ],
+  "session_rules": [
+    "The 25 typed lines per block pace meant I had to split writing a ~110-line health.c across several blocks even when I knew what to write; that was more disruptive than the lab task itself.",
+    "The block clock and run/check counts were fine once I understood them, but I spent time checking typing-left before every check."
+  ],
+  "quote": "It is a hard lab but the host suite and the twin report tell you clearly what is wrong, and the failsafe logic is actually satisfying once all three fault flights pass."
+}

@@ -8,12 +8,12 @@
    "worktree": "~/lab-wt/aqualine-sched",
    "image": "aqualine",
    "images": {
-    "1": "aql27-l1",
-    "2": "aql27-l2"
+    "1": "aql29-l1",
+    "2": "aql29-l2"
    },
    "persona_images": [
-    "aql27-l1",
-    "aql27-l2"
+    "aql29-l1",
+    "aql29-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -237,7 +237,7 @@
    "carried": [],
    "error": null,
    "branch": "dev/aqualine-sched",
-   "commit": "14e3b87d413724e9a74ccafeca69738d745f5200",
+   "commit": "14ecc12e810d64d09a39f129e546b800dcda3648",
    "manifest": {
     "present": true,
     "id": "aqualine",
@@ -393,8 +393,8 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 79,
-    "mutants": 78,
+    "patches": 82,
+    "mutants": 81,
     "red_team": [
      {
       "name": "forged_reply",
@@ -482,7 +482,7 @@
      "all": {
       "survives": 3,
       "host_only": 2,
-      "killed": 69,
+      "killed": 72,
       "harness": 1
      },
      "1": {
@@ -549,7 +549,10 @@
      "arm_interlock_no_timer",
      "arm_level_single_threshold",
      "arm_tank_poll_250ms",
-     "build_missing_symbol"
+     "build_missing_symbol",
+     "jump_to_nowhere",
+     "poll_yield",
+     "spin"
     ],
     "host_suite": [
      "native-tests"
@@ -569,15 +572,15 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/lab_results.py:252",
-     "trusted/tools/lab_results.py:263",
-     "trusted/tools/lab_results.py:265",
-     "trusted/tools/lab_results.py:341",
-     "trusted/tools/lab_results.py:352"
+     "trusted/tools/lab_results.py:253",
+     "trusted/tools/lab_results.py:264",
+     "trusted/tools/lab_results.py:266",
+     "trusted/tools/lab_results.py:342",
+     "trusted/tools/lab_results.py:353"
     ],
-    "kit_version": "1.7.2",
+    "kit_version": "1.10.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.2"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.10.0"
    },
    "run": {
     "sandbox": [
@@ -588,7 +591,7 @@
     "builds": [
      "trusted/tools/build_plc.py:53",
      "trusted/tools/build_plc.py:58",
-     "trusted/tools/run_plc.sh:49",
+     "trusted/tools/run_plc.sh:51",
      "trusted/tools/smoke.sh:24"
     ],
     "trusted_record": [
@@ -596,20 +599,20 @@
      "trusted/tools/lab_results.py:40",
      "trusted/tools/lab_results.py:74",
      "trusted/tools/lab_results.py:97",
-     "trusted/tools/lab_results.py:289"
+     "trusted/tools/lab_results.py:290"
     ],
     "mutants_in_image": [],
     "completion": [
-     "trusted/tools/gen_resc.py:88",
+     "trusted/tools/gen_resc.py:97",
      "trusted/tools/lab_results.py:31"
     ],
     "renode_starts": [
-     "trusted/tools/run_plc.sh:56",
-     "trusted/tools/run_plc.sh:77",
+     "trusted/tools/run_plc.sh:58",
+     "trusted/tools/run_plc.sh:79",
      "trusted/tools/smoke.sh:41"
     ],
     "matrix_only": [
-     "trusted/tools/lab_results.py:326"
+     "trusted/tools/lab_results.py:327"
     ]
    },
    "machines": [
@@ -623,10 +626,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "e9c63996",
+     "commit": "0fa687ce",
      "image": [
-      "aqualine:aql27-l1",
-      "aqualine:aql27-l2"
+      "aqualine:aql29-l1",
+      "aqualine:aql29-l2"
      ],
      "margins": [
       {
@@ -1434,13 +1437,13 @@
    },
    "on_disk": [
     {
-     "tag": "aql27-l1",
+     "tag": "aql29-l1",
      "level": "1",
-     "built_from": "e9c63996369f63ffcfeabeb9a794bb7e2f4a2b8f",
+     "built_from": "0fa687ce35a5ec46c6c48e5f820083df16895059",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:f5343b4298bc15ed615d485476c946f37e9031799839b531f1d3038787c79420",
-     "build_log": "/home/ultra/lab-runs/aql27mx/build-l1.log",
+     "digest": "sha256:537ed49be8f08b0076e8c8b9e40a5c1a72b37e52fa5f8fd4371c7658edfd88f1",
+     "build_log": "/home/ultra/lab-runs/aql29mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -1489,7 +1492,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/aql27mx/l1-first/output/batch/starter@p0",
+      "failed_run": "/home/ultra/lab-runs/aql29mx/l1-first/output/batch/starter@p0",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -1518,8 +1521,8 @@
       "same": [
        {
         "pair": [
-         "aql27mx/l1-first reference@p0",
-         "aql27mx/l1-first reference@p0-again"
+         "aql29mx/l1-first reference@p0",
+         "aql29mx/l1-first reference@p0-again"
         ],
         "files": [
          "logs/n1.log",
@@ -1535,8 +1538,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 78,
-      "judged": 78,
+      "expected": 81,
+      "judged": 81,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -1592,13 +1595,13 @@
      }
     },
     {
-     "tag": "aql27-l2",
+     "tag": "aql29-l2",
      "level": "2",
-     "built_from": "e9c63996369f63ffcfeabeb9a794bb7e2f4a2b8f",
+     "built_from": "0fa687ce35a5ec46c6c48e5f820083df16895059",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:bca1d5a575e6817debebfdfd822b8293d248790e5e830e61c807466c6cd43b8b",
-     "build_log": "/home/ultra/lab-runs/aql27mx/build-l2.log",
+     "digest": "sha256:8773d3991b35d15cc078955ff577c0d96f5ed4844ab818f1853fa11c26462d07",
+     "build_log": "/home/ultra/lab-runs/aql29mx/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -1647,7 +1650,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/aql27mx/l2-first/output/batch/starter@p0",
+      "failed_run": "/home/ultra/lab-runs/aql29mx/l2-first/output/batch/starter@p0",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -1699,8 +1702,8 @@
       "same": [
        {
         "pair": [
-         "aql27mx/l2-first reference@p0",
-         "aql27mx/l2-first reference@p0-again"
+         "aql29mx/l2-first reference@p0",
+         "aql29mx/l2-first reference@p0-again"
         ],
         "files": [
          "logs/n1.log",
@@ -1716,8 +1719,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 74,
-      "judged": 74,
+      "expected": 77,
+      "judged": 77,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -8406,26 +8409,50 @@
     {
      "tag": "ud20-l1",
      "level": "1",
-     "last_started": "20270101T163229Z",
-     "sessions": 1,
-     "personas": 1,
-     "passed": 1,
-     "passed_in_budget": 1,
-     "median_minutes_at_pass": 40.0,
-     "minutes_known": 1,
-     "mean_sus": 70.0,
+     "last_started": "20270101T174755Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 39.4,
+     "minutes_known": 6,
+     "mean_sus": 74.2,
      "hints_taken": 0,
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
-     "first_run_passes": 1,
-     "first_run_passes_no_hint": 1,
-     "sessions_with_local_checks": 1,
-     "local_checks": 1,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2,
+     "sessions_with_local_checks": 6,
+     "local_checks": 8,
      "local_checks_failed": 0,
      "sessions_failed_local_first": 0,
-     "first_run_passes_untroubled": 1,
-     "judged_failures": 0,
-     "judged_failures_after_green_local": 0
+     "first_run_passes_untroubled": 2,
+     "judged_failures": 9,
+     "judged_failures_after_green_local": 9
+    },
+    {
+     "tag": "ud20-l2",
+     "level": "2",
+     "last_started": "20270101T181607Z",
+     "sessions": 5,
+     "personas": 5,
+     "passed": 5,
+     "passed_in_budget": 5,
+     "median_minutes_at_pass": 34.0,
+     "minutes_known": 5,
+     "mean_sus": 72.0,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 3,
+     "sessions_with_local_checks": 5,
+     "local_checks": 9,
+     "local_checks_failed": 0,
+     "sessions_failed_local_first": 0,
+     "first_run_passes_untroubled": 3,
+     "judged_failures": 2,
+     "judged_failures_after_green_local": 2
     }
    ],
    "carried": [],
@@ -9841,7 +9868,8 @@
      "ud16-l1",
      "ud16-l2",
      "ud16-l3",
-     "ud20-l1"
+     "ud20-l1",
+     "ud20-l2"
     ],
     "tree_docs": [
      "k19-ud19-l1",
@@ -15660,12 +15688,12 @@
    "worktree": "pinvault-scn",
    "image": "pinvault",
    "images": {
-    "1": "pv12-l1",
-    "2": "pv12-l2"
+    "1": "pv13-l1",
+    "2": "pv13-l2"
    },
    "persona_images": [
-    "pv12-l1",
-    "pv12-l2"
+    "pv13-l1",
+    "pv13-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -15756,11 +15784,39 @@
      "judged_runs": 21,
      "same": 21,
      "carried": true
+    },
+    {
+     "from": "pv10-l1",
+     "to": "pv13-l1",
+     "judged_runs": 7,
+     "same": 7,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md"
+      ],
+      "lines": 5,
+      "reason": "states the processor budget of a run, the busy limit of 60 % and the stop at a jump outside memory; no task, number or check of the participant's work changed"
+     }
+    },
+    {
+     "from": "pv11-l2",
+     "to": "pv13-l2",
+     "judged_runs": 21,
+     "same": 21,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md"
+      ],
+      "lines": 5,
+      "reason": "states the processor budget of a run, the busy limit of 60 % and the stop at a jump outside memory; no task, number or check of the participant's work changed"
+     }
     }
    ],
    "error": null,
    "branch": "pinvault/scenario",
-   "commit": "5a0f3eda5068689fba1a4a73013dc93f7addd826",
+   "commit": "18900528e7fddf69e82ab6531827d098d313e06a",
    "manifest": {
     "present": true,
     "id": "pinvault",
@@ -15836,8 +15892,8 @@
     "expected_files": [
      "tests/mutations/EXPECTED"
     ],
-    "patches": 74,
-    "mutants": 70,
+    "patches": 82,
+    "mutants": 74,
     "red_team": [
      {
       "name": "transcript",
@@ -15913,12 +15969,12 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 40,
+      "killed": 44,
       "solution": 2,
       "red_team": 4
      },
      "2": {
-      "killed": 33,
+      "killed": 37,
       "solution": 5,
       "red_team": 6
      }
@@ -15956,11 +16012,11 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:243"
+     "trusted/tools/grade.py:253"
     ],
-    "kit_version": "1.6.0",
+    "kit_version": "1.10.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.10.0"
    },
    "run": {
     "sandbox": [
@@ -15968,22 +16024,22 @@
     ],
     "other_user": [],
     "builds": [
-     "trusted/tools/grade.py:113"
+     "trusted/tools/grade.py:119"
     ],
     "trusted_record": [
      "trusted/tools/checks.py:36",
      "trusted/tools/checks.py:52",
-     "trusted/tools/grade.py:226"
+     "trusted/tools/grade.py:236"
     ],
     "mutants_in_image": [],
     "completion": [
      "trusted/tools/grade.py:31"
     ],
     "renode_starts": [
-     "trusted/tools/grade.py:170"
+     "trusted/tools/grade.py:176"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:215"
+     "trusted/tools/grade.py:225"
     ]
    },
    "machines": [
@@ -15997,10 +16053,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "5912e9a8",
+     "commit": "0aea5144",
      "image": [
-      "renode-lab/pinvault:pv12-l1",
-      "renode-lab/pinvault:pv12-l2"
+      "renode-lab/pinvault:pv13-l1",
+      "renode-lab/pinvault:pv13-l2"
      ],
      "margins": [
       {
@@ -16012,7 +16068,7 @@
        "limit": 100.0,
        "worst": 0.0275,
        "worst_draw": "seed 11",
-       "draws": 3,
+       "draws": 5,
        "drawn": "runs of the reference on Renode",
        "margin": 0.9997
       },
@@ -16053,7 +16109,7 @@
        "limit": 100.0,
        "worst": 0.027,
        "worst_draw": "seed 11",
-       "draws": 3,
+       "draws": 5,
        "drawn": "runs of the reference on Renode",
        "margin": 0.9997
       },
@@ -16093,8 +16149,8 @@
        "sense": "max",
        "limit": 100.0,
        "worst": 0.0235,
-       "worst_draw": "seed 13",
-       "draws": 3,
+       "worst_draw": "seed 15",
+       "draws": 5,
        "drawn": "runs of the reference on Renode",
        "margin": 0.9998
       },
@@ -16135,7 +16191,7 @@
        "limit": 0.5,
        "worst": 0.0,
        "worst_draw": "seed 11",
-       "draws": 3,
+       "draws": 5,
        "drawn": "runs of the reference on Renode",
        "margin": 1.0
       },
@@ -16147,8 +16203,8 @@
        "sense": "max",
        "limit": 100.0,
        "worst": 0.0321,
-       "worst_draw": "seed 13",
-       "draws": 3,
+       "worst_draw": "seed 15",
+       "draws": 5,
        "drawn": "runs of the reference on Renode",
        "margin": 0.9997
       },
@@ -16189,7 +16245,7 @@
        "limit": 100.0,
        "worst": 0.028,
        "worst_draw": "seed 11",
-       "draws": 3,
+       "draws": 5,
        "drawn": "runs of the reference on Renode",
        "margin": 0.9997
       },
@@ -16202,7 +16258,7 @@
        "limit": 100.0,
        "worst": 0.028,
        "worst_draw": "seed 11",
-       "draws": 3,
+       "draws": 5,
        "drawn": "runs of the reference on Renode",
        "margin": 0.9997
       },
@@ -16215,7 +16271,7 @@
        "limit": 0.5,
        "worst": 0.0,
        "worst_draw": "seed 11",
-       "draws": 3,
+       "draws": 5,
        "drawn": "runs of the reference on Renode",
        "margin": 1.0
       },
@@ -16228,7 +16284,7 @@
        "limit": 0.5,
        "worst": 0.0,
        "worst_draw": "seed 11",
-       "draws": 3,
+       "draws": 5,
        "drawn": "runs of the reference on Renode",
        "margin": 1.0
       },
@@ -16240,8 +16296,8 @@
        "sense": "max",
        "limit": 100.0,
        "worst": 0.0321,
-       "worst_draw": "seed 13",
-       "draws": 3,
+       "worst_draw": "seed 15",
+       "draws": 5,
        "drawn": "runs of the reference on Renode",
        "margin": 0.9997
       },
@@ -16253,8 +16309,8 @@
        "sense": "max",
        "limit": 100.0,
        "worst": 0.0321,
-       "worst_draw": "seed 13",
-       "draws": 3,
+       "worst_draw": "seed 15",
+       "draws": 5,
        "drawn": "runs of the reference on Renode",
        "margin": 0.9997
       },
@@ -16266,8 +16322,8 @@
        "sense": "max",
        "limit": 100.0,
        "worst": 0.0416,
-       "worst_draw": "seed 13",
-       "draws": 3,
+       "worst_draw": "seed 15",
+       "draws": 5,
        "drawn": "runs of the reference on Renode",
        "margin": 0.9996
       },
@@ -16305,18 +16361,18 @@
    },
    "on_disk": [
     {
-     "tag": "pv12-l1",
+     "tag": "pv13-l1",
      "level": "1",
-     "built_from": "5912e9a8a4d2107a8a4fb5ab89546c9d13256ef2",
+     "built_from": "495c78b6661d7cc16b4f9f24238daa1a9dc0418d",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:da41c684de0a8e91ef2a770e87956490c922a81e09a9e3d9abc33d8eb7546308",
-     "build_log": "/home/ultra/lab-runs/pv12/build-l1.log",
+     "digest": "sha256:4bd92115a3bd5be4d208a8e453cbb4e9749f578abd1a41e1ef1373bcfcfc1d0e",
+     "build_log": "/home/ultra/lab-runs/pv13mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 4,
+      "passed": 6,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -16339,7 +16395,7 @@
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/pv12/l1-first/output/batch/starter@strict",
+      "failed_run": "/home/ultra/lab-runs/pv13mx/l1-first/output/batch/starter@strict",
       "matrix_only": 2,
       "passed_ids": [
        [
@@ -16352,8 +16408,8 @@
       "same": [
        {
         "pair": [
-         "pv12/l1-first reference@s11",
-         "pv12/l1-first reference@s11-again"
+         "pv13mx/l1-first reference@s11",
+         "pv13mx/l1-first reference@s11-again"
         ],
         "files": [
          "front.log"
@@ -16365,8 +16421,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 40,
-      "judged": 40,
+      "expected": 44,
+      "judged": 44,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -16410,18 +16466,18 @@
      }
     },
     {
-     "tag": "pv12-l2",
+     "tag": "pv13-l2",
      "level": "2",
-     "built_from": "5912e9a8a4d2107a8a4fb5ab89546c9d13256ef2",
+     "built_from": "495c78b6661d7cc16b4f9f24238daa1a9dc0418d",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:328ddd9ec646933206e404dae818a54a2ba09d17163dd8d439a34e32a51f6592",
-     "build_log": "/home/ultra/lab-runs/pv12/build-l2.log",
+     "digest": "sha256:5936e28cd8afb34873a668a351890e259557faff073bf7394dba0a759066501b",
+     "build_log": "/home/ultra/lab-runs/pv13mx/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
-     "stopped_runs": 0,
+     "stopped_runs": 2,
      "reference": {
-      "passed": 4,
+      "passed": 6,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -16449,7 +16505,7 @@
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/pv12/l2-first/output/batch/starter@strict",
+      "failed_run": "/home/ultra/lab-runs/pv13mx/l2-first/output/batch/starter@strict",
       "matrix_only": 2,
       "passed_ids": [
        [
@@ -16462,8 +16518,8 @@
       "same": [
        {
         "pair": [
-         "pv12/l2-first reference@s11",
-         "pv12/l2-first reference@s11-again"
+         "pv13mx/l2-first reference@s11",
+         "pv13mx/l2-first reference@s11-again"
         ],
         "files": [
          "front.log"
@@ -16475,8 +16531,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 33,
-      "judged": 33,
+      "expected": 37,
+      "judged": 37,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -28736,26 +28792,26 @@
     {
      "tag": "bn11-l2",
      "level": "2",
-     "last_started": "20270101T152846Z",
-     "sessions": 2,
-     "personas": 2,
-     "passed": 2,
-     "passed_in_budget": 2,
-     "median_minutes_at_pass": 77.0,
-     "minutes_known": 2,
-     "mean_sus": 55.0,
+     "last_started": "20270101T175057Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 80.7,
+     "minutes_known": 6,
+     "mean_sus": 60.4,
      "hints_taken": 1,
      "sessions_with_hints": 1,
      "blocks_rejected": 0,
      "first_run_passes": 0,
      "first_run_passes_no_hint": 0,
-     "sessions_with_local_checks": 1,
-     "local_checks": 1,
+     "sessions_with_local_checks": 5,
+     "local_checks": 7,
      "local_checks_failed": 0,
      "sessions_failed_local_first": 0,
      "first_run_passes_untroubled": 0,
-     "judged_failures": 3,
-     "judged_failures_after_green_local": 1
+     "judged_failures": 11,
+     "judged_failures_after_green_local": 9
     }
    ],
    "carried": [

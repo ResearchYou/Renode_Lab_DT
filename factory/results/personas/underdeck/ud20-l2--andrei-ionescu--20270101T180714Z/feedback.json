@@ -1,0 +1,24 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 54,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [{"what": "Making sure the jump detector would not false-trigger from barometer noise while z_est gets pulled toward the jump; the provided sample suite had no jump case, so I added one myself", "minutes": 8, "resolved_by": "own noisy test in test_sample.c"}],
+  "confusing_terms": ["The wording about four equal values versus 'four repeats' of a value is easy to misread; the five-in-a-row rule should be stated once plainly."],
+  "best_moment": "The first twin run came back 16/16 checks and 30/30 points with fault detection in 0.08-0.50 s and clean 0.26 m/s touchdowns.",
+  "worst_moment": "Typing 119 lines in the first block and being told it cost 34 minutes instead of 20 was annoying, and the provided sample suite did not even include a noisy jump test.",
+  "suggestions": ["Put a noisy jump-up and jump-down test in the provided sample suite, not just in the hidden grader.", "State the stuck-barometer rule directly as 'five equal values in a row is a fault, four is not' without the repeats wording."],
+  "session_rules": ["Counting typed lines and charging extra session minutes for going over 70 lines per block is unusual; in a real lab nobody bills me for typing faster.", "Only allowing check/run-twin/hint/typing-left in the terminal and denying ls/cat/grep is irritating when I just want to inspect my own files after a build."],
+  "quote": "A neat little fault-detection problem with a great physics report, though it is pure C and barely touches Zephyr, so do not expect a Zephyr crash course."
+}

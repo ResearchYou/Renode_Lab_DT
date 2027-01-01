@@ -9,7 +9,7 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 ## 1. The lab
 
 <!-- scenario tables: begin -->
-27 scenarios with 62 levels. 2156 wrong programs have a verdict on the images of record: 2047 are refused by the emulated run, 78 by the host suite alone, 31 pass and are excused by name. 200 red-team programs have a verdict too. 316 right programs that are not the reference pass, as did 627 runs of the references. 64 of 64 pairs of flights with equal seeds are equal to the byte. 58 levels have a persona round that counts: 339 sessions, 334 passed in their budget, 185 at the first judged run.
+27 scenarios with 62 levels. 2170 wrong programs have a verdict on the images of record: 2061 are refused by the emulated run, 78 by the host suite alone, 31 pass and are excused by name. 200 red-team programs have a verdict too. 316 right programs that are not the reference pass, as did 631 runs of the references. 64 of 64 pairs of flights with equal seeds are equal to the byte. 57 levels have a persona round that counts: 341 sessions, 336 passed in their budget, 177 at the first judged run.
 
 | Scenario | Subject | Chips | Machines | Difficulty | Levels | Lines to type, by level |
 |---|---|---|---:|---:|---:|---|
@@ -43,8 +43,8 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 
 | Level | Image | Checks (starter passes) | Wrong programs: run / host / excused | Red team | Right programs | Reference runs | Smallest margin | Equal pairs | Persona round: passed of sessions, first run | Minutes | SUS |
 |---|---|---:|---:|---:|---:|---:|---|---:|---|---:|---:|
-| AquaLine 1 | `aql27-l1` | 30 (18) | 73 / 2 / 3 | 6 | 1 | 4 | 25 % `response-timeout` | 1 of 1 | 6 of 6, 6 | 31.5 | 71.2 |
-| AquaLine 2 | `aql27-l2` | 30 (19) | 69 / 2 / 3 | 3 | 8 | 4 | 25 % `response-timeout` | 1 of 1 | 6 of 6, 6 | 49.6 | 65.8 |
+| AquaLine 1 | `aql29-l1` | 30 (18) | 76 / 2 / 3 | 6 | 1 | 4 | 25 % `response-timeout` | 1 of 1 | open | - | - |
+| AquaLine 2 | `aql29-l2` | 30 (19) | 72 / 2 / 3 | 3 | 8 | 4 | 25 % `response-timeout` | 1 of 1 | open | - | - |
 | VoltChain 1 | `bms17-l1` | 18 (10) | 59 / 0 / 0 | 5 | 6 | 9 | 30 % `contactor-under-load` | 1 of 1 | 6 of 6, 4 | 34.9 | 72.5 |
 | VoltChain 2 | `bms17-l2` | 18 (3) | 59 / 0 / 0 | 5 | 6 | 9 | 30 % `contactor-under-load` | 1 of 1 | 6 of 6, 0 | 59.6 | 61.7 |
 | VoltChain 3 | `bms17-l3` | 18 (5) | 59 / 0 / 0 | 5 | 6 | 9 | 30 % `contactor-under-load` | 1 of 1 | 6 of 6, 2 | 83.2 | 59.6 |
@@ -57,8 +57,8 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 | PressGuard 2 | `ps20-l2` | 17 (2) | 60 / 5 / 0 | 8 | 1 | 4 | 26 % `valve-monitor` | 1 of 1 | 5 of 6, 3 | 52.3 | 61.2 |
 | PressGuard 3 | `ps20-l3` | 17 (2) | 60 / 5 / 0 | 8 | 1 | 4 | - | 1 of 1 | 5 of 6, 3 | 56.8 | 56.2 |
 | PressGuard 4 | `ps20-l4` | 17 (2) | 60 / 5 / 0 | 8 | 1 | 4 | - | 1 of 1 | 6 of 6, 1 | 37.5 | 64.6 |
-| UnderDeck 1 | `ud20-l1` | 16 (2) | 27 / 6 / 0 | 1 | 2 | 3 | 25 % `failsafe-landing` | 1 of 1 | 1 of 1, 1 | 40.0 | 70.0 |
-| UnderDeck 2 | `ud20-l2` | 16 (2) | 21 / 2 / 0 | 3 | 4 | 3 | 25 % `failsafe-landing` | 1 of 1 | open | - | - |
+| UnderDeck 1 | `ud20-l1` | 16 (2) | 27 / 6 / 0 | 1 | 2 | 3 | 25 % `failsafe-landing` | 1 of 1 | 6 of 6, 2 | 39.4 | 74.2 |
+| UnderDeck 2 | `ud20-l2` | 16 (2) | 21 / 2 / 0 | 3 | 4 | 3 | 25 % `failsafe-landing` | 1 of 1 | 5 of 5, 3 | 34.0 | 72.0 |
 | UnderDeck 3 | `ud20-l3` | 16 (2) | 9 / 2 / 1 | 0 | 2 | 3 | 25 % `failsafe-landing` | 1 of 1 | open | - | - |
 | QuakeNet 1 | `qn25-l1` | 13 (1) | 46 / 8 / 0 | 11 | 0 | 5 | 26 % `pick-accuracy` | 1 of 1 | 6 of 6, 4 | 98.8 | 65.8 |
 | QuakeNet 2 | `qn25-l2` | 13 (1) | 32 / 8 / 0 | 8 | 10 | 10 | 26 % `pd-accuracy` | 1 of 1 | 6 of 6, 6 | 48.1 | 72.1 |
@@ -71,8 +71,8 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 | YubiKey 4 | `yk20-l4` | 16 (13) | 23 / 0 / 3 | 0 | 3 | 3 | 93 % `last_eight_refused` | 1 of 1 | 6 of 6, 2 | 9.8 | 68.8 |
 | GridSync 1 | `gs08-l1` | 11 (2) | 38 / 0 / 0 | 0 | 4 | 14 | 25 % `request-rate` | 1 of 1 | 6 of 6, 3 | 51.8 | 65.8 |
 | GridSync 2 | `gs08-l2` | 15 (2) | 33 / 0 / 1 | 0 | 3 | 14 | 25 % `request-rate` | 1 of 1 | 6 of 6, 5 | 53.7 | 69.2 |
-| PinVault 1 | `pv12-l1` | 14 (2) | 40 / 0 / 0 | 4 | 2 | 4 | 100 % `answers` | 1 of 1 | 6 of 6, 5 | 36.2 | 74.2 |
-| PinVault 2 | `pv12-l2` | 14 (2) | 33 / 0 / 0 | 6 | 5 | 4 | 100 % `pin-change` | 1 of 1 | 6 of 6, 2 | 68.1 | 57.1 |
+| PinVault 1 | `pv13-l1` | 14 (2) | 44 / 0 / 0 | 4 | 2 | 6 | 100 % `answers` | 1 of 1 | 6 of 6, 5 | 36.2 | 74.2 |
+| PinVault 2 | `pv13-l2` | 14 (2) | 37 / 0 / 0 | 6 | 5 | 6 | 100 % `pin-change` | 1 of 1 | 6 of 6, 2 | 68.1 | 57.1 |
 | MeterLink 1 | `lk19-l1` | 18 (2) | 25 / 0 / 0 | 0 | 9 | 3 | 100 % `connect` | 1 of 1 | 6 of 6, 4 | 72.8 | 69.2 |
 | MeterLink 2 | `lk19-l2` | 18 (2) | 24 / 0 / 0 | 1 | 15 | 3 | 33 % `retransmit` | 1 of 1 | 6 of 6, 5 | 59.9 | 64.2 |
 | MedPanel 1 | `mp16-l1` | 18 (2) | 20 / 0 / 0 | 0 | 11 | 3 | 90 % `encoder` | 1 of 1 | 6 of 6, 4 | 44.6 | 73.8 |
@@ -98,7 +98,7 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 | StackWatch 1 | `sw19-l1` | 11 (2) | 23 / 0 / 0 | 3 | 10 | 23 | 63 % `run-completes` | 1 of 1 | 6 of 6, 2 | 52.5 | 72.5 |
 | StackWatch 2 | `sw19-l2` | 15 (10) | 28 / 0 / 0 | 3 | 10 | 23 | 40 % `supervision` | 1 of 1 | 6 of 6, 1 | 46.8 | 65.4 |
 | TurnKeeper 1 | `bn11-l1` | 16 (2) | 30 / 0 / 0 | 4 | 8 | 21 | 33 % `outbox` | 1 of 1 | open | - | - |
-| TurnKeeper 2 | `bn11-l2` | 22 (2) | 20 / 0 / 2 | 4 | 13 | 21 | 29 % `poll-rate` | 1 of 1 | 2 of 2, 0 | 77.0 | 55.0 |
+| TurnKeeper 2 | `bn11-l2` | 22 (2) | 20 / 0 / 2 | 4 | 13 | 21 | 29 % `poll-rate` | 1 of 1 | 6 of 6, 0 | 80.7 | 60.4 |
 | SteadyCut 1 | `mt07-l1` | 10 (2) | 12 / 2 / 1 | 1 | 3 | 25 | 52 % `overshoot` | 1 of 1 | 6 of 6, 0 | 45.8 | 65.8 |
 | SteadyCut 2 | `mt07-l2` | 15 (2) | 24 / 1 / 1 | 1 | 6 | 25 | 34 % `peak-current` | 1 of 1 | 6 of 6, 0 | 33.1 | 67.5 |
 | CargoLog 1 | `cl10-l1` | 16 (2) | 15 / 0 / 0 | 6 | 8 | 6 | 52 % `answers` | 1 of 1 | 6 of 6, 3 | 100.3 | 68.8 |

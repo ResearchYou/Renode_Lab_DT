@@ -1,0 +1,36 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 23,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The jump detector false-alarmed on the slow barometer's four-repeated values because each repeat entered the moving average as an independent noise sample.", "minutes": 6, "resolved_by": "The twin report named the failing hidden host check; I excluded repeated barometer values from the jump window."}
+  ],
+  "confusing_terms": [
+    "The problem table gives fault start times from 30.5-32 s, but the twin actually draws fault times much later (47.4 s and 35.3 s); 'fault time' should say it is randomised over that range.",
+    "The phrase 'from 6 m at 36 s, a steady 0.26 m/s only just arrives' is easy to misread as the fault happening at 36 s."
+  ],
+  "best_moment": "Seeing all 16 checks green and every flight landing safely within the time limit on the second run.",
+  "worst_moment": "The first twin run stopping at 51/52 hidden host checks with no flight data because of the slow-barometer false alarm.",
+  "suggestions": [
+    "Add a noisy slow-barometer four-repeat case and a noisy 1.5 m jump case to the sample host suite so students can catch both before flying.",
+    "Show the slow-barometer repeats explicitly in the report or debug log so the difference from a stuck barometer is visible during a flight.",
+    "State clearly that fault times are drawn across the ranges in the table, not fixed at the start of each range."
+  ],
+  "session_rules": [
+    "The typing pace/allowance was generous for a ~90-line module but the cost formula (92 lines = 23 minutes) is slightly unintuitive when a block is nominally 20 minutes.",
+    "I did not need the hint budget; two hints are plenty for this level."
+  ],
+  "quote": "A well-built embedded health-monitoring exercise: the slow barometer's repeated values are a genuinely realistic trap and the twin report tells you exactly what went wrong."
+}

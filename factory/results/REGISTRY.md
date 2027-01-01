@@ -9,7 +9,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 
 | Scenario | Judged | Branch | HEAD | Checks | Baseline | Typed lines, starter to reference | Hints | Mutants (from EXPECTED) |
 |---|---|---|---|---|---|---|---|---|
-| AquaLine | record | `dev/aqualine-sched` | `14e3b87` | 30 | L1: 18, L2: 19 | L1: 131, L2: 250 | 8 | 78 (L1: 4 killed, 6 red_team, 1 solution; L2: 4 not_applicable, 3 red_team, 8 solution; 1 harness, 2 host_only, 69 killed, 3 survives) |
+| AquaLine | record | `dev/aqualine-sched` | `14ecc12` | 30 | L1: 18, L2: 19 | L1: 131, L2: 250 | 8 | 81 (L1: 4 killed, 6 red_team, 1 solution; L2: 4 not_applicable, 3 red_team, 8 solution; 1 harness, 2 host_only, 72 killed, 3 survives) |
 | VoltChain | record | `audit/bms` | `2697316` | 18 | L1: 10, L2: 3, L3: 5 | L1: 136, L2: 171, L3: 232 | 11 | 59 (L1: 3 red_team; L2: 3 red_team; L3: 3 red_team; 59 killed, 2 red_team, 6 solution) |
 | GhostTag | record | `audit/ghosttag` | `4a617e9` | 11 | L1: 3, L2: 2, L3: 2 | L1: 84, L2: 217, L3: 239 | 9 | 46 (L1: 9 killed; L2: 1 harness, 10 host_only, 35 killed, 1 survives; L3: 1 harness, 10 host_only, 35 killed, 1 survives) |
 | HALO | record | `dev/halo-sandbox` | `28bcb87` | 12 | L1: 10, L2: 6 | L1: 114, L2: 114 | 15 | 49 (L1: 38 killed, 2 red_team, 2 solution, 11 survives; L2: 48 killed, 2 red_team, 2 solution, 1 survives) |
@@ -20,7 +20,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | VanGate | record | `audit/vangate` | `c0bbb1c` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 83 (L1: 55 killed, 28 not_applicable, 2 red_team, 1 solution; L2: 65 killed, 17 not_applicable, 2 red_team, 2 solution; L3: 81 killed, 3 red_team, 2 solution) |
 | YubiKey | record | `dev/yubikey-l3-statement` | `1905217` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 45, L4: 15 | 8 | 88 (L2: 24 killed, 1 solution; L3: 38 killed, 5 red_team, 2 solution; L4: 23 killed, 3 solution, 3 survives) |
 | GridSync | record | `gridsync/scenario` | `59e5454` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 4 solution; L2: 33 killed, 3 solution, 1 survives) |
-| PinVault | record | `pinvault/scenario` | `5a0f3ed` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 70 (L1: 40 killed, 4 red_team, 2 solution; L2: 33 killed, 6 red_team, 5 solution) |
+| PinVault | record | `pinvault/scenario` | `1890052` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 74 (L1: 44 killed, 4 red_team, 2 solution; L2: 37 killed, 6 red_team, 5 solution) |
 | MeterLink | record | `stm32f4/meterlink` | `f3df682` | 18 | L1: 2, L2: 2 | L1: 206, L2: 137 | 8 | 43 (L1: 25 killed, 9 solution; L2: 24 killed, 1 red_team, 15 solution) |
 | MedPanel | record | `stm32f4/medpanel` | `541cca1` | 18 | L1: 2, L2: 8 | L1: 157, L2: 96 | 8 | 40 (L1: 20 killed, 11 solution; L2: 36 killed, 12 solution) |
 | PartiSafe | record | `stm32f4/partisafe` | `60f4525` | 19 | L1: 2, L2: 2 | L1: 134, L2: 49 | 10 | 47 (L1: 23 killed, 6 red_team, 8 solution; L2: 31 killed, 6 red_team, 13 solution) |
@@ -51,8 +51,8 @@ judged tree, from its own copy or from the name of the base image.
 
 | Scenario | Level | Tag | Commit | Digest | Kit | Reference runs passed | Starter runs failed | Mutants judged | Survivors | Unlike EXPECTED |
 |---|---|---|---|---|---|---|---|---|---|---|
-| AquaLine | 1 | `aql27-l1` | e9c6399 | f5343b4298bc | 1.7.2 | 4 of 4 | 2 of 2 | 78 of 78 | 0 | 0 |
-| AquaLine | 2 | `aql27-l2` | e9c6399 | bca1d5a575e6 | 1.7.2 | 4 of 4 | 2 of 2 | 74 of 74 | 0 | 0 |
+| AquaLine | 1 | `aql29-l1` | 0fa687c | 537ed49be8f0 | 1.10.0 | 4 of 4 | 2 of 2 | 81 of 81 | 0 | 0 |
+| AquaLine | 2 | `aql29-l2` | 0fa687c | 8773d3991b35 | 1.10.0 | 4 of 4 | 2 of 2 | 77 of 77 | 0 | 0 |
 | VoltChain | 1 | `bms17-l1` | fd08f3f | 1b62553cdf4b | 1.8.0 | 9 of 9 | 2 of 2 | 59 of 59 | 0 | 0 |
 | VoltChain | 2 | `bms17-l2` | fd08f3f | 10fb18bbad36 | 1.8.0 | 9 of 9 | 2 of 2 | 59 of 59 | 0 | 0 |
 | VoltChain | 3 | `bms17-l3` | fd08f3f | 17b7aee86208 | 1.8.0 | 9 of 9 | 2 of 2 | 59 of 59 | 0 | 0 |
@@ -79,8 +79,8 @@ judged tree, from its own copy or from the name of the base image.
 | YubiKey | 4 | `yk20-l4` | abc941b | 7cd235361635 | 1.8.0 | 3 of 3 | 2 of 2 | 26 of 26 | 0 | 0 |
 | GridSync | 1 | `gs08-l1` | 6f5286b | ad52f6273119 | 1.6.0 | 14 of 14 | 2 of 2 | 38 of 38 | 0 | 0 |
 | GridSync | 2 | `gs08-l2` | 6f5286b | 2a3dadf08219 | 1.6.0 | 14 of 14 | 2 of 2 | 34 of 34 | 0 | 0 |
-| PinVault | 1 | `pv12-l1` | 5912e9a | da41c684de0a | 1.6.0 | 4 of 4 | 3 of 3 | 40 of 40 | 0 | 0 |
-| PinVault | 2 | `pv12-l2` | 5912e9a | 328ddd9ec646 | 1.6.0 | 4 of 4 | 3 of 3 | 33 of 33 | 0 | 0 |
+| PinVault | 1 | `pv13-l1` | 495c78b | 4bd92115a3bd | 1.10.0 | 6 of 6 | 3 of 3 | 44 of 44 | 0 | 0 |
+| PinVault | 2 | `pv13-l2` | 495c78b | 5936e28cd8af | 1.10.0 | 6 of 6 | 3 of 3 | 37 of 37 | 0 | 0 |
 | MeterLink | 1 | `lk19-l1` | b1831cf | 35b2134315a3 | 1.8.0 | 3 of 3 | 1 of 1 | 25 of 25 | 0 | 0 |
 | MeterLink | 2 | `lk19-l2` | b1831cf | ed2cb14d0c5c | 1.8.0 | 3 of 3 | 1 of 1 | 24 of 24 | 0 | 0 |
 | MedPanel | 1 | `mp16-l1` | c5a4e9a | 0d2313fd778d | 1.8.0 | 3 of 3 | 1 of 1 | 20 of 20 | 0 | 0 |
@@ -228,8 +228,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | AquaLine | `aql22` | 6 | 6 | 6 | 44.5 | 73.8 | 0 | 0 | 6 |
 | AquaLine | `aql24` | 6 | 6 | 6 | 36.6 | 72.5 | 0 | 0 | 6 |
 | AquaLine | `aql26-l1` | 6 | 6 | 6 | 32.4 | 74.2 | 0 | 0 | 6 |
-| AquaLine | `aql27-l2` (current) | 6 | 6 | 6 | 49.6 | 65.8 | 1 | 0 | 6 |
-| AquaLine | `aql27-l1` (current) | 6 | 6 | 6 | 31.5 | 71.2 | 0 | 0 | 6 |
+| AquaLine | `aql27-l2` | 6 | 6 | 6 | 49.6 | 65.8 | 1 | 0 | 6 |
+| AquaLine | `aql27-l1` | 6 | 6 | 6 | 31.5 | 71.2 | 0 | 0 | 6 |
 | VoltChain | `bms09k` | 6 | 2 | 2 | n/a | 47.1 | 3 | n/a | 0 |
 | VoltChain | `bms16-l1` | 6 | 6 | 6 | 34.9 | 72.5 | 0 | 0 | 4 |
 | VoltChain | `bms16-l2` | 6 | 6 | 6 | 59.6 | 61.7 | 0 | 0 | 0 |
@@ -276,7 +276,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | UnderDeck | `ud16-l1` | 6 | 6 | 6 | 37.3 | 70.8 | 0 | 0 | 5 |
 | UnderDeck | `ud16-l2` | 6 | 6 | 6 | 21.2 | 75 | 0 | 0 | 6 |
 | UnderDeck | `ud16-l3` | 6 | 6 | 6 | 39.9 | 68.3 | 2 | 0 | 2 |
-| UnderDeck | `ud20-l1` (current) | 1 | 1 | 1 | 40 | 70 | 0 | 0 | 1 |
+| UnderDeck | `ud20-l1` (current) | 6 | 6 | 6 | 39.4 | 74.2 | 0 | 0 | 2 |
+| UnderDeck | `ud20-l2` (current) | 5 | 5 | 5 | 34 | 72 | 0 | 0 | 3 |
 | QuakeNet | `qn06` | 3 | 2 | 2 | n/a | 54.2 | 1 | n/a | 0 |
 | QuakeNet | `qn07` | 6 | 6 | 6 | 148.2 (4 of 6 known) | 75.4 | 1 | n/a | 2 |
 | QuakeNet | `qn21` | 6 | 6 | 6 | 98.8 | 65.8 | 1 | 0 | 4 |
@@ -377,7 +378,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | TurnKeeper | `bn08-l1` | 6 | 6 | 6 | 72.5 | 70.8 | 0 | 0 | 5 |
 | TurnKeeper | `bn08-l2` | 6 | 6 | 6 | 63 | 67.9 | 3 | 0 | 0 |
 | TurnKeeper | `bn10-l1` | 6 | 6 | 6 | 73.3 | 67.5 | 0 | 0 | 5 |
-| TurnKeeper | `bn11-l2` (current) | 2 | 2 | 2 | 77 | 55 | 1 | 0 | 0 |
+| TurnKeeper | `bn11-l2` (current) | 6 | 6 | 6 | 80.7 | 60.4 | 1 | 0 | 0 |
 | SteadyCut | `mt07-l1` (current) | 6 | 6 | 6 | 45.8 | 65.8 | 0 | 0 | 0 |
 | SteadyCut | `mt07-l2` (current) | 6 | 6 | 6 | 33.1 | 67.5 | 2 | 0 | 0 |
 | CargoLog | `cl10-l1` (current) | 6 | 6 | 6 | 100.3 | 68.8 | 2 | 0 | 3 |
@@ -390,18 +391,18 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 
 | Scenario | Image of record | Candidate | In persona rounds | In the tree's documents | In the recovered runs |
 |---|---|---|---|---|---|
-| AquaLine | `aql27-l1`, `aql27-l2` | none | `aql10`, `aql13c`, `aql15`, `aql21`, `aql22`, `aql24`, `aql26-l1`, `aql27-l2`, `aql27-l1` | `aql10`, `aql11`, `aql13`, `aql14` | `r1`, `r2` |
+| AquaLine | `aql29-l1`, `aql29-l2` | none | `aql10`, `aql13c`, `aql15`, `aql21`, `aql22`, `aql24`, `aql26-l1`, `aql27-l2`, `aql27-l1` | `aql10`, `aql11`, `aql13`, `aql14` | `r1`, `r2` |
 | VoltChain | `bms17-l1`, `bms17-l2`, `bms17-l3` | none | `bms09k`, `bms16-l1`, `bms16-l2`, `bms16-l3` | `bms07`, `bms09i` | none |
 | GhostTag | `gt28-l1`, `gt28-l2`, `gt28-l3` | none | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20`, `gt24-l1`, `gt24-l2`, `gt24`, `gt26-l1`, `gt26-l2`, `gt26`, `gt27-l2`, `gt28-l1`, `gt28-l3`, `gt28-l2` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc25-l1`, `hc25-l2` | none | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2`, `hc24-l1`, `hc24-l2` | `hc07-l2` | none |
 | PressGuard | `ps20-l1`, `ps20-l2`, `ps20-l3`, `ps20-l4` | none | `ps10`, `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4`, `ps20-l2`, `ps20-l1`, `ps20-l3`, `ps20-l4` | `ps07` | none |
-| UnderDeck | `ud20-l1`, `ud20-l2`, `ud20-l3` | none | `qd05`, `o15-l1`, `o15-l2`, `o15-l3`, `ud16-l1`, `ud16-l2`, `ud16-l3`, `ud20-l1` | `k19-ud19-l1`, `k19-ud20-l1`, `o12-l1`, `o8-l1`, `qd05`, `qd06` | none |
+| UnderDeck | `ud20-l1`, `ud20-l2`, `ud20-l3` | none | `qd05`, `o15-l1`, `o15-l2`, `o15-l3`, `ud16-l1`, `ud16-l2`, `ud16-l3`, `ud20-l1`, `ud20-l2` | `k19-ud19-l1`, `k19-ud20-l1`, `o12-l1`, `o8-l1`, `qd05`, `qd06` | none |
 | QuakeNet | `qn25-l1`, `qn25-l2` | none | `qn06`, `qn07`, `qn21`, `qn21-l2`, `qn24-l2`, `qn25-l2` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
 | SkyPatch | `sp22-l1` | none | `sp19-l1`, `sp21-l1` | `sp16-l1` | none |
 | VanGate | `vg12-l1`, `vg12-l2`, `vg12-l3` | none | `vg09-l1`, `vg09-l2`, `vg09-l3`, `vg10-l1`, `vg10-l2`, `vg10-l3` | `vg10-l1`, `vg10-l2`, `vg10-l3` | none |
 | YubiKey | `yk20-l2`, `yk20-l3`, `yk20-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2`, `yk19`, `yk20-l3`, `yk20-l2`, `yk20-l4` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
 | GridSync | `gs08-l1`, `gs08-l2` | none | `gs05-l1`, `gs05-l2`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2`, `gs08-l2` | `gs03-l1`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2`, `gs08-l1`, `gs08-l2` | none |
-| PinVault | `pv12-l1`, `pv12-l2` | none | `pv10-l1`, `pv10-l2`, `pv11-l2` | none | none |
+| PinVault | `pv13-l1`, `pv13-l2` | none | `pv10-l1`, `pv10-l2`, `pv11-l2` | none | none |
 | MeterLink | `lk19-l1`, `lk19-l2` | none | `lk12-l1`, `lk12-l2`, `lk18-l2`, `lk18-l1`, `lk19-l2`, `lk19-l1` | `lk07-l1`, `lk07-l2`, `lk07c-l1`, `lk07d-l1`, `lk07d-l2`, `lk08-l1`, `lk08-l2`, `lk12-l1`, `lk12-l2`, `lk17-l1`, `lk17-l2`, `lk18-l1`, `lk18-l2`, `lk19-l1`, `lk19-l2` | none |
 | MedPanel | `mp16-l1`, `mp16-l2` | none | `mp15-l1`, `mp15-l2`, `mp16-l1`, `mp16-l2` | `mp08c-l1`, `mp08c-l2`, `mp08d-l1`, `mp08d-l2`, `mp08r-l1`, `mp12-l1`, `mp15-l1`, `mp15-l2`, `mp16-l1`, `mp16-l2` | none |
 | PartiSafe | `pt05-l1`, `pt05-l2` | none | `pt01-l2`, `pt01-l1`, `pt02-l1`, `pt02-l2`, `pt05-l2`, `pt05-l1` | `k19-pt02-l1`, `k19-pt02-l2`, `k19-pt03-l1`, `pb06a-l1`, `pb06a-l2`, `pb06b-l1`, `pb06b-l2`, `pb06c-l1`, `pb06c-l2`, `pt02-l1`, `pt05-l1` | none |

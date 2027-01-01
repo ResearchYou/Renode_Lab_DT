@@ -1,0 +1,34 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 31,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "baro_alt offset at arming",
+    "fused altitude estimate pulled along by the barometer",
+    "slow barometer delivering each value four times"
+  ],
+  "best_moment": "First twin run came back 30/30 and all 16 checks green, including the jump detector I never actually tested locally.",
+  "worst_moment": "Writing the whole module in one block cost 31 minutes of session time because of the typing-pace charge, even though I finished in one run.",
+  "suggestions": [
+    "Show the typing pace cost before the first edit, not only after check/run-twin.",
+    "Let the sample suite include a noisy jump test by default so you can validate that detector before flying."
+  ],
+  "session_rules": [
+    "The 50-line pace with a 100-line hard allowance is weird: 78 typed lines turned a 20-minute block into 31 minutes of session time even though I only ran one twin.",
+    "Block time is charged by typed lines, so writing a single file in one go feels like a penalty compared with spreading it over blocks."
+  ],
+  "quote": "Wrote the whole health module in one shot and got 30/30 on the first run, easy points if you just read the numbers in the statement carefully."
+}

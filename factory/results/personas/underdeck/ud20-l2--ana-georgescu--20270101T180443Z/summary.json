@@ -1,0 +1,192 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud20-l2--ana-georgescu--20270101T180443Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/underdeck:ud20-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 23.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 92,
+      "minutes": 23.0,
+      "runs": 2,
+      "checks": 2,
+      "tokens": {
+        "input": 526376,
+        "output": 4810,
+        "reasoning": 12809
+      },
+      "wall_seconds": 369.0,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T18:06:48Z",
+      "minute": 22.5,
+      "image_digest": "sha256:1e28cbdfb6f50dd0935803441e0ca4c3b77efccd693570585da379e018d77add",
+      "wall_seconds": 36.0,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 30.678,
+      "memory_peak_bytes": 822390784,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T18:08:15Z",
+      "minute": 23.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:1e28cbdfb6f50dd0935803441e0ca4c3b77efccd693570585da379e018d77add",
+      "wall_seconds": 147.5,
+      "queue_seconds": 5.8,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 141.677,
+      "memory_peak_bytes": 958001152,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T18:06:34Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2027-01-01T18:08:05Z",
+      "exit_code": 0,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud20-l2",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "1f48af2cd0ff87c80fc96d39b0e3c9245cd70964",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:1e28cbdfb6f50dd0935803441e0ca4c3b77efccd693570585da379e018d77add",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: ud20-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; ud16-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3); ud16-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 2, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud20mx/l2-first/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/ud20mx/l2-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:1e28cbdfb6f50dd0935803441e0ca4c3b77efccd693570585da379e018d77add"
+  ],
+  "tokens_total": {
+    "input": 526376,
+    "output": 4810,
+    "reasoning": 12809
+  },
+  "wall_seconds": 369.0,
+  "queue_seconds_total": 11.1,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 23,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The jump detector false-alarmed on the slow barometer's four-repeated values because each repeat entered the moving average as an independent noise sample.",
+        "minutes": 6,
+        "resolved_by": "The twin report named the failing hidden host check; I excluded repeated barometer values from the jump window."
+      }
+    ],
+    "confusing_terms": [
+      "The problem table gives fault start times from 30.5-32 s, but the twin actually draws fault times much later (47.4 s and 35.3 s); 'fault time' should say it is randomised over that range.",
+      "The phrase 'from 6 m at 36 s, a steady 0.26 m/s only just arrives' is easy to misread as the fault happening at 36 s."
+    ],
+    "best_moment": "Seeing all 16 checks green and every flight landing safely within the time limit on the second run.",
+    "worst_moment": "The first twin run stopping at 51/52 hidden host checks with no flight data because of the slow-barometer false alarm.",
+    "suggestions": [
+      "Add a noisy slow-barometer four-repeat case and a noisy 1.5 m jump case to the sample host suite so students can catch both before flying.",
+      "Show the slow-barometer repeats explicitly in the report or debug log so the difference from a stuck barometer is visible during a flight.",
+      "State clearly that fault times are drawn across the ranges in the table, not fixed at the start of each range."
+    ],
+    "session_rules": [
+      "The typing pace/allowance was generous for a ~90-line module but the cost formula (92 lines = 23 minutes) is slightly unintuitive when a block is nominally 20 minutes.",
+      "I did not need the hint budget; two hints are plenty for this level."
+    ],
+    "quote": "A well-built embedded health-monitoring exercise: the slow barometer's repeated values are a genuinely realistic trap and the twin report tells you exactly what went wrong."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

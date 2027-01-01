@@ -1,0 +1,230 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud20-l2--ioana-popescu--20270101T181607Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:ud20-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 64.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 26,
+      "minutes": 20.8,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 151655,
+        "output": 1942,
+        "reasoning": 4162
+      },
+      "wall_seconds": 42.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 22,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 277244,
+        "output": 1922,
+        "reasoning": 3739
+      },
+      "wall_seconds": 54.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 29,
+      "minutes": 23.2,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 159868,
+        "output": 1066,
+        "reasoning": 712
+      },
+      "wall_seconds": 23.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 173021,
+        "output": 777,
+        "reasoning": 246
+      },
+      "wall_seconds": 255.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T18:18:12Z",
+      "minute": 64.0,
+      "image_digest": "sha256:1e28cbdfb6f50dd0935803441e0ca4c3b77efccd693570585da379e018d77add",
+      "wall_seconds": 244.1,
+      "queue_seconds": 80.4,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 163.728,
+      "memory_peak_bytes": 942022656,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 2,
+      "started": "2027-01-01T18:16:56Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T18:17:31Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2027-01-01T18:17:55Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud20-l2",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "1f48af2cd0ff87c80fc96d39b0e3c9245cd70964",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:1e28cbdfb6f50dd0935803441e0ca4c3b77efccd693570585da379e018d77add",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: ud20-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 1 sessions; ud16-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3); ud16-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 2, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud20mx/l2-first/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/ud20mx/l2-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:1e28cbdfb6f50dd0935803441e0ca4c3b77efccd693570585da379e018d77add"
+  ],
+  "tokens_total": {
+    "input": 761788,
+    "output": 5707,
+    "reasoning": 8859
+  },
+  "wall_seconds": 375.4,
+  "queue_seconds_total": 80.4,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 84,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Designing the jumped-barometer detector without false alarms: I worried that z_est following the bad barometer would hide the 1.25-1.75 m jump, and the sample suite had no jump test.",
+        "minutes": 12,
+        "resolved_by": "added my own noisy jump test to test_sample.c and tuned the threshold until both jump up and jump down passed"
+      }
+    ],
+    "confusing_terms": [
+      "windup and integrator anti-windup (the problem explains it in Words, but I had to read it twice)",
+      "the difference between baro_alt and z_est during the faults",
+      "failsafe latched until touchdown"
+    ],
+    "best_moment": "Seeing the twin report all 16 checks PASS on my first run, with the jump detected in 0.060 s and all three landings before 50 s.",
+    "worst_moment": "The long nervous pause before my first twin run because the host tests did not test a jump and I was not sure my 0.55 m threshold would survive real drift and fusion.",
+    "suggestions": [
+      "Add a noisy jump up/down case to the sample host suite so students can test the hardest detector before flying.",
+      "In the report, show a short plain-language summary of what my module did at each fault time, not only the pass/fail lines."
+    ],
+    "session_rules": [
+      "The 25 typed lines per block pace meant I had to split writing a ~110-line health.c across several blocks even when I knew what to write; that was more disruptive than the lab task itself.",
+      "The block clock and run/check counts were fine once I understood them, but I spent time checking typing-left before every check."
+    ],
+    "quote": "It is a hard lab but the host suite and the twin report tell you clearly what is wrong, and the failsafe logic is actually satisfying once all three fault flights pass."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}
