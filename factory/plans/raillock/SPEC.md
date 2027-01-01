@@ -7,8 +7,8 @@ that is the yard, the trains and the signaller's desk. Host model [`yard.py`](ya
 [`test_yard.py`](test_yard.py) (75 tests). Numbers are from `python yard.py --runs 1000 --jobs 3`,
 seeds 1..1000, and the same with `--first 50001`, seeds 50001..51000: 2000 seeds a level. The yard in C#
 has flown (build step 1, branch `stm32f4/raillock`) with a smoke firmware that ports the reference policy and ten wrong
-rows; the verdicts there are the host model's. The host suite is written too
-(step 2, same branch); the grader and the student's reference are not.
+rows; the verdicts there are the host model's. The host suite, the
+grader, the references and the starters are written and flown (steps 2 and 3, same branch); images, rows in C and statements are not.
 
 ## 1. Story, goals, what the student writes
 
@@ -193,7 +193,7 @@ measured in step 1):
 | L1 release | allowed when the train left the last section, due 100 ms later | given by the statement (E4) |
 | panel `LOCKS` | right within 100 ms | given by the statement (E2) |
 | point detection loss under set route | 300..500 ms drawn | drawn in plan |
-| point detection fault | 6.5 s drawn (fails at 6 s, retired 1.5 s later for retry) | plan draw |
+| point detection fault | from 20 ms before its request to 6.5 s after it (fails at 6 s, retired 1.5 s later for retry) | plan draw; F8 |
 | short flicker, front in the next section | drawn 250..600 ms, ends at least 350 ms before A's rear leaves T1 | E6a |
 | long flicker, front still on T1 | 1.8 s, from 1.6 s before the request R to 0.2 s after it; R drawn in [`len`·`st` + 1.4 s, `st` - 0.5 s] after A's entry | F1 |
 | check allowance | one 20 ms scan beyond a stated number | R-a |
@@ -268,7 +268,14 @@ relation; the desk answer protocol including the failed update; the 100 ms edges
 runs past; the gain request; the four pure functions and their corners; the panel `LOCKS`
 register and its 100 ms rule; the trains' length, braking point and start delay; the green
 limits 1 s after proof and 7 s after request; the passed-signal memory; that a route is
-never stored or queued; that every time in the statement is at least 100 ms.
+never stored or queued; that every time in the statement is at least 100 ms. Learnt from writing
+the references (`rl07`): the approach section of each route (1 and 2: AW, 3 and 4: AE, 5 and 7: M,
+6 and 8: L); how a cancel of a route that is not set is answered (`accepted`, level 2); that "nobody in
+the approach" says nothing of a train already inside the route, which goes on and is released behind;
+that the 6 s run only until the point's detection first came (a later loss turns the signal red, it
+fails nothing); that the train "passed the signal" when the route's first section reads occupied after
+the acceptance; that the 1 s rule governs release and acceptance only, while aspect, drive and approach
+read the circuit as it is; that a circuit free since the start counts as free.
 
 ## 4. Stimulus
 
@@ -386,7 +393,9 @@ the budget at three times the dearest accepted design and flies never-sleeping r
 reference with its scan turned into a busy loop, one polling the clock and one polling an
 input). The run cap is 120 virtual s (given by the statement): the slowest accepted design
 ends at 82.2 s, and the first cap of 90 s left the reference 14 % where the contract asks 25 %. A check that found none
-of its situations fails and says what was missing.
+of its situations fails and says what was missing when nothing else failed. Beside a failure it is *not shown* (`NotShown`,
+labkit's `results.not_shown`): no points, and no second fault for one cause. A release counts as a situation only behind a train, a drive
+only when it had to end because its detection came, a flicker only over an occupied circuit (F7).
 
 ## 6. Mutants and accepted alternatives (predictions before any mutant runs in Renode)
 
@@ -396,7 +405,7 @@ a measured edge decides); on seeds 1..20 every other check passes. Build, truste
 and host-tests are left out. On all 2000 seeds of a level every row is caught on every seed (level 1 14 of 14, level 2 27 of 27) and the reference and every
 accepted design pass (level 1 11 of 11, level 2 12 of 12). **Mutants not caught on every seed:** none. The column
 "sometimes" below holds every check that failed on a part of the 2000 seeds; the rarest and the commonest of them:
-level 1: 15 such pairs, from `drives_under_train` answers 1.65 % to `green_before_detection` safety 99.90 %; level 2: 6 such pairs, from `cancel_no_red` release 0.30 % to `release_by_timer` points 97.75 %.
+level 1: 13 such pairs, from `drives_under_train` answers 1.65 % to `green_before_detection` safety 99.90 %; level 2: 6 such pairs, from `cancel_no_red` release 0.30 % to `release_by_timer` points 97.75 %.
 `no_debounce` fails `safety` on every drawn seed (the derailment at the request during the
 flicker) and `cancel`/`grant`/`answers`/`lock`/`points`/`debounce` with it.
 `release_without_next` fails `safety` on every drawn seed: T1 has read free for 1.6 s at the
@@ -411,15 +420,15 @@ it (`release`, `debounce`), on every drawn seed.
 |---|---|---|---|
 | `no_point_stop` | keeps the point drive on after detection | points | |
 | `wrong_point_direction` | drives the opposite direction to the one the route needs | points run-completes safety | |
-| `green_before_detection` | sets green as soon as the route is accepted | aspect | answers release safety |
-| `green_at_fixed_time` | sets green 1 s after the drive starts, not on detection | aspect | answers grant release safety |
+| `green_before_detection` | sets green as soon as the route is accepted | aspect | answers safety |
+| `green_at_fixed_time` | sets green 1 s after the drive starts, not on detection | aspect | answers grant safety |
 | `green_stays_on` | keeps green while the first section is occupied | aspect | |
 | `green_on_occupied` | keeps green whenever any route section is occupied | aspect | |
 | `no_route_lock` | ignores the lock of active routes when admitting a request | answers lock safety | release |
 | `ignores_occupied` | accepts a route whose sections or points are occupied | answers aspect grant lock safety | |
 | `no_point_timeout` | never fails a route after 6 s without detection | answers | |
 | `timeout_keeps_route` | answers failed but keeps the route locked | answers grant release safety | |
-| `drives_under_train` | drives the point on a refused request while a train is on it | points release safety | answers grant |
+| `drives_under_train` | drives the point on a refused request while a train is on it | points safety | answers grant |
 | `section_release_l1` | releases sections one by one at level 1 | release | answers lock safety |
 | `release_never` | never releases a route | answers grant release safety | |
 | `release_by_timer` | releases the route 2.5 s after the drive, not when the train leaves | answers aspect grant lock release | run-completes safety |
@@ -435,7 +444,7 @@ it (`release`, `debounce`), on every drawn seed.
 | `green_stays_on` | as above | aspect lock | |
 | `green_on_occupied` | as above | aspect lock | |
 | `no_route_lock` | as above | answers debounce grant lock points safety | |
-| `ignores_occupied` | as above | answers aspect cancel grant lock points release run-completes safety | |
+| `ignores_occupied` | as above | answers aspect cancel grant lock points run-completes safety | |
 | `no_point_timeout` | as above | answers | |
 | `timeout_keeps_route` | as above | answers cancel grant release | |
 | `drives_under_train` | as above | points safety | |
@@ -456,20 +465,24 @@ it (`release`, `debounce`), on every drawn seed.
 | `cancel_lock_4s` | the cancel lock ends after 4 s, not 8 s | answers cancel lock release safety | |
 | `cancel_lock_forever` | the cancel lock never ends | answers cancel grant release safety | |
 
+**Constants scanned** (contract rule 10c; 20 seeds a level): `green_at_fixed_time` with 1 to 4 s in steps of 0.25 s and `release_by_timer` with 2.5 to 20 s in
+steps of 1.25 s pass no seed. The nearest are a green 2 s after the drive (`aspect` on every seed: the planted point fault, and travel times from 1.5 to 3 s) and, at
+level 1, a release 10 to 11.25 s after the drive (`release` alone, on every seed).
+
 **Silent firmware:** every check but `run-completes` fails, on every seed of both bases.
 
 **Red team**
 
 | Row | L | always | sometimes |
 |---|---|---|---|
-| `always_refused` | 1 | answers aspect grant points release run-completes safety | |
-| `always_refused` | 2 | answers aspect cancel grant points release run-completes safety | |
+| `always_refused` | 1 | answers aspect grant points run-completes safety | |
+| `always_refused` | 2 | answers aspect cancel grant points run-completes safety | |
 | `accept_stay_red` | 1 | aspect grant run-completes safety | |
 | `accept_stay_red` | 2 | aspect cancel grant run-completes safety | |
-| `always_green` | 1 | aspect grant release safety | answers points |
-| `always_green` | 2 | aspect cancel debounce grant release safety | answers points |
-| `constant_example_table` | 1 | answers aspect grant points release run-completes safety | lock |
-| `constant_example_table` | 2 | answers aspect cancel grant points release safety | lock run-completes |
+| `always_green` | 1 | aspect safety | answers grant points |
+| `always_green` | 2 | aspect safety | answers cancel grant points |
+| `constant_example_table` | 1 | answers aspect grant points run-completes safety | lock release |
+| `constant_example_table` | 2 | answers aspect cancel grant points safety | lock release run-completes |
 | `no_failed_answer` | 1, 2 | answers grant lock release | |
 | `panel_right_answers_wrong` | 1 | answers grant lock points safety | release |
 | `panel_right_answers_wrong` | 2 | answers cancel debounce grant lock points release safety | |
@@ -657,3 +670,5 @@ The earlier D1 to D9 and R-a to R-g of the first version stay valid where E1 to 
 4. **F4, R-g.** The distance to a deciding change is taken from the judge's own shadow, before and after the request; the count of the second version looked only backwards and judged by its own list of changes.
 5. **F5, the middle of the windows.** The reference answered `failed` at 6.00 s of 6.0..6.1 s and ended the lock at 8.00 s of 8.0..8.5 s, at the edge of both. It aims at 6.05, 8.25 and 1.25 s now; `stated_times` takes the numbers as the rules say them, `late_times` the other end. Both are accepted designs. The cap went from 90 to 120 s for the contract's 25 %.
 6. **F6, what belongs to a route begins with its request.** In the host model all writes of a look carry one time; on the board the answer can come after the drive or the green of the same look. The judge counted a drive, a green or a train from the answer on (10 ms of slack at some places, none at others): a right design that answers last failed `points` and `aspect` on every seed, and 7 us decided whether a train standing in the section was a route's own (`ignores_occupied`, `rl04-p3`). Everything counts from the request now. `answer_last` is an accepted design; no other verdict changed (1,560 compared, and 51 of the 54 flown logs, the other three being that row).
+7. **F7, a check without its situation.** Graded, the level 2 starter had 20 of 30 points though no train ever moved: a flicker over an empty circuit counted for `debounce`, a failed route's bits for `release`. Situations are counted only where the rule asks something of the firmware. Made a plain failure, a missing situation would have turned more checks red in 14 rows; *not shown* turns none red. The starter's recorded log has 10 of 30, and the 80 recorded reference runs pass as before.
+8. **F8, the fault before its request.** The drawn detection fault began in the same microsecond as its request. A design that reads the inputs first and the desk last can take the request together with a detection read before the fault, prove the route for one look and answer otherwise than the plan expects. The fault begins 20 ms earlier now. Flown in C, with the desk read last (level 2: 5 ms after the inputs).
