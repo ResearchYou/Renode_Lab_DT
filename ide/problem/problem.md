@@ -110,7 +110,7 @@ An authentic command with a fresh counter is spent whatever its answer: codes 0,
 |---|---|---|
 | R1 | Housekeeping packet period | 1 s +- 0.1 s (100 ms jitter); at least 90 % of the expected packets must exist |
 | R2 | Packet header and sequence count | exact: version 0, type 0, APID 0x02A, sequence flags 3, count +1 modulo 16384 over all packets and a wrap inside the run, length field = data bytes - 1 |
-| R3 | Housekeeping values | every field equals a value a unit sent within the last 300 ms; a silent unit's repeated last value is not aged past its report chain; a value that differs from the newest report is aged from the first report that differs from it; a value never sent fails. Example: the ADCS reports 48 at 100 ms, sends nothing at 200 ms and reports 50 at 300 ms; a housekeeping packet at 450 ms that carries 48 is aged 150 ms (from the 300 ms report that differs from 48), while a packet at 550 ms that repeats 50 is past the 202 ms chain and is not aged |
+| R3 | Housekeeping values | every field equals a value a unit sent within the last 300 ms; a silent unit's repeated last value is not aged past its report chain; a value that differs from the newest report is aged from the first report that differs from it; a value never sent fails. The timeline just below the rule table works R3's own example. |
 | R4 | ACK for every telecommand | within 250 ms of the command reaching the radio; a stray ACK with an unseen counter fails |
 | R5 | Answer codes | exact, checked in the order of the section above; a bad MAC and a bad counter must give code 3; code 1 length, 2 APID, 3 MAC, 4 counter, 5 opcode, 6 refused, 0 accepted |
 | R6 | Counter window | last accepted + 1 to last accepted + 64, both ends inclusive; replay of last, last + 65 and older are refused with code 4 |
@@ -124,6 +124,16 @@ An authentic command with a fresh counter is spent whatever its answer: codes 0,
 | SAFE (0) | off | on in eclipse | off |
 | DETUMBLE (1) | on | on in eclipse | off |
 | NOMINAL (2) | on | on in eclipse | by the planner, only in sun |
+
+R3 timeline (the ADCS reports 48 at 100 ms, sends nothing at 200 ms and reports 50 at 300 ms; the 100 ms report period and 100 ms loop give the 202 ms report chain):
+
+```
+100 ms  ADCS reports 48.
+200 ms  no ADCS report; 48 is still the unit's last value.
+300 ms  ADCS reports 50; 48 now differs from the newest report.
+450 ms  HK carries 48: aged from 300 ms -> 150 ms, within 300 ms, passes.
+550 ms  HK repeats 50: 550 ms is past the 202 ms report chain (300 + 202 = 502 ms), so the repeat is not aged and passes.
+```
 
 Bus discipline: send only the OBC's own ids 0x200, 0x310 and 0x311; a 0x200 switch frame at least every 700 ms (the given `bench_switches` sends one on every change and every 500 ms); at most 60 OBC frames in any one second; no foreign id and no malformed frame.
 
@@ -147,7 +157,9 @@ The grader builds your firmware, runs the host suite of your pure functions, the
 | `mode-logic` | Modes follow the rate thresholds and switches follow the mode table (R9, R10) |
 | `bus-discipline` | Only the OBC's ids, a keepalive every 700 ms and at most 60 frames/s |
 
-A red build or red host suite ends the run before the bench starts; the other checks are written as not run. A run whose instrument failed is void (exit 3) and counts neither for nor against; repeat it. A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address. A run stopped by its processor budget fails only when it had done less than half of its planned time; from half on the lab repeats it and nobody is blamed. A situation a check needed that never occurred fails that check with its reason; it is not skipped. What your computer prints on its debug UART is shown but never read by a check.
+A red build or red host suite ends the run before the bench starts; the other checks are written as not run. A run whose instrument failed is void (exit 3) and counts neither for nor against; repeat it. A run is stopped and fails when your processor has been busy more than 60 % of the virtual time so far (looked at every tenth of the run). Firmware that sleeps between events stays far below that. A run may use 320 s of processor time of the emulator. A run stopped at this limit fails when your firmware used it up: less than a quarter of the run was reached (a loop that reads a register or the clock again and again slows the emulation that much, also when it is short), your processor was found busy for more than half of the time, or the run got stuck later in a loop that never sleeps, for example one of resets. Otherwise it is not judged: the grading machine was probably busy, so run it again. A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address. A situation a check needed that never occurred fails that check with its reason; it is not skipped. What your computer prints on its debug UART is shown but never read by a check.
+
+When your program resets the chip, it starts again from the beginning from flash. The two trusted nodes and the CAN bus go on meanwhile, as they do on the real node; the reset clears the chip's RAM (the 256 KiB SRAM and the 64 KiB CCM) and keeps the flash and the MRAM.
 
 ## How to run
 

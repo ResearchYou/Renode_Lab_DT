@@ -42,6 +42,10 @@ QUANTUM_S = 0.0001
 SYSTICK_HZ = 168_000_000
 CAN1_MCR = 0x40006400
 EXTRA_S = 0.3
+# Ten slices, each a whole number of the 100 us global quantum, with a pace mark after each
+# but the last. Only obc runs the participant's program, so only its instructions are counted.
+MARKS = 10
+BUSY_MACHINES = ("obc",)
 
 
 def write_headers(plan: Plan, out_dir: Path) -> None:
@@ -149,9 +153,17 @@ def build_script(plan: Plan, bus_elf: Path, radio_elf: Path, obc_elf: Path, out_
         # (the bus and radio plan pages and the OBC configuration page and records).
         script.raw("sysbus Unregister sysbus.rom1")
         script.raw("sysbus Unregister sysbus.rom2")
+        script.raw(f"sysbus.nvic Frequency {SYSTICK_HZ}")
+        script.load_elf(str(elf))
+        # A reset of the chip starts the firmware from flash again, with the NVIC at this script's
+        # rate. The reset macro also keeps the CAN controller and the two RAM fills: the level 2
+        # power cut is a machine Reset from cs_hook, and commit 2ac7fe43 cleared the whole 256 KiB
+        # of Renode's SRAM (and the 64 KiB CCM) on it, so no record can survive in RAM.
         after = [f"sysbus.nvic Frequency {SYSTICK_HZ}",
                  f"sysbus WriteDoubleWord 0x{CAN1_MCR:08X} 0x10000", *fill]
-        script.reset_macro(str(elf), *after)
+        script.raw('macro reset "sysbus.cpu VectorTableOffset 0x08000000; '
+                   + "; ".join(after) + '"')
+        script.raw("runMacro $reset")
         if name == "obc":
             for line in config_word_lines(plan):
                 script.raw(line)
@@ -173,7 +185,7 @@ def build_script(plan: Plan, bus_elf: Path, radio_elf: Path, obc_elf: Path, out_
                    f'"import cs_hook; cs_hook.hook_line(line)"')
         script.raw(f'sysbus.usart2 AddLineHook "REL n={name} " '
                    f'"import cs_hook; cs_hook.hook_line(line)"')
-    script.run_for(plan.end_ms / 1000.0 + EXTRA_S)
+    script.run_for(plan.end_ms / 1000.0 + EXTRA_S, marks=MARKS, busy=BUSY_MACHINES)
     script.raw('python "cs_hook.finish()"')
     script.finish()
     return script.text()

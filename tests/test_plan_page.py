@@ -44,6 +44,15 @@ def test_the_pages_have_the_size_of_the_structs():
     assert len(plan_page.radio_page(plan)) == head + 4 * 4 + plan_page.CMD_MAX * 48
 
 
+def _script(tmp_path, level):
+    plan = draw(1, level)
+    work = tmp_path / "work"
+    work.mkdir()
+    pages = gen_resc.write_pages(plan, work)
+    text = gen_resc.build_script(plan, Path("bus.elf"), Path("radio.elf"), Path("obc.elf"), work,
+                                 Path("board.repl"), Path("model.cs"), pages)
+    return text, work, plan
+
 def test_the_script_loads_a_page_into_bus_and_radio_only(tmp_path):
     """The computer's machine gets its configuration page and nothing of the plan."""
     plan = draw(1, 2)
@@ -79,3 +88,42 @@ def test_the_script_fills_the_upper_half_of_sram(tmp_path):
     assert text.count("sysbus Unregister sysbus.rom1") == 3
     assert text.count("sysbus Unregister sysbus.rom2") == 3
     assert "sysbus Unregister sysbus.fsmcBank1" not in text  # the OBC, bus and radio use it as MRAM
+
+def test_the_reset_macro_starts_from_flash_and_keeps_the_ram_clear(tmp_path):
+    """The macro follows LoadELF, sets the vector table and the NVIC, the CAN controller and the
+    two RAM fills: a reset or a level 2 power cut clears RAM as commit 2ac7fe43 requires."""
+    text, work, plans = _script(tmp_path, 2)
+    fill = work / "ram_20000000.bin"
+    for name in ("bus", "radio", "obc"):
+        block = text.split(f'mach create "{name}"')[1].split("emulation CreateCANHub")[0]
+        line = next(x for x in block.splitlines() if x.startswith("macro reset "))
+        assert line.startswith('macro reset "sysbus.cpu VectorTableOffset 0x08000000; '
+                               'sysbus.nvic Frequency 168000000; ')
+        assert "sysbus WriteDoubleWord 0x40006400 0x10000" in line
+        assert f"sysbus LoadBinary @{fill} 0x20000000" in line
+        assert "sysbus LoadBinary @" in line and "0x10000000" in line
+        assert "sysbus LoadELF" not in line
+        assert block.index("sysbus LoadELF") < block.index("macro reset ")
+        assert block.index("macro reset ") < block.index("runMacro $reset")
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_run_is_ten_whole_quanta_slices_that_count_only_the_obc(tmp_path, level):
+    from cs_plan import draw
+    text, _, _ = _script(tmp_path, level)
+    seconds = draw(1, level).end_ms / 1000.0 + gen_resc.EXTRA_S
+    rows = text.splitlines()
+    runs = [i for i, row in enumerate(rows) if row.startswith("emulation RunFor")]
+    marks = [i for i, row in enumerate(rows) if "LABKIT-AT " in row]
+    assert len(runs) == gen_resc.MARKS == 10 and len(marks) == 9
+    assert all(m == i + 1 for i, m in zip(runs, marks))
+    slices = [row.split('"')[1] for row in rows if row.startswith("emulation RunFor")]
+    micros = [round(sum(float(x) * m for x, m in zip(part.split(":")[1:], (60, 1))) * 1_000_000)
+              for part in slices]
+    assert sum(micros) == round(seconds * 1_000_000)
+    assert all(part % round(gen_resc.QUANTUM_S * 1_000_000) == 0 for part in micros)
+    marks_text = [rows[i] for i in marks]
+    assert all(" busy=" in mark and "=='obc'" in mark for mark in marks_text)
+    assert all("=='bus'" not in mark and "=='radio'" not in mark for mark in marks_text)
+    end_i = next(i for i in range(runs[-1], len(rows)) if "LABKIT-END" in rows[i])
+    assert rows[end_i + 1].startswith('echo "LABKIT-END ') and rows[end_i + 2] == "quit"

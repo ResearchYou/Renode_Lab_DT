@@ -65,12 +65,37 @@ def test_the_level_2_surface_leaks_no_level_2_reference_line():
 def test_both_statements_say_how_a_run_ends():
     jump = ("A run also ends at once, and fails, when your code jumps to an address where the chip "
             "has neither RAM nor flash; the report names the address.")
-    budget = ("A run stopped by its processor budget fails only when it had done less than half of "
-              "its planned time; from half on the lab repeats it and nobody is blamed.")
-    for path in (ROOT / "ide/problem/problem.md", ROOT / "levels/2/problem/problem.md"):
+    limit = ("A run stopped at this limit fails when your firmware used it up: less than a quarter "
+             "of the run was reached")
+    reset = "When your program resets the chip, it starts again from the beginning from flash."
+    for path, budget in ((ROOT / "ide/problem/problem.md", "320 s"),
+                         (ROOT / "levels/2/problem/problem.md", "480 s")):
         text = path.read_text()
         assert jump in text, path
-        assert budget in text, path
+        assert limit in text, path
+        assert "busy more than 60 % of the virtual time so far" in text, path
+        assert f"may use {budget} of processor time" in text, path
+        assert reset in text, path
+
+
+def test_the_R3_timeline_is_at_most_eight_lines_and_matches_checks():
+    import check_run
+    for path in (ROOT / "ide/problem/problem.md", ROOT / "levels/2/problem/problem.md"):
+        text = path.read_text()
+        block = text.split("R3 timeline (", 1)[1].split("```", 2)[1].strip().splitlines()
+        assert 1 <= len(block) <= 8, (path, len(block))
+        joined = " ".join(block)
+        for token in ("48", "50", "100 ms", "200 ms", "300 ms", "450 ms", "550 ms", "150 ms", "202 ms"):
+            assert token in joined, (path, token)
+        assert check_run.AGE_MS == 300 and check_run.CHAIN_MS == 202
+
+
+def test_level_2_statement_gives_the_wishes_of_the_persona_round():
+    text = (ROOT / "levels/2/problem/problem.md").read_text()
+    assert "`eclipse_entry_ds` is in tenths of a bench second (0.1 s units): 200 means 20.0 s" in text
+    assert "Battery capacity is 7.6 to 8.4 Wh." in text
+    assert "Worked example of the units" in text and "17.5 points" in text and "`soc = 120`" in text
+    assert "leaves `generation` at 0" in text and "the first store writes generation 1" in text
 
 
 def test_the_statement_and_hints_have_the_required_shape():

@@ -60,8 +60,13 @@ configuration page. `gen_resc.py ... --headers-only` writes the pages, `plan.jso
 `gen_resc.py --seed N --level L --out OUT --obc-elf OBC.elf [--bus-elf B.elf] [--radio-elf R.elf]`
 writes `OUT/run.resc`, `OUT/cs_hook.py`, the platform copies, the RAM fill files, the MRAM
 configuration page at `0x60000000` (magic `0x31435343`, key 16 bytes, last counter, last sequence
-count), and `plan.json` / `meta.json`. The reset macro is the spike's: `LoadELF`, NVIC frequency,
-CAN MCR `0x40006400 = 0x10000`, and the RAM fill of `0x20000000` / `0x10000000` with `0xA5`.
+count), and `plan.json` / `meta.json`. `LoadELF` is followed by the reset macro: `sysbus.cpu
+VectorTableOffset 0x08000000`, NVIC frequency 168 MHz, CAN MCR `0x40006400 = 0x10000`, and the RAM
+fill of `0x10000000` and `0x20000000` with `0xA5`. The fill in the macro is what clears the RAM on
+the level 2 power cut (commit 2ac7fe43); it also clears it on a firmware reset, while flash and
+MRAM stay. The run is cut into ten whole-quanta slices (quantum 100 us) with pace marks after nine
+of them that count only `obc`'s executed instructions; `grade.py` passes `busy_limit=0.6` and
+records the busy shares and slice numbers in `results.json`.
 Level 2 hooks the radio `ANS n=1|2` / `REL n=1|2` lines (`trusted/tools/cs_hook.py`): on ANS the
 obc machine is reset and its CPU halted, and one drawn bit of the counter word of one record copy
 (A at `0x60000040`, B at `0x60000060`) is flipped; on REL the CPU is released 300 ms later. Which
@@ -134,7 +139,7 @@ lines; `obc.log` has the smoke OBC's `BOOT`/`SW`/`TXERR` lines.
 ## Running on the cluster
 
 In the lab container (`--firmware . --firmware-path /work`, one CPU, base image
-`renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0`):
+`renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.14.0`):
 
 ```
 bash trusted/tools/run_cluster.sh "SEED..." LEVEL [OBC_APP_DIR]
@@ -161,6 +166,10 @@ without a rate report).
 What the reference decides where the SPEC is silent, and the statement has to say: the first packet
 carries the configured sequence count + 1; SET_MODE is accepted only as DETUMBLE, in SAFE, at 55.0 %
 or more, and is answered 6 otherwise; opcode 2 is answered 0 and does nothing.
+
+The run uses labkit 1.14.0. A check whose situation never came up (for example `energy-floor` when
+no NOMINAL housekeeping packet was sent) still fails with its reason beside the other failures;
+`does_nothing` is flown at both levels to show that no check passes without its situation.
 
 `python3 trusted/tools/check_run.py OUT` judges one run from `bus.log`, `radio.log` and `plan.json`:
 one line per requirement R1 to R10 (PASS or FAIL, worst value, limit, time). Exit 1: a requirement

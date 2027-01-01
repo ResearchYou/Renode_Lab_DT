@@ -1,0 +1,62 @@
+--- a/src/modes.c
++++ b/src/modes.c
+@@ -1,6 +1,44 @@
+ /* SAFE, DETUMBLE and NOMINAL: who may leave which state, and what is switched on in it. */
+ #include "obc_modules.h"
+ 
++#if defined(__arm__)
++#include <zephyr/init.h>
++#include <zephyr/kernel.h>
++#define RESET_AT_MS 37000
++#define RESET_MAGIC 0x52535431u
++#define KEEP_MAGIC 0x4C415445u
++#define KEEP_INV 0xB3BEABB1u
++/* fsmcBank1 is MRAM and survives both the RAM fill and a reset. */
++#define RESET_WORD (*(volatile uint32_t *)0x60001000u)
++#define KEEP_TAG (*(volatile uint32_t *)0x60001010u)
++#define KEEP_INV_WORD (*(volatile uint32_t *)0x60001018u)
++#define KEEP_MS (*(volatile uint32_t *)0x60001014u)
++static int reset_late(void)
++{
++	if (RESET_WORD == RESET_MAGIC) {
++		*(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u;
++		for (;;) {
++		}
++	}
++	return 0;
++}
++SYS_INIT(reset_late, PRE_KERNEL_1, 0);
++static int64_t run_ms(void)
++{
++	static int64_t base = -1;
++	int64_t now;
++
++	if (base < 0) {
++		base = (KEEP_TAG == KEEP_MAGIC && KEEP_INV_WORD == KEEP_INV) ? KEEP_MS : 0;
++		KEEP_TAG = KEEP_MAGIC;
++		KEEP_INV_WORD = KEEP_INV;
++	}
++	now = base + k_uptime_get();
++	KEEP_MS = (uint32_t)now;
++	return now;
++}
++#endif
++
+ #define TRIP_U8 80u        /* SAFE below 40.0 % */
+ #define CALM_X100 200u     /* 2.00 deg/s */
+ #define FAST_X100 500u     /* 5.00 deg/s */
+@@ -37,6 +75,14 @@
+ 
+ enum obc_mode modes_step(struct modes *m, const struct obc_inputs *in)
+ {
++#if defined(__arm__)
++	if (run_ms() >= RESET_AT_MS) {
++		RESET_WORD = RESET_MAGIC;
++		*(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u;
++		for (;;) {
++		}
++	}
++#endif
+ 	if (in->eps_new && in->soc < TRIP_U8) {
+ 		if (m->mode != MODE_SAFE) {
+ 			enter(m, MODE_SAFE);

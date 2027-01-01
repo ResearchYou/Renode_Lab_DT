@@ -45,8 +45,12 @@ HARNESS_ROOT = TRUSTED.parent  # /workspace/harness in the image
 SCRIPTS = WORKSPACE / "scripts"
 QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")
 BOARD = "stm32f4_disco"
-CPU_BUDGET_S = {1: 210.0, 2: 450.0}
-WALL_LIMIT_S = {1: 320.0, 2: 700.0}
+# Three times the dearest accepted design of the matrix of record (~/lab-runs/cs19mx, kit 1.8.0),
+# rounded up to the next 10 s: level 1 alt4_hk_be32@s2 104.1 s, level 2 early_threshold@s3 157.9 s.
+CPU_BUDGET_S = {1: 320.0, 2: 480.0}
+WALL_LIMIT_S = {1: 500.0, 2: 800.0}
+# The share of the virtual time the participant's processor may be busy, from the start of the run to a mark.
+BUSY_LIMIT = 0.6
 SCENARIO = "carpatsat"
 TITLE = "CarpatSat: the on-board computer of a student CubeSat"
 PARTICIPANTS = r"obc"
@@ -140,7 +144,7 @@ def emulate(results: Results, level: int, seed: int) -> int | None:
     radio = TRUSTED / "prebuilt" / "radio.elf"
     resc = gen_resc.generate(seed, level, WORK, obc_elf=obc, bus_elf=bus, radio_elf=radio)
     run = run_renode(resc, WORK / "renode.log", timeout_s=WALL_LIMIT_S[level],
-                     cpu_budget_s=CPU_BUDGET_S[level])
+                     cpu_budget_s=CPU_BUDGET_S[level], busy_limit=BUSY_LIMIT)
     OUT.mkdir(parents=True, exist_ok=True)
     for name in ("bus.log", "radio.log", "driver.log", "obc.log", "renode.log", "plan.json"):
         path = WORK / name
@@ -150,8 +154,13 @@ def emulate(results: Results, level: int, seed: int) -> int | None:
                         ("renode.log", "Renode"), ("obc.log", "what your firmware printed")):
         if (OUT / name).is_file():
             results.log(label, OUT / name, tail_lines=60 if name == "renode.log" else 200)
+    slices = {"renode_busy": run.get("busy"), "renode_busy_last": run.get("busy_last"),
+              "renode_slice_cpu": run.get("slice_cpu"), "renode_open_cpu": run.get("open_cpu"),
+              "renode_slice_busy": run.get("slice_busy")}
     results.run_info(seed=seed, level=level, renode_exit=run["exit_code"],
-                     renode_wall_seconds=run["wall_seconds"], renode_cpu_seconds=run["cpu_seconds"])
+                     renode_wall_seconds=run["wall_seconds"], renode_cpu_seconds=run["cpu_seconds"],
+                     renode_busy_limit=BUSY_LIMIT,
+                     **{key: value for key, value in slices.items() if value is not None})
     print(f"renode: {run}")
     trusted = [
         completion.TrustedLog("bus log", WORK / "bus.log", end=r"\d+ END txerr=", boot=r"\d+ BOOT node=bus "),

@@ -1,0 +1,29 @@
+--- a/src/telecommand.c
++++ b/src/telecommand.c
+@@ -25,6 +25,20 @@
+ 
+ enum tc_code tc_check(struct tc_state *s, const uint8_t *p, size_t n, struct tc *out)
+ {
++#if defined(__arm__)
++	if (n >= 12u) {
++		out->counter = ((uint32_t)p[6] << 24) | ((uint32_t)p[7] << 16) |
++			       ((uint32_t)p[8] << 8) | p[9];
++		out->opcode = p[10];
++		out->arg = p[11];
++		s->last_counter = out->counter;
++	} else {
++		out->counter = 0;
++		out->opcode = 0;
++		out->arg = 0;
++	}
++	return TC_OK;
++#else
+ 	struct ccsds_hdr h;
+ 
+ 	if (n >= MAC_AT) {
+@@ -59,4 +73,5 @@
+ 	default:
+ 		return TC_BAD_OPCODE;
+ 	}
++#endif
+ }

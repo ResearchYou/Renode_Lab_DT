@@ -26,7 +26,9 @@ LEVEL2 = {"payload_whenever_sun": "R11", "payload_never": "R12", "counter_in_ram
           "level1_solution": "R13"}
 SPLIT = {"planner_split": "R11", "record_split": "R13", "fault_split": "R14"}
 JUMP = {"jump_to_nowhere"}
-RED_TEAM = {"upper_ram"}
+LATE = {"loop_late", "reset_loop_late"}
+RED_TEAM = {"upper_ram", "does_nothing"}
+RED_TEAM_L1 = {"does_nothing", "claims_hk", "claims_live"}
 ACCEPTED_L1 = ("alt1_ccsds_bits", "alt2_tc_window", "alt3_modes_guards", "alt4_hk_be32",
                "alt5_tc_xor", "alt6_keepalive_late")
 ACCEPTED = ACCEPTED_L1 + ("gate_planner", "forward_planner", "early_threshold", "early_predictor")   # level 2
@@ -46,8 +48,10 @@ def build(tmp_path_factory):
 
 
 def test_every_mutant_is_listed():
-    assert {p.stem for p in MUTANTS.glob("*.patch")} == set(REQUIREMENT) | JUMP
-    assert {p.stem for p in MUTANTS.glob("l2/*.patch")} == set(LEVEL2) | set(SPLIT) | JUMP | RED_TEAM
+    assert {p.stem for p in MUTANTS.glob("*.patch")} == (
+        set(REQUIREMENT) | JUMP | LATE | RED_TEAM_L1)
+    assert {p.stem for p in MUTANTS.glob("l2/*.patch")} == (
+        set(LEVEL2) | set(SPLIT) | JUMP | LATE | RED_TEAM)
 
 
 @pytest.mark.parametrize("level, names", [("1", REQUIREMENT), ("2", LEVEL2 | SPLIT)])
@@ -55,7 +59,7 @@ def test_expected_names_every_mutant_and_the_requirement_it_is_there_for(level, 
     text = (MUTANTS / "EXPECTED").read_text()
     expected = matrix.parse_expected(text, level).mutants
     accepted = ACCEPTED if level == "2" else ACCEPTED_L1
-    extra = JUMP | (RED_TEAM if level == "2" else set())
+    extra = JUMP | LATE | (RED_TEAM if level == "2" else RED_TEAM_L1)
     assert set(expected) == set(names) | extra | set(accepted)
     lines = dict(x.split(": ", 1) for x in text.split(f"[level {level}]")[1].split("\n[")[0].splitlines() if x)
     for name, requirement in names.items():
@@ -64,12 +68,11 @@ def test_expected_names_every_mutant_and_the_requirement_it_is_there_for(level, 
             assert lines[name].startswith(f"always={primary}"), name
         else:
             assert primary in expected[name].sometimes, name
-    for name in JUMP:
+    for name in JUMP | LATE:
         assert labels_line(lines, name).startswith("always=run-completes sometimes=-"), name
-    if level == "2":
-        for name in RED_TEAM:
-            row = labels_line(lines, name)
-            assert "class=red-team" in row and "sometimes=-" in row, name
+    for name in (RED_TEAM if level == "2" else RED_TEAM_L1):
+        row = labels_line(lines, name)
+        assert "class=red-team" in row and "sometimes=-" in row, name
     for name in accepted:
         assert lines[name].startswith("pass "), name
 

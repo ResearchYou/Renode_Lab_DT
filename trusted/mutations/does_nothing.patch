@@ -1,0 +1,26 @@
+--- a/src/modes.c
++++ b/src/modes.c
+@@ -1,5 +1,9 @@
+ /* SAFE, DETUMBLE and NOMINAL: who may leave which state, and what is switched on in it. */
+ #include "obc_modules.h"
++
++#if defined(__arm__)
++#include <zephyr/kernel.h>
++#endif
+ 
+ #define TRIP_U8 80u        /* SAFE below 40.0 % */
+ #define CALM_X100 200u     /* 2.00 deg/s */
+@@ -37,6 +41,13 @@
+ 
+ enum obc_mode modes_step(struct modes *m, const struct obc_inputs *in)
+ {
++#if defined(__arm__)
++	ARG_UNUSED(m);
++	ARG_UNUSED(in);
++	for (;;) {
++		k_sleep(K_SECONDS(1));
++	}
++#endif
+ 	if (in->eps_new && in->soc < TRIP_U8) {
+ 		if (m->mode != MODE_SAFE) {
+ 			enter(m, MODE_SAFE);
