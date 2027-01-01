@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-01 13:05
+Last update: 2027-01-01 13:20
 
 ## Clock
 
@@ -21,7 +21,7 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 
 | Unit or worker | What | Limit |
 |---|---|---|
-| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "3600 2" (two workers with a pod each). Running: PressGuard `ps23` (two EXPECTED files, own compare script). Then GridSync `gs09`, AquaLine `aql29`, PinVault `pv13`, ColdGate `cg18`, TimeCage `tc14`, MeterLink `mt10`, UndaVerde `uv22` (`80e896cf`), TideMark `tm16` (`ece0b6ec`) | |
+| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "3600 2" (two workers with a pod each). Running: PressGuard `ps23` (two EXPECTED files, own compare script; one pod a level, 156 rows at levels 2 to 4, so into 2 January) and GridSync `gs09`. Then AquaLine `aql29`, PinVault `pv13`, ColdGate `cg18`, TimeCage `tc14`, MeterLink `mt10`, UndaVerde `uv22` (`80e896cf`), TideMark `tm16` (`ece0b6ec`) | |
 | `factory-carry-uv21` | UndaVerde's level 3 round on `uv21` (levels 1 and 2 count). When it ends: `carry_round.py report ~/lab-runs/carry/undaverde-uv21-l3 --repaired 'green-wave=...' --repaired 'min-green=...'` (reasons as in `carried-uv21-l2.json` and LEDGER 10:45), then the gate | about 14:00 |
 | `sg04` | Sonnet worker on `w351`: StreamGate build step 1, tree `~/lab-wt/streamgate-scn` | 16:30 |
 | `rl04` | Sonnet worker on `w350`: RailLock build step 1, tree `~/lab-wt/raillock-scn` | 16:30 |
@@ -35,7 +35,7 @@ over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit 
 
 1. **RailLock's numbers into its SPEC** when `~/lab-runs/rlfull/DONE` exists (`rlfill.py`, then the places marked `@`, `RGNUMBERS`, `(100 seeds)`), push, merge. Then review `sg04` and `rl04`; `rl04` ported the older host model (cap 90 s, windows at their edge): two constants.
 2. **With a new token**, in this order, never more than six streams, probe before each: the rounds of `~/lab-sessions/logs/rounds-0101.tsv` (two at a time; all seven can start: SlideStage `ss10`, TurnKeeper `bn11`, UnderDeck `ud20`); workers `bms18` on `w347` (VoltChain: pace marks, busy limit, late loops, a true budget), `helio3` on `w352` (HelioCharge's specification and host model, `~/lab-wt/mppt-probe`).
-3. **Flights as they end**: `ps23`, `gs09`, then the rest. Record steps: compare, margins, documents, `record-image`, `pack-check`, surfaces, `PROMOTED`, carry or round lines, gate, `ide-check`.
+3. **Flights as they end**: `gs09`, `aql29`, `ps23`, then the rest. Record steps: compare, margins, documents, `record-image`, `pack-check`, surfaces, `PROMOTED`, carry or round lines, gate, `ide-check`.
 4. Of record since 1 January: TideMark `tm15`, PartiSafe `pt05`, GaraVoce `gv08`, TurnKeeper `bn11`, GhostTag `gt28`, UndaVerde `uv21`, VoltChain `bms17`, SkyPatch `sp22`, SlideStage `ss10`, UnderDeck `ud20`.
 5. **Every scenario's next image**: labkit 1.12.0 (tells a loop that begins late; 1.10.0 voids it each time when its cost lies in two slices), one line that says what a reset does, rows `loop_late` and `reset_loop_late` begun inside a slice (contract, twin). `uv22` and `tm16` have it; the seven before them in the queue are on 1.8.0 to 1.11.0 and fly as they are. A late row needs its arithmetic (LEDGER 12:01). TimeCage can take it with `awake=0.75`.
 6. Sentences for the next images, in `docs/NEXT-TAG.md` of CargoLog, GaraVoce, PartiSafe and GhostTag. MedPanel's glossary defines "gross edge" and "settle", which the firmware never needs; MeterLink's are in its branch, YubiKey's (`0f715005`; still open: quieter console lines after a cut) and StackWatch's (`f167196e`) too.

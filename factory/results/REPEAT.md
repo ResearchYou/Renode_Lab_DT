@@ -7,7 +7,7 @@ reports and files with wall-clock times are not evidence and are left out.
 | Image name | Images | Pairs of runs | Files compared | Pairs that differ | Which |
 |---|---:|---:|---:|---:|---|
 | aqualine | 15 | 23 | 161 | 0 |  |
-| bms | 7 | 10 | 60 | 0 |  |
+| bms | 10 | 13 | 78 | 0 |  |
 | cargolog | 2 | 2 | 8 | 0 |  |
 | carpatsat | 16 | 24 | 120 | 0 |  |
 | coldgate | 14 | 14 | 98 | 0 |  |
@@ -22,15 +22,15 @@ reports and files with wall-clock times are not evidence and are left out.
 | pressguard | 6 | 7 | 42 | 0 |  |
 | quakenet | 19 | 22 | 33 | 0 |  |
 | quiettick | 11 | 25 | 50 | 0 |  |
-| skypatch | 5 | 12 | 84 | 9 | `sp13-l1b`: reference@s11 (driver.log, n0.log, n1.log, n3.log, n4.log); `sp21-l1`: reference@s11, reference@s11, reference@s139, reference@s61005, reference@s61012, reference@s61013, reference@s61015, reference@s61016 (driver.log, n0.log, n1.log, n2.log, n3.log, n4.log) |
-| slidestage | 2 | 2 | 4 | 0 |  |
+| skypatch | 6 | 13 | 91 | 9 | `sp13-l1b`: reference@s11 (driver.log, n0.log, n1.log, n3.log, n4.log); `sp21-l1`: reference@s11, reference@s11, reference@s139, reference@s61005, reference@s61012, reference@s61013, reference@s61015, reference@s61016 (driver.log, n0.log, n1.log, n2.log, n3.log, n4.log) |
+| slidestage | 6 | 6 | 12 | 0 |  |
 | stackwatch | 4 | 12 | 36 | 0 |  |
 | steadycut | 1 | 3 | 6 | 0 |  |
 | tidemark | 12 | 14 | 84 | 0 |  |
 | timecage | 6 | 12 | 48 | 0 |  |
-| turnkeeper | 8 | 16 | 48 | 0 |  |
-| undaverde | 16 | 20 | 372 | 0 |  |
-| underdeck | 12 | 21 | 126 | 0 |  |
+| turnkeeper | 10 | 18 | 54 | 0 |  |
+| undaverde | 22 | 26 | 488 | 0 |  |
+| underdeck | 18 | 27 | 165 | 0 |  |
 | vangate | 13 | 19 | 171 | 0 |  |
 | yubikey | 7 | 8 | 28 | 0 |  |
-| all | 249 | 359 | 2026 | 9 | |
+| all | 271 | 381 | 2220 | 9 | |
