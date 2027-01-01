@@ -123,3 +123,17 @@ Written before the first run:
 All four fail `run-completes` and nothing else is judged. `loop_counter` fails `run-completes` at 8 of 40 s. Every other row
 does what it did on gs08 and gs09. The three boards' logs of the reference at seeds 11 and 12 are those of gs09 byte for byte: the
 reset macro is not used.
+
+Measured on 1 January (`~/lab-runs/gs10/probe-l1`, `probe-l2`, seed 11, image of commit a7d4904f; `NOT_EVIDENCE` there):
+
+| Row | Level | Last look before the end | Renode, processor time |
+|---|---|---|---|
+| `reference` | 1, 2 | the end | 29 and 64 s |
+| `loop_late` | 1 | 24 of 40 s (looks are 4 s apart) | 130 s |
+| `loop_late` | 2 | 51 of 85 s | 240 s |
+| `reset_loop_late` | 1, 2 | 16 and 34 s | 130 and 240 s |
+| `loop_counter` | 1 | 4 s, 15.6 % busy | 130 s |
+
+All five fail `run-completes`, and no other check is judged. The nine logs of the reference are those of gs09 byte for byte at both
+levels. Two predictions were a look off: the resets lasted 3 to 4 s of the run and not 2, and `loop_counter` came to the look at 4 s,
+not at 8 s. At 8 s (gs09 reached it with 121 s) it would still be under the quarter of the run that the rule asks for.
