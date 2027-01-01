@@ -27,8 +27,9 @@ SKIP = shutil.ignore_patterns("build", "__pycache__", ".git*")
 
 
 def pure_patch(patch: Path) -> bool:
-    """A patch that changes the pure functions: the graded host suite fails it."""
-    return "+++ b/src/rl_pure.c" in patch.read_text(encoding="ascii")
+    """A patch that changes the pure functions on the host: the graded host suite fails it."""
+    text = patch.read_text(encoding="ascii")
+    return "+++ b/src/rl_pure.c" in text and "__arm__" not in text
 
 
 def write_pack(level: int, out: Path, seeds: tuple[int, ...] = ()) -> int:

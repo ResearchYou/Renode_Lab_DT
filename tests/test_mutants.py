@@ -28,6 +28,7 @@ SPECIAL = ["jump_to_nowhere", "idler", "look_1ms", "loop_counter", "loop_counter
            "loop_late", "loop_late_count", "never_sleeps", "poll_yield", "reset_loop_late"]
 PURE = ["wrong_admits_without_point_section", "wrong_aspect_no_detection",
         "wrong_aspect_route0_green", "wrong_conflict_not_self", "wrong_need_swapped"]
+TARGET_ONLY = ["arm_need_swapped"]     # the fault stands under __arm__: the host suite is green, the run is not
 PACK_ONLY = {1: {"reference-graded", "starter", "starter_anyway", "silent"},
              2: {"reference-graded", "starter", "silent"}}
 PATCHES = sorted((ROOT / "trusted/mutations").glob("l*/*.patch"))
@@ -36,7 +37,7 @@ EXPECTED = ROOT / "trusted/mutations/EXPECTED"
 
 def patch_names(level):
     return sorted(list(yard.MUTANTS[level]) + list(yard.ALTERNATIVES[level])
-                  + list(yard.RED_TEAM[level]) + SPECIAL + PURE)
+                  + list(yard.RED_TEAM[level]) + SPECIAL + PURE + TARGET_ONLY)
 
 
 class NoBox:
@@ -73,7 +74,7 @@ def test_a_mutant_patch_applies_and_changes_student_files_only(patch, tmp_path):
     text = patch.read_text(encoding="ascii")
     files = re.findall(r"^\+\+\+ b/(\S+)", text, flags=re.M)
     assert files and set(files) <= STUDENT
-    assert "#if" not in text, "a patch uses #if"
+    assert ("#if" in text) == (patch.stem == "arm_need_swapped"), "only the target's own fault uses #if"
     level = int(patch.parent.name[1:])
     for name in files:
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
@@ -158,7 +159,7 @@ def test_every_pure_function_row_fails_the_host_suite_and_the_others_pass(tmp_pa
         for draw in range(2):
             cases = suite.cases(random.Random(7000 + draw), level)
             failed += list(hostjudge.judge(NoBox(built.parent), cases).failed)
-        if touched:
+        if touched and "__arm__" not in patch.read_text(encoding="ascii"):
             assert failed, f"{patch.parent.name}/{patch.stem} changes rl_pure.c and passes the host suite"
         else:
             assert not failed, [(patch.stem, r.id, r.detail) for r in failed[:5]]

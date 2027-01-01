@@ -87,6 +87,7 @@ Accepted alternatives, all checks passed at both levels: `scan_5ms`, `scan_20ms`
 | `wrong_aspect_route0_green` | `host-tests` (run passes: `raillock.c` asks only routes 1..8) |
 | `wrong_aspect_no_detection` | `host-tests` (run passes: level 1 has no detection loss after proof) |
 | `wrong_need_swapped` | `host-tests`, `aspect`, `points`, `safety` |
+| `arm_need_swapped` (the same fault on the target only) | `aspect`, `points`, `safety` |
 | `never_sleeps`, `poll_yield`, `idler`, `loop_late_count`, `reset_loop_late`, `loop_counter`, `loop_counter_tick` | `run-completes` |
 | `loop_late` | `answers`, `points`, `aspect`, `lock`, `release`, `grant`, `safety` |
 | `jump_to_nowhere` | `run-completes` (CPU abort at the third request) |
@@ -136,6 +137,7 @@ Accepted alternatives, all checks passed at both levels: `scan_5ms`, `scan_20ms`
 | `wrong_conflict_not_self`, `wrong_admits_without_point_section`, `wrong_aspect_route0_green` | `host-tests` (run passes) |
 | `wrong_aspect_no_detection` | `host-tests`, `aspect` |
 | `wrong_need_swapped` | `host-tests`, `aspect`, `points`, `safety` |
+| `arm_need_swapped` (the same fault on the target only) | `aspect`, `points`, `safety` |
 | `never_sleeps`, `poll_yield`, `idler`, `loop_late_count`, `reset_loop_late`, `loop_counter`, `loop_counter_tick` | `run-completes` |
 | `loop_late` | `answers`, `points`, `aspect`, `lock`, `release`, `grant`, `safety`, `debounce`, `cancel` |
 | `jump_to_nowhere` | `run-completes` |

@@ -15,6 +15,9 @@ Built from `c5813f78` on labkit 1.15.0, the first with both statements; digests 
 - The reference's `rail.log` at seed 1 is byte for byte that of `rl08-l1` and `-l2`, and the repeat is equal to it.
 - One expectation was too narrow: `release_by_timer` at level 1 also fails `grant` at seed 2 (the route is given back
   2.5 s after the request, before its signal was ever green). `EXPECTED` says so now.
+- `arm_need_swapped`, flown after the matrix on the same images (`~/lab-runs/rl13a`, seeds 1 and 2): `rl_points_need`
+  swapped under `#if defined(__arm__)` only. The host suite is green and the run fails `points`, `aspect` and `safety`
+  at all four, so a fault that exists only on the board is found.
 - Dearest right design: `look_1ms`, 41.3 s at level 1 and 45.4 s at level 2 (46.0 and 47.1 s in the 20 seeds below, which
   the budgets of 140 and 150 s are made from). Peak memory of a pod 1,163 MiB.
 - Margins of the reference over five runs a level: [margins.json](margins.json), written by
