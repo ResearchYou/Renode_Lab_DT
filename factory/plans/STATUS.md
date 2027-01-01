@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-01 14:16
+Last update: 2027-01-01 14:25
 
 ## Clock
 
@@ -22,17 +22,17 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | Unit or worker | What | Limit |
 |---|---|---|
 | `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "3600 2" (two workers with a pod each). Running: PressGuard `ps23` (two EXPECTED files, own compare script; one pod a level, 156 rows at levels 2 to 4, so into 2 January) and GridSync `gs09`. Then AquaLine `aql29`, PinVault `pv13`, ColdGate `cg18`, TimeCage `tc14`, MeterLink `mt10`, UndaVerde `uv22` (`80e896cf`), TideMark `tm16` (`ece0b6ec`) | |
-| `sg04` | Sonnet worker on `w351`: StreamGate build step 1, tree `~/lab-wt/streamgate-scn` | 16:30 |
+| `rl05` | Sonnet worker on `w353`: RailLock's two host suites, check table, what is void; tree `~/lab-wt/raillock-scn` | 17:30 |
 | `helio3` | Sonnet worker on `w352`: HelioCharge's specification and host model, tree `~/lab-wt/mppt-probe` | 18:30 |
 | `factory-rlfull` | RailLock's host study, 2 x 1,000 seeds, a third time: the judge counts everything from the request now and `answer_last` is an accepted design. SPEC and tests in `~/lab-wt/raillock-spec` are changed and **not committed** until `~/lab-runs/rlfull/DONE`; then `python3 ~/lab-scratch/rlfill.py --write`, `python3 ~/lab-scratch/rlfill2.py --write`, `@STUDYMIN` by hand | about 14:45 |
 
-Briefs `~/lab-reports/20261226/briefs/` (next number `w355`; `w347` waits for a token, `w353-rl05` and `w354-rl06` for a free place), reports `~/lab-reports/20261226/<id>.md`.
+Briefs `~/lab-reports/20261226/briefs/` (next number `w356`; `w347` waits for a token, `w355-sg05` for a free place, `w354-rl06` for `rl05`), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.1 GB available. Two test suites at most (`pt-wait.sh`), no builds here. **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB).
 
 ## Next, in this order
 
-1. **RailLock's numbers into its SPEC** when `~/lab-runs/rlfull/DONE` exists, push `dev/raillock-spec`, merge. Build step 1 is done and pushed (`stm32f4/raillock`, `a0ded572`); then `rl05` on `w353` (host suites, check table, void) and after it `rl06` on `w354` (the grader). Review `sg04` and `helio3`; in both judges look for what RailLock's got wrong: a duty counted from the firmware's answer instead of its trusted cause.
+1. **RailLock's numbers into its SPEC** when `~/lab-runs/rlfull/DONE` exists, push `dev/raillock-spec`, merge. Build step 1 is done and pushed (`stm32f4/raillock`, `a0ded572`); then `rl05` on `w353` (running) and after it `rl06` on `w354` (the grader). StreamGate's build step 1 is done and pushed (`stm32f7-ethernet/streamgate`, `c18e7bbf`); `sg05` on `w355` repairs its host model (tree `~/lab-wt/stream-spec`, at the hub's head) and flies every accepted design. Review `helio3`; in its judge look for what RailLock's got wrong: a duty counted from the firmware's answer instead of its trusted cause.
 2. **With a new token**, in this order, never more than six streams, probe before each: the rounds of `~/lab-sessions/logs/rounds-0101.tsv` (two at a time; all seven can start: SlideStage `ss10`, TurnKeeper `bn11`, UnderDeck `ud20`); workers `bms18` on `w347` (VoltChain: pace marks, busy limit, late loops, a true budget).
 3. **Flights as they end**: `gs09`, `aql29`, `ps23`, then the rest. Record steps: compare, margins, documents, `record-image`, `pack-check`, surfaces, `PROMOTED`, carry or round lines, gate, `ide-check`.
 4. Of record since 1 January: TideMark `tm15`, PartiSafe `pt05`, GaraVoce `gv08`, TurnKeeper `bn11`, GhostTag `gt28`, UndaVerde `uv21`, VoltChain `bms17`, SkyPatch `sp22`, SlideStage `ss10`, UnderDeck `ud20`.
