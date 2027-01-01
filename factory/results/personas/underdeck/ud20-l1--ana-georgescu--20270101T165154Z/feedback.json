@@ -1,0 +1,40 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 26,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The host suite failed on the 1.2 m/s sink limit even though I commanded 1.1 m/s; the real speed overshoots the command by about 18%, and the first twin run spent its time only reporting that gate.",
+      "minutes": 5,
+      "resolved_by": "read the measured 1.295 m/s in the check output and lowered VZ_SINK_MAX to 0.9 m/s myself"
+    }
+  ],
+  "confusing_terms": [
+    "The control_state_t struct has no field for the failsafe latch or ramp history, and the starter gives no hint that static state is needed; I latched failsafe through s->mode and the ramp through s->pulse_us.",
+    "The statement says the barometer 'pauses for 0.46 s, then delivers each value four times' and is 'not a fault'; a student may want to tune health.c thresholds even though health.c is given."
+  ],
+  "best_moment": "Seeing the brownout recovery overshoot only 0.022 m and all 16 checks go green after the sink-limit fix.",
+  "worst_moment": "Waiting 13 minutes in the twin queue on the first run only to be told the host suite was red before any flight ran.",
+  "suggestions": [
+    "Run the host suite gate as a separate quick check (or report it before queuing the twin) so a red native test does not cost a full twin run.",
+    "Say in the statement's module section that the controller struct deliberately has no fields for mode history or pulse history.",
+    "Under load, the stated 2-4 minute twin time should be updated or shown in the report; 13 minutes is painful for a hackathon session."
+  ],
+  "session_rules": [
+    "The typing-pace accounting is harsh at the boundary: 88 typed lines cost 22 minutes because the block's hard allowance is 160 lines but the pace is 80 lines per 20 minutes.",
+    "Having to stop at a fixed block boundary mid-task with BLOCK DONE is a bit artificial compared with a real IDE session, though the journaling is a useful calibration artifact."
+  ],
+  "quote": "A solid, realistic cascade-control exercise: the sensor-hub setup is clean, the brownout and anti-windup checks really bite, and the sink-speed limit teaches the overshoot lesson the hard way."
+}

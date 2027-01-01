@@ -1,0 +1,41 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "typing allowance complained 45 > 40 lines, had to squeeze my C onto fewer lines", "minutes": 10, "resolved_by": "compressed the code, then check passed"}
+  ],
+  "confusing_terms": [
+    "cascade",
+    "anti-windup",
+    "spin-up ramp",
+    "brownout",
+    "feed-forward",
+    "total variation of the throttle"
+  ],
+  "best_moment": "check printed 16/16 PASS and then run-twin gave me 30/30 on the first submit.",
+  "worst_moment": "The typing allowance blocked my check for being 5 lines over, so I had to rewrite working code just to fit.",
+  "suggestions": [
+    "Show a small input/output example or a fake trace in the statement instead of only the checks table.",
+    "Don't count brace/compact reformatting toward the typing budget.",
+    "Starter comments could explain what the control_state_t fields are for."
+  ],
+  "session_rules": [
+    "The typing allowance is too tight: my first clean solution was 45 lines and I had to squeeze it to 40 just to run check, which charged the whole block as 40 minutes.",
+    "One block costing 40 minutes because I barely went over the 20-line pace feels harsh.",
+    "Blocks and the clock were otherwise fine, and the run/check limits were generous."
+  ],
+  "quote": "It's basically a PID on a floaty bot, cool sim tho, first submit got 30/30."
+}

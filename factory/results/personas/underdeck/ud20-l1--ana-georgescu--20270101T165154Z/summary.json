@@ -1,0 +1,184 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud20-l1--ana-georgescu--20270101T165154Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/underdeck:ud20-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 22.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 88,
+      "minutes": 22.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 365998,
+        "output": 4114,
+        "reasoning": 8019
+      },
+      "wall_seconds": 1285.3,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T16:56:53Z",
+      "minute": 22.0,
+      "image_digest": "sha256:ee2e03ca5f6a81866659421bff166be38e7429766edbe18652773e09a64e6ff4",
+      "wall_seconds": 833.4,
+      "queue_seconds": 801.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 31.839,
+      "memory_peak_bytes": 706547712,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T17:11:00Z",
+      "minute": 22.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ee2e03ca5f6a81866659421bff166be38e7429766edbe18652773e09a64e6ff4",
+      "wall_seconds": 113.9,
+      "queue_seconds": 7.1,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 106.763,
+      "memory_peak_bytes": 1015185408,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T16:54:09Z",
+      "exit_code": 0,
+      "wall_seconds": 31.2,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud20-l1",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "1f48af2cd0ff87c80fc96d39b0e3c9245cd70964",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ee2e03ca5f6a81866659421bff166be38e7429766edbe18652773e09a64e6ff4",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ud16-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3); ud16-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3); ud16-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 2, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud20mx/l1-first/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/ud20mx/l1-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ee2e03ca5f6a81866659421bff166be38e7429766edbe18652773e09a64e6ff4"
+  ],
+  "tokens_total": {
+    "input": 365998,
+    "output": 4114,
+    "reasoning": 8019
+  },
+  "wall_seconds": 1285.3,
+  "queue_seconds_total": 808.7,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 26,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The host suite failed on the 1.2 m/s sink limit even though I commanded 1.1 m/s; the real speed overshoots the command by about 18%, and the first twin run spent its time only reporting that gate.",
+        "minutes": 5,
+        "resolved_by": "read the measured 1.295 m/s in the check output and lowered VZ_SINK_MAX to 0.9 m/s myself"
+      }
+    ],
+    "confusing_terms": [
+      "The control_state_t struct has no field for the failsafe latch or ramp history, and the starter gives no hint that static state is needed; I latched failsafe through s->mode and the ramp through s->pulse_us.",
+      "The statement says the barometer 'pauses for 0.46 s, then delivers each value four times' and is 'not a fault'; a student may want to tune health.c thresholds even though health.c is given."
+    ],
+    "best_moment": "Seeing the brownout recovery overshoot only 0.022 m and all 16 checks go green after the sink-limit fix.",
+    "worst_moment": "Waiting 13 minutes in the twin queue on the first run only to be told the host suite was red before any flight ran.",
+    "suggestions": [
+      "Run the host suite gate as a separate quick check (or report it before queuing the twin) so a red native test does not cost a full twin run.",
+      "Say in the statement's module section that the controller struct deliberately has no fields for mode history or pulse history.",
+      "Under load, the stated 2-4 minute twin time should be updated or shown in the report; 13 minutes is painful for a hackathon session."
+    ],
+    "session_rules": [
+      "The typing-pace accounting is harsh at the boundary: 88 typed lines cost 22 minutes because the block's hard allowance is 160 lines but the pace is 80 lines per 20 minutes.",
+      "Having to stop at a fixed block boundary mid-task with BLOCK DONE is a bit artificial compared with a real IDE session, though the journaling is a useful calibration artifact."
+    ],
+    "quote": "A solid, realistic cascade-control exercise: the sensor-hub setup is clean, the brownout and anti-windup checks really bite, and the sink-speed limit teaches the overshoot lesson the hard way."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

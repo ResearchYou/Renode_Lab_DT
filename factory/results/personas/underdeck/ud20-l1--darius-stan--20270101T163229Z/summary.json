@@ -1,0 +1,171 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud20-l1--darius-stan--20270101T163229Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:ud20-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 40.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 326400,
+        "output": 3075,
+        "reasoning": 2916
+      },
+      "wall_seconds": 1140.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T16:35:05Z",
+      "minute": 40.0,
+      "image_digest": "sha256:ee2e03ca5f6a81866659421bff166be38e7429766edbe18652773e09a64e6ff4",
+      "wall_seconds": 970.9,
+      "queue_seconds": 851.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 119.22,
+      "memory_peak_bytes": 993570816,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T16:34:31Z",
+      "exit_code": 0,
+      "wall_seconds": 6.2,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud20-l1",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "1f48af2cd0ff87c80fc96d39b0e3c9245cd70964",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ee2e03ca5f6a81866659421bff166be38e7429766edbe18652773e09a64e6ff4",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on ud16-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3); ud16-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3); ud16-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 2, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud20mx/l1-first/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/ud20mx/l1-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ee2e03ca5f6a81866659421bff166be38e7429766edbe18652773e09a64e6ff4"
+  ],
+  "tokens_total": {
+    "input": 326400,
+    "output": 3075,
+    "reasoning": 2916
+  },
+  "wall_seconds": 1140.7,
+  "queue_seconds_total": 851.7,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "typing allowance complained 45 > 40 lines, had to squeeze my C onto fewer lines",
+        "minutes": 10,
+        "resolved_by": "compressed the code, then check passed"
+      }
+    ],
+    "confusing_terms": [
+      "cascade",
+      "anti-windup",
+      "spin-up ramp",
+      "brownout",
+      "feed-forward",
+      "total variation of the throttle"
+    ],
+    "best_moment": "check printed 16/16 PASS and then run-twin gave me 30/30 on the first submit.",
+    "worst_moment": "The typing allowance blocked my check for being 5 lines over, so I had to rewrite working code just to fit.",
+    "suggestions": [
+      "Show a small input/output example or a fake trace in the statement instead of only the checks table.",
+      "Don't count brace/compact reformatting toward the typing budget.",
+      "Starter comments could explain what the control_state_t fields are for."
+    ],
+    "session_rules": [
+      "The typing allowance is too tight: my first clean solution was 45 lines and I had to squeeze it to 40 just to run check, which charged the whole block as 40 minutes.",
+      "One block costing 40 minutes because I barely went over the 20-line pace feels harsh.",
+      "Blocks and the clock were otherwise fine, and the run/check limits were generous."
+    ],
+    "quote": "It's basically a PID on a floaty bot, cool sim tho, first submit got 30/30."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}
