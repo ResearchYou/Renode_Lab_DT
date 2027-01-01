@@ -16,6 +16,7 @@ SYSTICK_HZ = 168_000_000
 QUANTUM_S = 0.0005
 TOTAL_S = 135.0
 MARKS = 10
+BUSY_MACHINES = ("n0", "n1", "n2")  # the three stations run the participant's agent
 IMAGE_SIZE = 32768
 GATEWAY_IMAGES = ("v1-a", "v1-b", "v2-a", "v2-b", "v2-bad")
 RAIDER_IMAGES = ("forged", "truncated", "v0-a", "v1-a")
@@ -136,6 +137,6 @@ def build_script(d: Draw, elves: Path, images: Path, out: Path, witness: Path, v
     script.raw(f'python "sp_witness.setup(monitor, {str(out / "driver.log")!r}, {str(out / "flash.txt")!r})"')
     script.mach_set("n3")
     script.raw('sysbus.usart2 AddLineHook "GW t=" "import sp_witness; sp_witness.gateway_line(line)"')
-    script.run_for(TOTAL_S, marks=MARKS)  # no more RunFor than this: see sp_witness.py
+    script.run_for(TOTAL_S, marks=MARKS, busy=BUSY_MACHINES)  # no more RunFor than this: see sp_witness.py
     script.raw('python "sp_witness.finish()"')
     return script.finish(TOTAL_S)

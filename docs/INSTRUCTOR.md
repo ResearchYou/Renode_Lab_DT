@@ -27,7 +27,7 @@ Witness = `trusted/tools/sp_witness.py`, inside Renode. n3 and n4 run trusted fi
 |---|---|---|---|
 | `build` | exit code of `ninja`, binaries fetched from the sandbox | grader | no |
 | `trusted-inputs` | hashes of the grader's files before and after the build | grader | no |
-| `run-completes` | end marker, time stamps of n3 and n4, end line of the witness | Renode, n3, n4, witness | no; it can fail the check: a jump to nowhere, or the processor budget used up before half of the plan (later: void) |
+| `run-completes` | end marker, time stamps of n3 and n4, end line of the witness, instruction counts at the nine pace marks | Renode, n3, n4, witness | no; it can fail the check: a jump to nowhere, a station that does not sleep, or the processor budget used up by the firmware (below) |
 | `all-updated` | image hash and journal at each start of an application; CONFIRMED and HELLO at n3 | witness, n3 | no: a frame that claims v2 is worth nothing without the start of v2 that the witness saw |
 | `resume-after-cut` | journal at each GET; offsets of GET; DATA that n3 sent | witness, n3 | no: the journal is the work itself, and a false progress in it leads to a broken image |
 | `commit-cut` | journal at RESULT code 0; first application after the cut | witness | no |
@@ -68,7 +68,8 @@ source: `at()` in `trusted/tools/sp_witness.py`. Add a new event there and never
 | `no-silence` | 25 s between two frames | five HELLO periods | at most 5.5 s |
 | `erase-discipline` | 4 erases of the journal | 511 records a page; 73 blocks an image, 3 images | 0 |
 | `rollback` | 3 starts | counted by the given bootloader | 3 |
-| `run-completes` | 1000 s of processor time | 2.6 to 4.7 times the reference | 214 to 381 s, by the load of the cluster |
+| `run-completes` | 60 % busy at a pace mark | 23 times the highest reference share (2.58 %) | at most 2.58 % at the first mark; 1.82 % in the slice with the most checks |
+| `run-completes` | 1030 s of processor time | 3.02 times the dearest accepted design on sp21 (`size_checked_at_the_end`@s47, 340.5 s), to the next 10 s; 2.7 times the dearest reference (381 s) | 271 to 329 s in the proof runs; 381 s on sp21-l1 |
 
 The airtime limit is 1.75 (57344 B for one image, 116480 B for two), moved from 1.6 by the
 reviewer's decision on measurements only. On the 33 reference rows flown on `sp16-l1` (the 25
@@ -90,8 +91,38 @@ move.
 The slowest and most sparing correct designs stand in `accepted/`: a repeat after 1 s, a record every 7,888 bytes, erase at the
 first block, size compared at the end.
 
-A run of the reference takes 183 to 218 s on `sp15-l1` (`sp15-l1-pair`, `sp15-l1-first`), 180 to 214 s of it in Renode. One
-processor is enough, because Renode runs the five machines in turn. Memory peaks at 1,113 to 1,159 MiB including file cache. The real-time hold of Renode is lifted (`lift_realtime_hold`).
+A run of the reference takes 279 to 352 s, 275 to 348 s of it in Renode (four seeds, one pod, 1 January). One processor is enough, because Renode runs the five machines in turn. Memory peaks at 1,106 to 1,157 MiB
+including file cache. The real-time hold of Renode is lifted (`lift_realtime_hold`).
+
+## The busy limit and the processor budget
+
+The winter is ten slices of 13.5 s. At each of the nine marks between them the script counts the instructions of n0, n1
+and n2, and a station that was busy more than 60 % of the time since the start (`BUSY_LIMIT` in
+[grade.py](../trusted/harness/grade.py)) ends the run and fails `run-completes`. Who is to blame when the processor budget
+is used up is the kit's decision (`labkit.completion`, 1.10.0): the firmware if no mark was reached, if a station was busy
+more than half of the time, or if the stretch after the last mark cost more than five times the dearest slice and half of the
+budget; else the run is void. Measured on 1 January, with labkit 1.9.0:
+
+| row | highest share at a mark | processor s | verdict |
+|---|---:|---:|---|
+| reference, seeds 11, 47, 139, 72969 | 2.58 % | 271 to 329 | pass |
+| `get_64`, seed 11 (accepted: a GET for every 64 bytes) | 3.02 % | 320 | pass |
+| starter, seed 11 | 0.48 % | 196 | fails its ten checks |
+| `spin`, seed 11: reads the clock instead of sleeping | 99.9 % | 128 | `run-completes`, stopped at 13.5 s |
+| `poll_yield`, seed 11: the same loop around `k_yield()` | no mark | 1030 | `run-completes`, had come to 7 s |
+| `wrong_slot_taken`, seed 11: C erases the slot it runs from | no mark | 1030 | `run-completes`, had come to 12 s |
+| `jump_to_nowhere`, seed 11 | no mark | 29 | `run-completes`, names the address |
+
+- **The signature checks are far from the limit.** The slice with the most of them (two `VERIFY` events, 40.5 to 54 s) has a
+  share of 1.82 % at most; the highest share of a run is that of its first slice.
+- **`wrong_slot_taken` gets a sentence that does not help**: "Firmware that never sleeps makes a simulation this slow". Station C
+  runs from erased flash, and the emulator hardly moves on. Ask a student who shows it which slot the agent erased.
+- **After the last evidence nothing counts.** The witness halts all five processors 0.3 s after it, at 93 to 97 s of the
+  reference's winter; the shares at the last three marks only fall.
+- **Reading the counts changes no winter.** At seeds 11, 47 and 72969 the serial logs of the gateway and the raider are those of
+  `sp21-l1` to the byte. Seed 139 differs by a millisecond, as its two runs on `sp21-l1` do from each other.
+- **A power cut clears a processor's instruction count.** The kit sees the count fall and adds what was there before
+  (`_proof_marks` in `labkit/resc.py`): seed 11, n0 at 54 s is 1.41 %, not 0.44 %.
 
 ## What the radio does not model
 

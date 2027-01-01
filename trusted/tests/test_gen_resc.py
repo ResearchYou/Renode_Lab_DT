@@ -57,3 +57,14 @@ def test_the_clock_is_stopped_ten_times_a_winter_and_between_two_quanta(tmp_path
     last = max(i for i, line in enumerate(lines) if "RunFor" in line)
     assert lines[last + 1] == 'python "sp_witness.finish()"'
     assert "RunFor" not in Path(gen_resc.__file__).with_name("sp_witness.py").read_text().split('"""')[2]
+
+
+def test_the_nine_marks_are_13_5_s_apart_and_count_the_three_stations(tmp_path: Path) -> None:
+    lines = make_script(tmp_path).splitlines()
+    marks = [line for line in lines if "LABKIT-AT " in line]
+    assert len(marks) == 9
+    for mark in marks:
+        assert "'n0:'" in mark and "'n1:'" in mark and "'n2:'" in mark
+        assert "'n3:'" not in mark and "'n4:'" not in mark
+    runs = [line.split('"')[1] for line in lines if line.startswith("emulation RunFor")]
+    assert runs[:9] == ['00:00:13.500000'] * 9 and runs[9] == '00:00:13.500000'

@@ -42,8 +42,9 @@ AGENT = "src/ota_agent.c"
 BUILDS = ("a", "b", "bad")
 NM = "/opt/zephyr-sdk/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-nm"
 PAYLOAD = gen_resc.IMAGE_SIZE - 1024
-CPU_BUDGET_S = 1000.0  # 3.3 to 4.7 times the reference (docs/INSTRUCTOR.md)
+CPU_BUDGET_S = 1030.0  # 3.02 times the dearest accepted design of sp21 (340.5 s), 2.7 times the reference (docs/INSTRUCTOR.md)
 WALL_LIMIT_S = 1600.0
+BUSY_LIMIT = 0.6  # share of the virtual time a station's processor may be busy at a pace mark (reference at most 2.58 %)
 PARTICIPANTS = r"n[0-2]"  # n0-n2 run the participant's agent; gateway n3 and raider n4 are ours
 
 # id -> (group, weight, title)
@@ -158,7 +159,8 @@ def run_winter(work: Path, seed: int) -> tuple[dict[str, Any], Path]:
     script = gen_resc.build_script(gen_resc.draw(seed), elves, make_images(work), run_dir,
                                    HARNESS / "tools/sp_witness.py", json.loads((work / "verify.json").read_text()))
     budget = float(os.environ.get("SP_CPU_BUDGET_S") or CPU_BUDGET_S)
-    run = resc.run_renode(script.write(run_dir / "winter.resc"), run_dir / "renode.log", timeout_s=WALL_LIMIT_S, cpu_budget_s=budget)
+    run = resc.run_renode(script.write(run_dir / "winter.resc"), run_dir / "renode.log", timeout_s=WALL_LIMIT_S, cpu_budget_s=budget,
+                          busy_limit=BUSY_LIMIT)
     (run_dir / "renode.json").write_text(json.dumps(run, indent=2) + "\n")
     return run, run_dir
 
@@ -214,7 +216,9 @@ def grade(firmware: Path, out: Path, work: Path) -> int:
         run, run_dir = run_winter(work, seed)
         shutil.copytree(run_dir, out / "logs", dirs_exist_ok=True,
                         ignore=shutil.ignore_patterns("*.bin", "*.pyc", "__pycache__", "*.py", "*.resc"))
-        results.run_info(renode_cpu_s=run["cpu_seconds"], renode_wall_s=run["wall_seconds"])
+        results.run_info(renode_cpu_s=run["cpu_seconds"], renode_wall_s=run["wall_seconds"],
+                         renode_busy=run.get("busy", {}), renode_busy_last=run.get("busy_last", {}),
+                         renode_busy_exceeded=run.get("busy_exceeded"))
         stopped = ending(run, run_dir).stop(results, TABLE, out)
         if stopped is not None:
             return stopped

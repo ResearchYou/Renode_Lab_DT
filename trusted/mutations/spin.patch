@@ -1,0 +1,12 @@
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -318,5 +318,8 @@
+             wake = reset_at;
+         }
+     }
+-    return wake;
++    /* the sleep is taken out: the agent reads the clock until its next deadline */
++    while (radio_now_us() < wake) {
++    }
++    return radio_now_us();
+ }

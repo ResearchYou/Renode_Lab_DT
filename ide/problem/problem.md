@@ -86,10 +86,14 @@ all three stations together.
 The bootloader verifies again, starts a trial at most 3 times and goes back to the old slot if it is not
 confirmed. Confirming is done by the given application.
 
-**Let the main loop sleep.** A run has a budget of 1000 s of processor time, three to four times what the reference
-needs. Firmware that polls without sleeping can use it up. A run stopped by its processor budget fails only when it
-had done less than half of its planned time; from half on it is void and repeated. A run also ends at once, and fails,
-when your code jumps to an address where the chip has neither RAM nor flash; the report names the address.
+**Let the main loop sleep.** A run is stopped and fails when a station's processor has been busy more than 60 % of
+the virtual time so far (looked at every tenth of the run). Firmware that sleeps between events stays far below that:
+the reference is busy less than 3 % of the time. A run may also use at most 1030 s of processor time of the emulator; the
+reference has needed up to 381 s. A run stopped there fails when your firmware used the time up: it never came to the
+first of those looks, its processor was busy for more than half of the time, or it got stuck later, in a loop that never
+sleeps or in one reset after the other. Otherwise nothing is judged: the grading machine was busy, so run it again. A run
+also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report
+names the address.
 
 ## The winter
 
@@ -122,7 +126,7 @@ The line `winter seed N; to repeat it: SP_SEED=N` lets you see the same winter a
 |---|---|---|
 | `build` | 1 | the application builds with your agent |
 | `trusted-inputs` | 1 | nothing outside your firmware was changed by your build |
-| `run-completes` | 1 | the simulation came to its end; a stop by the processor budget fails only before half of the planned time |
+| `run-completes` | 1 | the simulation came to its end ("Let the main loop sleep" says what stops it) |
 | `all-updated` | 3 | every station confirms v2 and ends the winter on it (rules 1, 4, 7) |
 | `resume-after-cut` | 2 | station A goes on after its power cut (rules 3, 4) |
 | `commit-cut` | 2 | every RESULT code 0 has the trial in the journal, and station C boots v2 after its cut (rule 7) |

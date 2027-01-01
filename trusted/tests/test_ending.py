@@ -81,3 +81,63 @@ def test_a_jump_to_nowhere_in_a_trusted_machine_is_void(tmp_path: Path, machine:
     row = next(c for c in doc["checks"] if c["id"] == "run-completes")
     assert verdict == 3 and doc["verdict"] == "void"
     assert row["passed"] is None and machine in row["detail"] and "0x60000000" in row["detail"]
+
+
+def test_a_station_over_the_busy_limit_fails_run_completes_with_its_share(tmp_path: Path) -> None:
+    run = {**DONE, "exit_code": 155, "end_reached": False, "busy_limit": 0.6, "busy": {"n0": 1.0},
+           "busy_exceeded": {"machine": "n1", "share": 1.0, "at": 13.5}}
+    verdict, _ = code(run, logs(tmp_path, end=False))
+    doc = json.loads((tmp_path / "out" / "results.json").read_text())
+    row = next(c for c in doc["checks"] if c["id"] == "run-completes")
+    assert verdict == 1 and doc["verdict"] == "fail" and row["passed"] is False
+    assert "stopped at 13.5 s of 135" in row["detail"] and "processor of n1 busy 100 % of the time, the limit is 60 %" in row["detail"]
+
+
+def test_a_trusted_machine_over_the_busy_limit_is_void(tmp_path: Path) -> None:
+    run = {**DONE, "exit_code": 155, "end_reached": False, "busy_limit": 0.6, "busy": {"n3": 1.0},
+           "busy_exceeded": {"machine": "n3", "share": 1.0, "at": 13.5}}
+    verdict, _ = code(run, logs(tmp_path, end=False))
+    doc = json.loads((tmp_path / "out" / "results.json").read_text())
+    row = next(c for c in doc["checks"] if c["id"] == "run-completes")
+    assert verdict == 3 and doc["verdict"] == "void" and row["passed"] is None
+    assert "trusted machine n3 kept its processor busy 100 % of the time" in row["detail"]
+
+
+def test_a_budget_stop_before_half_with_no_busy_mark_fails(tmp_path: Path) -> None:
+    run = {**DONE, "exit_code": 125, "cpu_exceeded": True, "cpu_seconds": 1030.0, "cpu_budget_seconds": 1030.0,
+           "end_reached": False, "busy_limit": 0.6, "busy": {}, "busy_last": {}}
+    verdict, _ = code(run, logs(tmp_path, gateway=2, raider=2, end=False))
+    doc = json.loads((tmp_path / "out" / "results.json").read_text())
+    row = next(c for c in doc["checks"] if c["id"] == "run-completes")
+    assert verdict == 1 and doc["verdict"] == "fail" and row["passed"] is False
+    assert "used 1030 s of processor time, the limit is 1030 s" in row["detail"]
+    assert "Firmware that never sleeps makes a simulation this slow." in row["detail"]
+
+
+def test_a_budget_stop_with_every_share_at_or_under_the_limit_voids(tmp_path: Path) -> None:
+    run = {**DONE, "exit_code": 125, "cpu_exceeded": True, "cpu_seconds": 1030.0, "cpu_budget_seconds": 1030.0,
+           "end_reached": False, "busy_limit": 0.6, "busy": {"n0": 0.03}, "busy_last": {"n0": 0.02}}
+    verdict, _ = code(run, logs(tmp_path, gateway=2, raider=2, end=False))
+    doc = json.loads((tmp_path / "out" / "results.json").read_text())
+    row = next(c for c in doc["checks"] if c["id"] == "run-completes")
+    assert verdict == 3 and doc["verdict"] == "void" and row["passed"] is None
+    assert "Every share of the processor at the pace marks was at or under 60 %" in row["detail"]
+
+
+@pytest.mark.parametrize("reached,verdict", [(10, 1), (100, 3)])
+def test_a_budget_stop_with_no_busy_share_follows_the_half_rule(tmp_path: Path, reached: int, verdict: int) -> None:
+    run = {**DONE, "exit_code": 125, "cpu_exceeded": True, "cpu_seconds": 1030.0, "cpu_budget_seconds": 1030.0,
+           "end_reached": False, "busy_limit": 0.6, "busy": {}, "busy_last": {}}
+    got, _ = code(run, logs(tmp_path, gateway=reached, raider=reached, end=False))
+    assert got == verdict
+
+
+def test_a_budget_stop_with_an_awake_station_fails_run_completes(tmp_path: Path) -> None:
+    """labkit 1.10.0: a participant machine busy above 50 % at the last mark used the budget itself."""
+    run = {**DONE, "exit_code": 125, "cpu_exceeded": True, "cpu_seconds": 1030.0, "cpu_budget_seconds": 1030.0,
+           "end_reached": False, "busy_limit": 0.6, "busy": {"n0": 0.99}, "busy_last": {"n0": 0.99}}
+    verdict, _ = code(run, logs(tmp_path, gateway=100, raider=100, end=False))
+    doc = json.loads((tmp_path / "out" / "results.json").read_text())
+    row = next(c for c in doc["checks"] if c["id"] == "run-completes")
+    assert verdict == 1 and doc["verdict"] == "fail" and row["passed"] is False
+    assert "busy 99 %" in row["detail"] or "awake" in row["detail"]

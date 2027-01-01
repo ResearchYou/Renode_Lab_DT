@@ -1,8 +1,8 @@
 # Level 1 is built; levels 2 and 3 are designed in docs/SCENARIO.md and not built yet.
 ARG SP_LEVEL=1
 
-# The base image brings labkit 1.8.0 in /opt/labkit (sandbox, completion, prebuilt, Resc.power_cut).
-FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0
+# The base image brings labkit 1.10.0 in /opt/labkit (sandbox, completion, prebuilt, Resc.power_cut, busy marks, late loops).
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.10.0
 
 ARG SP_LEVEL
 ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}"

@@ -1,0 +1,13 @@
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -318,5 +318,9 @@
+             wake = reset_at;
+         }
+     }
+-    return wake;
++    /* the sleep is the same loop around k_yield() */
++    while (radio_now_us() < wake) {
++        k_yield();
++    }
++    return radio_now_us();
+ }

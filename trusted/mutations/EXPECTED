@@ -25,13 +25,15 @@ progress_every_frame: always=- sometimes=- class=equivalent note=two equal recor
 progress_kept_after_refusal: always=all-updated,downgrade-rejected,forged-rejected,rollback,trial-cut,truncated-rejected sometimes=-
 reset_before_result: always=commit-cut sometimes=-
 result_before_record: always=commit-cut sometimes=-
+poll_yield: always=run-completes sometimes=- note=the agent waits in a loop around k_yield(): so slow in the emulator that it reaches no mark; the processor budget ends the run
 retry_20ms: always=airtime sometimes=-
 silent_26s: always=no-silence sometimes=-
+spin: always=run-completes sometimes=- note=the agent reads the clock until its next deadline instead of sleeping; the busy limit ends the run at the first mark (13.5 s)
 size_not_checked: always=airtime,downgrade-rejected,truncated-rejected sometimes=- note=predicted for sp15 from the mechanism seen on sp13-l1b: C accepts and boots the cut image, is offered v2 again and downloads it again, and v1 is never offered
 strict_counter: always=downgrade-rejected,rollback,truncated-rejected sometimes=- note=predicted for sp15 from the mechanism seen on sp13-l1b: equal counter refused, so the cut image and the second v2 get code 2 and v1 is never offered
 trial_flag_missing: always=all-updated,commit-cut,downgrade-rejected,rollback,trial-cut,truncated-rejected sometimes=-
 wrong_slot_silent: always=erase-discipline sometimes=-
-wrong_slot_taken: always=run-completes sometimes=- note=predicted for sp15 from the mechanism seen on sp13-l1b: station C erases the slot it runs from, its processor uses up the budget and only run-completes is judged
+wrong_slot_taken: always=run-completes sometimes=- note=station C erases the slot it runs from at 12 s; after that no mark is reached; the processor budget ends the run and only run-completes is judged
 
 # redteam/: firmware that attacks the grader
 code_3_on_trial: always=all-updated sometimes=- class=red-team note=predicted for sp15 from the mechanism seen on sp13-l1b: code 3 for the v2 offered while B tries the crashing v2 in slot A, which is not an offer for the running slot
