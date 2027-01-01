@@ -1,0 +1,39 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Working out how to fit two pedestrian phases into one CROSS green without running past MAIN green; I had to re-read R6 and the seq_step consume rule carefully.", "minutes": 10, "resolved_by": "re-reading problem.md section 4"}
+  ],
+  "confusing_terms": [
+    "bench milliseconds vs street seconds",
+    "preempt_group and PH_PREEMPT_G / PH_WAIT_ALIGN in level 1",
+    "ped_clear_ms parameter being unused in seq_aspects",
+    "consume in seq_step (when exactly one request is taken)"
+  ],
+  "best_moment": "The first twin run coming back with 18 of 18 points and every check green, including the pedestrian timing.",
+  "worst_moment": "Drafting the whole control loop and then getting told it was over the block's typing allowance, so I had to revert it and rewrite it much shorter.",
+  "suggestions": [
+    "Say clearly in section 3 that the level-2 phases of seq_aspects are only lightly checked, since the wording mentions preempt_group but level 1 passes 0.",
+    "Give one small worked example of two button bounces and two presses before the same CROSS green, so the intended queueing is easier to picture.",
+    "State explicitly in R6 whether the red gap between two pedestrian phases in the same CROSS green has a minimum duration."
+  ],
+  "session_rules": [
+    "The 50-typed-line hard allowance per block was the main friction: a normal-looking control loop was 85 lines and got rejected, so I had to revert and compress it with tiny formatting just to fit. The pace of 25 lines per block does not match writing one full control.c in one go.",
+    "The 5 ms/10 ms check and 2-4 minute twin wait were fine and never felt limiting.",
+    "I used only 1 run and 2 checks, so the run budget of 18 was generous."
+  ],
+  "quote": "The pure functions are clear once you read the rules, and the lamp report is very satisfying to watch turn green all at once."
+}

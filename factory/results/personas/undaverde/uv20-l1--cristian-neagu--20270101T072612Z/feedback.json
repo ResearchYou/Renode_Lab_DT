@@ -1,0 +1,39 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 64,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "seq_step passes width_mm but the phase durations in section 3 only name the plan and fixed 300/100 ms; I guessed it was unused at level 1 and let the check confirm it", "minutes": 3, "resolved_by": "check"}
+  ],
+  "confusing_terms": [
+    "all red (AR) naming",
+    "PED_WALK / PED_CLEAR modes versus ped_mode being counted during PH_Y_CROSS and PH_AR_CROSS",
+    "what consume means in seq_step",
+    "bench milliseconds versus street seconds"
+  ],
+  "best_moment": "Typing the last brace of uv_control and seeing 18/18 on the very first twin run.",
+  "worst_moment": "The run button refusing to start because my block was one typed line over the hard allowance.",
+  "suggestions": [
+    "Put a small table of lamp masks per phase in the statement instead of prose.",
+    "Clarify whether a pedestrian phase may start during CROSS yellow/all-red or only during CROSS green.",
+    "Show the typed-line counter live in the editor so you do not discover an overage only when you press Run."
+  ],
+  "session_rules": [
+    "The typing pace/allowance (50 per block, 100 hard) is annoying: my control loop was exactly 101 lines and Run refused over one line, so I merged two declarations just to click Run.",
+    "Charging 40 minutes for a block that hit 100 lines makes the session clock feel weirdly tied to code length rather than problem solving.",
+    "The 100-line block budget was fine overall since I finished in two blocks and one twin run."
+  ],
+  "quote": "It's a fun embedded traffic-light challenge where you can score 18/18 with one quick run if you read the rules carefully, just watch out for the typing quota before hitting Run."
+}

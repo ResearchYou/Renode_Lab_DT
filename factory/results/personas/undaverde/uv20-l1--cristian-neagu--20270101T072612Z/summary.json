@@ -1,0 +1,185 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv20-l1--cristian-neagu--20270101T072612Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/undaverde:uv20-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 63.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 59,
+      "minutes": 23.6,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 151854,
+        "output": 1826,
+        "reasoning": 5896
+      },
+      "wall_seconds": 106.0,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 100,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 149847,
+        "output": 1697,
+        "reasoning": 1564
+      },
+      "wall_seconds": 271.3,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T07:28:25Z",
+      "minute": 63.6,
+      "image_digest": "sha256:c911c03ada0d8af76c7036ada94410c9fffb21c9fd4ea358443fa34a88e13d3f",
+      "wall_seconds": 240.5,
+      "queue_seconds": 127.9,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 112.604,
+      "memory_peak_bytes": 1095835648,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T07:27:46Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv20-l1",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "9ede10d6230581c1b0e2d55a2182f65c9167d60e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:c911c03ada0d8af76c7036ada94410c9fffb21c9fd4ea358443fa34a88e13d3f",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 3 (uv20-l3); uv20-l1: 1 of 1 passed in budget, 0 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; uv20-l2: 5 of 5 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 5 sessions; uv18-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv20s/l1/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv20mx/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:c911c03ada0d8af76c7036ada94410c9fffb21c9fd4ea358443fa34a88e13d3f"
+  ],
+  "tokens_total": {
+    "input": 301701,
+    "output": 3523,
+    "reasoning": 7460
+  },
+  "wall_seconds": 377.3,
+  "queue_seconds_total": 127.9,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 64,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "seq_step passes width_mm but the phase durations in section 3 only name the plan and fixed 300/100 ms; I guessed it was unused at level 1 and let the check confirm it",
+        "minutes": 3,
+        "resolved_by": "check"
+      }
+    ],
+    "confusing_terms": [
+      "all red (AR) naming",
+      "PED_WALK / PED_CLEAR modes versus ped_mode being counted during PH_Y_CROSS and PH_AR_CROSS",
+      "what consume means in seq_step",
+      "bench milliseconds versus street seconds"
+    ],
+    "best_moment": "Typing the last brace of uv_control and seeing 18/18 on the very first twin run.",
+    "worst_moment": "The run button refusing to start because my block was one typed line over the hard allowance.",
+    "suggestions": [
+      "Put a small table of lamp masks per phase in the statement instead of prose.",
+      "Clarify whether a pedestrian phase may start during CROSS yellow/all-red or only during CROSS green.",
+      "Show the typed-line counter live in the editor so you do not discover an overage only when you press Run."
+    ],
+    "session_rules": [
+      "The typing pace/allowance (50 per block, 100 hard) is annoying: my control loop was exactly 101 lines and Run refused over one line, so I merged two declarations just to click Run.",
+      "Charging 40 minutes for a block that hit 100 lines makes the session clock feel weirdly tied to code length rather than problem solving.",
+      "The 100-line block budget was fine overall since I finished in two blocks and one twin run."
+    ],
+    "quote": "It's a fun embedded traffic-light challenge where you can score 18/18 with one quick run if you read the rules carefully, just watch out for the typing quota before hitting Run."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

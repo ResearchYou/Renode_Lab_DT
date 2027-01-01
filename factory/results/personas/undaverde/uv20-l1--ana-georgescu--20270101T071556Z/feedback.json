@@ -1,0 +1,47 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 1, 4, 1, 4, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Working out that the pedestrian walk/clearance may run through PH_Y_CROSS and PH_AR_CROSS: R6 only says it begins during CROSS green, while seq_aspects counts ped_mode in all three phases and the 400 ms of yellow+all-red is needed to fit it before MAIN green.",
+      "minutes": 4,
+      "resolved_by": "rereading problem.md and corridor.h"
+    },
+    {
+      "what": "The 1.2 m/s and 10x bench clock wording; had to check the 7200 mm -> 600 ms example against width/12.",
+      "minutes": 2,
+      "resolved_by": "rereading problem.md"
+    }
+  ],
+  "confusing_terms": [
+    "bench milliseconds at the 10x clock (the direction of the factor is easy to misread)",
+    "PED_CLEAR continuing into PH_Y_CROSS and PH_AR_CROSS is only implied by seq_aspects, not stated in R6",
+    "minimum duration of the PED red between two pedestrian phases in the same CROSS green is unspecified"
+  ],
+  "best_moment": "The first twin run came back 18/18 with every timing check green.",
+  "worst_moment": "Deciding how long PED red must show between two requests in the same CROSS green when the statement gives no number.",
+  "suggestions": [
+    "State explicitly that pedestrian walk and clearance may continue through Y_CROSS and AR_CROSS, provided PED red returns before MAIN green.",
+    "Give a timing diagram or minimum value for the PED red gap between two pedestrian phases in one CROSS green.",
+    "State the clearance formula directly as width_mm/12 bench ms to remove the 10x-clock ambiguity."
+  ],
+  "session_rules": [
+    "The typing pace is metered at about 80 lines per 20 minutes: 102 lines in block 1 cost 26 min and 137 lines in block 2 cost 34 min, even though the lab itself shows nothing about it.",
+    "The 10 twin runs and 6 checks per block were more than enough for this task; I used one twin run and no hints.",
+    "Checking host tests with 'check' costing no twin run was useful and kept the one graded run clean."
+  ],
+  "quote": "A clean, realistic signal-controller exercise: the twin behaves sensibly and the first run passed 18/18, though the pedestrian timing wording in R6 deserves a diagram."
+}

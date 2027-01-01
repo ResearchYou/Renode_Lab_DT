@@ -1,0 +1,217 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "uv20-l2--sofia-martins--20270101T071158Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/undaverde:uv20-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 66.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 27,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 241928,
+        "output": 3053,
+        "reasoning": 17333
+      },
+      "wall_seconds": 229.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 58,
+      "minutes": 38.7,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 195399,
+        "output": 2359,
+        "reasoning": 8012
+      },
+      "wall_seconds": 123.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 12,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 381586,
+        "output": 1817,
+        "reasoning": 1166
+      },
+      "wall_seconds": 350.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T07:18:25Z",
+      "minute": 66.67,
+      "image_digest": "sha256:f5bb7625b47faa88d98c60686a223da7aa952618f2c1c6dca486130daeadd783",
+      "wall_seconds": 309.6,
+      "queue_seconds": 106.0,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker2",
+      "cmd_seconds": 203.628,
+      "memory_peak_bytes": 1036402688,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T07:15:31Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 3,
+      "started": "2027-01-01T07:18:11Z",
+      "exit_code": 0,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/undaverde:uv20-l2",
+    "scenario": "undaverde",
+    "gate": {
+      "commit": "9ede10d6230581c1b0e2d55a2182f65c9167d60e",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f5bb7625b47faa88d98c60686a223da7aa952618f2c1c6dca486130daeadd783",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on uv18-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3); uv18-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3); uv18-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv20-l1, uv20-l2, uv20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/uv20s/l2/output/batch/reference@s50010",
+    "starter_run": "/home/ultra/lab-runs/uv20mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f5bb7625b47faa88d98c60686a223da7aa952618f2c1c6dca486130daeadd783"
+  ],
+  "tokens_total": {
+    "input": 818913,
+    "output": 7229,
+    "reasoning": 26511
+  },
+  "wall_seconds": 703.2,
+  "queue_seconds_total": 106.0,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 82,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "R5 says the phases add up to cycle_ms with 'no spare time', while the R1 note says all red may be longer while waiting for the corridor grid; I was not sure whether plan cycle_ms already included the 100 ms all-reds.",
+        "minutes": 10,
+        "resolved_by": "reasoning from the given level 1 seq.c durations and checking the twin report's cycle error"
+      },
+      {
+        "what": "The words 'slew' and 'no reflection' were undefined; I inferred the slew sign from the +2 ms -> -400 ppm example and implemented the CRC from the bitwise wording.",
+        "minutes": 5,
+        "resolved_by": "problem.md section 2 and section 3 worked examples"
+      }
+    ],
+    "confusing_terms": [
+      "slew (undefined; inferred from the +2 -> -400 ppm example)",
+      "no reflection / final XOR in the CRC description (only the 0x29B1 test value made it checkable)",
+      "R5 'there is no spare time in a cycle' versus R1 'all red may be longer while you wait for the corridor grid'",
+      "R14 'One lit and one dark part together are the period'",
+      "RESET payload group value: the statement says 'any value' but does not say whether pending button presses survive a fault and reset"
+    ],
+    "best_moment": "The first twin run passed all 34 points, including the green wave at 0.999 of MAIN green, which confirmed that my corridor-clock PLL equations were right.",
+    "worst_moment": "Realising the R5 note about waiting in all red conflicted with 'no spare time in a cycle' and not being sure whether plan.cycle_ms already included the 100 ms all-red phases.",
+    "suggestions": [
+      "Define 'slew' and 'no reflection' explicitly in the statement or glossary.",
+      "Clarify in R5 that plan cycle_ms equals main+cross+2*yellow+2*all_red and explain how a grid wait fits 'no spare time'.",
+      "Reword R14's flash period as 'a full lit plus dark period of 50..200 ms'.",
+      "State the unit of the RESET payload and whether button requests survive a fault/reset."
+    ],
+    "session_rules": [
+      "The 30-typed-line pace per 20-minute block was tight for a full C control loop, so I split the control.c work over blocks 2 and 3.",
+      "The hard 60-line allowance and the rule that an over-allowance block is restored to its snapshot were not obvious from the lab itself.",
+      "The check command was useful for verifying the pure functions without spending a twin run; the 2-4 minute twin wait was acceptable.",
+      "The 120-minute planned session was enough because the first twin run passed."
+    ],
+    "quote": "The corridor-clock equations are satisfying once the jargon is decoded, but read R5 and R14 twice because two sentences seem to contradict each other."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}
