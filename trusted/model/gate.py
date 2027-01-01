@@ -51,15 +51,15 @@ EPIPE = errno.EPIPE
 MAX_STACK_CLIENTS = 6         # 8 contexts: UDP + listen + 6 clients (probe README:22,36)
 
 # scenario limits, given by the statement (brief D4/D5)
-LATENCY_US = 50_000
-REACT_US = 50_000            # R6's reaction time: events closer than this may be handled in either order
+LATENCY_US = 60_000
+REACT_US = 60_000            # R6's reaction time: events closer than this may be handled in either order
 SILENT_MIN_US = 3_000_000
 SILENT_MAX_US = 4_000_000
 SILENT_EARLY_ALLOW_US = 5_000
 SILENT_LATE_ALLOW_US = REACT_US
 FULL_CLOSE_US = 500_000
 CATCHUP_AGE = 64
-CATCHUP_SLACK = 3            # records in REACT_US, rounded up
+CATCHUP_SLACK = 4            # the most records a window of REACT_US can hold (one every 20 ms)
 CATCHUP_NEWEST = 16
 CATCHUP_NEWEST_REQUIRED = CATCHUP_NEWEST - CATCHUP_SLACK
 CATCHUP_LIVE_US = 500_000
@@ -67,6 +67,12 @@ MAX_CLIENTS = 4
 RUN_CAP = {1: 25_000_000, 2: 45_000_000}
 PING_US = 500_000
 DUP_MAX_DELAY_US = 200_000
+HELLO_DELAY_US = (60_000, 150_000)  # a client's first HELLO after its connect, given by the statement
+CONNECT_OFFSET_MS = 20              # each connect is drawn 0..19 ms late: no grid shared with looks
+TRANSIENT_HELLO_US = 250_000        # a transient's split HELLO is complete by then after its connect
+RX_POOL = 14                        # S's receive packets (Zephyr's default NET_PKT_RX_COUNT)
+RETRY_US = 200_000                  # what was lost on a full pool arrives again this long after room
+TICK_US = 500                       # the twin's tick; a sleep rounds up by one to two of these
 
 POLLIN = 1
 POLLOUT = 4
@@ -275,8 +281,8 @@ class _Sock:
     def accept(self, nonblock=False):
         return self.sim._sock_accept(self, nonblock)
 
-    def connect(self, port=SERVER_PORT):
-        return self.sim._sock_connect(self, port)
+    def connect(self, port=SERVER_PORT, cid=""):
+        return self.sim._sock_connect(self, port, cid)
 
     def recvfrom(self, maxlen=64, nonblock=True):
         return self.sim._sock_recvfrom(self, maxlen, nonblock)
@@ -298,7 +304,8 @@ class _ListenSock(_Sock):
 
 
 class _TcpEnd:
-    __slots__ = ("inbuf", "eof", "closed", "seq", "inflight", "blocked_send", "blocked_recv")
+    __slots__ = ("inbuf", "eof", "closed", "seq", "inflight", "blocked_send", "blocked_recv",
+                 "segs", "hidden")
 
     def __init__(self):
         self.inbuf = bytearray()
@@ -308,6 +315,8 @@ class _TcpEnd:
         self.inflight = 0
         self.blocked_send = []
         self.blocked_recv = []
+        self.segs = collections.deque()     # S's side: lengths of the unread segments
+        self.hidden = 0                     # S's side: window freed that S has not heard of
 
 
 class _TcpConn:
@@ -354,7 +363,10 @@ class Sim:
         self.listen_sock = None
         self.client_socks = {}
         self.next_task_id = 0
-        self.stats = {"block_timeouts": 0, "block_waits": 0, "max_accepted_short": []}
+        self.stats = {"block_timeouts": 0, "block_waits": 0, "max_accepted_short": [],
+                      "pool_peak": 0}
+        self.deaf = collections.deque()     # (connection, arrival) lost on a full pool
+        self.retry_due = False
 
     # --- time and event queue ---
     def schedule(self, t, fn):
@@ -409,11 +421,43 @@ class Sim:
         self.plog.append(("STAMP", self.now))
         self.schedule(self.now + STAMP_US, self._stamp)
 
+    # --- S's receive pool: a packet for each unread datagram and each unread segment from P ---
+    def _pool(self):
+        udp = self.udp_server_sock
+        n = len(udp.queue) if udp is not None else 0
+        return n + sum(len(s.end.segs) for s in self.open_server_sides)
+
+    def _took(self):
+        self.stats["pool_peak"] = max(self.stats["pool_peak"], self._pool())
+
+    def _arrive(self, conn, arrival):
+        """A TCP arrival at S: lost while the pool is full, then sent again by P, in order."""
+        if self._pool() >= RX_POOL or any(c is conn for c, _ in self.deaf):
+            self.deaf.append((conn, arrival))
+            self._pool_room()
+        else:
+            arrival()
+
+    def _pool_room(self):
+        if self.deaf and not self.retry_due and self._pool() < RX_POOL:
+            self.retry_due = True
+            self.schedule(self.now + RETRY_US, self._retry)
+
+    def _retry(self):
+        self.retry_due = False
+        waiting, self.deaf = self.deaf, collections.deque()
+        for conn, arrival in waiting:
+            self._arrive(conn, arrival)
+
     def finish(self):
         if self.finished:
             return
         self.finished = True
         self.stop = True
+        for task in self.tasks:             # a connect S never answered
+            if isinstance(task.blocked, tuple):
+                _, cid, port = task.blocked
+                self.plog.append(("CONNECT_RESULT", self.now, cid, port, 0))
         self.capture.append(("END", self.now))
         self.plog.append(("END", self.now))
 
@@ -469,6 +513,7 @@ class Sim:
                 sock = cmd[1]
                 if sock.queue:
                     task.result = sock.queue.popleft()
+                    self._pool_room()
                 elif cmd[3]:
                     task.result = None
                 else:
@@ -479,8 +524,17 @@ class Sim:
                     continue
                 return
             if kind == "connect":
-                ok = self._do_connect(cmd[1], cmd[2])
-                task.result = ok
+                _, sock, port, cid = cmd
+                if len(self.open_server_sides) < MAX_STACK_CLIENTS and \
+                        (self._pool() >= RX_POOL or any(c is sock for c, _ in self.deaf)):
+                    self.capture.append(("TCP", self.now, "ps", sock.port, SERVER_PORT, "S", 0, b""))
+                    task.blocked = ("syn", cid, sock.port)
+
+                    def arrival(task=task, sock=sock, port=port):
+                        self.wake(task, self._do_connect(sock, port, syn=False))
+                    self._arrive(sock, arrival)
+                    return
+                task.result = self._do_connect(sock, port)
                 continue
             if kind == "close":
                 self._do_close(cmd[1])
@@ -523,8 +577,8 @@ class Sim:
         res = yield from self._cmd(("accept", sock, nonblock))
         return res
 
-    def _sock_connect(self, sock, port):
-        res = yield from self._cmd(("connect", sock, port))
+    def _sock_connect(self, sock, port, cid):
+        res = yield from self._cmd(("connect", sock, port, cid))
         return res
 
     def _sock_recvfrom(self, sock, maxlen, nonblock):
@@ -647,9 +701,9 @@ class Sim:
         if peer is None or peer.closed:
             return 0
         # bytes accepted into peer's stream but not yet read by the peer app
-        return RECV_WINDOW - len(peer.end.inbuf) - peer.end.inflight
+        return RECV_WINDOW - len(peer.end.inbuf) - peer.end.inflight - sock.end.hidden
 
-    def _do_connect(self, client_sock, port):
+    def _do_connect(self, client_sock, port, syn=True):
         if len(self.open_server_sides) >= MAX_STACK_CLIENTS:
             self.capture.append(("TCP", self.now, "sp", SERVER_PORT, client_sock.port,
                                  "RA", 0, b""))
@@ -665,7 +719,8 @@ class Sim:
         client_sock.end.seq = 5000
         server_sock.end.seq = 1000
         self.open_server_sides.add(server_sock)
-        self.capture.append(("TCP", self.now, "ps", client_sock.port, SERVER_PORT, "S", 0, b""))
+        if syn:
+            self.capture.append(("TCP", self.now, "ps", client_sock.port, SERVER_PORT, "S", 0, b""))
         self.capture.append(("TCP", self.now, "sp", SERVER_PORT, client_sock.port, "SA", 0, b""))
         ls = self.listen_sock
         if ls is not None and not ls.closed:
@@ -731,12 +786,21 @@ class Sim:
                 dest_end.inflight -= n
                 if not dest_end.closed:
                     dest_end.inbuf.extend(chunk)
+                    if peer.side == "server":
+                        dest_end.segs.append(n)
+                        self._took()
                     self._wake_sock(peer)
                     self._wake_sock(sock)
                     self._check_waiters()
                 self._wake_recv(peer)
                 self._wake_send_waiters(sock)
-            self.schedule(self.now + NET_DELAY_US, deliver)
+
+            def reach(peer=peer, deliver=deliver):
+                if peer.side == "server":
+                    self._arrive(peer, deliver)
+                else:
+                    deliver()
+            self.schedule(self.now + NET_DELAY_US, reach)
             self._check_waiters()
             return n, None
         # no window room
@@ -792,8 +856,20 @@ class Sim:
             data = bytes(end.inbuf[:n])
             del end.inbuf[:n]
             peer = sock.peer
+            if sock.side == "server":
+                left = n
+                while left and end.segs:
+                    used = min(left, end.segs[0])
+                    left -= used
+                    end.segs[0] -= used
+                    if not end.segs[0]:
+                        end.segs.popleft()
+                self._pool_room()
             if peer is not None and peer.kind == "tcp":
-                self._wake_send_waiters(peer)
+                if sock.side == "client":
+                    self._window_update(peer, n)
+                else:
+                    self._wake_send_waiters(peer)
             self._check_waiters()
             return data, None
         if end.eof or end.closed:
@@ -805,6 +881,21 @@ class Sim:
             sock.errno = EAGAIN_ERR
             return None, None
         return None, "recv"
+
+    def _window_update(self, server, freed):
+        """P read `freed` bytes: S hears of it at once, or when its pool has room again."""
+        if self._pool() >= RX_POOL or any(c is server for c, _ in self.deaf):
+            asked = server.end.hidden > 0
+            server.end.hidden += freed
+            if not asked:
+                def arrival():
+                    server.end.hidden = 0
+                    self._wake_send_waiters(server)
+                    self._check_waiters()
+                self._arrive(server, arrival)
+        else:
+            server.end.hidden = 0
+            self._wake_send_waiters(server)
 
     def _block_recv(self, task, sock):
         sock.end.blocked_recv.append(task)
@@ -838,25 +929,34 @@ class Sim:
         self._log_tcp(sock, b"", "FA")
         if sock.side == "server":
             self.open_server_sides.discard(sock)
+        if sock.side == "server":
+            self._pool_room()
         peer = sock.peer
         if peer is not None:
-            peer.end.eof = True
-            if peer.side == "server" and sock.side == "server":
-                self.open_server_sides.discard(peer)
-            self._wake_send_waiters(peer)
-            self._wake_send_waiters(sock)
-            for task in list(sock.end.blocked_recv):
-                if task.blocked:
-                    task.blocked = None
-                    task.result = b""
-                    self.ready.append(task)
-            for task in list(peer.end.blocked_recv):
-                if task.blocked:
-                    task.blocked = None
-                    task.result = b""
-                    self.ready.append(task)
-            self._wake_sock(peer)
-            self._wake_sock(sock)
+            if sock.side == "client":
+                self._arrive(peer, lambda: self._saw_close(sock, peer))
+            else:
+                self._saw_close(sock, peer)
+        self._check_waiters()
+
+    def _saw_close(self, sock, peer):
+        peer.end.eof = True
+        if peer.side == "server" and sock.side == "server":
+            self.open_server_sides.discard(peer)
+        self._wake_send_waiters(peer)
+        self._wake_send_waiters(sock)
+        for task in list(sock.end.blocked_recv):
+            if task.blocked:
+                task.blocked = None
+                task.result = b""
+                self.ready.append(task)
+        for task in list(peer.end.blocked_recv):
+            if task.blocked:
+                task.blocked = None
+                task.result = b""
+                self.ready.append(task)
+        self._wake_sock(peer)
+        self._wake_sock(sock)
         self._check_waiters()
 
     def _wake_sock(self, sock):
@@ -876,6 +976,7 @@ class Sim:
                     task.blocked = None
                     task.result = sock.queue.popleft()
                     self.ready.append(task)
+                    self._pool_room()
         self._check_waiters()
 
     def sensor_send(self, t, raw, src, num, kind, reason=""):
@@ -885,8 +986,9 @@ class Sim:
         udp = self.udp_server_sock
 
         def deliver():
-            if udp is not None and not udp.closed:
+            if udp is not None and not udp.closed and self._pool() < RX_POOL:
                 udp.queue.append(raw)
+                self._took()
                 self._wake_sock(udp)
         self.schedule(t + NET_DELAY_US, deliver)
 
@@ -920,6 +1022,10 @@ class ConnScript:
     split_us: int = 0
     split_cut: int = 0
 
+    def all_hellos(self):
+        """Every HELLO the connection sends: (t, mask, split_us, cut), the glued ones too."""
+        return sorted(self.hellos + [(t, m, 0, 0) for t, (m, _) in self.glued.items()])
+
 
 @dataclasses.dataclass
 class Plan:
@@ -939,7 +1045,7 @@ def _make_sensor_events(rng, level, end_us, special):
         p = [1, 2, 3, 4]
         rng.shuffle(p)
         sources_cycle.extend(p)
-    bad_slots = {12: "crc", 18: "version", 25: "length"}
+    bad_slots = {22: "crc", 25: "version", 28: "length"}
     dup_slots = {30, 37}
     for i in range(slots):
         r = rng.random()
@@ -967,7 +1073,7 @@ def _make_sensor_events(rng, level, end_us, special):
             descs.append([t, "good", src, "", None, None])
     if special is not None:
         t_orig, src_orig, mask = special
-        delay = rng.randrange(170_000, 200_001)
+        delay = rng.randrange(185_000, 200_001)
         gd = [t_orig, "good", src_orig, "", None, None]
         descs.append(gd)
         descs.append([t_orig + delay, "dup", src_orig, "repeat", None, gd])
@@ -1009,13 +1115,21 @@ def _make_sensor_events(rng, level, end_us, special):
 
 def _mk_conn(level, rng, cid, port, role, connect_us, close_us, mask, persistent=False,
              want_split=False, want_glue=False, stop_read=None, resume=None, stop_frames=None,
-             expect_served=True):
+             expect_served=True, offset_us=None, hello_us=None):
+    if offset_us is None:
+        offset_us = rng.randrange(CONNECT_OFFSET_MS) * 1000
+    if hello_us is None:
+        hello_us = rng.randrange(HELLO_DELAY_US[0] // 1000, HELLO_DELAY_US[1] // 1000 + 1) * 1000
+    connect_us += offset_us
     split_us = 0
     split_cut = 0
     if want_split:
         split_us = rng.randrange(100_000, (300_000 if not persistent else 300_001))
+        if role == "transient":
+            # it is open for 0.53 s: the HELLO is whole by 250 ms, so that records are owed
+            split_us = 100_000 + split_us % (TRANSIENT_HELLO_US - 100_000 - hello_us + 1)
         split_cut = rng.choice((2, 3))
-    hellos = [(connect_us, mask, split_us, split_cut)]
+    hellos = [(connect_us + hello_us, mask, split_us, split_cut)]
     glued = {}
     pings = []
     end_for_frames = close_us if (close_us is not None and stop_frames is None) else \
@@ -1026,10 +1140,9 @@ def _mk_conn(level, rng, cid, port, role, connect_us, close_us, mask, persistent
         m2 = 3 if mask != 3 else 5
         # the HELLO after PING changes the mask (mask 15 -> 3 removes sources 3 and 4)
         m1 = 15
-        hellos[0] = (connect_us, m1, 0, 0)
+        hellos[0] = (connect_us + hello_us, m1, 0, 0)
         glue_t = connect_us + PING_US
         glued[glue_t] = (m2, 1)
-        hellos.append((glue_t, m2, 0, 0))
         pings.append(glue_t)
         t = glue_t + PING_US
     limit = end_for_frames
@@ -1063,16 +1176,16 @@ def _draw_l1(rng, seed):
     t_start = 200_000
     dur = 950_000
     gap = 200_000
-    # special boundary: c0 connection index 3 closes, next connects 200 ms later;
-    # the repeated record sits 100 ms after the close, 100 ms before the next HELLO,
-    # and its repeat 170..200 ms later (>= 60 ms after the new HELLO completes, <= 200 ms delay)
+    # special boundary: c0 connection index 3 closes, the next connects 200 ms later (offset 0),
+    # its HELLO 60 ms after that, unsplit; the repeated record sits 140 ms after the close,
+    # 60 ms before the connect, and its repeat 185..200 ms after it (>= 65 ms after the HELLO)
     special_close = t_start + 3 * (dur + gap) + dur
     special_src = rng.randrange(1, 5)
     boundary_mask = 1 << (special_src - 1)
     boundary_mask = boundary_mask | rng.randrange(1, 5) & 0b11
     if not (1 <= boundary_mask <= 15):
         boundary_mask = 1
-    special = (special_close + 100_000, special_src, boundary_mask)
+    special = (special_close + 140_000, special_src, boundary_mask)
     for ci, cname in enumerate(("c0", "c1")):
         for k in range(8):
             ct = t_start + k * (dur + gap)
@@ -1080,7 +1193,8 @@ def _draw_l1(rng, seed):
             is_last = (k == 7)
             glue = (ci == 0 and k == 1) or (ci == 1 and k == 4)
             split = (ci == 0 and k in (0, 5)) or (ci == 1 and k in (2, 6))
-            if ci == 0 and k == 4:
+            boundary = ci == 0 and k == 4
+            if boundary:
                 mask = boundary_mask
                 split = False
                 glue = False
@@ -1092,7 +1206,9 @@ def _draw_l1(rng, seed):
                 mask = rng.randrange(1, 15)
             conns.append(_mk_conn(1, rng, f"{cname}_{k}", port, "healthy", ct,
                                   None if is_last else close, mask,
-                                  persistent=False, want_split=split, want_glue=glue))
+                                  persistent=False, want_split=split, want_glue=glue,
+                                  offset_us=0 if boundary else None,
+                                  hello_us=HELLO_DELAY_US[0] if boundary else None))
             port += 1
     end_us = t_start + 8 * (dur + gap) + 200_000
     events = _make_sensor_events(rng, 1, end_us, special)
@@ -1135,21 +1251,24 @@ def _draw_l2(rng, seed):
     for k in range(8):
         ct = trans_start + k * 750_000
         close = ct + 550_000
-        mask = rng.randrange(1, 15)
+        # two sources or more: a short connection must be owed a record
+        mask = rng.choice([m for m in range(1, 15) if bin(m).count("1") >= 2])
         if k == 3:
             t_boundary_close = close
         split = (k % 3 == 0)
         conns.append(_mk_conn(2, rng, f"tr{k}", port, "transient", ct, close, mask,
-                              persistent=False, want_split=split))
+                              persistent=False, want_split=split,
+                              offset_us=0 if k == 4 else None,
+                              hello_us=HELLO_DELAY_US[0] if k == 4 else None))
         port += 1
-    # special repeat across a transient reconnect (k=3 closes; k=4 connects 50 ms later)
+    # special repeat across a transient reconnect (k=3 closes; k=4 connects 200 ms later)
     special_src = 1
     special_mask = 1 << (special_src - 1)
     tr4 = next(c for c in conns if c.cid == "tr4")
     tr4.mask = special_mask | rng.randrange(1, 4)
-    tr4.hellos = [(tr4.connect_us, tr4.mask, 0, 0)]
+    tr4.hellos = [(tr4.connect_us + HELLO_DELAY_US[0], tr4.mask, 0, 0)]
     tr4.split_us = 0
-    special = (t_boundary_close + 100_000, special_src, tr4.mask)
+    special = (t_boundary_close + 140_000, special_src, tr4.mask)
     end_us = max(slow_resume + 2_000_000, trans_start + 8 * 750_000 + 500_000)
     events = _make_sensor_events(rng, 2, end_us, special)
     return Plan(2, seed, end_us, events, conns, special)
@@ -1166,7 +1285,7 @@ class Policy:
     lost_mode: str = "marker"       # marker, on_take, before_older, wrong_count, never
     short_as_all: bool = False
     partial_drop: bool = False
-    mask_mode: str = "normal"       # normal, ignored, inverted, after_count
+    mask_mode: str = "normal"       # normal, ignored, inverted, after_count, before_hello
     dedupe: str = "global"          # global, none, one_deep, reset_connect, by_number
     accept_bad: tuple = ()
     send_len: str = "data"          # data, data_crc, little
@@ -1179,6 +1298,9 @@ class Policy:
     leak_eof: bool = False
     fake: str | None = None         # lost_everything, replay_last, slow_only, fixed
     fake_index: int = 1
+    late_send_us: int = 0           # look loops: send this long after the datagrams were read;
+                                    # the next sleep is shorter by as much, so looks stay a
+                                    # period apart
 
 
 LOOK_PERIOD_US = {"look10": 10_000, "look40": 40_000, "look100": 100_000}
@@ -1249,7 +1371,7 @@ def client_task(sim, plan, script):
     events.sort(key=lambda x: (x[0], 0 if x[1] in ("close",) else 1))
     sim.plog.append(("CONNECT", sim.now, cid, port, role))
     sock = sim.make_client_sock(port)
-    ok = yield from sock.connect(SERVER_PORT)
+    ok = yield from sock.connect(SERVER_PORT, cid)
     sim.plog.append(("CONNECT_RESULT", sim.now, cid, port, 1 if ok else 0))
     if not ok:
         sock.closed = True
@@ -1686,6 +1808,13 @@ def server_poll(sim, pol):
     listen = sim.make_listen(SERVER_PORT)
     state = _SrvState()
     clients = []
+    period = LOOK_PERIOD_US.get(pol.loop)
+    if period:
+        # the looks' phase and lateness come from a generator of their own: the plan of a seed
+        # does not depend on the design
+        looks = random.Random((sim.seed or 0) * 7919 + (sim.level or 0) * 31 + 5)
+        yield from sim.sleep(looks.randrange(period))
+    spent = 0                                   # of this period, by a late send
     while not sim.stop:
         timeout = 50
         fds = [(udp, POLLIN), (listen, POLLIN)]
@@ -1695,8 +1824,9 @@ def server_poll(sim, pol):
                 if c.entries or c.pending_loss:
                     m |= POLLOUT
                 fds.append((c.sock, m))
-        if pol.loop in LOOK_PERIOD_US:
-            yield from sim.sleep(LOOK_PERIOD_US[pol.loop])
+        if period:
+            yield from sim.sleep(period - spent + looks.randrange(TICK_US, 2 * TICK_US + 1))
+            spent = 0
             timeout = 0
         res = yield from sim.poll(fds, timeout)
         if pol.loop in LOOK_PERIOD_US and res:
@@ -1704,12 +1834,14 @@ def server_poll(sim, pol):
                 res = sorted(res, key=lambda r: 0 if r[0] is not udp else 1)
             else:
                 res = sorted(res, key=lambda r: 0 if r[0] is udp else 1)
+        read_any = False
         for sock, rev in res:
             if sock is udp and (rev & POLLIN):
                 while True:
                     raw = yield from udp.recvfrom(64, True)
                     if raw is None:
                         break
+                    read_any = True
                     yield from _handle_datagram(sim, pol, state, clients, raw)
             elif sock is listen and (rev & POLLIN):
                 while True:
@@ -1722,6 +1854,8 @@ def server_poll(sim, pol):
                         c = _Client(ns, state.next_index)
                         state.next_index += 1
                         c.last_frame = sim.now
+                        if pol.mask_mode == "before_hello":
+                            c.mask = 0x0F
                         if pol.dedupe == "reset_connect":
                             state.seen.reset()
                         clients.append(c)
@@ -1738,6 +1872,9 @@ def server_poll(sim, pol):
                     c.closed = True
                     if not c.sock.closed:
                         yield from c.sock.close()
+        if read_any and pol.late_send_us:
+            spent = pol.late_send_us
+            yield from sim.sleep(spent + looks.randrange(TICK_US, 2 * TICK_US + 1))
         for c in list(clients):
             if not c.active or c.closed:
                 if not c.leaked and not c.sock.closed:
@@ -1945,7 +2082,7 @@ def run_server(sim, pol):
     raise ValueError(pol.loop)
 
 
-def fly(plan, policy):
+def fly(plan, policy, stats=None):
     """Run one plan with one server design; returns (capture, P log)."""
     if isinstance(policy, str):
         policy = policies(plan.level)[policy]
@@ -1965,6 +2102,8 @@ def fly(plan, policy):
                          lambda script=script: sim.spawn(client_task(sim, plan, script)))
     sim.spawn(run_server(sim, policy))
     sim.run()
+    if stats is not None:
+        stats.update(sim.stats)
     return sim.capture, sim.plog
 
 
@@ -2408,8 +2547,9 @@ def evaluate(capture, client_log, plan, numbers=None):
             lat_checked += 1
             if lat > LATENCY_US and why["latency"] is None:
                 why["latency"] = "%s record %d/%d on the wire at %.6f s, %.6f s after its " \
-                                 "sensor frame (limit 0.05 s)" % (
-                                     script.cid, src, num, t_send / 1e6, lat / 1e6)
+                                 "sensor frame (limit %.2f s)" % (
+                                     script.cid, src, num, t_send / 1e6, lat / 1e6,
+                                     LATENCY_US / 1e6)
             if numbers is not None:
                 key = "latency: us from sensor to client"
                 cur = numbers.get(key)
@@ -2802,6 +2942,7 @@ _M1 = {
     "length_little_endian": Policy(send_len="little"),
     "socket_not_closed_on_eof": Policy(leak_eof=True),
     "looks_every_100ms": Policy(loop="look100"),
+    "subscribed_before_hello": Policy(mask_mode="before_hello"),
 }
 _M2 = {
     "send_short_as_all": Policy(short_as_all=True),
@@ -2831,6 +2972,8 @@ ALTERNATIVES = {
         "look10_clients_first": Policy(name="look10_clients_first", loop="look10", order="cli"),
         "look40_udp_first": Policy(name="look40_udp_first", loop="look40", order="udp"),
         "look40_clients_first": Policy(name="look40_clients_first", loop="look40", order="cli"),
+        "look40_late_send": Policy(name="look40_late_send", loop="look40", order="udp",
+                                   late_send_us=5_000),
     },
     2: {
         "queue64": Policy(name="queue64", depth=64),
@@ -2840,6 +2983,8 @@ ALTERNATIVES = {
         "look10_clients_first": Policy(name="look10_clients_first", loop="look10", order="cli"),
         "look40_udp_first": Policy(name="look40_udp_first", loop="look40", order="udp"),
         "look40_clients_first": Policy(name="look40_clients_first", loop="look40", order="cli"),
+        "look40_late_send": Policy(name="look40_late_send", loop="look40", order="udp",
+                                   late_send_us=5_000),
     },
 }
 
@@ -2885,8 +3030,8 @@ def situations(capture, plog, plan):
             n["split hello"] += 1
         if s.glued:
             n["glued PING+HELLO"] += len(s.glued)
-        if len(s.hellos) > 1:
-            n["mask change"] += len(s.hellos) - 1
+        if len(s.all_hellos()) > 1:
+            n["mask change"] += len(s.all_hellos()) - 1
         if s.stop_read_us is not None:
             n["slow stall"] += 1
         if s.stop_frames_us is not None:
@@ -2913,12 +3058,12 @@ def situations(capture, plog, plan):
         if script.connect_us >= plan.end_us or script.role == "too_many":
             continue
         valid = []
-        for i, (ht0, hm, sp, cut) in enumerate(script.hellos):
+        for i, (ht0, hm, sp, cut) in enumerate(script.all_hellos()):
             if not (1 <= hm <= 15):
                 continue
             old = 0
             for j in range(i - 1, -1, -1):
-                hm2 = script.hellos[j][1]
+                hm2 = script.all_hellos()[j][1]
                 if 1 <= hm2 <= 15:
                     old = hm2
                     break
@@ -2962,12 +3107,13 @@ def one(arg):
     plan = draw(level, seed)
     out = {}
     for name, pol in policies(level).items():
-        cap, pl = fly(plan, pol)
+        stats = {}
+        cap, pl = fly(plan, pol, stats)
         keep = name == "reference" or name in ALTERNATIVES[level]
         numbers = {}
         why = evaluate(cap, pl, plan, numbers if keep else None)
         out[name] = (frozenset(c for c, w in why.items() if w),
-                     situations(cap, pl, plan) if keep else None, numbers)
+                     situations(cap, pl, plan) if keep else None, numbers, stats["pool_peak"])
     return out
 
 
@@ -2999,6 +3145,9 @@ def study(first, runs, jobs, levels):
             if name != "reference":
                 alt_all += share == 1
             print("  %-30s %.3f" % (name, share))
+        print("receive pool peak, most packets of %d held in any run" % RX_POOL)
+        for name in got[0]:
+            print("  %-30s %d" % (name, max(g[name][3] for g in got)))
         print("red team, share that fails, checks failed on every seed")
         for name in RED_TEAM[level]:
             sets = [g[name][0] for g in got]

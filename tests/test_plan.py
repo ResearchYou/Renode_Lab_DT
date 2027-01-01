@@ -40,7 +40,8 @@ def test_client_bytes_and_actions_are_the_draw(level, seed):
         parser = gate.StreamParser()
         frames = [f for _, _, raw in sent for f in parser.feed(raw)]
         masks = [body[0] for kind, body, _ in frames if kind == gate.TYPE_HELLO]
-        assert masks == [mask for _, mask, _, _ in _hellos(c)]
+        # a HELLO at a glued time is sent once, in the PING+HELLO segment
+        assert masks == [mask for _, mask, _, _ in c.all_hellos()]
         # the draw lists a persistent client's pings for 30 s; P's end at the run's end
         pings = [t for t in c.pings if t < plan.end_us
                  and (c.stop_frames_us is None or t <= c.stop_frames_us)]
@@ -53,14 +54,6 @@ def test_client_bytes_and_actions_are_the_draw(level, seed):
             ([c.close_us] if c.close_us is not None else [])
         reads = [(int(w[1]), w[3]) for w in lines_of(text, "R") if int(w[2]) == i]
         assert reads == ([(c.stop_read_us, "0"), (c.resume_read_us, "1")] if c.role == "slow" else [])
-
-
-def _hellos(c):
-    """The draw's HELLOs, the one of a glued time once."""
-    seen = {}
-    for h in c.hellos:
-        seen[h[0]] = h
-    return [seen[t] for t in sorted(seen)]
 
 
 def test_stall_override_changes_the_stall_alone():

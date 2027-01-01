@@ -387,8 +387,6 @@ def model_logs(plan, row, t0=gen_plan.T0_US):
             tail = list(e[4:])
             if kind == "CONNECT":
                 tail = [e[2]] + tail
-            if kind == "SEND" and tail == ["HELLO"] and e[1] in plan.conns[i].glued:
-                continue                # the model's extra HELLO beside the glued segment
             out.append(" ".join(map(str, [e[1], kind, i, port] + tail)) + "\n")
     return gen_plan.text(plan), lines, out
 

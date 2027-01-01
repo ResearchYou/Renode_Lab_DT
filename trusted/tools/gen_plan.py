@@ -57,11 +57,7 @@ def actions(plan):
             continue
         out.append((c.connect_us, 2, f"C {c.connect_us} {i} {c.cid} {c.port} {c.role}"))
         mine = []
-        # A glued time carries one segment, PING+HELLO (the statement); gate.client_task also sends
-        # that HELLO alone just before it (docs/SPEC-DELTA-sg04.md).
         for t, mask, split_us, cut in c.hellos:
-            if t in c.glued:
-                continue
             raw = gate.hello_frame(mask)
             if split_us:
                 mine.append((t, f"W {t} {i} HELLO_PART1 {raw[:cut].hex()}"))

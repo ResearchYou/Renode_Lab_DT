@@ -14,7 +14,7 @@ the participant's firmware, board P (10.0.0.1) is ours. Only the capture and P's
 | [`judge.py`](../trusted/tools/judge.py) | both logs to `gate.evaluate`'s entries; the host model's verdict beside it; section 9's numbers |
 | [`stage.sh`](../trusted/tools/stage.sh), [`run_cluster.sh`](../trusted/tools/run_cluster.sh) | a pod's tree; build and fly inside the pod |
 | [`model/gate.py`](../trusted/model/gate.py) | byte copy of the hub's host model |
-| [`smoke/`](../trusted/smoke/smoke) | a server for smoke runs and wrong rows by `-D` switch. Not the course reference |
+| [`smoke/`](../trusted/smoke/smoke) | a server for smoke runs, the accepted designs and wrong rows by `-D` switch (list at the top of `server.c`). Not the course reference |
 
 The participant's files are `firmware/src/{sg_pure.c,sg_pure.h,server.c}` (stubs); `include/sg.h` and `src/main.c` are
 given. No seed or plan address is in `firmware/`.
@@ -26,15 +26,18 @@ given. No seed or plan address is in `firmware/`.
   nothing. Otherwise the run is void.
 - TCP payload is put together per connection by sequence number; each byte keeps the time it first crossed the switch.
 - `gate.evaluate` gets the sensor and connect times of the switch ([`SPEC-DELTA-sg04.md`](SPEC-DELTA-sg04.md) 4).
+- A client sends its first HELLO 60 to 150 ms after it connects; a HELLO at a glued time is sent once, in the
+  PING+HELLO segment.
 
 ## Run
 
 ```sh
 trusted/tools/stage.sh ~/lab-scratch/STAGE 1:1 2:1 2:1:12000000          # level:seed[:stall_us]
-lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.12.0 --firmware ~/lab-scratch/STAGE \
+lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.13.0 --firmware ~/lab-scratch/STAGE \
   --firmware-path /work --cpu 1 --mem 2Gi --collect /workspace/output --id ID --out OUT \
-  --cmd "cd /work && bash trusted/tools/run_cluster.sh 'ref:l2s1:smoke:400' 'mask:l1s1:smoke+SG_MASK_IGNORED:400'"
-trusted/tools/judge.py OUT/output/output/ref OUT/output/output/mask=mask_ignored
+  --cmd "cd /work && cat trusted/smoke/smoke/smoke.conf >> firmware/prj.conf && bash trusted/tools/run_cluster.sh \
+         'ref:l2s1:smoke:400' 'threads:l2s1:smoke+SG_THREADS+SG_SEND_TIMEO_MS=20:400'"
+trusted/tools/judge.py OUT/output/output/ref OUT/output/output/threads=thread_block
 python3 -B -m pytest -q -p no:cacheprovider tests
 ```
 

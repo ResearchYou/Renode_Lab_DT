@@ -4,6 +4,12 @@
  * Rows (one macro each, trusted/tools/run_cluster.sh):
  *   SG_MASK_IGNORED  SG_DUP_RESET_RECONNECT  SG_PARSER_ONE_FRAME  SG_LOOK_US=n  SG_CLIENTS_FIRST
  *   SG_BLOCKING_ONE_LOOP  SG_SHORT_AS_ALL  SG_LOST_COUNT_WRONG  SG_SILENT_KEEPALIVE  SG_SERVE_FIFTH
+ *   SG_SUBSCRIBED_BEFORE_HELLO  SG_DEPTH_64  SG_LATE_SEND_US=n (with SG_LOOK_US)
+ *   SG_THREADS: one sending thread a client, the loop goes on reading. It sends with
+ *   MSG_DONTWAIT and sleeps 10 ms on EAGAIN, or blocks (SG_SEND_BLOCK), or blocks for at most
+ *   SG_SEND_TIMEO_MS=n (needs smoke.conf). On EAGAIN or ENOBUFS it goes on with the same bytes.
+ *   A descriptor with a thread is closed by that thread alone, and its slot is free only then:
+ *   no thread is left sending on a number a new client was given.
  * Diagnosis only: SG_READ_AT_ACCEPT reads a new client in the look that accepts it.
  */
 #include <errno.h>
@@ -24,25 +30,93 @@
 #endif
 #define SILENT_MS 3500
 
+#ifdef SG_DEPTH_64
+#define DEPTH 64
+struct queue64 {
+	struct sg_record r[DEPTH];
+	unsigned int head;
+	unsigned int count;
+};
+#define QUEUE struct queue64
+#else
+#define QUEUE struct sg_queue
+#endif
+
+#ifdef SG_THREADS
+/* guards, of every client: its queue, its lost count, its dead mark, and fd going to -1 */
+static K_MUTEX_DEFINE(lock);
+#define LOCK() (void)k_mutex_lock(&lock, K_FOREVER)
+#define UNLOCK() (void)k_mutex_unlock(&lock)
+#define SEND_STACK 3072
+static K_THREAD_STACK_ARRAY_DEFINE(send_stacks, SLOTS, SEND_STACK);
+static struct k_thread send_threads[SLOTS];
+#else
+#define LOCK()
+#define UNLOCK()
+#endif
+
 struct client {
 	int fd; /* -1: free */
 	uint8_t mask;
 	int64_t last_frame_ms;
 	struct sg_parser parser;
-	struct sg_queue queue;
+	QUEUE queue;
 	uint32_t lost;
 	uint8_t out[3 + SG_DATA_LEN];
 	int len, off; /* the frame in flight */
+	bool dead;    /* threads: to be closed by its sender */
+	struct k_sem wake; /* last: kept when the slot is cleared */
 };
 
 static struct client clients[SLOTS];
 static struct sg_filter filter;
 static int udp_fd, listen_fd;
 
+static bool live(const struct client *c)
+{
+	return c->fd >= 0 && !c->dead;
+}
+
 static void drop_client(struct client *c)
 {
+#ifdef SG_THREADS
+	LOCK();
+	c->dead = true;
+	UNLOCK();
+	k_sem_give(&c->wake);
+#else
 	(void)zsock_close(c->fd);
 	c->fd = -1;
+#endif
+}
+
+static void queue_push(QUEUE *q, const struct sg_record *r, bool *dropped)
+{
+#ifdef SG_DEPTH_64
+	*dropped = q->count == DEPTH;
+	if (*dropped) {
+		q->head = (q->head + 1) % DEPTH;
+		q->count--;
+	}
+	q->r[(q->head + q->count++) % DEPTH] = *r;
+#else
+	(void)sg_queue_push(q, r, dropped);
+#endif
+}
+
+static bool queue_pop(QUEUE *q, struct sg_record *r)
+{
+#ifdef SG_DEPTH_64
+	if (q->count == 0) {
+		return false;
+	}
+	*r = q->r[q->head];
+	q->head = (q->head + 1) % DEPTH;
+	q->count--;
+	return true;
+#else
+	return sg_queue_pop(q, r);
+#endif
 }
 
 static int bind_any(int fd, uint16_t port)
@@ -53,10 +127,19 @@ static int bind_any(int fd, uint16_t port)
 	return zsock_bind(fd, (struct sockaddr *)&a, sizeof(a));
 }
 
+#ifdef SG_THREADS
+static void sender(void *slot, void *unused2, void *unused3);
+#endif
+
 int sg_start(void)
 {
 	for (int i = 0; i < SLOTS; i++) {
 		clients[i].fd = -1;
+		k_sem_init(&clients[i].wake, 0, 1);
+#ifdef SG_THREADS
+		k_thread_create(&send_threads[i], send_stacks[i], SEND_STACK, sender, &clients[i],
+				NULL, NULL, 5, 0, K_NO_WAIT);
+#endif
 	}
 	udp_fd = zsock_socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
 	listen_fd = zsock_socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
@@ -81,9 +164,9 @@ static void accept_client(void)
 		return;
 	}
 	for (int i = 0; i < SLOTS; i++) {
-		if (clients[i].fd >= 0) {
+		if (live(&clients[i])) {
 			used++;
-		} else if (free_slot == NULL) {
+		} else if (clients[i].fd < 0 && free_slot == NULL) {
 			free_slot = &clients[i];
 		}
 	}
@@ -91,7 +174,17 @@ static void accept_client(void)
 		(void)zsock_close(fd);
 		return;
 	}
-	memset(free_slot, 0, sizeof(*free_slot));
+	memset(free_slot, 0, offsetof(struct client, wake));
+#ifdef SG_SUBSCRIBED_BEFORE_HELLO
+	free_slot->mask = 0x0F;
+#endif
+#ifdef SG_SEND_TIMEO_MS
+	struct zsock_timeval tv = {.tv_sec = 0, .tv_usec = SG_SEND_TIMEO_MS * 1000};
+
+	if (zsock_setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv)) < 0) {
+		printk("SG no SO_SNDTIMEO errno=%d\n", errno);
+	}
+#endif
 	free_slot->fd = fd;
 	free_slot->last_frame_ms = k_uptime_get();
 	(void)zsock_setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
@@ -118,7 +211,7 @@ static void read_client(struct client *c)
 	uint8_t data[64];
 	int n;
 
-	while ((n = zsock_recv(c->fd, data, sizeof(data), ZSOCK_MSG_DONTWAIT)) > 0) {
+	while (live(c) && (n = zsock_recv(c->fd, data, sizeof(data), ZSOCK_MSG_DONTWAIT)) > 0) {
 #ifdef SG_PARSER_ONE_FRAME
 		if (n >= 3 && n >= 2 + sys_get_be16(data)) {
 			take_frame(c, data[2], data + 3, sys_get_be16(data) - 1);
@@ -136,7 +229,7 @@ static void read_client(struct client *c)
 		}
 #endif
 	}
-	if (n == 0 || (errno != EAGAIN && errno != EWOULDBLOCK)) {
+	if (live(c) && (n == 0 || (errno != EAGAIN && errno != EWOULDBLOCK))) {
 		drop_client(c);
 	}
 }
@@ -165,7 +258,7 @@ static void take_datagram(const struct sg_record *r)
 	for (int i = 0; i < SLOTS; i++) {
 		struct client *c = &clients[i];
 
-		if (c->fd < 0 || !wants(c, r->source)) {
+		if (!live(c) || !wants(c, r->source)) {
 			continue;
 		}
 #ifdef SG_BLOCKING_ONE_LOOP
@@ -182,7 +275,8 @@ static void take_datagram(const struct sg_record *r)
 #else
 		bool dropped;
 
-		(void)sg_queue_push(&c->queue, r, &dropped);
+		LOCK();
+		queue_push(&c->queue, r, &dropped);
 		if (dropped) {
 #ifdef SG_LOST_COUNT_WRONG
 			c->lost += 2;
@@ -190,42 +284,112 @@ static void take_datagram(const struct sg_record *r)
 			c->lost += 1;
 #endif
 		}
+		UNLOCK();
+#ifdef SG_THREADS
+		k_sem_give(&c->wake);
+#endif
 #endif
 	}
 }
 
-static void read_sensors(void)
+/* whether any datagram was read */
+static bool read_sensors(void)
 {
 	uint8_t raw[64];
 	struct sg_record r;
+	bool any = false;
 	int n;
 
 	while ((n = zsock_recvfrom(udp_fd, raw, sizeof(raw), ZSOCK_MSG_DONTWAIT, NULL, NULL)) >= 0) {
+		any = true;
 		if (sg_check_datagram(raw, (size_t)n, &r, NULL) &&
 		    sg_filter_seen(&filter, r.source, r.number)) {
 			take_datagram(&r);
 		}
 	}
+	return any;
 }
 
-static void send_client(struct client *c)
+/* the next frame into c->out: a LOST that is owed, else the oldest waiting record */
+static bool next_frame(struct client *c)
 {
 	struct sg_record r;
 
+	if (c->lost != 0) {
+		sys_put_be16(5, c->out);
+		c->out[2] = SG_LOST;
+		sys_put_be32(c->lost, c->out + 3);
+		c->len = 7;
+		c->lost = 0;
+	} else if (queue_pop(&c->queue, &r)) {
+		c->len = data_frame(c->out, &r);
+	} else {
+		return false;
+	}
+	c->off = 0;
+	return true;
+}
+
+#ifdef SG_THREADS
+#ifdef SG_SEND_BLOCK
+#define SEND_FLAGS 0
+#elif defined(SG_SEND_TIMEO_MS)
+#define SEND_FLAGS 0
+#else
+#define SEND_FLAGS ZSOCK_MSG_DONTWAIT
+#endif
+
+static void send_frame(struct client *c)
+{
+	while (!c->dead && c->off < c->len) {
+		int ret = zsock_send(c->fd, c->out + c->off, c->len - c->off, SEND_FLAGS);
+
+		if (ret > 0) {
+			c->off += ret;
+		} else if (ret < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == ENOBUFS)) {
+#if !defined(SG_SEND_BLOCK) && !defined(SG_SEND_TIMEO_MS)
+			k_msleep(10);
+#endif
+		} else {
+			LOCK();
+			c->dead = true;
+			UNLOCK();
+		}
+	}
+}
+
+static void sender(void *slot, void *unused2, void *unused3)
+{
+	struct client *c = slot;
+
+	ARG_UNUSED(unused2);
+	ARG_UNUSED(unused3);
 	for (;;) {
-		if (c->len == 0) {
-			if (c->lost != 0) {
-				sys_put_be16(5, c->out);
-				c->out[2] = SG_LOST;
-				sys_put_be32(c->lost, c->out + 3);
-				c->len = 7;
-				c->lost = 0;
-			} else if (sg_queue_pop(&c->queue, &r)) {
-				c->len = data_frame(c->out, &r);
-			} else {
-				return;
+		(void)k_sem_take(&c->wake, K_FOREVER);
+		for (;;) {
+			bool have = false;
+
+			LOCK();
+			if (c->fd >= 0 && c->dead) {
+				(void)zsock_close(c->fd);
+				c->fd = -1;
+			} else if (c->fd >= 0) {
+				have = next_frame(c);
 			}
-			c->off = 0;
+			UNLOCK();
+			if (!have) {
+				break;
+			}
+			send_frame(c);
+		}
+	}
+}
+#else
+static void send_client(struct client *c)
+{
+	for (;;) {
+		if (c->len == 0 && !next_frame(c)) {
+			return;
 		}
 		int ret = zsock_send(c->fd, c->out + c->off, c->len - c->off, ZSOCK_MSG_DONTWAIT);
 
@@ -245,9 +409,14 @@ static void send_client(struct client *c)
 #endif
 	}
 }
+#endif /* !SG_THREADS */
 
 void sg_loop_or_threads(void)
 {
+	int spent_us = 0; /* of the look's period, by a late send */
+	bool read_any;
+
+	ARG_UNUSED(spent_us);
 	for (;;) {
 		struct zsock_pollfd fds[2 + SLOTS];
 		struct client *who[2 + SLOTS];
@@ -258,27 +427,31 @@ void sg_loop_or_threads(void)
 		for (int i = 0; i < SLOTS; i++) {
 			struct client *c = &clients[i];
 
-			if (c->fd < 0) {
+			if (!live(c)) {
 				continue;
 			}
 			fds[n] = (struct zsock_pollfd){.fd = c->fd, .events = ZSOCK_POLLIN};
+#ifndef SG_THREADS
 			if (c->len != 0 || c->lost != 0 || c->queue.count != 0) {
 				fds[n].events |= ZSOCK_POLLOUT;
 			}
+#endif
 			who[n++] = c;
 		}
+		read_any = false;
 #ifdef SG_LOOK_US
-		k_usleep(SG_LOOK_US);
+		k_usleep(SG_LOOK_US - spent_us);
+		spent_us = 0;
 		timeout = 0;
 #endif
 		if (zsock_poll(fds, n, timeout) > 0) {
 #ifndef SG_CLIENTS_FIRST
 			if (fds[0].revents & ZSOCK_POLLIN) {
-				read_sensors();
+				read_any = read_sensors();
 			}
 #endif
 			for (int k = 2; k < n; k++) {
-				if (who[k]->fd >= 0 &&
+				if (live(who[k]) &&
 				    (fds[k].revents & (ZSOCK_POLLIN | ZSOCK_POLLHUP | ZSOCK_POLLERR))) {
 					read_client(who[k]);
 				}
@@ -291,21 +464,31 @@ void sg_loop_or_threads(void)
 			}
 #ifdef SG_CLIENTS_FIRST
 			if (fds[0].revents & ZSOCK_POLLIN) {
-				read_sensors();
+				read_any = read_sensors();
 			}
 #endif
 		}
+#ifdef SG_LATE_SEND_US
+		if (read_any) {
+			k_usleep(SG_LATE_SEND_US);
+			spent_us = SG_LATE_SEND_US;
+		}
+#else
+		ARG_UNUSED(read_any);
+#endif
 		for (int i = 0; i < SLOTS; i++) {
 			struct client *c = &clients[i];
 
 #ifndef SG_SILENT_KEEPALIVE
-			if (c->fd >= 0 && k_uptime_get() - c->last_frame_ms >= SILENT_MS) {
+			if (live(c) && k_uptime_get() - c->last_frame_ms >= SILENT_MS) {
 				drop_client(c);
 			}
 #endif
+#ifndef SG_THREADS
 			if (c->fd >= 0) {
 				send_client(c);
 			}
+#endif
 		}
 	}
 }
