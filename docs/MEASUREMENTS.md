@@ -247,3 +247,49 @@ Between the two images nothing changed that builds, flies or judges a firmware.
 | `o10-r8` | `labkit.sandbox --selftest` | all 13 escapes fail | yes |
 
 Both flights of `o9-r1` equal the native port in all 56,000 rows and every column except `loop_lat_us`.
+
+## o19 / k19-ud19: busy shares and the processor budget on labkit 1.9.0
+
+The three proof images `renode-lab/underdeck:k19-ud19-l1`, `-l2` and `-l3` (built from `befe7245`
+with the working tree of ud19 and base `...-kit1.9.0`) flew reference@s1..s4 and reference@s1-again,
+the starter, `jump_to_nowhere*`, `never_returns*` and `step_slow` at seeds 1 and 2, and on level 1
+`accepted_complementary` and `accepted_slow_but_right` at seeds 1 and 2 (runs `ud19-l1-first`,
+`ud19-l1-rest`, `ud19-l2`, `ud19-l3`). Every flight is cut into ten 6 s slices by
+`gen_resc.py` with `run_for(seconds, marks=10, busy=("quad",))`; the busy share at 60 s and in
+the last slice are as labkit computes them from `ExecutedInstructions / (mips * 1e6 * seconds)`.
+No busy limit is set (`docs/INSTRUCTOR.md`). Reference logs of seeds 1 and 2 at every level are
+byte for byte those of `ud16mx` (`plant.csv`, `events.log`, `uart.txt`, both flights).
+
+| level | design | seed | verdict | busy at 60 s f1 / f2 | last slice f1 / f2 | processor s f1 / f2 |
+|---:|---|---:|---|---|---|---|
+| 1 | `reference` | 1 | pass | 2.12% / 2.14% | 1.52% / 1.71% | 36.8 / 34.1 |
+| 1 | `reference` | 2 | pass | 2.14% / 2.20% | 1.71% / 2.03% | 34.7 / 33.5 |
+| 1 | `reference` | 3 | pass | 2.20% / 2.15% | 2.03% / 1.80% | 31.3 / 31.9 |
+| 1 | `reference` | 4 | pass | 2.15% / 2.14% | 1.80% / 1.73% | 35.6 / 35.4 |
+| 2 | `reference` | 1 | pass | 2.12% / 2.14% | 1.52% / 1.71% | 32.8 / 35.7 |
+| 2 | `reference` | 2 | pass | 2.14% / 2.20% | 1.71% / 2.03% | 31.6 / 31.6 |
+| 2 | `reference` | 3 | pass | 2.20% / 2.15% | 2.03% / 1.80% | 34.4 / 35.5 |
+| 2 | `reference` | 4 | pass | 2.15% / 2.14% | 1.80% / 1.73% | 32.4 / 33.0 |
+| 3 | `reference` | 1 | pass | 2.12% / 2.14% | 1.52% / 1.71% | 31.0 / 32.5 |
+| 3 | `reference` | 2 | pass | 2.14% / 2.20% | 1.71% / 2.03% | 32.6 / 33.1 |
+| 3 | `reference` | 3 | pass | 2.20% / 2.15% | 2.03% / 1.80% | 31.2 / 29.2 |
+| 3 | `reference` | 4 | pass | 2.15% / 2.14% | 1.80% / 1.73% | 32.8 / 32.5 |
+| 1 | `step_slow` | 1 | fail `loop-timing` | 60.53% / 60.55% | 61.03% / 61.22% | 40.7 / 38.1 |
+| 1 | `step_slow` | 2 | fail `loop-timing` | 60.55% / 60.60% | 61.22% / 61.53% | 37.0 / 35.5 |
+| 2 | `step_slow` | 1 | fail `loop-timing` | 60.53% / 60.55% | 61.03% / 61.22% | 37.9 / 37.3 |
+| 2 | `step_slow` | 2 | fail `loop-timing` | 60.55% / 60.60% | 61.22% / 61.53% | 36.5 / 37.2 |
+| 3 | `step_slow` | 1 | fail `loop-timing` | 60.53% / 60.55% | 61.03% / 61.22% | 43.1 / 45.8 |
+| 3 | `step_slow` | 2 | fail `loop-timing` | 60.55% / 60.60% | 61.22% / 61.53% | 43.4 / 47.4 |
+| 1 | `accepted_complementary` | 1 | pass | 1.81% / 1.83% | 1.23% / 1.40% | 30.4 / 29.7 |
+| 1 | `accepted_complementary` | 2 | pass | 1.83% / 1.88% | 1.40% / 1.72% | 32.3 / 32.6 |
+| 1 | `accepted_slow_but_right` | 1 | pass | 2.13% / 2.16% | 1.63% / 1.93% | 32.2 / 32.7 |
+| 1 | `accepted_slow_but_right` | 2 | pass | 2.16% / 2.20% | 1.93% / 2.10% | 33.3 / 32.9 |
+
+The reference is busy 2.12 to 2.20 %; `step_slow` is 60.5 to 60.6 % (last slice 61.0 to 61.5 %),
+over the kit's 60 % busy limit, yet fails only `loop-timing` as `EXPECTED` says, so no limit is
+set. `never_returns*` flies the whole 60 s with the processor busy 90.9 % on average and 100 % in
+the last slice, in 33 to 37 s of processor time a flight, and fails `loop-timing` and the flight
+checks. The dearest design of step 3c at seeds 1 and 2 is the reference at 36.8 s of processor
+time a flight (`accepted_complementary` 32.6 s, `accepted_slow_but_right` 33.3 s); three times
+36.8 s is 110.4 s, below 300 s, so the budget stays 300 s a flight (`RENODE_CPU_S` in
+`evaluate.py`, 8.2 times the dearest), and the wall limit stays 1500 s (`RENODE_WALL_S`).

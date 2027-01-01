@@ -307,6 +307,67 @@ def test_a_jump_on_a_trusted_machine_is_void(run_dir, tmp_path):
     assert code == 3 and doc["void"] and "plant" in doc["infrastructure_error"]["text"]
 
 
+def fabricated(tmp_path, *, last_s=None, over=False, plant=True):
+    """A complete-looking record with no flight: build and suite green, two flights in renode.json."""
+    run_dir = tmp_path / "fabricated"
+    (run_dir / "flight1").mkdir(parents=True)
+    (run_dir / "flight2").mkdir()
+    (run_dir / "build.rc").write_text("0\n")
+    (run_dir / "build.log").write_text("[1/1] Linking C executable zephyr/zephyr.elf\n")
+    (run_dir / "suite.json").write_text(json.dumps(SUITE))
+    for index in (1, 2):
+        flight = run_dir / f"flight{index}"
+        ending = {**ENDED, "busy": {"quad": 0.02}, "busy_last": {"quad": 0.02}, "busy_limit": None,
+                  "reached_seconds": 60.0 if not over else max(0.0, (last_s or 0.0) - 6.0)}
+        if over:
+            ending.update({"cpu_exceeded": True, "exit_code": 152, "end_reached": False,
+                           "cpu_seconds": 300.0, "cpu_budget_seconds": 300})
+        (flight / "renode.json").write_text(json.dumps(ending))
+        if plant:
+            lines = ["# seed=1", "t_us,z_mm"]
+            if last_s is not None:
+                lines.append(f"{int(last_s * 1e6)},0")
+            (flight / "plant.csv").write_text("\n".join(lines) + "\n")
+    return run_dir
+
+
+def test_a_budget_stop_at_20_s_of_the_flight_is_a_failure(tmp_path):
+    """The half rule reads the plant's own stamps (20 s of 60 s), not the pace marks (18 s)."""
+    code, doc, checks = judge(fabricated(tmp_path, last_s=20.0, over=True), tmp_path)
+    assert code == 1 and not doc["void"] and doc["verdict"] == "fail"
+    done = checks["run-completes"]
+    assert done["passed"] is False and "about 20.0 s of 60 s" in done["detail"]
+    assert "never sleeps" in done["detail"]
+
+
+def test_a_budget_stop_at_40_s_of_the_flight_is_void(tmp_path):
+    """From half of the plant's plan on the grading machine was probably busy: void, as before."""
+    code, doc, _checks = judge(fabricated(tmp_path, last_s=40.0, over=True), tmp_path)
+    assert code == 3 and doc["void"] is True and doc["passed"] is False
+    text = doc["infrastructure_error"]["text"]
+    assert "about 40.0 s of 60 s" in text and "probably busy" in text
+
+
+def test_no_plant_log_at_all_is_void(tmp_path):
+    """Without the plant's stamped log the run cannot be judged, even when the marks reached 60 s."""
+    code, doc, _checks = judge(fabricated(tmp_path, plant=False), tmp_path)
+    assert code == 3 and doc["void"] is True
+    assert "the plant of flight1 logged nothing" in doc["infrastructure_error"]["text"]
+
+
+def test_the_run_record_carries_the_busy_shares(run_dir, tmp_path):
+    for index, share in ((1, 0.012), (2, 0.013)):
+        path = run_dir / f"flight{index}" / "renode.json"
+        record = json.loads(path.read_text())
+        record.update({"busy": {"quad": share}, "busy_last": {"quad": share}, "busy_limit": None,
+                       "reached_seconds": 60.0})
+        path.write_text(json.dumps(record))
+    code, doc, _checks = judge(run_dir, tmp_path)
+    assert code == 0 and doc["verdict"] == "pass"
+    assert doc["run"]["busy_1"] == {"quad": 0.012} and doc["run"]["busy_2"] == {"quad": 0.013}
+    assert doc["run"]["busy_last_1"] == {"quad": 0.012} and doc["run"]["reached_seconds_1"] == 60.0
+
+
 def test_the_first_flights_jump_ends_the_ending_check(run_dir, tmp_path):
     """Both flights fly before the validator runs; the ending stops at the first incomplete flight."""
     (run_dir / "flight1" / "renode.json").write_text(json.dumps(

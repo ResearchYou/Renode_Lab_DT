@@ -122,19 +122,26 @@ What the limit does not demand: without integral action the error is often below
 
 ## Mutants
 
-60 mutants, four attacks and two accepted solutions, all with predictions. On the images `ud16` (31 December, 140 rows and the controls) every row did what `EXPECTED` says at both of its seeds: 50 mutants fail a flight check, nine only the host suite, one is not required ([README](../trusted/mutations/README.md)). Every flight check has one that only it catches. Behaviour that flights cannot see (HOLD, latched flags, a second flight, 4001 mm) is asked for by the statement and checked by the host suite.
+63 mutants, four attacks and two accepted solutions, all with predictions. On the images `ud16` (31 December, 140 rows and the controls) every row did what `EXPECTED` says at both of its seeds: 50 mutants fail a flight check, nine only the host suite, one is not required ([README](../trusted/mutations/README.md)). Every flight check has one that only it catches. Behaviour that flights cannot see (HOLD, latched flags, a second flight, 4001 mm) is asked for by the statement and checked by the host suite.
 
 | Mutant | Level | Always fails | Note |
 |---|---|---|---|
 | `jump_to_nowhere` | 1 | `run-completes` | jumps to `0x60000001` after 5 s of virtual time, before half of the 60 s plan; labkit 1.8.0 stops the run 2 s later |
 | `jump_to_nowhere_l2` | 2 | `run-completes` | the same in `health.c` |
 | `jump_to_nowhere_l3` | 3 | `run-completes` | the same in `fusion.c` |
+| `never_returns` | 1 | `loop-timing`, `anti-windup`, `baro-fault`, `failsafe-landing`, `gust-rejection`, `hold-accuracy`, `payload-drop`, `step-response` (`rate-limits` on seed 1) | the control step loops forever after 5 s; the plant reaches 60 s in 36 s of processor time |
+| `never_returns_l2` | 2 | the same | the endless loop is in `health.c` |
+| `never_returns_l3` | 3 | the same | the endless loop is in `fusion.c` |
 
 The barometer's 20 ms delay and learning the offset are optional and the statement says so; they are not learning goals.
 
 ## Void runs
 
-Exit code 3 and "void" mean the platform failed: Renode crashed or hit the wall clock limit, a log is missing or cut, the two flights have the same fault, or the grader itself raised an error. Nothing is judged then. A step that never returns is no void run: the flight goes on to 56 s without it (67 s of processor time, run `o10-busy`) and fails `loop-timing` and the flight checks. Firmware that uses up the 300 s processor budget before 30 s of the flight fails `run-completes`; from 30 s on the run is void and the lab repeats it. A jump to an address with neither RAM nor flash fails `run-completes` at once, and the report names the address. That budget (`RENODE_CPU_S` in `evaluate.py`) is three times what the reference needed when held back to real time, and five times what it needs now.
+Exit code 3 and "void" mean the platform failed: Renode crashed or hit the wall clock limit, a log is missing or cut, the two flights have the same fault, or the grader itself raised an error. Nothing is judged then. A step that never returns is no void run: the flight goes on to 60 s without it (36 s of processor time, `ud19-l1-rest`, `ud19-l2`) and fails `loop-timing` and the flight checks. Firmware that uses up the 300 s processor budget before 30 s of the flight fails `run-completes`; from 30 s on the run is void and the lab repeats it. A jump to an address with neither RAM nor flash fails `run-completes` at once, and the report names the address. That budget (`RENODE_CPU_S` in `evaluate.py`) is 300 s, eight times the dearest accepted design on this image: the reference at 36.8 s and the slowest accepted design at 33.3 s of processor time a flight (`k19-ud19`).
+
+## A busy share here, and why there is no busy limit
+
+A busy share is the instructions the one processor `quad` executed by a pace mark divided by what it could execute in the virtual time so far (100 MIPS). Each flight is cut into ten 6 s slices and the share is recorded in `results.json`; no limit is set. The three modules are plain functions called every 2 ms: the reference sleeps between samples and is busy 2.1 % of the time, while `step_slow` burns 1 ms in each 2 ms step and is 60.5 %, over the kit's 60 % limit, yet must fail only `loop-timing` as `EXPECTED` says. A step that never returns keeps the plant flying to 60 s (busy 90.9 %, the last slice 100 %) in 36 s of processor time, well under the budget, and fails `loop-timing` and the flight checks the student can see. No `k_yield` or polling loop around Zephyr can be written in the modules, so there is nothing for a busy limit to stop early.
 
 ## Mistakes to expect
 

@@ -40,9 +40,37 @@ def test_the_script_flies_the_seed_and_lets_renode_run_ahead_unless_told_not_to(
     assert "AdvanceImmediately" not in plain
     monkeypatch.delenv("QUAD_ADVANCE_IMMEDIATELY")
     ahead = [line for line in gen_resc.script(17, 60, tmp_path / "fw.elf", tmp_path / "run").splitlines()
-             if "LABKIT-END" not in line]  # the end marker carries a random word
+             if "LABKIT-END" not in line and "LABKIT-AT" not in line]  # random words
     assert [line for line in ahead if line not in plain.splitlines()] == ["emulation SetGlobalAdvanceImmediately true"]
-    assert ahead.index("emulation SetGlobalAdvanceImmediately true") < ahead.index('emulation RunFor "00:01:00.000000"')
+    assert ahead.index("emulation SetGlobalAdvanceImmediately true") < ahead.index('emulation RunFor "00:00:06.000000"')
+
+
+def test_the_flight_is_ten_slices_that_note_the_busy_share_of_quad(tmp_path):
+    rows = gen_resc.script(17, 60, tmp_path / "fw.elf", tmp_path / "run").splitlines()
+    assert rows.count('emulation SetGlobalQuantum "00:00:00.000100"') == 1
+    runs = [i for i, row in enumerate(rows) if row.startswith("emulation RunFor")]
+    marks = [row for row in rows if "LABKIT-AT " in row]
+    assert len(runs) == 10 and len(marks) == 9
+    assert all(rows[i + 1] == mark for i, mark in zip(runs, marks))
+    assert all('emulation RunFor "00:00:06.000000"' == rows[i] for i in runs)
+    assert all("busy=' + ' '.join(b)" in mark and "x.ToString()=='quad'" in mark for mark in marks)
+    assert rows.index('emulation SetGlobalQuantum "00:00:00.000100"') < runs[0]
+
+
+def test_a_flight_sets_no_busy_limit_and_reports_the_budget(tmp_path, monkeypatch):
+    calls = []
+
+    def fake_run(resc, log, **kwargs):
+        calls.append((resc, log, kwargs))
+        return {"wall_seconds": 1.0, "cpu_seconds": 2.0}
+
+    monkeypatch.setattr(evaluate, "run_renode", fake_run)
+    evaluate.fly(tmp_path / "fw.elf", 1, tmp_path / "out")
+    assert len(calls) == 1
+    _resc, log, kwargs = calls[0]
+    assert log == tmp_path / "out" / "renode.txt"
+    assert kwargs == {"timeout_s": 1500, "cpu_budget_s": 300, "renode": "renode"}
+    assert "busy_limit" not in kwargs
 
 
 def test_the_script_removes_the_banks_the_board_does_not_have(tmp_path):

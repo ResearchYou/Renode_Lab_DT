@@ -1,0 +1,22 @@
+Level: 2
+Base: reference
+Why: The health step enters an endless loop after 5 s of virtual time.
+
+--- a/src/health.c
++++ b/src/health.c
+@@ -36,6 +36,15 @@
+ 		 float z_est, float vz_est, float dt, health_out_t *out)
+ {
+ 	(void)vz_est;
++#if defined(__arm__)
++	static float never_s;
++	never_s += dt;
++	if (never_s >= 4.0f) {
++		/* a step that never returns: the plant flies on without the loop */
++		for (volatile unsigned int spin = 0;; spin++) {
++		}
++	}
++#endif
+ 	memset(out, 0, sizeof(*out));
+ 	out->baro_fault = s->baro_fault;
+ 	out->touchdown = s->touchdown;

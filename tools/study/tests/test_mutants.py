@@ -211,3 +211,23 @@ def test_jump_to_nowhere_is_a_patch_at_each_level_with_a_run_completes_row(name,
     assert "#if defined(__arm__)" in source and "((void (*)(void))0x60000001u)();" in source
     row = mutants.expected(level)[name]
     assert row.always == {"run-completes"} and not row.sometimes and row.note
+
+
+@pytest.mark.parametrize("name,level,module", [
+    ("never_returns", "1", "control"),
+    ("never_returns_l2", "2", "health"),
+    ("never_returns_l3", "3", "fusion")])
+def test_never_returns_is_a_patch_at_each_level_with_loop_timing_and_the_flight_checks(name, level, module,
+                                                                                      tmp_path):
+    info = mutants.header(name)
+    assert info["Level"] == level and info["Base"] == "reference"
+    tree = mutants.make(name, tmp_path / "tree")
+    changed = [path.stem for path in (tree / "src").glob("*.c")
+               if path.read_bytes() != (ROOT / "reference/firmware/src" / path.name).read_bytes()]
+    assert changed == [module]
+    source = (tree / "src" / f"{module}.c").read_text()
+    assert "#if defined(__arm__)" in source and "for (volatile unsigned int spin = 0;; spin++)" in source
+    row = mutants.expected(level)[name]
+    assert row.always == {"anti-windup", "baro-fault", "failsafe-landing", "gust-rejection", "hold-accuracy",
+                          "loop-timing", "payload-drop", "step-response"}
+    assert row.sometimes == {"rate-limits"} and row.note

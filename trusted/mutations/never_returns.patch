@@ -1,0 +1,22 @@
+Level: 1
+Base: reference
+Why: The control step enters an endless loop after 5 s of virtual time.
+
+--- a/src/control.c
++++ b/src/control.c
+@@ -82,6 +82,15 @@
+ 		  control_out_t *out)
+ {
+ 	const int previous_mode = s->mode;
++#if defined(__arm__)
++	static float never_s;
++	never_s += dt;
++	if (never_s >= 4.0f) {
++		/* a step that never returns: the plant flies on without the loop */
++		for (volatile unsigned int spin = 0;; spin++) {
++		}
++	}
++#endif
+ 
+ 	memset(out, 0, sizeof(*out));
+ 

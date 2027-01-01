@@ -46,9 +46,11 @@ SOURCE_LIMIT = 1 << 20
 SECONDS = 60
 WEST = ("west", "build", "-p", "always", "-b", "stm32f4_disco", "-d", "build", "app", "--")
 RENODE = "renode"
-# Firmware that uses up the processor budget fails; a busy loop alone does not (67 s). The wall clock limit is
-# for a stuck platform: a void run. The budget is three times the reference's 87 s for a flight of 50 s
-# held back to real time (o8-r1b), scaled to 56 s; running ahead it needs 54 s for 50 s.
+# Firmware that uses up the processor budget fails before half of the flight and is void from there on. A step that
+# never returns does not use it up: the plant goes on to 60 s in about 36 s of processor time, and loop-timing and the
+# flight checks fail. The flight is cut into ten slices (gen_resc.py) whose busy shares are recorded, not limited: the
+# three modules are plain functions, so no k_yield or polling loop can wait on the kernel in them. The budget is eight
+# times the dearest accepted design, 36.8 s (docs/MEASUREMENTS.md). The wall clock limit is for a stuck platform: void.
 RENODE_CPU_S = 300
 RENODE_WALL_S = 1500
 

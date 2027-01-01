@@ -14,6 +14,12 @@ if "/opt/labkit" not in sys.path:
 from labkit.resc import Resc  # noqa: E402
 
 TRUSTED = Path(__file__).resolve().parent.parent
+# The flight is cut into ten slices; after each but the last the script notes how many instructions
+# the machine has executed, from which labkit reads the busy share of its one processor.  The share
+# is recorded only (validate.py); no busy limit is set for UnderDeck (docs/INSTRUCTOR.md).
+MARKS = 10
+QUANTUM_S = 0.0001  # Renode's default quantum, set explicitly because pace marks need it
+BUSY_MACHINES = ("quad",)
 
 
 def script(seed, seconds, elf, run_dir):
@@ -35,12 +41,13 @@ def script(seed, seconds, elf, run_dir):
         "sysbus.hub Start 1",
         f"sysbus.usart2 CreateFileBackend @{run_dir / 'uart.txt'} true",
     ]
-    if os.environ.get("QUAD_ADVANCE_IMMEDIATELY", "1") != "0":
-        lines.append("emulation SetGlobalAdvanceImmediately true")
     resc = Resc()
     for line in lines:
         resc.raw(line)
-    return resc.run_for(seconds).finish().text()  # finish: the end marker labkit.completion looks for
+    resc.quantum(QUANTUM_S)
+    if os.environ.get("QUAD_ADVANCE_IMMEDIATELY", "1") != "0":
+        resc.lift_realtime_hold()
+    return resc.run_for(seconds, marks=MARKS, busy=BUSY_MACHINES).finish().text()  # finish: the end marker
 
 
 def write(seed, seconds, elf, run_dir):

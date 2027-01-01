@@ -1,6 +1,6 @@
 # The mutation set
 
-60 small wrong changes. Each patch says what it does (`Why:`), which level's participant could write it
+63 small wrong changes. Each patch says what it does (`Why:`), which level's participant could write it
 (`Level:`) and what it applies to (`Base:` the reference, or that level's starter for `short_*`).
 `EXPECTED` holds the verdict of each; its first line says whether it was predicted or measured.
 
@@ -33,6 +33,9 @@ Each fails that flight check and no other flight check, so no check is redundant
 | `actuator-smoothness` | `throttle_dither` | green |
 | `run-completes` | `jump_to_nowhere`, `jump_to_nowhere_l2`, `jump_to_nowhere_l3` | green |
 | `native-tests` | the seven of class `host-only` | red |
+
+`never_returns`, `never_returns_l2`, `never_returns_l3` keep the plant flying without the step:
+the flight reaches 60 s and fails `loop-timing` and the flight checks it misses.
 
 `build` has none: a syntax error fails it, and `test_evaluate.py` covers that.
 
