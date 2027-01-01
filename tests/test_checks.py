@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "trusted" / "tools"))
 import checks  # noqa: E402
 import gen_plan  # noqa: E402
 import judge  # noqa: E402
+from test_capture import with_sender  # noqa: E402
 
 gate = judge.gate
 DATA = Path(__file__).parent / "data"
@@ -27,7 +28,7 @@ def flown(name):
         def read(member):
             return io.TextIOWrapper(tar.extractfile(member), encoding="ascii",
                                     errors="replace")
-        return read("plan.txt").read(), read("frames.txt").readlines(), read("p.log").readlines()
+        return read("plan.txt").read(), with_sender(read("frames.txt").readlines()), read("p.log").readlines()
 
 
 def makes(name):

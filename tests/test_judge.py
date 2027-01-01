@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "trusted" / "tools"))
 import gen_plan  # noqa: E402
 import judge  # noqa: E402
+from test_capture import with_sender  # noqa: E402
 
 DATA = ROOT / "tests" / "data"
 
@@ -43,7 +44,7 @@ def flown(name):
     with tarfile.open(DATA / f"{name}.tar.xz") as tar:
         def read(member):
             return io.TextIOWrapper(tar.extractfile(member), encoding="ascii", errors="replace")
-        return [read("plan.txt").read(), read("frames.txt").readlines(), read("p.log").readlines()]
+        return [read("plan.txt").read(), with_sender(read("frames.txt").readlines()), read("p.log").readlines()]
 
 
 @pytest.mark.parametrize("level", (1, 2))

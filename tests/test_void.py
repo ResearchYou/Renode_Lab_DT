@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "trusted" / "tools"))
 
 import gen_plan  # noqa: E402
 import judge  # noqa: E402
+from test_capture import with_sender  # noqa: E402
 
 DATA = Path(__file__).parent / "data"
 REFERENCE = "l1s1-reference"
@@ -24,7 +25,7 @@ def flown():
             return io.TextIOWrapper(tar.extractfile(name), encoding="ascii",
                                     errors="replace")
         plan_text = read("plan.txt").read()
-        frames = tuple(read("frames.txt").readlines())
+        frames = tuple(with_sender(read("frames.txt").readlines()))
         plog = tuple(read("p.log").readlines())
     return plan_text, frames, plog
 
@@ -133,7 +134,7 @@ def tcp_info(line, t0):
     w = line.split()
     if line.startswith(("STAMP", "END")) or not w:
         return None
-    t, b = int(w[0]) - t0, bytes.fromhex(w[2])
+    t, b = int(w[0]) - t0, bytes.fromhex(w[3] if len(w) > 3 else w[2])
     if len(b) < 34 or b[12:14] != b"\x08\x00":
         return None
     ihl = (b[14] & 0x0F) * 4

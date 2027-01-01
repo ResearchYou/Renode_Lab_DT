@@ -2,21 +2,40 @@
 """Write run.resc: board S (participant) and board P (trusted) on one switch, with the capture.
 
     gen_resc.py --s zephyr.elf --p zephyr.elf --plan plan.bin --out DIR
+
+The run is cut into ten slices of whole 100 us quanta with a pace mark after each but the last,
+counting the participant's processor s alone, and ends with labkit's end marker before quit.
 """
 import argparse
+import os
 import struct
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import gen_plan  # noqa: E402
+HARNESS = Path(__file__).resolve().parents[1]
+TOOLS = Path(__file__).resolve().parent
+if str(TOOLS) not in sys.path:
+    sys.path.insert(0, str(TOOLS))
+for candidate in (HARNESS / "model", HARNESS.parent / "trusted" / "model"):
+    if candidate.is_dir() and str(candidate) not in sys.path:
+        sys.path.insert(0, str(candidate))
+LABKIT = Path(os.environ.get("LABKIT_DIR", "/opt/labkit"))
+if not (LABKIT / "labkit").is_dir():
+    LABKIT = Path.home() / "Renode_Lab_DT-factory" / "factory" / "kit"
+if str(LABKIT) not in sys.path:
+    sys.path.insert(0, str(LABKIT))
 
-PLATFORM = ROOT / "trusted" / "renode" / "stm32f7_discovery-bb.repl"
-CAPTURE = ROOT / "trusted" / "renode" / "capture.py"
+import gen_plan  # noqa: E402
+from labkit.resc import end_marker, mark_token, paced_run  # noqa: E402
+
+PLATFORM = HARNESS / "renode" / "stm32f7_discovery-bb.repl"
+CAPTURE = HARNESS / "renode" / "capture.py"
 PLAN_ADDR = 0x080C0000
 CPU_HZ = 216_000_000
 TAIL_US = 100_000
+MARK_SLICES = 10
+QUANTUM_S = 100e-6
+BUSY_MACHINE = ("s",)
 
 
 def image_start(elf):
@@ -39,7 +58,22 @@ def span(us):
     return f"{s // 3600:02d}:{s // 60 % 60:02d}:{s % 60:02d}.{us:06d}"
 
 
-def script(*, s_elf, p_elf, plan, out, run_us):
+def plan_header(plan):
+    raw = Path(plan).read_bytes().rstrip(b"\0").decode("ascii")
+    return gen_plan.header(raw)
+
+
+def run_length(plan):
+    """(run_us, planned_s): the script's length and the plan's own end plus the tail."""
+    head = plan_header(plan)
+    planned_us = head["end_us"] + TAIL_US
+    return head["t0_us"] + planned_us, planned_us / 1_000_000
+
+
+def script(*, s_elf, p_elf, plan, out):
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    run_us, planned_s = run_length(plan)
     lines = []
     for name, elf, start in (("s", s_elf, image_start(s_elf)), ("p", p_elf, image_start(p_elf))):
         lines += [
@@ -54,15 +88,19 @@ def script(*, s_elf, p_elf, plan, out, run_us):
     lines.append('emulation CreateSwitch "switch"')
     for name in ("s", "p"):
         lines += [f'mach set "{name}"', "connector Connect sysbus.ethernet switch"]
+    capture = out / "capture.py"
+    capture.write_text(CAPTURE.read_text().replace("@LOG@", str(out / "frames.txt")))
     lines += [
-        f"include @{out / 'capture.py'}",
+        f"include @{capture}",
         'emulation SetGlobalQuantum "00:00:00.000100"',
         "emulation SetGlobalAdvanceImmediately true",
         "emulation SetGlobalSerialExecution true",
-        f'emulation RunFor "{span(run_us)}"',
-        'python "sg_end()"',
-        "quit",
     ]
+    lines += paced_run(run_us / 1_000_000, marks=MARK_SLICES, quantum_s=QUANTUM_S,
+                       token=mark_token(), busy=BUSY_MACHINE)
+    lines += ['python "sg_end()"']
+    lines += end_marker(planned_s)
+    lines += ["quit"]
     return "\n".join(lines) + "\n"
 
 
@@ -75,11 +113,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     out = a.out.resolve()
-    head = gen_plan.header(a.plan.read_bytes().rstrip(b"\0").decode("ascii"))
-    (out / "capture.py").write_text(CAPTURE.read_text().replace("@LOG@", str(out / "frames.txt")))
     (out / "run.resc").write_text(script(
-        s_elf=a.s.resolve(), p_elf=a.p.resolve(), plan=a.plan.resolve(), out=out,
-        run_us=head["t0_us"] + head["end_us"] + TAIL_US), encoding="ascii")
+        s_elf=a.s.resolve(), p_elf=a.p.resolve(), plan=a.plan.resolve(), out=out), encoding="ascii")
     return 0
 
 

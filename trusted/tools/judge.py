@@ -51,7 +51,10 @@ def reassemble(segments):
 
 # --- reading the logs -------------------------------------------------------------------------
 def read_capture(lines):
-    """(frames, stamps, end) of frames.txt: frames are (t, bytes) on Renode's clock."""
+    """(frames, stamps, end) of frames.txt: frames are (t, sender, bytes) on Renode's clock.
+
+    The sender column (s or p) is the machine whose interface put the frame on the switch; an
+    old line without it is not evidence."""
     frames, stamps, end = [], [], None
     for line in lines:
         w = line.split()
@@ -62,7 +65,12 @@ def read_capture(lines):
         elif w[0] == "END":
             end = int(w[1])
         else:
-            frames.append((int(w[0]), bytes.fromhex(w[2])))
+            if len(w) < 4 or w[1] not in ("s", "p") or not w[2].startswith("len="):
+                raise Void("frames.txt line is not '<time> s|p len=N hex': " + line[:80])
+            data = bytes.fromhex(w[3])
+            if int(w[2][4:]) != len(data):
+                raise Void("frames.txt line's length does not match its bytes: " + line[:80])
+            frames.append((int(w[0]), w[1], data))
     return frames, stamps, end
 
 
@@ -82,26 +90,32 @@ def read_plog(lines):
 
 
 def decode(frames, t0):
-    """Sensor datagrams [(t, raw)] and TCP segments by P's port."""
+    """Sensor datagrams [(t, raw)] and TCP segments by port, from the sender's frames alone.
+
+    A frame's sender is the interface the switch saw put it on the wire, not the addresses the
+    frame claims: sensor datagrams and client segments are taken from p's frames only, the
+    server's segments from s's only."""
     udp, tcp = [], collections.defaultdict(list)
-    for at, b in frames:
+    for at, who, b in frames:
         t = at - t0
         if len(b) < 34 or b[12:14] != b"\x08\x00":
             continue
         ihl = (b[14] & 0x0F) * 4
         total = struct.unpack_from(">H", b, 16)[0]
-        proto, src, dst = b[23], b[26:30], b[30:34]
+        proto = b[23]
+        if 14 + ihl + 8 > len(b) or total < ihl + 1:
+            continue
         body = b[14 + ihl:14 + total]
-        if proto == 17 and src == P_IP and dst == S_IP:
+        if proto == 17 and who == "p" and len(body) >= 8:
             _, dport, length = struct.unpack_from(">HHH", body)
-            if dport == gate.SENSOR_PORT:
+            if dport == gate.SENSOR_PORT and 8 <= length <= len(body):
                 udp.append((t, bytes(body[8:length])))
-        elif proto == 6 and {src, dst} == {P_IP, S_IP}:
+        elif proto == 6 and len(body) >= 20:
             sport, dport, seq = struct.unpack_from(">HHI", body)
             data_at, flags = (body[12] >> 4) * 4, body[13]
-            if src == S_IP and sport == gate.SERVER_PORT:
+            if who == "s" and sport == gate.SERVER_PORT:
                 tcp[dport].append((t, "sp", flags, seq, bytes(body[data_at:])))
-            elif src == P_IP and dport == gate.SERVER_PORT:
+            elif who == "p" and dport == gate.SERVER_PORT:
                 tcp[sport].append((t, "ps", flags, seq, bytes(body[data_at:])))
     return udp, tcp
 
@@ -149,6 +163,29 @@ def check_time(what, got, want, stats):
         raise Void(f"P was {got - want} us off the plan: {what} planned {want}, done {got}")
 
 
+def s_first_answer(frames):
+    """When S's network first answered (an ARP reply or an IPv4 frame from s), or None."""
+    for at, who, b in frames:
+        if who != "s" or len(b) < 14:
+            continue
+        if b[12:14] == b"\x08\x00" or (b[12:14] == b"\x08\x06" and b[20:22] == b"\x00\x02"):
+            return at
+    return None
+
+
+def s_offline(frames):
+    """True when S's network never came up."""
+    return s_first_answer(frames) is None
+
+
+def p_sensors_planned(log, planned):
+    """P's SENSOR lines are the plan's (a prefix is enough: a blocked sendto stops its thread)."""
+    seen = collections.Counter(tuple(w) for _t, kind, w in log if kind == "SENSOR")
+    want = collections.Counter((str(e.t), str(e.src), str(e.num), e.kind, e.reason or "-")
+                               for e in planned)
+    return all(key in want and count <= want[key] for key, count in seen.items())
+
+
 def entries(plan_text, frame_lines, plog_lines):
     """(capture, P log, plan with the switch's times, measurements) for gate.evaluate."""
     plan, head = load_plan(plan_text)
@@ -164,7 +201,7 @@ def entries(plan_text, frame_lines, plog_lines):
     stats = {"late": [], "p_end": p_end[1]}
     udp, tcp = decode(frames, t0)
 
-    # sensor frames: the plan's, byte for byte, each once
+    # sensor frames: the plan's, byte for byte, each once; all from p's interface
     unused = collections.defaultdict(collections.deque)
     for t, raw in udp:
         unused[raw].append(t)
@@ -178,9 +215,20 @@ def entries(plan_text, frame_lines, plog_lines):
         check_time(f"sensor {e.src}/{e.num}", t, e.t, stats)
         sensors.append(dataclasses.replace(e, t=t))
     extra = sum(len(q) for q in unused.values())
-    stats["sensor_lost"], stats["sensor_extra"] = lost, extra
+    unreached = 0
     if lost or extra:
-        raise Void(f"sensor frames on the switch: {lost} of the plan's missing, {extra} extra")
+        # P logs every SENSOR line of the plan itself. When S's network never came up (it answered
+        # no ARP and sent no IPv4 frame), P's UDP datagrams never leave the board; that is the
+        # firmware's doing and the run checks judge it, not a void capture.
+        if lost and not extra and s_offline(frames) and p_sensors_planned(log, planned):
+            unreached = lost
+            lost = 0
+            sensors = [dataclasses.replace(e, t=e.t) for e in planned]
+        else:
+            stats["sensor_lost"], stats["sensor_extra"] = lost, extra
+            raise Void(f"sensor frames on the switch: {lost} of the plan's missing, {extra} extra")
+    stats["sensor_lost"], stats["sensor_extra"] = lost, extra
+    stats["sensor_unreached"] = unreached
 
     capture = [("MODEL", plan.level, plan.seed)]
     capture += [("STAMP", s - t0) for s in stamps if 0 <= s - t0 <= end_us]
@@ -239,6 +287,8 @@ def entries(plan_text, frame_lines, plog_lines):
         key = (str(e.t), str(e.src), str(e.num), e.kind, e.reason or "-")
         if said[key]:
             said[key].popleft()
+            plog.append(("SENSOR", seen.t, e.src, e.num, e.kind, e.reason))
+        elif unreached:
             plog.append(("SENSOR", seen.t, e.src, e.num, e.kind, e.reason))
     plog.append(("END", p_end[0]))
     seen_plan = dataclasses.replace(plan, sensor_events=sensors, conns=conns)
@@ -334,14 +384,14 @@ def model_logs(plan, row, t0=gen_plan.T0_US):
     names = {c.cid: i for i, c in enumerate(plan.conns)}
     frames, isn_sent = [], set()
 
-    def add(t, b):
-        frames.append((t, f"{t + t0} len={len(b)} {b.hex()}\n"))
+    def add(t, who, b):
+        frames.append((t, who, f"{t + t0} {who} len={len(b)} {b.hex()}\n"))
 
     def tcp(t, d, port, flags, seq, data):
         sport, dport = (502, port) if d == "sp" else (port, 502)
         head = struct.pack(">HHIIBBHHH", sport, dport, seq, 0, 0x50, flags, 4096, 0, 0)
         src, dst = (S_IP, P_IP) if d == "sp" else (P_IP, S_IP)
-        add(t, _frame(src, dst, 6, head + data))
+        add(t, "s" if d == "sp" else "p", _frame(src, dst, 6, head + data))
 
     def syn(t, d, port):
         if (d, port) not in isn_sent:
@@ -355,7 +405,7 @@ def model_logs(plan, row, t0=gen_plan.T0_US):
     for e in capture:
         if e[0] == "UDP":
             body = struct.pack(">HHHH", 49000, 5000, 8 + len(e[4]), 0) + e[4]
-            add(e[1], _frame(P_IP, S_IP, 17, body))
+            add(e[1], "p", _frame(P_IP, S_IP, 17, body))
         elif e[0] == "TCP":
             _, t, d, sport, dport, flags, seq, data = e
             port = dport if d == "sp" else sport
@@ -367,7 +417,7 @@ def model_logs(plan, row, t0=gen_plan.T0_US):
                 tcp(t, d, port, 0x14, 0, b"")
     frames.sort(key=lambda f: f[0])
     end = next(e[1] for e in capture if e[0] == "END")
-    lines = [f for _, f in frames]
+    lines = [f for _, _, f in frames]
     lines += [f"STAMP {e[1] + t0}\n" for e in capture if e[0] == "STAMP"]
     lines.append(f"END {end + t0}\n")
     out = []
