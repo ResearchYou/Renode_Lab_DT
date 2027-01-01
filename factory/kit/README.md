@@ -174,8 +174,8 @@ TurnKeeper's resets from 5.3 s of 8 on cost 16 s in the slice they began in and 
 budget of 50 (`bn11rev-l1`, both seeds void). `completion.turned_dear` looks for the slice from which on
 every slice cost more than `LATE_FACTOR` times the dearest before it, all of them together at least half the
 budget. The first slice carries Renode's start and is left out of the comparison when two others stand before
-that point. Also new: every run keeps `renode_slice_cpu` and `renode_open_cpu` in the run information of its
-results, so that a scenario can see whether an accepted design has such a step of its own (none may come near
+that point. Also new: `Completion.stop` keeps `renode_slice_cpu` and `renode_open_cpu` in the run information of
+the results (a grader that words its endings itself adds them from `slice_cpu` and `open_cpu`), so that a scenario can see whether an accepted design has such a step of its own (none may come near
 it: [`slice_steps.py`](../bin/slice_steps.py)). The text about the share no longer names the budget's factor,
 which is the scenario's.
 

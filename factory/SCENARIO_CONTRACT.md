@@ -124,6 +124,15 @@ below holds and the evidence is in the branch.
   (sp09-a-trial-cut). The macro also runs on a reset the firmware requests (sp09-a-trial-bad) and on a
   watchdog reset (s1-probe-4). Renode 1.15.3 and the nRF52840 are not measured. `cpu Reset` keeps
   the RAM as well.
+- **Every script says what a reset does** (1 Jan; 21 of 27 scenarios did not). Without a reset macro a firmware that
+  calls `sys_reboot()` stands still at address 0 and the run goes on with a dead node; the board would start again. Where
+  nothing cuts the power, take `macro reset "sysbus.cpu VectorTableOffset 0x08000000; sysbus.nvic Frequency 168000000"`:
+  it starts from flash, keeps the RAM with its `__noinit` words, and costs 20 ms of processor time (`bn11rev-vtor1`, 1019 resets
+  in 0.2 s). Saving and loading the RAM through the monitor's Python costs 1.1 s a reset, and then a matrix row measures the
+  grader and not the firmware. The instruction count of the processor starts at zero at each reset: a check that reads it adds
+  up in the bench and takes an interval with a reset in it as busy (`BusPeer.Load` of TurnKeeper).
+- **A loop that begins late has a row** (`reset_loop_late`), begun inside a slice and not at a mark, and the row fails: void is
+  the answer "run it again", for ever. labkit 1.11.0 is the first that finds it (`completion.turned_dear`).
 - The twin has no memory the board lacks. Renode's `stm32f4.repl` maps 256 MiB at 0x60000000 (`fsmcBank1`) and two writable ROM
   banks (`rom1`, `rom2`), all writable and executable: a wild jump slides through zeros until the pod is killed for its memory
   (UndaVerde at 1.4 and at 3 GiB), a wild pointer writes there unseen, and state kept there outlives a power cut. The script takes them away after the
