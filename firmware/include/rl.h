@@ -40,9 +40,11 @@ void rl_green(int signal, int on);
 void rl_locks(unsigned int mask);               /* the panel */
 
 /* yours, pure, in the host suite */
-int rl_conflict(int a, int b);                  /* 0/1; a route conflicts with itself */
+/* nonzero: the two may not stand together; a route conflicts with itself */
+int rl_conflict(int a, int b);
 int rl_points_need(int route, int point);       /* 0 unused, 1 normal, 2 reverse */
-int rl_admits(int route, unsigned int free_mask); /* bit s set = section s free */
+int rl_admits(int route, unsigned int free_mask); /* nonzero: yes; bit s set = section s free */
+/* nonzero: green; route 0 is red */
 int rl_aspect(int route, int p1_n, int p1_r, int p2_n, int p2_r, unsigned int free_mask);
 
 /* yours, target side */
