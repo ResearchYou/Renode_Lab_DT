@@ -1,0 +1,45 @@
+[PASS] Your driver builds: the driver built
+[PASS] The pure functions return the datasheet's values: 40 of 40 cases right
+[PASS] The grader's own files are unchanged after your build: 104850 trusted files unchanged
+TM_SEED=1070098359 (replays this run)
+renode run a: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 12.072, 'cpu_seconds': 11.939, 'cpu_budget_seconds': 310.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.003, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 30.0, 'virtual_seconds': 30.0, 'reached_seconds': 30.0, 'busy_limit': None, 'busy': {'n0': 0.002765}, 'busy_last': {'n0': 0.00276}, 'busy_exceeded': None}
+renode run b: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 5.423, 'cpu_seconds': 5.325, 'cpu_budget_seconds': 40.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.004, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 2.0, 'virtual_seconds': 2.0, 'reached_seconds': 2.0, 'busy_limit': None, 'busy': {'n0': 0.002866}, 'busy_last': {'n0': 0.00276}, 'busy_exceeded': None}
+[PASS] The simulation runs to the end of its plan: run A: Renode reached 30 s; run B: Renode reached 2 s
+[PASS] Soft reset first, then the quiet time: reset frame 1 CS rise 100 us -> frame 2 CS_EDGE 0 4503 us: gap 4403 us >= 2800 us (margin 57.25%)
+[FAIL] CHIP_ID is checked before anything else: CHIP_ID frame 2 at 4503 us returned rx=0xff; limit 0x24 and no frame returns 0x24
+       expected a CHIP_ID read returning 0x24 before the PROM read or any configuration, got CHIP_ID frame 2 at 4503 us returned rx=0xff; limit 0x24 and no frame returns 0x24
+[FAIL] The PROM is read in one frame and its CRC is obeyed: run A: no PROM read frame at address 0x20 in tm24.log; limit: one 25-byte PROM frame (command + 24 data bytes)
+       expected good part: one 25-byte PROM read, then data; rejected part: one FAULT PROM, no data, no configuration, got run A: no PROM read frame at address 0x20 in tm24.log; limit: one 25-byte PROM frame (command + 24 data bytes)
+[PASS] Frames stay inside the protocol: 0 RESERVED_WRITE/FRAME_OVER/BAD_CMD; largest frame 2 bytes <= 97 (margin 97.94%)
+[FAIL] Continuous mode with the watermark interrupt: no CONT_START line in tm24.log; limit: continuous mode at 100 Hz, oversampling 16 (conv_us=5800 period_us=10000)
+       expected continuous mode at oversampling 16, watermark interrupt enabled, got no CONT_START line in tm24.log; limit: continuous mode at 100 Hz, oversampling 16 (conv_us=5800 period_us=10000)
+[FAIL] Each watermark is drained in one frame, in time: no FIFO_READ_FRAME line in tm24.log; limit one FIFO_DATA drain per watermark interrupt
+       expected one FIFO_DATA frame with every sample present, at most 5 ms after the interrupt, got no FIFO_READ_FRAME line in tm24.log; limit one FIFO_DATA drain per watermark interrupt
+[FAIL] The FIFO never overruns: 0 FIFO_PUSH lines in tm24.log; limit >= 750 spread over the run; the FIFO was never filled in continuous mode
+       expected the FIFO is filled in continuous mode, no overrun and never near its 16 samples, got 0 FIFO_PUSH lines in tm24.log; limit >= 750 spread over the run; the FIFO was never filled in continuous mode
+[FAIL] Every FIFO sample is printed once with its time: no FIFO_POP line and no data line; limit one UART line per FIFO_POP
+       expected one line per sample, in order, P and C exact, T within 1.5 ms, got no FIFO_POP line and no data line; limit one UART line per FIFO_POP
+[FAIL] A brown-out is reported and sampling resumes: no FAULT POR line in uart.log; BROWNOUT at 14590524 us; limit exactly one FAULT POR within 50000 us
+       expected one FAULT POR within 50 ms and sampling again within 100 ms, got no FAULT POR line in uart.log; BROWNOUT at 14590524 us; limit exactly one FAULT POR within 50000 us
+[FAIL] The driver waits out the chip's boot: no CHIP_ID read returning rx=0x24 after the 0xFF window ended at 123000 us (last bad CHIP_ID frame 2 at 4503 us rx=0xff); limit valid rx=0x24 after the window
+       expected a valid CHIP_ID after the boot window and data within 100 ms of it, got no CHIP_ID read returning rx=0x24 after the 0xFF window ended at 123000 us (last bad CHIP_ID frame 2 at 4503 us rx=0xff); limit valid rx=0x24 after the window
+wall seconds: {'build': 27.5, 'host': 0.1, 'run_a': 12.072, 'run_b': 5.423, 'validator': 0.001, 'total': 46.4}
+LAB_RESULT scenario=stm32f4-tidemark variant=level-2 passed=0 score=6/23 checks=6/14 task=4/12 verdict=fail
+=== Report ===
+6 of 23 points; 8 required checks failed; task progress 4 of 12 checks beyond the starter
+[PASS] Your driver builds
+[PASS] The pure functions return the datasheet's values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to the end of its plan
+[PASS] Soft reset first, then the quiet time
+[FAIL] CHIP_ID is checked before anything else: CHIP_ID frame 2 at 4503 us returned rx=0xff; limit 0x24 and no frame returns 0x24
+[FAIL] The PROM is read in one frame and its CRC is obeyed: run A: no PROM read frame at address 0x20 in tm24.log; limit: one 25-byte PROM frame (command + 24 data bytes)
+[PASS] Frames stay inside the protocol
+[FAIL] Continuous mode with the watermark interrupt: no CONT_START line in tm24.log; limit: continuous mode at 100 Hz, oversampling 16 (conv_us=5800 period_us=10000)
+[FAIL] Each watermark is drained in one frame, in time: no FIFO_READ_FRAME line in tm24.log; limit one FIFO_DATA drain per watermark interrupt
+[FAIL] The FIFO never overruns: 0 FIFO_PUSH lines in tm24.log; limit >= 750 spread over the run; the FIFO was never filled in continuous mode
+[FAIL] Every FIFO sample is printed once with its time: no FIFO_POP line and no data line; limit one UART line per FIFO_POP
+[FAIL] A brown-out is reported and sampling resumes: no FAULT POR line in uart.log; BROWNOUT at 14590524 us; limit exactly one FAULT POR within 50000 us
+[FAIL] The driver waits out the chip's boot: no CHIP_ID read returning rx=0x24 after the 0xFF window ended at 123000 us (last bad CHIP_ID frame 2 at 4503 us rx=0xff); limit valid rx=0x24 after the window
+Full log: logs/run-01.log
+Full report: output/report.html

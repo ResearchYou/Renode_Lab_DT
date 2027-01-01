@@ -1,0 +1,161 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm15-l2--ana-georgescu--20270101T045245Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/tidemark:tm15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 15.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 61,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 288884,
+        "output": 5240,
+        "reasoning": 13852
+      },
+      "wall_seconds": 221.4,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T04:55:04Z",
+      "minute": 15.25,
+      "image_digest": "sha256:6f9769590fe2a4cb0a275e714df44b56aeff51d73b9a05559be1b0bed9a1bd21",
+      "wall_seconds": 68.2,
+      "queue_seconds": 7.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 61.11,
+      "memory_peak_bytes": 1079443456,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T04:54:50Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm15-l2",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "870c179be9284bffc9dc0f9b46ea0a75db9f1ce6",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6f9769590fe2a4cb0a275e714df44b56aeff51d73b9a05559be1b0bed9a1bd21",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (tm15-l2); tm10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (counts for tm15-l1: 4 lines of the statement differ, says that a jump to an address without memory ends the run, how much processor time a run may use and when a run stopped there is judged; no requirement, no limit a passing driver meets, and all 7 judged runs get the same verdict there); tm10-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm15-l1, tm15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm15mx/l2-first/output/batch/reference@s4242",
+    "starter_run": "/home/ultra/lab-runs/tm15mx/l2-first/output/batch/starter_l2@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6f9769590fe2a4cb0a275e714df44b56aeff51d73b9a05559be1b0bed9a1bd21"
+  ],
+  "tokens_total": {
+    "input": 288884,
+    "output": 5240,
+    "reasoning": 13852
+  },
+  "wall_seconds": 221.4,
+  "queue_seconds_total": 7.1,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "whether the power-on POR_SEEN flag should print FAULT POR or be cleared silently, since R11 only mentions a brown-out",
+      "whether FIFO_LEVEL followed by FIFO_DATA is expected to be atomic when a new sample can arrive between the two frames"
+    ],
+    "best_moment": "All 14 checks and 23/23 points went green on the first twin run, with IRQ-to-drain at 3 us and brown-out reporting at 815 us.",
+    "worst_moment": "Second-guessing the silent power-on POR clear and the TOCTOU gap between FIFO_LEVEL and FIFO_DATA while writing the handler.",
+    "suggestions": [
+      "State explicitly whether the power-on POR_SEEN is cleared silently or reported as FAULT POR.",
+      "Add a sentence on FIFO_LEVEL/FIFO_DATA atomicity or expected handling when a sample completes between the two frames.",
+      "Mention that printing several lines from the IRQ worker is acceptable in this twin even if it would be slow on real hardware."
+    ],
+    "session_rules": [
+      "Block 1 started at minute 0 of 100 and cost 20 session minutes for 61 typed lines, inside the 80-line pace and well under the 160-line hard allowance.",
+      "Used 1 of 10 runs, 1 of 6 checks in the block, and 0 of 2 hints.",
+      "The shell restricted me to run-twin, check, hint and typing-left; I did not need any other command, though a real IDE terminal would allow ordinary inspection."
+    ],
+    "quote": "It is a clean, realistic-enough FIFO and interrupt driver challenge that an experienced embedded engineer can finish in one sitting, provided the statement resolves the boot POR and FIFO level race ambiguities."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

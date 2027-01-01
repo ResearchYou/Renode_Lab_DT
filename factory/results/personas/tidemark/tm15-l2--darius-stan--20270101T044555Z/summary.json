@@ -1,0 +1,264 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm15-l2--darius-stan--20270101T044555Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/tidemark:tm15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 63.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 7,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 278391,
+        "output": 1992,
+        "reasoning": 4795
+      },
+      "wall_seconds": 247.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 34,
+      "minutes": 34.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 235313,
+        "output": 1988,
+        "reasoning": 1157
+      },
+      "wall_seconds": 78.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 9,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 174095,
+        "output": 791,
+        "reasoning": 609
+      },
+      "wall_seconds": 69.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T04:47:02Z",
+      "minute": 1.0,
+      "image_digest": "sha256:6f9769590fe2a4cb0a275e714df44b56aeff51d73b9a05559be1b0bed9a1bd21",
+      "wall_seconds": 51.5,
+      "queue_seconds": 5.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 6,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 46.514,
+      "memory_peak_bytes": 923996160,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T04:49:01Z",
+      "minute": 7.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6f9769590fe2a4cb0a275e714df44b56aeff51d73b9a05559be1b0bed9a1bd21",
+      "wall_seconds": 54.7,
+      "queue_seconds": 4.9,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 49.841,
+      "memory_peak_bytes": 928268288,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T04:50:17Z",
+      "minute": 54.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6f9769590fe2a4cb0a275e714df44b56aeff51d73b9a05559be1b0bed9a1bd21",
+      "wall_seconds": 59.7,
+      "queue_seconds": 6.6,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 53.061,
+      "memory_peak_bytes": 1022939136,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T04:51:29Z",
+      "minute": 63.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6f9769590fe2a4cb0a275e714df44b56aeff51d73b9a05559be1b0bed9a1bd21",
+      "wall_seconds": 57.9,
+      "queue_seconds": 5.7,
+      "n": 4,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 52.188,
+      "memory_peak_bytes": 1019781120,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T04:46:51Z",
+      "exit_code": 0,
+      "wall_seconds": 7.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm15-l2",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "870c179be9284bffc9dc0f9b46ea0a75db9f1ce6",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6f9769590fe2a4cb0a275e714df44b56aeff51d73b9a05559be1b0bed9a1bd21",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (tm15-l2); tm10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (counts for tm15-l1: 4 lines of the statement differ, says that a jump to an address without memory ends the run, how much processor time a run may use and when a run stopped there is judged; no requirement, no limit a passing driver meets, and all 7 judged runs get the same verdict there); tm10-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm15-l1, tm15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm15mx/l2-first/output/batch/reference@s4242",
+    "starter_run": "/home/ultra/lab-runs/tm15mx/l2-first/output/batch/starter_l2@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6f9769590fe2a4cb0a275e714df44b56aeff51d73b9a05559be1b0bed9a1bd21"
+  ],
+  "tokens_total": {
+    "input": 687799,
+    "output": 4771,
+    "reasoning": 6561
+  },
+  "wall_seconds": 395.9,
+  "queue_seconds_total": 22.2,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 74,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Chip returned 0xFF on CHIP_ID at boot and my first driver just printed FAULT ID",
+        "minutes": 5,
+        "resolved_by": "report and problem.md boot-retry rule"
+      },
+      {
+        "what": "Figuring out how to replace the old single-shot loop with continuous mode, IRQ drain and FIFO timing",
+        "minutes": 12,
+        "resolved_by": "datasheet section 8 example"
+      },
+      {
+        "what": "Brown-out stayed silent and I had to poll STATUS POR_SEEN and restart continuous mode",
+        "minutes": 8,
+        "resolved_by": "datasheet section 10"
+      }
+    ],
+    "confusing_terms": [
+      "watermark interrupt",
+      "W1C STATUS bit",
+      "POR_SEEN vs power-on POR",
+      "FIFO_LEVEL/overrun timing",
+      "t_wm_ms newest sample"
+    ],
+    "best_moment": "The interrupt handler worked first try and all the FIFO checks went green together.",
+    "worst_moment": "The report was a wall of text and I mostly had to scan the FAIL lines to see what was wrong.",
+    "suggestions": [
+      "Put the exact expected register values for continuous mode in the report when fifo-config fails.",
+      "Show a small example of the timestamp correction when your handler reads more than 4 samples."
+    ],
+    "session_rules": [
+      "The block typing allowance counted lines oddly: replacing a few lines sometimes showed only 1 typed line, while adding the handler showed 34.",
+      "Blocks taking 20/34/20 minutes meant a single big rewrite ate a whole block; okay, but the 20-line pace is tight for a C file."
+    ],
+    "quote": "It was mostly reading the datasheet, but the simulator is cool and the checks literally tell you what to change."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

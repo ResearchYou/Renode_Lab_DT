@@ -1,0 +1,24 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 90,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "The slow chip start: CHIP_ID kept returning 0xFF, and the starter stopped at FAULT ID instead of retrying.", "minutes": 15, "resolved_by": "reading DATASHEET.md section 10 and rule R13, then adding a sleep-and-retry loop"}],
+  "confusing_terms": ["POR_SEEN", "write 1 to clear (W1C)", "watermark", "completion time of the newest sample", "latched pair"],
+  "best_moment": "Seeing all 23 points and the passed verdict after the FIFO and brown-out handler worked on the first full run.",
+  "worst_moment": "The first report showed eight red checks and I did not know where to start, especially because the single-shot loop was hiding everything else.",
+  "suggestions": ["Add a short note in the statement that the slow start is the first thing to fix and that everything else is hidden behind it.", "Split the 279-line datasheet into a shorter required reading section pointing to the sections each rule uses.", "Show the exact expected/actual values for the timestamp check in the report more clearly."],
+  "session_rules": ["The block and typing-pace rule was a bit strange because writing the IRQ handler in one block took 30 minutes of session time for 38 lines.", "Having check available for free was helpful, but it only tests the pure functions, not the driver logic.", "The number of runs was enough; I used only four."],
+  "quote": "It looks scary at first, but take the checklist rule by rule and read the datasheet carefully; the report tells you exactly what is missing."
+}

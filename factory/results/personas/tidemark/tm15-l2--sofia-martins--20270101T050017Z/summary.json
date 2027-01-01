@@ -1,0 +1,217 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm15-l2--sofia-martins--20270101T050017Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/tidemark:tm15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 54.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 17,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 278777,
+        "output": 3015,
+        "reasoning": 6200
+      },
+      "wall_seconds": 131.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 51,
+      "minutes": 34.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 310757,
+        "output": 2797,
+        "reasoning": 3719
+      },
+      "wall_seconds": 123.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T05:01:22Z",
+      "minute": 0.67,
+      "image_digest": "sha256:6f9769590fe2a4cb0a275e714df44b56aeff51d73b9a05559be1b0bed9a1bd21",
+      "wall_seconds": 55.6,
+      "queue_seconds": 5.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 6,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 50.115,
+      "memory_peak_bytes": 971210752,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T05:03:23Z",
+      "minute": 54.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6f9769590fe2a4cb0a275e714df44b56aeff51d73b9a05559be1b0bed9a1bd21",
+      "wall_seconds": 57.8,
+      "queue_seconds": 6.7,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 51.059,
+      "memory_peak_bytes": 984842240,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T05:00:34Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T05:03:10Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm15-l2",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "870c179be9284bffc9dc0f9b46ea0a75db9f1ce6",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6f9769590fe2a4cb0a275e714df44b56aeff51d73b9a05559be1b0bed9a1bd21",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (tm15-l2); tm10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (counts for tm15-l1: 4 lines of the statement differ, says that a jump to an address without memory ends the run, how much processor time a run may use and when a run stopped there is judged; no requirement, no limit a passing driver meets, and all 7 judged runs get the same verdict there); tm10-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm15-l1, tm15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm15mx/l2-first/output/batch/reference@s4242",
+    "starter_run": "/home/ultra/lab-runs/tm15mx/l2-first/output/batch/starter_l2@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6f9769590fe2a4cb0a275e714df44b56aeff51d73b9a05559be1b0bed9a1bd21"
+  ],
+  "tokens_total": {
+    "input": 589534,
+    "output": 5812,
+    "reasoning": 9919
+  },
+  "wall_seconds": 254.6,
+  "queue_seconds_total": 12.2,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 54,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      3,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "STATUS R/W1C and the phrase 'clear the flag' were not explained; the first run stopped at FAULT ID so I had to infer from the datasheet section 10 that CHIP_ID has to be polled and that clearing POR_SEEN at power-on avoids a false FAULT POR later",
+        "minutes": 12,
+        "resolved_by": "datasheet section 10 and the report text"
+      },
+      {
+        "what": "Working out that the newest of n samples drained after a watermark completes at t_irq + 10*(n-4) ms, and that T comes from the interrupt time rather than my print time; the worked example in section 8 helped but it does not state the general n formula",
+        "minutes": 10,
+        "resolved_by": "datasheet section 8 worked example and my own algebra"
+      }
+    ],
+    "confusing_terms": [
+      "W1C (STATUS R/W1C) is never defined; I guessed write-1-to-clear",
+      "OSR is never expanded (oversampling ratio?)",
+      "FIFO_PUSH/FIFO_POP/watermark appear in the log glossary but not in the datasheet body",
+      "ELF and 'trusted files' are only mentioned in the grading section",
+      "'clear the flag that reports it' in R11 is ambiguous: which register, bit, and in what order relative to printing FAULT POR"
+    ],
+    "best_moment": "Seeing the entire report turn green at 23/23 in one run after carefully writing the sample-time equation and the drain handler.",
+    "worst_moment": "The first run only said FAULT ID against a CHIP_ID reading of 0xff, with no hint in the terminal that the chip is slow to start; I had to read the datasheet section 10 carefully to know to retry.",
+    "suggestions": [
+      "Define W1C and OSR on first use in the datasheet or problem statement.",
+      "State the general drain timing formula t_newest = t_irq + 10*(n-4) in section 8, or say explicitly that a late drain can see more than four samples.",
+      "Say whether the power-on POR_SEEN flag should produce a FAULT POR line or be cleared silently during initialisation.",
+      "In the terminal summary, print the actual received CHIP_ID value right next to FAULT ID so a student sees 0xff and looks up the power-on section."
+    ],
+    "session_rules": [
+      "The terminal only accepted the listed commands; that was fine, but the typing pace budget was surprising: writing the handler and main loop in one block counted 51 typed lines and charged 34 minutes for that block, which felt like a penalty for writing the code in one go.",
+      "The report had a clear expected/actual/at structure, which was more useful than the short terminal summary."
+    ],
+    "quote": "It is a hard but fair lab: the maths is clean once you read the datasheet carefully, but be ready to look up every abbreviation and to poll the chip instead of trusting the first answer."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}

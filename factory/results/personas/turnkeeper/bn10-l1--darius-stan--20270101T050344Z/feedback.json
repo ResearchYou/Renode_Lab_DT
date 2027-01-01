@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 106,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 3, 4, 4, 3, 3, 4, 3, 5],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Slow point reply postponed then the value later with a token; easy to miss in the text", "minutes": 10, "resolved_by": "own code after reading the deferred check in the report"}
+  ],
+  "confusing_terms": ["reflected polynomial", "sent inverted", "usage delay", "header check / data check", "postponed", "successor", "outbox"],
+  "best_moment": "Getting 15 of 16 checks on the first twin run and then all 16 green on the next one.",
+  "worst_moment": "Reading the huge problem statement and burning minutes on the typing limit before even running anything.",
+  "suggestions": ["Way too much text, put a small input/output example table first", "Show the frame format as one diagram instead of prose", "Explain tk_point_read slow sleep near the reply rule, not in a separate paragraph"],
+  "session_rules": ["The 40-line typing allowance is brutal for writing C from scratch; I hit it on the first file and it cost 40 minutes for one block", "Blocks of 20 minutes but typing 40 lines charges 40 minutes is confusing", "At most 4 runs per block was fine for me", "Six hints were plenty, I only needed the statement and report"],
+  "quote": "Cool sim bro, the checks tell you what is wrong, but the problem statement is a wall of text."
+}

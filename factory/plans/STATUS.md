@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-01 05:55
+Last update: 2027-01-01 07:18
 
 ## Clock
 
@@ -21,11 +21,12 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 
 | Unit or worker | What | Limit |
 |---|---|---|
-| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`), each as soon as it fits beside everything started; `.reserve` is "2800 2", "4200 4" while a persona round runs (memory, CPU, beside what the workers hold already). Clean and waiting for their margins: GhostTag `gt28` (`6bff4cc4`; extra sectors `gt28s`; its comparison is `LEVEL=n sh tests/mutations/run_mutations.sh compare ~/lab-runs/gt28mx`) and UndaVerde `uv20`. Running: VoltChain `bms17` (`fd08f3f5`, 432 rows, about 36 pod hours, from 03:35). Then `gt28s`, `uv20s` (UndaVerde, 18 seeds a level), PressGuard `ps23` (`31162ad4`), GridSync `gs09` (`afcb7793`, 182 rows), AquaLine `aql29` (`306d0fda`, 383 rows), PinVault `pv13` (`80a21a57`, 210 rows; margins with `tests/margins.py --runs`, five draws), ColdGate `cg18` (`79f42684`, 133 rows of 2 to 5 minutes; margins with `tests/margins.py`), TimeCage `tc14` (`d67e2b1d`, 252 rows; when recorded, its entry in `pack-commands.yaml` becomes `trusted/tools/pack_rows.py --level {level} --out {out}`; `docs/margins.json` is still `tc12`), SteadyCut `mt10` (`12d14077`, 162 rows, one pack for everything: `tests/pack_rows.py --level {level} --part record --out {out}`, margins `tests/margins.py OUT COMMIT mt10`; when recorded, its supplementary packs leave `pack-commands.yaml`) | |
-| `rl01`, `sk23`, `ss10`, `ud20` | DeepSeek workers on briefs `w334` (RailLock, specification and host model), `w336` (SkyPatch on labkit 1.9.0), `w337` (SlideStage's check `idle`, labkit 1.10.0), `w330` (UnderDeck level 2, third flight, labkit 1.10.0) | 10:30, 10:00, 11:30, 11:45 |
-| `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231b.tsv`: CargoLog `cl10` is done (12 of 12 passed), SlideStage `ss09` runs (level 1: six of six passed at the first run, hence `ss10`; level 2: three of six done), then PartiSafe `pt05` (level 2 with hints `partisafe-pt04-l2.md`, then level 1), TideMark `tm15` level 2 (R8 was reworded), TurnKeeper `bn10` level 1 (R4 was reworded). Two sessions at most (`sessions.max`), and none with less than 1,700 MiB available (`mem.min`); unit `hold-sessions` keeps `sessions.max` at 0 until 04:50 (restart of the engine); log `chain.log`. | 1 Jan 11:15 |
+| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "2800 2" (memory, CPU) beside what the workers hold already. Running: VoltChain `bms17` (`fd08f3f5`, 432 rows, 6 pods, rest rows since 04:30, until about 10:30). Then SkyPatch `sp22` (`b05434df`, 85 rows) and its 23 winters for the margins `sp22ref`, PressGuard `ps23` (`31162ad4`, one pod a level; compare like GhostTag, two EXPECTED files), GridSync `gs09` (`afcb7793`), AquaLine `aql29` (`306d0fda`), PinVault `pv13`, ColdGate `cg18`, TimeCage `tc14`, SteadyCut `mt10`. | |
+| `carry-gt28`, `carry-uv20` | firmwares of the last rounds on the new images, one pod each, regression only | |
+| `rl01`, `ss10`, `ud20`, `sg01` | DeepSeek workers on briefs `w334` (RailLock, specification and host model), `w337` (SlideStage's check `idle`, labkit 1.10.0), `w330` (UnderDeck level 2, third flight, labkit 1.10.0), `w338` (feasibility probe for StreamGate, a TCP server with a slow client) | 10:30, 11:30, 11:45, 11:45 |
+| `factory-rounds` | persona rounds from `~/lab-sessions/logs/rounds-1231b.tsv`. Done since midnight, every session passed: CargoLog `cl10`, SlideStage `ss09`, PartiSafe `pt05`, TideMark `tm15` level 2. Running or next: TurnKeeper `bn10` level 1, GhostTag `gt28` (3), UndaVerde `uv20` (3). To add: SlideStage `ss10` (2), SkyPatch `sp22`. Two sessions at most (`sessions.max`), none with less than 1,700 MiB available (`mem.min`); log `chain.log`. | 1 Jan 11:15 |
 
-Briefs `~/lab-reports/20261226/briefs/` (next number `w338`; `w331`, UnderDeck's statement and rows for the third flight, is written after `w330` is done), reports `~/lab-reports/20261226/<id>.md`.
+Briefs `~/lab-reports/20261226/briefs/` (next number `w339`; `w331`, UnderDeck's statement and rows for the third flight, is written after `w330` is done), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.5 GB available. One pytest at a time, no builds here. **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB): eight flight pods, four
 persona runs and one worker pod fill it.
@@ -34,13 +35,12 @@ persona runs and one worker pod fill it.
 
 1. **Next briefs**: `w331` (statement, hints and rows of UnderDeck's third flight) when `ud20` is accepted, not written yet; RailLock's build step 1 after `rl01`. `ud19` (UnderDeck on labkit 1.9.0) is accepted (`7df9c7e9`).
    **labkit 1.10.0** is merged (`97b61cd5`) and has its base image (`kit1.10.0`, `sha256:5a27455c75b2`): a firmware that was awake for more than half of the time or looped late has failed when the budget stops it, and a red build shows its first error whole. New images take it, none is built for it alone.
-2. **Flights as they end**: `gt28` (compare with `tests/mutations/run_mutations.sh compare`: two EXPECTED files), `ps23` the same.
-   Look for: the sentence about half a plan only where a trusted log has stamps during the run, all 256 KiB filled at a reset, no old copy of the kit in the tree, `end_marker` instead of an own echo.
-3. Of record since 1 January: TideMark `tm15`, PartiSafe `pt05`, GaraVoce `gv08`, TurnKeeper `bn10`, all on labkit 1.9.0. GaraVoce's rounds (24 of 24) and TideMark's level 1 (7 of 7) and TurnKeeper's level 2 (23 of 23) count;
-   TideMark's level 2, TurnKeeper's level 1 and both levels of PartiSafe need new rounds (in the list). Open is (g) only, for these three. CargoLog passes every item (round done; wishes in its `docs/NEXT-TAG.md`); SlideStage passes with half of its sessions, and its level 1 is looked at again when all six are in (three of three at the first run).
-   SkyPatch repeats to the byte (`d3dcc9d0`, report `sk22.md`): next `w336`, labkit 1.9.0 on the same branch, then its matrix `sp22`.
+2. **Flights as they end**: `bms17`, `sp22` (margins from 25 winters; then the sentence of its INSTRUCTOR about the 25 winters of `sp21`), `ps23` (compare with its own script: two EXPECTED files), then the rest of the list.
+   Record steps: compare, margins, documents, `record-image`, `pack-check`, surfaces, `PROMOTED`, carry or round lines, gate, `ide-check`.
+3. Of record since 1 January: TideMark `tm15`, PartiSafe `pt05`, GaraVoce `gv08`, TurnKeeper `bn10`, GhostTag `gt28`, UndaVerde `uv20`. The gate has one open item, (g), for GhostTag and UndaVerde until their rounds are done; TurnKeeper's level 1 round runs.
+   SlideStage gets its check `idle` (`ss10`): after it the hints files `slidestage-ss10-l1/l2.md`, when a board pin changes (`renode/README.md`), the matrix, new rounds.
 4. **Rounds**: they run by themselves, see `factory-rounds`. Add lines to `rounds-1231b.tsv` while the queue runs.
-5. Sentences for the next images: MedPanel's glossary defines "gross edge" and "settle", which the firmware never needs; MeterLink's are in its branch (last field may be short, the uid), YubiKey's (`0f715005`; still open: quieter console lines after a cut) and StackWatch's (`f167196e`) too.
+5. Sentences for the next images, in `docs/NEXT-TAG.md` of CargoLog, GaraVoce, PartiSafe and TideMark (its first point could cost a right firmware its check). Elsewhere: MedPanel's glossary defines "gross edge" and "settle", which the firmware never needs; MeterLink's are in its branch (last field may be short, the uid), YubiKey's (`0f715005`; still open: quieter console lines after a cut) and StackWatch's (`f167196e`) too.
 6. Session length of the next rounds: about three times the slowest pass of the last one (PinVault level 1 150 min, HALO
    120, YubiKey level 3 120, MeterLink level 1 150).
 7. After every round: `replay_rejected.py` (the chain runs it) before its numbers are used. Older items: `ROADMAP.md`, "Backlog" lines.

@@ -1,0 +1,42 @@
+[PASS] Your files build: your files built
+[PASS] The pure functions return the stated values: 18 of 18 cases right
+[PASS] The grader's own files are unchanged after your build: 104852 trusted files unchanged
+seed 933848039 (TK_SEED=<n> replays one)
+renode seed 933848039: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 9.851, 'cpu_seconds': 9.69, 'cpu_budget_seconds': 50.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.158, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 8.0, 'virtual_seconds': 8.01, 'reached_seconds': 8.01, 'busy_limit': 0.9, 'busy': {'n0': 0.0145}, 'busy_last': {'n0': 0.016519}, 'busy_exceeded': None}
+the bus log of this run: /workspace/output/bus.log
+[PASS] The simulation runs to its end: Renode reached 8 s
+[PASS] The processor is idle for at least half of the run: seed 933848039: your node executed 11716406 of the 790000000 instructions a never-idle processor executes in the 7.9 s simulated (1%), the limit is half
+[PASS] Your frames are well formed: passed with seed 933848039
+[PASS] What asks nothing of you draws nothing: passed with seed 933848039
+[PASS] You send only when it is your turn: passed with seed 933848039
+[PASS] The token is used in time and passed on: passed with seed 933848039
+[PASS] A poll is answered: passed with seed 933848039
+[PASS] A request is answered with a fresh value: passed with seed 933848039
+[PASS] A slow point is postponed: passed with seed 933848039
+[FAIL] The postponed data follows with a token: seed 933848039: the request from station 6 for point 212 at bus.log 426720 never got its value: each request gets one data frame, sent in the answer or with a token. Look at bus.log 426720.
+       expected the data once, freshly read, with at most 6 tokens passing while it is ready, got seed 933848039: the request from station 6 for point 212 at bus.log 426720 never got its value: each request gets one data frame, sent in the answer or with a token. Look at bus.log 426720.
+[PASS] Every queued report is sent once, with a token: passed with seed 933848039
+[PASS] One data frame a token: passed with seed 933848039
+[PASS] A silence inside a frame is judged right: passed with seed 933848039
+wall seconds: {'build': 28.8, 'host': 0.1, 'renode': 9.851, 'total': 40.1}
+LAB_RESULT scenario=stm32f4-turnkeeper variant=level-1 passed=0 score=35/38 checks=15/16 task=13/14 verdict=fail
+=== Report ===
+35 of 38 points; 1 required check failed; task progress 13 of 14 checks beyond the starter
+[PASS] Your files build
+[PASS] The pure functions return the stated values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to its end
+[PASS] The processor is idle for at least half of the run
+[PASS] Your frames are well formed
+[PASS] What asks nothing of you draws nothing
+[PASS] You send only when it is your turn
+[PASS] The token is used in time and passed on
+[PASS] A poll is answered
+[PASS] A request is answered with a fresh value
+[PASS] A slow point is postponed
+[FAIL] The postponed data follows with a token: seed 933848039: the request from station 6 for point 212 at bus.log 426720 never got its value: each request gets one data frame, sent in the answer or with a token. Look at bus.log 426720.
+[PASS] Every queued report is sent once, with a token
+[PASS] One data frame a token
+[PASS] A silence inside a frame is judged right
+Full log: logs/run-01.log
+Full report: output/report.html

@@ -1,0 +1,38 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 69,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "tk_frame_build sent the data CRC-16 uninverted; the host check showed the wrong bytes immediately", "minutes": 3, "resolved_by": "check"},
+    {"what": "wrote both tk_frame.c and turnkeeper.c in one block and hit the block typing allowance, so had to revert turnkeeper.c to the stub and redo it in the next block", "minutes": 5, "resolved_by": "typing-left"}
+  ],
+  "confusing_terms": [
+    "\"draws nothing\" in R8 vs \"A broadcast request is a request to address 255\" — it is not obvious on first read that broadcast requests must be ignored, not answered",
+    "tk_outbox_get: the header does not say whether it pops the queued report or peeks at the head; caching it locally works either way but students may trip on it"
+  ],
+  "best_moment": "The host codec suite went 18/18 and then the very first twin run was green on all 16 checks.",
+  "worst_moment": "Writing both source files at once and getting told the block was 139 typed lines over the allowance, forcing a revert of the whole node to the stub.",
+  "suggestions": [
+    "Document whether tk_outbox_get pops or peeks in turnkeeper.h.",
+    "In the statement, say explicitly that broadcast requests are ignored in level 1 despite the mention in the application section.",
+    "Consider a short note in renode/README that RX timestamps in bus.log are all identical because twin TX is instantaneous."
+  ],
+  "session_rules": [
+    "The typing allowance counts rewritten lines against you even when the code is correct; 137 lines costing 34 minutes in a 20-minute block felt harsh for a normal full-file write.",
+    "Deleting code being free is useful and let me recover by reverting turnkeeper.c to the stub to fit the allowance.",
+    "The twin run budget (10) and no-cost run-twin --last are generous; 4 runs per block was never a constraint."
+  ],
+  "quote": "A tight, well-specified token-passing exercise: the codec tests catch real mistakes and the twin verifies the whole MS/TP-style behaviour without any guesswork."
+}

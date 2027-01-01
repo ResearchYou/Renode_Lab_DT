@@ -1,0 +1,192 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm15-l2--cristian-neagu--20270101T045641Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/tidemark:tm15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 40.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 5,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 193546,
+        "output": 1956,
+        "reasoning": 504
+      },
+      "wall_seconds": 74.3,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 52,
+      "minutes": 20.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 297272,
+        "output": 3376,
+        "reasoning": 5845
+      },
+      "wall_seconds": 130.5,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T04:56:56Z",
+      "minute": 2.0,
+      "image_digest": "sha256:6f9769590fe2a4cb0a275e714df44b56aeff51d73b9a05559be1b0bed9a1bd21",
+      "wall_seconds": 55.7,
+      "queue_seconds": 6.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 6,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 49.395,
+      "memory_peak_bytes": 1003069440,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T04:58:58Z",
+      "minute": 40.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6f9769590fe2a4cb0a275e714df44b56aeff51d73b9a05559be1b0bed9a1bd21",
+      "wall_seconds": 59.9,
+      "queue_seconds": 5.7,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 54.205,
+      "memory_peak_bytes": 986742784,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm15-l2",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "870c179be9284bffc9dc0f9b46ea0a75db9f1ce6",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6f9769590fe2a4cb0a275e714df44b56aeff51d73b9a05559be1b0bed9a1bd21",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (tm15-l2); tm10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (counts for tm15-l1: 4 lines of the statement differ, says that a jump to an address without memory ends the run, how much processor time a run may use and when a run stopped there is judged; no requirement, no limit a passing driver meets, and all 7 judged runs get the same verdict there); tm10-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now tm15-l1, tm15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm15mx/l2-first/output/batch/reference@s4242",
+    "starter_run": "/home/ultra/lab-runs/tm15mx/l2-first/output/batch/starter_l2@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6f9769590fe2a4cb0a275e714df44b56aeff51d73b9a05559be1b0bed9a1bd21"
+  ],
+  "tokens_total": {
+    "input": 490818,
+    "output": 5332,
+    "reasoning": 6349
+  },
+  "wall_seconds": 204.8,
+  "queue_seconds_total": 12.0,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 41,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "First run died at the single CHIP_ID read returning 0xFF, so every later check was hidden behind that one failure.",
+        "minutes": 10,
+        "resolved_by": "report said the boot window ended at 32000 us; read datasheet section 10 and retried CHIP_ID"
+      }
+    ],
+    "confusing_terms": [
+      "watermark",
+      "overrun",
+      "quiet time"
+    ],
+    "best_moment": "Seeing all 14 checks go green in one run after wiring the FIFO drain handler and POR poll.",
+    "worst_moment": "Getting a report where eight checks were just red because the run stopped at CHIP_ID, so I could not tell if the rest of my plan was right.",
+    "suggestions": [
+      "When an early check fails at boot, still show what the later checks would have seen or explain that they were not reached.",
+      "Mention in the report that the first failing check can hide all the others so people do not waste a run."
+    ],
+    "session_rules": [
+      "The 20-minute blocks and typed-line allowance were invisible while working; I only noticed the typing count when run-twin printed it.",
+      "The 4-runs-per-block cap is fine, but the block cost jumping when over pace is a bit surprising.",
+      "Checks used 0 of 6, which was nice as a free sanity check though I never needed it."
+    ],
+    "quote": "It is a fun hackathon-style embedded lab: one early fail hides everything, but once you retry boot and hook the FIFO interrupt it all turns green fast."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

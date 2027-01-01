@@ -1,0 +1,196 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bn10-l1--ana-georgescu--20270101T050451Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/turnkeeper:bn10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 68.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 137,
+      "minutes": 34.2,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 390492,
+        "output": 5588,
+        "reasoning": 13618
+      },
+      "wall_seconds": 186.1,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 138,
+      "minutes": 34.5,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 169767,
+        "output": 2200,
+        "reasoning": 335
+      },
+      "wall_seconds": 67.8,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T05:08:13Z",
+      "minute": 68.75,
+      "image_digest": "sha256:28e2268cd13bf7e0c292ddd10381392f9129344bc1004e90a9fbe251064346c2",
+      "wall_seconds": 44.4,
+      "queue_seconds": 4.7,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 39.731,
+      "memory_peak_bytes": 932519936,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T05:07:27Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2027-01-01T05:07:39Z",
+      "exit_code": 0,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/turnkeeper:bn10-l1",
+    "scenario": "turnkeeper",
+    "gate": {
+      "commit": "fe0dad84b56f3c7de7220127b09a7fd2b022e518",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:28e2268cd13bf7e0c292ddd10381392f9129344bc1004e90a9fbe251064346c2",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 1 (bn10-l1); bn08-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (the persona image is now bn10-l1, bn10-l2); bn08-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 3, failed a local check before the first judged run: 0 of 6 sessions (counts for bn10-l2: 13 lines of the statement differ, the paragraph about the processor budget tells how and when a run is ended and judged (budget 150 s in place of 100 s, busy limit, jump to an address without memory); with the old paragraph went its remark that a sleep before each frame adds up over a turn, and all 23 judged runs get the same verdict there)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bn10mx/l1-first/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/bn10mx/l1-first/output/batch/starter@d"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:28e2268cd13bf7e0c292ddd10381392f9129344bc1004e90a9fbe251064346c2"
+  ],
+  "tokens_total": {
+    "input": 560259,
+    "output": 7788,
+    "reasoning": 13953
+  },
+  "wall_seconds": 253.9,
+  "queue_seconds_total": 4.7,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 69,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "tk_frame_build sent the data CRC-16 uninverted; the host check showed the wrong bytes immediately",
+        "minutes": 3,
+        "resolved_by": "check"
+      },
+      {
+        "what": "wrote both tk_frame.c and turnkeeper.c in one block and hit the block typing allowance, so had to revert turnkeeper.c to the stub and redo it in the next block",
+        "minutes": 5,
+        "resolved_by": "typing-left"
+      }
+    ],
+    "confusing_terms": [
+      "\"draws nothing\" in R8 vs \"A broadcast request is a request to address 255\" \u2014 it is not obvious on first read that broadcast requests must be ignored, not answered",
+      "tk_outbox_get: the header does not say whether it pops the queued report or peeks at the head; caching it locally works either way but students may trip on it"
+    ],
+    "best_moment": "The host codec suite went 18/18 and then the very first twin run was green on all 16 checks.",
+    "worst_moment": "Writing both source files at once and getting told the block was 139 typed lines over the allowance, forcing a revert of the whole node to the stub.",
+    "suggestions": [
+      "Document whether tk_outbox_get pops or peeks in turnkeeper.h.",
+      "In the statement, say explicitly that broadcast requests are ignored in level 1 despite the mention in the application section.",
+      "Consider a short note in renode/README that RX timestamps in bus.log are all identical because twin TX is instantaneous."
+    ],
+    "session_rules": [
+      "The typing allowance counts rewritten lines against you even when the code is correct; 137 lines costing 34 minutes in a 20-minute block felt harsh for a normal full-file write.",
+      "Deleting code being free is useful and let me recover by reverting turnkeeper.c to the stub to fit the allowance.",
+      "The twin run budget (10) and no-cost run-twin --last are generous; 4 runs per block was never a constraint."
+    ],
+    "quote": "A tight, well-specified token-passing exercise: the codec tests catch real mistakes and the twin verifies the whole MS/TP-style behaviour without any guesswork."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

@@ -1,0 +1,214 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt28-l1--darius-stan--20270101T050920Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt28-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 72.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 30,
+      "minutes": 30.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 121576,
+        "output": 1774,
+        "reasoning": 788
+      },
+      "wall_seconds": 32.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 21,
+      "minutes": 21.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 95352,
+        "output": 1136,
+        "reasoning": 286
+      },
+      "wall_seconds": 26.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 21,
+      "minutes": 21.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 140413,
+        "output": 1009,
+        "reasoning": 500
+      },
+      "wall_seconds": 306.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T05:10:41Z",
+      "minute": 72.0,
+      "image_digest": "sha256:2c7de033dc3368b92cd69098e995a6b2e4fa0747621e47f843f1342ae8316f89",
+      "wall_seconds": 281.1,
+      "queue_seconds": 6.4,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "node": "k8s-worker2",
+      "cmd_seconds": 274.704,
+      "memory_peak_bytes": 983158784,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T05:09:40Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T05:10:06Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2027-01-01T05:10:28Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt28-l1",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "4a617e9dad3410c1355053553b87884d4a4bc58b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2c7de033dc3368b92cd69098e995a6b2e4fa0747621e47f843f1342ae8316f89",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on gt26-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 1, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now gt28-l1, gt28-l2, gt28-l3); gt27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now gt28-l1, gt28-l2, gt28-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt28s/l1/output/batch/reference@s12",
+    "starter_run": "/home/ultra/lab-runs/gt28mx/l1-first/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:2c7de033dc3368b92cd69098e995a6b2e4fa0747621e47f843f1342ae8316f89"
+  ],
+  "tokens_total": {
+    "input": 357341,
+    "output": 3919,
+    "reasoning": 1574
+  },
+  "wall_seconds": 365.4,
+  "queue_seconds_total": 6.4,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 75,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "understanding SipHash rounds and the b = length<<56 last block from the problem text",
+        "minutes": 10,
+        "resolved_by": "problem.md SipHash checkpoints"
+      }
+    ],
+    "confusing_terms": [
+      "ratchet",
+      "epoch key",
+      "constant-time comparison",
+      "domain-separated"
+    ],
+    "best_moment": "All 64 SipHash vectors passed on the first try, that felt good for a Python guy writing C.",
+    "worst_moment": "Reading the huge problem.md with all the crypto words before touching code was tiring.",
+    "suggestions": [
+      "Less text in the statement, more short code examples",
+      "Put the worked packet example right next to the TODO comment in the C file"
+    ],
+    "session_rules": [
+      "Typing line limits and timed blocks are kinda weird for a lab; I just wanted to submit and see the verdict like Codeforces."
+    ],
+    "quote": "Cool sim tho, crypto part was actually doable once I stopped reading and copied the vector into code."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

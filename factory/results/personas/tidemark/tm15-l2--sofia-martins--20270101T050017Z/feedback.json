@@ -1,0 +1,41 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 54,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 3, 4, 2, 4, 2, 3, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "STATUS R/W1C and the phrase 'clear the flag' were not explained; the first run stopped at FAULT ID so I had to infer from the datasheet section 10 that CHIP_ID has to be polled and that clearing POR_SEEN at power-on avoids a false FAULT POR later", "minutes": 12, "resolved_by": "datasheet section 10 and the report text"},
+    {"what": "Working out that the newest of n samples drained after a watermark completes at t_irq + 10*(n-4) ms, and that T comes from the interrupt time rather than my print time; the worked example in section 8 helped but it does not state the general n formula", "minutes": 10, "resolved_by": "datasheet section 8 worked example and my own algebra"}
+  ],
+  "confusing_terms": [
+    "W1C (STATUS R/W1C) is never defined; I guessed write-1-to-clear",
+    "OSR is never expanded (oversampling ratio?)",
+    "FIFO_PUSH/FIFO_POP/watermark appear in the log glossary but not in the datasheet body",
+    "ELF and 'trusted files' are only mentioned in the grading section",
+    "'clear the flag that reports it' in R11 is ambiguous: which register, bit, and in what order relative to printing FAULT POR"
+  ],
+  "best_moment": "Seeing the entire report turn green at 23/23 in one run after carefully writing the sample-time equation and the drain handler.",
+  "worst_moment": "The first run only said FAULT ID against a CHIP_ID reading of 0xff, with no hint in the terminal that the chip is slow to start; I had to read the datasheet section 10 carefully to know to retry.",
+  "suggestions": [
+    "Define W1C and OSR on first use in the datasheet or problem statement.",
+    "State the general drain timing formula t_newest = t_irq + 10*(n-4) in section 8, or say explicitly that a late drain can see more than four samples.",
+    "Say whether the power-on POR_SEEN flag should produce a FAULT POR line or be cleared silently during initialisation.",
+    "In the terminal summary, print the actual received CHIP_ID value right next to FAULT ID so a student sees 0xff and looks up the power-on section."
+  ],
+  "session_rules": [
+    "The terminal only accepted the listed commands; that was fine, but the typing pace budget was surprising: writing the handler and main loop in one block counted 51 typed lines and charged 34 minutes for that block, which felt like a penalty for writing the code in one go.",
+    "The report had a clear expected/actual/at structure, which was more useful than the short terminal summary."
+  ],
+  "quote": "It is a hard but fair lab: the maths is clean once you read the datasheet carefully, but be ready to look up every abbreviation and to poll the chip instead of trusting the first answer."
+}

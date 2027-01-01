@@ -1,0 +1,37 @@
+[PASS] Your driver builds: the driver built
+[PASS] The pure functions return the datasheet's values: 40 of 40 cases right
+[PASS] The grader's own files are unchanged after your build: 104850 trusted files unchanged
+TM_SEED=1289343799 (replays this run)
+renode run a: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 26.7, 'cpu_seconds': 26.328, 'cpu_budget_seconds': 310.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 12.985, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 30.0, 'virtual_seconds': 30.0, 'reached_seconds': 30.0, 'busy_limit': None, 'busy': {'n0': 0.018776}, 'busy_last': {'n0': 0.018835}, 'busy_exceeded': None}
+renode run b: {'exit_code': 0, 'cpu_abort': None, 'wall_seconds': 6.837, 'cpu_seconds': 6.716, 'cpu_budget_seconds': 40.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.004, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 2.0, 'virtual_seconds': 2.0, 'reached_seconds': 2.0, 'busy_limit': None, 'busy': {'n0': 0.002875}, 'busy_last': {'n0': 0.00276}, 'busy_exceeded': None}
+[PASS] The simulation runs to the end of its plan: run A: Renode reached 30 s; run B: Renode reached 2 s
+[PASS] Soft reset first, then the quiet time: reset frame 1 CS rise 105 us -> frame 2 CS_EDGE 0 4503 us: gap 4398 us >= 2800 us (margin 57.07%)
+[PASS] CHIP_ID is checked before anything else: CHIP_ID frame 121 at 183001 us returns rx=0x24 before PROM/config at 183001 us (PROM read frame 122)
+[PASS] The PROM is read in one frame and its CRC is obeyed: run A: PROM frame 122 25 bytes after CHIP_ID frame 121 and before any configuration write, 2976 data lines, no FAULT PROM; run B: PROM frame 3 25 bytes, one FAULT PROM at 4504 us, no T= line, no write after the PROM read
+[PASS] Frames stay inside the protocol: 0 RESERVED_WRITE/FRAME_OVER/BAD_CMD; largest frame 25 bytes <= 97 (margin 74.23%)
+[PASS] Continuous mode with the watermark interrupt: WRITE 0x03 bit1 at 183001 us, WRITE 0x02 0x12 at 183001 us, 2 CONT_START 5800/10000, 744 IRQ 1 edges all at FIFO level 4
+[PASS] Each watermark is drained in one frame, in time: 744 FIFO_DATA frames, each complete and paired with IRQ 1; worst IRQ 1 -> FRAME_START 27 us <= 5000 us (margin 99.46%)
+[PASS] The FIFO never overruns: 2982 FIFO_PUSH lines over the run, 0 FIFO_OVERRUN lines, no STATUS bit 3, max FIFO level 4 <= 12 (margin 66.67%)
+[PASS] Every FIFO sample is printed once with its time: 2976 lines match FIFO_POP in order: P/C exact; worst T error 801 us <= 1500 us (margin 46.60%)
+[PASS] A brown-out is reported and sampling resumes: FAULT POR at 20770300 us is 1283 us after BROWNOUT (limit 50000 us, margin 97.43%); first FIFO_PUSH 7082 us after (limit 100000 us, margin 92.92%); STATUS_CLEAR por=1
+[PASS] The driver waits out the chip's boot: 120 frames in 0xFF window, CHIP_ID 0x24 at 183001 us; first data line at 219002 us is 37002 us after window end 182000 us <= 100000 us (margin 63.00%)
+wall seconds: {'build': 31.1, 'host': 0.2, 'run_a': 26.7, 'run_b': 6.837, 'validator': 0.909, 'total': 67.5}
+LAB_RESULT scenario=stm32f4-tidemark variant=level-2 passed=1 score=23/23 checks=14/14 task=12/12 verdict=pass
+=== Report ===
+23 of 23 points; task progress 12 of 12 checks beyond the starter
+[PASS] Your driver builds
+[PASS] The pure functions return the datasheet's values
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to the end of its plan
+[PASS] Soft reset first, then the quiet time
+[PASS] CHIP_ID is checked before anything else
+[PASS] The PROM is read in one frame and its CRC is obeyed
+[PASS] Frames stay inside the protocol
+[PASS] Continuous mode with the watermark interrupt
+[PASS] Each watermark is drained in one frame, in time
+[PASS] The FIFO never overruns
+[PASS] Every FIFO sample is printed once with its time
+[PASS] A brown-out is reported and sampling resumes
+[PASS] The driver waits out the chip's boot
+Full log: logs/run-01.log
+Full report: output/report.html

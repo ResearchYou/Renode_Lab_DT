@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 75,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 3, 4, 2, 3, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "understanding SipHash rounds and the b = length<<56 last block from the problem text", "minutes": 10, "resolved_by": "problem.md SipHash checkpoints"}
+  ],
+  "confusing_terms": ["ratchet", "epoch key", "constant-time comparison", "domain-separated"],
+  "best_moment": "All 64 SipHash vectors passed on the first try, that felt good for a Python guy writing C.",
+  "worst_moment": "Reading the huge problem.md with all the crypto words before touching code was tiring.",
+  "suggestions": ["Less text in the statement, more short code examples", "Put the worked packet example right next to the TODO comment in the C file"],
+  "session_rules": ["Typing line limits and timed blocks are kinda weird for a lab; I just wanted to submit and see the verdict like Codeforces."],
+  "quote": "Cool sim tho, crypto part was actually doable once I stopped reading and copied the vector into code."
+}
