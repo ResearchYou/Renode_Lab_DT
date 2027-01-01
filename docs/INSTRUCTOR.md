@@ -51,17 +51,19 @@ What is left, and is no forgery:
 ## The busy limit and the budget
 
 The run is cut into ten slices of 3 s with a mark between them that counts the instructions n0 has executed
-(labkit 1.9.0; the script's commands keep their virtual times). At the first mark at which n0 has been busy more
+(labkit 1.10.0; the script's commands keep their virtual times). At the first mark at which n0 has been busy more
 than 60 % of the virtual time so far the run is stopped (exit 155) and `run-completes` fails. The processor budget
 is 660 s of Renode, three times the dearest accepted design on image aql27 (217 s); on images aql10 to aql15 the
-reference had used up to 301 s. A budget stop is judged by `labkit.completion.judge`: every share read at or under
-the limit: void; otherwise less than half of the plan reached fails, half or more is void.
+reference had used up to 301 s. A stop at the processor budget is judged by `labkit.completion` (1.10.0): it is the firmware's when no mark
+was read and less than half of the plan was reached, when the busy share was above half at a mark, or when the
+slice that was open took at least half of the budget and more than five times the dearest before it (a loop
+that began late, for example one of resets). Otherwise the run is void.
 
 The statements allow no firmware that never sleeps: the given loops all wait with `k_sleep`/`k_usleep`. A
 `sched_due()` that answers "now" while `sched_run()` finds nothing to do turns the given main loop into a spinning
 one; the level 2 statement says so where it defines the two functions.
 
-Measured on the images k19-qa29 (runs `qa29-l1`, `qa29-l2`, seed 1 unless said; 660 s budget):
+Measured on the trial images k19-qa29, labkit 1.9.0 (runs `qa29-l1`, `qa29-l2`, seed 1 unless said; 660 s budget):
 
 | Firmware | Verdict, level 1 / 2 | Busy share of n0 | Processor s | Wall s of Renode |
 |---|---|---|---|---|
