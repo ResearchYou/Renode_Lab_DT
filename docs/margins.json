@@ -1,10 +1,10 @@
 {
   "schema": "lab.margins/1",
-  "commit": "f7b77a00",
+  "commit": "6bff4cc4",
   "image": [
-    "ghosttag:gt26",
-    "ghosttag:gt26-l1",
-    "ghosttag:gt26-l2"
+    "ghosttag:gt28-l1",
+    "ghosttag:gt28-l2",
+    "ghosttag:gt28-l3"
   ],
   "margins": [
     {
@@ -14,11 +14,11 @@
       "unit": "s",
       "sense": "max",
       "limit": 960.0,
-      "worst": 246.539,
-      "worst_draw": "reference@s1",
-      "draws": 2,
-      "drawn": "2 Renode runs of the reference",
-      "margin": 0.7432
+      "worst": 251.79,
+      "worst_draw": "sector 12 (reference@s12)",
+      "draws": 6,
+      "drawn": "6 Renode runs of the reference",
+      "margin": 0.7377
     },
     {
       "check": "unregistered_clone_traffic_is_rejected",
@@ -27,11 +27,11 @@
       "unit": "packets",
       "sense": "min",
       "limit": 1,
-      "worst": 57,
-      "worst_draw": "reference@s0",
-      "draws": 2,
-      "drawn": "2 Renode runs of the reference",
-      "margin": 56.0
+      "worst": 55,
+      "worst_draw": "sector 3 (reference@s3)",
+      "draws": 6,
+      "drawn": "6 Renode runs of the reference",
+      "margin": 54.0
     },
     {
       "check": "captured_authorized_traffic_is_rejected_as_replay",
@@ -41,9 +41,9 @@
       "sense": "min",
       "limit": 1,
       "worst": 27,
-      "worst_draw": "reference@s0",
-      "draws": 2,
-      "drawn": "2 Renode runs of the reference",
+      "worst_draw": "sector 0 (reference@s0)",
+      "draws": 6,
+      "drawn": "6 Renode runs of the reference",
       "margin": 26.0
     },
     {
@@ -53,11 +53,11 @@
       "unit": "s",
       "sense": "max",
       "limit": 960.0,
-      "worst": 344.132,
-      "worst_draw": "reference@s1",
-      "draws": 2,
-      "drawn": "2 Renode runs of the reference",
-      "margin": 0.6415
+      "worst": 359.089,
+      "worst_draw": "sector 7 (reference@s7)",
+      "draws": 6,
+      "drawn": "6 Renode runs of the reference",
+      "margin": 0.6259
     },
     {
       "check": "unregistered_clone_traffic_is_rejected",
@@ -66,11 +66,11 @@
       "unit": "packets",
       "sense": "min",
       "limit": 1,
-      "worst": 60,
-      "worst_draw": "reference@s1",
-      "draws": 2,
-      "drawn": "2 Renode runs of the reference",
-      "margin": 59.0
+      "worst": 54,
+      "worst_draw": "sector 7 (reference@s7)",
+      "draws": 6,
+      "drawn": "6 Renode runs of the reference",
+      "margin": 53.0
     },
     {
       "check": "captured_authorized_traffic_is_rejected_as_replay",
@@ -80,9 +80,9 @@
       "sense": "min",
       "limit": 1,
       "worst": 26,
-      "worst_draw": "reference@s0",
-      "draws": 2,
-      "drawn": "2 Renode runs of the reference",
+      "worst_draw": "sector 0 (reference@s0)",
+      "draws": 6,
+      "drawn": "6 Renode runs of the reference",
       "margin": 25.0
     },
     {
@@ -92,11 +92,11 @@
       "unit": "s",
       "sense": "max",
       "limit": 960.0,
-      "worst": 369.989,
-      "worst_draw": "sector 1 (reference@s1)",
-      "draws": 4,
-      "drawn": "4 Renode runs of the reference",
-      "margin": 0.6146
+      "worst": 363.135,
+      "worst_draw": "sector 7 (reference@s7)",
+      "draws": 6,
+      "drawn": "6 Renode runs of the reference",
+      "margin": 0.6217
     },
     {
       "check": "unregistered_clone_traffic_is_rejected",
@@ -105,11 +105,11 @@
       "unit": "packets",
       "sense": "min",
       "limit": 1,
-      "worst": 60,
-      "worst_draw": "sector 1 (reference@s1)",
-      "draws": 4,
-      "drawn": "4 Renode runs of the reference",
-      "margin": 59.0
+      "worst": 54,
+      "worst_draw": "sector 7 (reference@s7)",
+      "draws": 6,
+      "drawn": "6 Renode runs of the reference",
+      "margin": 53.0
     },
     {
       "check": "captured_authorized_traffic_is_rejected_as_replay",
@@ -119,9 +119,9 @@
       "sense": "min",
       "limit": 1,
       "worst": 26,
-      "worst_draw": "sector 0 (reference@same1)",
-      "draws": 4,
-      "drawn": "4 Renode runs of the reference",
+      "worst_draw": "sector 0 (reference@s0)",
+      "draws": 6,
+      "drawn": "6 Renode runs of the reference",
       "margin": 25.0
     }
   ],
@@ -135,8 +135,8 @@
       "limit": 4,
       "worst": 4,
       "worst_draw": "sector 0",
-      "draws": 14,
-      "drawn": "host twin, sectors 0 to 13",
+      "draws": 20,
+      "drawn": "host twin, sectors 0 to 13; 6 Renode runs",
       "margin": 0.0,
       "reason": "problem.md, 'Simulation': the gateways must hear every tag in every full epoch; an epoch is 2 s and the run is 8 s: four.",
       "solutions": [
@@ -160,8 +160,8 @@
       "limit": 4,
       "worst": 4,
       "worst_draw": "sector 0",
-      "draws": 14,
-      "drawn": "host twin, sectors 0 to 13",
+      "draws": 20,
+      "drawn": "host twin, sectors 0 to 13; 6 Renode runs",
       "margin": 0.0,
       "reason": "problem.md, 'Simulation': the gateways must hear every tag in every full epoch; an epoch is 2 s and the run is 8 s: four.",
       "solutions": [
@@ -185,8 +185,8 @@
       "limit": 4,
       "worst": 5,
       "worst_draw": "sector 0",
-      "draws": 14,
-      "drawn": "host twin, sectors 0 to 13",
+      "draws": 20,
+      "drawn": "host twin, sectors 0 to 13; 6 Renode runs",
       "margin": 0.25,
       "reason": "problem.md, 'Simulation': an epoch is 2 s, tag 1 loses power at second 3 and starts again. The statement counts four: the two that start before the cut and the two that are on air for their full 2 s after it.",
       "solutions": [
@@ -210,8 +210,8 @@
       "limit": 80,
       "worst": 75,
       "worst_draw": "sector 0",
-      "draws": 14,
-      "drawn": "host twin, sectors 0 to 13",
+      "draws": 20,
+      "drawn": "host twin, sectors 0 to 13; 6 Renode runs",
       "margin": 0.0625,
       "reason": "problem.md, 'Tests and resource limits': units = writes * 8 + erases * 40 + advertisements, at most 80. Two boots write one record each (32), the full page costs one erase (40), three advertisements follow: 75. A third record costs 16 and is the defect.",
       "solutions": [
@@ -310,8 +310,8 @@
       "limit": 4,
       "worst": 4,
       "worst_draw": "sector 0",
-      "draws": 18,
-      "drawn": "host twin, sectors 0 to 13; 4 Renode runs",
+      "draws": 20,
+      "drawn": "host twin, sectors 0 to 13; 6 Renode runs",
       "margin": 0.0,
       "reason": "problem.md, 'Simulation': the gateways must hear every tag in every full epoch; an epoch is 2 s and the run is 8 s: four.",
       "solutions": [
@@ -335,8 +335,8 @@
       "limit": 4,
       "worst": 5,
       "worst_draw": "sector 0",
-      "draws": 18,
-      "drawn": "host twin, sectors 0 to 13; 4 Renode runs",
+      "draws": 20,
+      "drawn": "host twin, sectors 0 to 13; 6 Renode runs",
       "margin": 0.25,
       "reason": "problem.md, 'Simulation': an epoch is 2 s, tag 1 loses power at second 3 and starts again. The statement counts four: the two that start before the cut and the two that are on air for their full 2 s after it.",
       "solutions": [
@@ -360,8 +360,8 @@
       "limit": 80,
       "worst": 75,
       "worst_draw": "sector 0",
-      "draws": 18,
-      "drawn": "host twin, sectors 0 to 13; 4 Renode runs",
+      "draws": 20,
+      "drawn": "host twin, sectors 0 to 13; 6 Renode runs",
       "margin": 0.0625,
       "reason": "problem.md, 'Tests and resource limits': units = writes * 8 + erases * 40 + advertisements, at most 80. Two boots write one record each (32), the full page costs one erase (40), three advertisements follow: 75. A third record costs 16 and is the defect.",
       "solutions": [

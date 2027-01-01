@@ -90,7 +90,7 @@ participant's side is a uid of its own (20000 to 59999, one a container) with on
 
 ## Limits and margins
 
-The numbers are in `docs/margins.json` (level 3 on gt24, levels 1 and 2 still on gt23), written by `tests/margins.py` from Renode runs of the
+The numbers are in `docs/margins.json` (all three levels on gt28, six sectors a level: 0, 1, 2, 3, 7, 12), written by `tests/margins.py` from Renode runs of the
 reference and the host twin (sectors 0 to 13, every level). "Margin" is the distance of the
 reference from the limit, as a share of the limit.
 
@@ -103,7 +103,7 @@ reference from the limit, as a share of the limit.
 | tag 1: 4 epochs heard | 2 that start before the cut, 2 full ones after it | 5 | counted, 25 % |
 | replay: 1 refused packet | the attacker's packet is refused | see `margins.json` | measured, over 90 % |
 | clone: 1 refused packet | the clone is refused | see `margins.json` | measured, over 90 % |
-| Renode: 960 processor seconds (120 per virtual second, more for over 6 tags) | the run must end; three times the reference | see `margins.json` | measured, about 59 % |
+| Renode: 960 processor seconds (120 per virtual second, more for over 6 tags) | the run must end; three times the reference | see `margins.json` | measured, 62 to 74 % (the dearest run took 363 s) |
 | resume epoch, generation, key, slot | the pseudocode | equal | exact: 15, 17 and 31 are mutants |
 | epoch <= 1,000,000 accepted | statement | below 3600 in the run | exact, host suite |
 | suite 300 s, one call 10 s | no endless loop | 5 to 13 s on a loaded host; image not measured | over 95 % |
