@@ -136,16 +136,13 @@ def make_sky(rng, level, nstr, stats=None):
         high_idx = [i for i in range(ne + 1) if ((i % 2 == 0) == high0)]
         hosts = [i for i in high_idx if i != 0][:2]
         if len(hosts) < 2: continue
-        durs = [rng.uniform(6.0, 9.0) for _ in range(2)]
+        durs = [rng.uniform(4.5, 6.0) for _ in range(2)]
         margins = []
         for _ in range(2):
-            ms = []
-            for _side in range(2):
-                ms.append(0.2 if rng.random() < 0.55 else rng.uniform(3.5, 4.2))
-            margins.append(ms)
+            margins.append([rng.uniform(2.5, 3.0), rng.uniform(1.0, 1.6)])
         minflat = [0.5] * (ne + 1)
-        minflat[0] = 3.5
-        minflat[ne] = 3.5
+        minflat[0] = 2.5
+        minflat[ne] = 2.5
         for j in range(1, ne):
             minflat[j] = max(0.5, 5.0 - ramps[j - 1])
         for k, j in enumerate(hosts):
@@ -278,6 +275,10 @@ def designs(fixed_duty=None, coarse_step=None):
         b = mk(kn, **base) if kn != K_PNOV else mk(K_PNOV, **base)
         for T in (2, 4):
             l2[f"{nm}_T{T}"] = {**b, "sweep_mode": 1, "sweep_period_ms": T * 1000.0, **sw}
+        l2[f"{nm}_steady"] = {**b, "sweep_mode": 4, "sweep_period_ms": 10000.0, **sw}
+        l2[f"{nm}_steady24"] = {**b, "sweep_mode": 4, "sweep_period_ms": 10000.0, **{**sw, "sweep_step": 40}}
+        l2[f"{nm}_T2c"] = {**b, "sweep_mode": 1, "sweep_period_ms": 2000.0, **{**sw, "sweep_step": 80}}
+        l2[f"{nm}_T1c"] = {**b, "sweep_mode": 1, "sweep_period_ms": 1000.0, **{**sw, "sweep_step": 80}}
         l2[f"{nm}_trig"] = {**b, "sweep_mode": 2, "sweep_period_ms": 10000.0, **sw}
     l2.update({
         "no_sweep": mk(K_REF, **base),

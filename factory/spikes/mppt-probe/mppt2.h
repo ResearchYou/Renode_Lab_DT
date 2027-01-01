@@ -81,6 +81,7 @@ typedef struct {
     double sweep_best_p, sweep_sum, sweep_start_ms, sweep_best_vp;
     int sweep_acc;
     double next_sweep_ms, last_sweep_ms, p_ema;
+    int pending, steady; double p_before;
     int ema_have;
     int cv_limited;
     int sweep_count;

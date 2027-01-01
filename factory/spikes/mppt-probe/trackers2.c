@@ -30,7 +30,7 @@ void tracker_reset(Tracker *t, const Cfg *c, const Draw *d)
     t->p_ema = 0.0;
     t->sweep_best_p = -1.0;
     t->sweep_best_duty = 500;
-    t->next_sweep_ms = (c->sweep_mode == 1 || c->sweep_mode == 2) ? c->sweep_period_ms : 0.0;
+    t->next_sweep_ms = (c->sweep_mode == 1 || c->sweep_mode == 2 || c->sweep_mode == 4) ? c->sweep_period_ms : 0.0;
     t->last_sweep_ms = -1e9;
     t->next_voc_ms = 0.0;
     if(c->kind == K_PNOV) t->vref = 28.0;
@@ -87,6 +87,7 @@ static int sweep_tick(Tracker *t, const Cfg *c, double t_ms, double vp, double i
             t->have_ever = 0;
             t->prev_p = -1.0;
             t->nsum = 0;
+            t->sum_v = t->sum_i = t->sum_p = 0.0;   /* or the next mean counts the old sum again */
             t->cyc_cnt = 0;
             t->ema_have = 0;
             if(c->kind == K_PNOV)
@@ -185,12 +186,12 @@ int tracker_tick(Tracker *t, const Cfg *c, double t_ms, double vp, double ip, do
     }
 
     if(t->sweeping) return sweep_tick(t, c, t_ms, vp, ip);
-    if((c->sweep_mode == 1 || c->sweep_mode == 2) && t_ms >= t->next_sweep_ms)
+    if((c->sweep_mode == 1 || c->sweep_mode == 2 || c->sweep_mode == 4) && t_ms >= t->next_sweep_ms)
     {
         start_sweep(t, c, t_ms);
         return t->duty;
     }
-    if((c->sweep_mode == 3 || c->sweep_mode == 2) && k == 0 && t->sweep_count == 0)
+    if((c->sweep_mode == 3 || c->sweep_mode == 2 || c->sweep_mode == 4) && k == 0 && t->sweep_count == 0)
     {
         start_sweep(t, c, t_ms);
         return t->duty;
@@ -254,13 +255,21 @@ int tracker_tick(Tracker *t, const Cfg *c, double t_ms, double vp, double ip, do
                 }
                 t->have_prev = 1;
                 t->have_ever = 1;
-                if(c->sweep_mode == 2 && is_sweeper(kind))
+                if((c->sweep_mode == 2 || c->sweep_mode == 4) && is_sweeper(kind))
                 {
                     if(!t->ema_have) { t->p_ema = t->p_last; t->ema_have = 1; }
                     else
                     {
                         double rel = fabs(t->p_last - t->p_ema) / (t->p_ema > 1.0 ? t->p_ema : 1.0);
-                        if(rel > 0.15 && (t_ms - t->last_sweep_ms) > 100.0 && !t->cv_limited)
+                        if(c->sweep_mode == 4)
+                        {
+                            if(rel > 0.15) { t->pending = 1; }
+                            double sd = fabs(t->p_last - t->p_before) / (t->p_before > 1.0 ? t->p_before : 1.0);
+                            t->steady = sd < 0.05 ? t->steady + 1 : 0;
+                            t->p_before = t->p_last;
+                            if(t->pending && t->steady >= 3) { t->pending = 0; t->steady = 0; start_sweep(t, c, t_ms); return t->duty; }
+                        }
+                        else if(rel > 0.15 && (t_ms - t->last_sweep_ms) > 100.0 && !t->cv_limited)
                         {
                             start_sweep(t, c, t_ms);
                             return t->duty;
@@ -343,13 +352,21 @@ int tracker_tick(Tracker *t, const Cfg *c, double t_ms, double vp, double ip, do
         if(kind == K_INC && !t->have_ever) { t->prev_v = t->v_last; t->prev_i = t->i_last; }
         t->have_prev = 1;
         t->have_ever = 1;
-        if(c->sweep_mode == 2 && is_sweeper(kind))
+        if((c->sweep_mode == 2 || c->sweep_mode == 4) && is_sweeper(kind))
         {
             if(!t->ema_have) { t->p_ema = t->p_last; t->ema_have = 1; }
             else
             {
                 double rel = fabs(t->p_last - t->p_ema) / (t->p_ema > 1.0 ? t->p_ema : 1.0);
-                if(rel > 0.15 && (t_ms - t->last_sweep_ms) > 100.0 && !t->cv_limited)
+                if(c->sweep_mode == 4)
+                        {
+                            if(rel > 0.15) { t->pending = 1; }
+                            double sd = fabs(t->p_last - t->p_before) / (t->p_before > 1.0 ? t->p_before : 1.0);
+                            t->steady = sd < 0.05 ? t->steady + 1 : 0;
+                            t->p_before = t->p_last;
+                            if(t->pending && t->steady >= 3) { t->pending = 0; t->steady = 0; start_sweep(t, c, t_ms); return t->duty; }
+                        }
+                        else if(rel > 0.15 && (t_ms - t->last_sweep_ms) > 100.0 && !t->cv_limited)
                 {
                     start_sweep(t, c, t_ms);
                     return t->duty;
