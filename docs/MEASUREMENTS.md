@@ -72,9 +72,9 @@ a master's Announces. Firmware, bench and starters are the same.
 
 Runs: `~/lab-runs/gs08/`, `compare-l1.txt` and `compare-l2.txt` (mismatch 0).
 
-## Image gs09 (kit 1.9.0): the busy limit
+## Image gs09 (kit 1.10.0): the busy limit
 
-Changed since gs08: the base is `kit1.9.0`; the run is cut into ten quantum-aligned slices with pace marks that count
+Changed since gs08: the base is `kit1.10.0` (the proof runs below had `kit1.9.0`); the run is cut into ten quantum-aligned slices with pace marks that count
 the instructions of `pmu1`, `pmu2` and `pmu3`; `grade.py` stops a node over the 60 % busy limit and passes
 `busy_limit=` to `run_renode` and `participants=r"pmu[123]"` to `completion.judge`; the processor budgets are 130 s
 and 240 s (three times the dearest accepted design on the image, up to the next 10 s); the script unregisters

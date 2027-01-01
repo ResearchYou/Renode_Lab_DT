@@ -48,12 +48,12 @@ random numbers) are still there. All of them run on simulated time, which is off
 The last row is why a tick lasts exactly 1 ms of simulated time. In Renode the loop counts 1499953 rounds in 60 ticks on every node (run
 `gs04-first1b`), whatever its drawn tick, so it shows no true time. There the tree never reaches
 those checks: it reads the clock in a loop without sleeping, so it uses up the processor budget and fails `run-completes`
-(four rows), which the twin cannot see. labkit 1.9.0's busy limit never sees it either: just as with a `k_yield()` loop, no
+(four rows), which the twin cannot see. The busy limit never sees it either: just as with a `k_yield()` loop, no
 pace mark is reached before the budget ends the run (`gs09-p2b`, `poll_yield`).
 
 In Renode these trees run at seeds 11 and 12, where the twin says they fail, and all of them failed.
 
-## The busy limit and bad jumps (gs09, labkit 1.9.0)
+## The busy limit and bad jumps (gs09, labkit 1.10.0)
 
 The run is cut into ten slices; after each but the last the script notes how many instructions every node has executed.
 A run is stopped when a node has been busy more than **60 %** of the virtual time so far (`BUSY_LIMIT` in
@@ -63,7 +63,12 @@ is nearly 170 times the highest correct share. The processor budgets are 130 s a
 design on the image (level 1: `reference@1` 40.373 s, `gs09-p1`; level 2: `reference@12` 79.062 s, `gs09-m2`), rounded up
 to the next 10 s; the wall limits of the runs stay 600 s and 1000 s, above them.
 
-`gs09-p1b` (`k19-gs09-l1`, seed 11) and `gs09-p2b` (`k19-gs09-l2`, seed 11):
+A stop at the processor budget is judged by `labkit.completion` (1.10.0): it is the firmware's when no mark was read
+and less than half of the plan was reached, when the busy share was above half at a mark, or when the slice that was
+open took at least half of the budget and more than five times the dearest before it (a loop that began late, for
+example one of resets). Otherwise the run is void.
+
+`gs09-p1b` (`k19-gs09-l1`, seed 11) and `gs09-p2b` (`k19-gs09-l2`, seed 11), trial images with labkit 1.9.0:
 
 | Row | Level | Highest busy share | Limit | Processor s | Wall s | Verdict |
 |---|---|---:|---:|---:|---:|---|
