@@ -1,0 +1,292 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ss10-l2--andrei-ionescu--20270101T190209Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/slidestage:ss10-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 139.15,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 61,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 303431,
+        "output": 1940,
+        "reasoning": 32434
+      },
+      "wall_seconds": 597.5,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 69,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 260152,
+        "output": 1179,
+        "reasoning": 5795
+      },
+      "wall_seconds": 120.4,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 115,
+      "minutes": 32.9,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 348423,
+        "output": 1876,
+        "reasoning": 1843
+      },
+      "wall_seconds": 60.3,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 73,
+      "minutes": 20.9,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 294441,
+        "output": 1252,
+        "reasoning": 2345
+      },
+      "wall_seconds": 44.7,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 140,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 960813,
+        "output": 3252,
+        "reasoning": 4642
+      },
+      "wall_seconds": 135.3,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 6,
+      "lines_changed": 19,
+      "minutes": 20.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 1820291,
+        "output": 3005,
+        "reasoning": 8368
+      },
+      "wall_seconds": 450.0,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T19:18:23Z",
+      "minute": 136.86,
+      "image_digest": "sha256:6d639e045cffc880f09c59bca7fa1983c1134e01f2ad7ad66824c73f9ded26a6",
+      "wall_seconds": 93.9,
+      "queue_seconds": 5.1,
+      "n": 1,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 88.839,
+      "memory_peak_bytes": 936927232,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T19:21:04Z",
+      "minute": 137.15,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6d639e045cffc880f09c59bca7fa1983c1134e01f2ad7ad66824c73f9ded26a6",
+      "wall_seconds": 78.4,
+      "queue_seconds": 5.6,
+      "n": 2,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 72.785,
+      "memory_peak_bytes": 933736448,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T19:24:13Z",
+      "minute": 139.15,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6d639e045cffc880f09c59bca7fa1983c1134e01f2ad7ad66824c73f9ded26a6",
+      "wall_seconds": 74.6,
+      "queue_seconds": 6.3,
+      "n": 3,
+      "block": 6,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 68.346,
+      "memory_peak_bytes": 968134656,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 5,
+      "started": "2027-01-01T19:17:50Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/slidestage:ss10-l2",
+    "scenario": "slidestage",
+    "gate": {
+      "commit": "9f91d5b3cc69f7e1a236f960fdb35a64fe1d7068",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6d639e045cffc880f09c59bca7fa1983c1134e01f2ad7ad66824c73f9ded26a6",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (ss10-l2); ss10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions; ss09-l2: 5 of 6 passed in budget, 1 on the first run, hints taken: 2, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now ss10-l1, ss10-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ss10mx/l2-first/output/batch/reference@s977",
+    "starter_run": "/home/ultra/lab-runs/ss10mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6d639e045cffc880f09c59bca7fa1983c1134e01f2ad7ad66824c73f9ded26a6"
+  ],
+  "tokens_total": {
+    "input": 3987551,
+    "output": 12504,
+    "reasoning": 55427
+  },
+  "wall_seconds": 1408.2,
+  "queue_seconds_total": 17.0,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 154,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      3,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "First run: home request was never answered because start_decel set dtotal to twice the ramp and the decel state took one bogus step with a garbage interval. Found it by reading the last steps in stage.log.",
+        "minutes": 25,
+        "resolved_by": "self, from output/stage.log"
+      },
+      {
+        "what": "Second run: y lost 41 steps during the slip fault decel because speed_at() used the minor axis's stale homing shape instead of the major axis speed scaled by M/L.",
+        "minutes": 15,
+        "resolved_by": "self, from output/stage.log"
+      }
+    ],
+    "confusing_terms": [
+      "ideal stop distance: used in R12/R13 but no exact formula is written next to it",
+      "check allows 500 us less on the pause",
+      "Ideal move deadline for a two-axis non-line move versus a line move",
+      "minor axis wording: I understood it, but the statement switches between line move and two-axis move when describing the slip request"
+    ],
+    "best_moment": "Seeing the score jump from 4/37 to 32/37 after one decel-counter fix, then 37/37 after fixing the minor-axis speed lookup.",
+    "worst_moment": "The first twin run spent all 41 seconds stuck in homing after I had typed over the block's allowance and had no working build-level check to catch the decel bug before running the twin.",
+    "suggestions": [
+      "Make check compile the actual Zephyr firmware as well, not just the host pure-function suite, or add a build-only command.",
+      "In the failure report, point directly to the offending stage.log lines or step counts instead of only the request number.",
+      "Give a clearer startup example for raw timer IRQ setup on this board, or at least say TIM3 is available and its clock is enabled like TIM2.",
+      "State the exact ideal stop distance formula used by R12 and R13."
+    ],
+    "session_rules": [
+      "The typed-line pace and allowance felt arbitrary and harsh: I lost 12.9 extra minutes for 115 lines and 20 extra minutes for 140 lines, which has nothing to do with how long it takes to write stepper firmware.",
+      "Charging a block as 40 minutes for hitting the hard allowance and then continuing the next block confused the minute counter; an IDE does not bill me for typing speed.",
+      "The run and check budgets were fine: I used 3 twin runs and 1 check, and the 4-runs-per-block limit never got in the way.",
+      "A 20-minute block with 2-4 minute twin runs leaves little room for a build-and-debug cycle; the first failed run ate a big part of the block."
+    ],
+    "quote": "The stepper profiling and fault logic are actually a good embedded exercise, but the Zephyr/Renode toolchain feels less convenient than Keil or CubeIDE and the session's typing-time billing is annoying."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

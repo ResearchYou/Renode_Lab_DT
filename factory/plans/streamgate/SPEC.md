@@ -112,14 +112,14 @@ One number a level: **217** typed lines for level 1 and **249** for level 2, bot
 | sensor slots / good records | 475 slots / 426..459 good | 620..794 slots / 560..756 good |
 | connections planned / served | 16 / 16 | 13 (12 served, fifth closed) |
 | masks | drawn 1..14; c1_0 mask 15 | h0 mask 15 then glued change to 3; others 1..14 |
-| split HELLO / glued PING+HELLO | 4 / 1 | 4 / 1 |
+| split HELLO / glued PING+HELLO | 4 / 2 | 4 / 1 |
 | spoiled crc / version / length | 3 + drawn 2.5 % | 3 + drawn 2.5 % |
 | repeats (incl. one across reconnect) | 2 + drawn + special | 2 + drawn + special |
 | close-to-next-connect gap | 200..219 ms | 200..219 ms |
 | slow stall (stop at 2.0 s) | - | 1, 5..12 s drawn; mask 7/11/13/14 (3 sources) so the stall always exceeds window+queue 64 |
 | silent stop frames (1.5 s) | - | 1 |
 | fifth connection (2.1 s) | - | 1 |
-| transient reconnects after silent window | - | 8 (6.0 s..11.8 s, 0.75 s apart), masks of two sources or more, a split HELLO complete by 250 ms after the connect |
+| transient reconnects after silent window | - | 8 (6.0 s..11.8 s, 0.75 s apart), masks of two sources or more (the fifth, which repeats a record of source 1: source 1 and maybe 2), a split HELLO complete by 250 ms after the connect |
 
 **Why these situations always arise with every correct design:** the slow client stops at a fixed 2.0 s and resumes 5..12 s later, with a three-source mask at 50 records/s so at least 150 records arrive during the stall while the peer window holds at most 87 frames and the largest queue holds 64: every correct bounded design drops and must report, and a queue of 8 or an unbounded queue differs. The silent client's last PING is at about 1.36 s (frames stop at 1.5 s); the next connection starts at 6.0 s, after the latest allowed close (about 5.4 s), and a server that looks only every 60 ms delays the close by 60 ms at most. The fifth connects at about 2.1 s when h0, h1, slow and silent are all active. Every connection closes at least 200 ms before the next one connects, so a server that reacts within 60 ms always closes the old one first. The reconnect repeat has its original 140 ms after the close and 60 ms before the next connect; its repeat 185..200 ms later, at least 60 ms after the new HELLO completes, so a filter reset at connect forwards it. The reconnect masks include the repeated source, and the forced bad records (slots 22, 25, 28 = 460, 520, 580 ms) come after a mask-15 client has subscribed (by 0.37 s) and before its mask change (1.85 s in L1, 0.70 s in L2). **R-b:** a missing MODEL/END/STAMP/planned SENSOR/CONNECT/CONNECT_RESULT or a capture sensor datagram that differs from the plan is **void**; an absent DATA, LOST, close or expected client action is a **failure**. **R-d:** every mutant fails on every seed; **R-e** all rows run on seeds 1..1000 and 50001..51000. **R-g:** the pair of events closer than REACT_US are a record and a HELLO completion, or a record and a close/end; `evaluate` accepts either answer there (the record is optional, counted in `situations` as `optional records`; smallest count in section 6). No other planned pair has two right answers.
 

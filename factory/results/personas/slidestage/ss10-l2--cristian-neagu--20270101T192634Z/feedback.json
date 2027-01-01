@@ -1,0 +1,34 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 79,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Figuring out the true x position for a slip fault before the mark closes, and how much home offset to tolerate", "minutes": 8, "resolved_by": "problem.md R13 and example E8"}
+  ],
+  "confusing_terms": ["debounce vs collapse bounce wording in R10", "the back-off counting from the opening edge", "STOP phase naming accel/cruise/decel"],
+  "best_moment": "Seeing all 37 checks turn green on the first run after typing the whole engine and homing loop.",
+  "worst_moment": "Reading the terse stage.log format and realizing the report only shows PASS lines unless something fails.",
+  "suggestions": [
+    "Show the plan/request list before the run so I can see which move is the slip one",
+    "Make the report link directly to the relevant stage.log lines for any red check",
+    "A quick host compile button before spending a full twin run would speed up the loop"
+  ],
+  "session_rules": [
+    "The 50-line typing pace per block is annoying for a code-heavy task; I wrote the timer engine in one go and got charged extra time",
+    "Splitting across blocks forced me to stop mid-edit with uncompilable code",
+    "22 runs and 5 hints were plenty since it passed on run 1"
+  ],
+  "quote": "It's a surprisingly doable stepper lab once you pattern-match the starter, and it passed first try, but the report and logs could tell you a lot more when you're debugging at 2 a.m."
+}

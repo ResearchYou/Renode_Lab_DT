@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-01 21:24
+Last update: 2027-01-01 21:48
 
 ## Clock
 
@@ -26,16 +26,16 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | `rl11` | the same DeepSeek thread as `rl10`, on `w369`: second pass over RailLock's two statements (language, three facts), tree `~/lab-wt/raillock-scn` (`2fce3f12`) | 23:45 |
 | `rl09` | DeepSeek on `w361`: RailLock's wrong and other right designs in C, pack, EXPECTED, each flown once; tree `~/lab-wt/raillock-rows` | 00:30 |
 | `hc04` | DeepSeek on `w364`: HelioCharge's plant in C#, two firmwares, twin against host model; tree `~/lab-wt/heliocharge-scn` | 01:30 |
-| `sg06` | DeepSeek on `w365`: StreamGate's interface, two host suites, check table; tree `~/lab-wt/streamgate-scn` | 00:45 |
+| `fk01` | DeepSeek on `w363`: do the wrong programs of four scenarios fail at their best constant too (a study, no pods, everything under `~/lab-scratch/fk01`) | 01:30 |
 
-Briefs `~/lab-reports/20261226/briefs/` (next number `w370`; `w363`, `w366`, `w367`, `w368` wait for a free stream), reports `~/lab-reports/20261226/<id>.md`.
+Briefs `~/lab-reports/20261226/briefs/` (next number `w371`; `w366`, `w367`, `w368`, `w370` wait for a free stream), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.1 GB available. Two test suites at most (`pt-wait.sh`), no builds here. **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB).
 
 ## Next, in this order
 
-1. **Workers**: all six streams are taken (two sessions, `rl09`, `rl11`, `hc04`, `sg06`). The next free ones in this order: `fk01` on `w363` (wrong programs at their best constant, no pods), then the next images on labkit 1.15.0: `vg13` on `w366` (VanGate), `hc26` on `w368` (HALO), `qn26` on `w367` (QuakeNet). Briefs to write after them: YubiKey, GhostTag, StackWatch, QuietTick.
-2. RailLock's images are built (`rl08-l1`, `-l2`, `7ed7c812`); `rl11` polishes the two statements side by side with `rl09`. **StreamGate**: the repaired host model is merged here (60 ms to react, all right servers pass 4 x 1000 plans, all wrong ones fail); `sg06` on `w365` comes next.
+1. **Workers**: all six streams are taken (two sessions, `rl09`, `rl11`, `hc04`, `fk01`). The next free ones in this order: `sg07` on `w370` (StreamGate's grader, tree `~/lab-wt/streamgate-scn` head `3f269d8c`), then the next images on labkit 1.15.0: `vg13` on `w366` (VanGate), `hc26` on `w368` (HALO), `qn26` on `w367` (QuakeNet). Briefs to write after them: YubiKey, GhostTag, StackWatch, QuietTick.
+2. RailLock's images are built (`rl08-l1`, `-l2`, `7ed7c812`); `rl11` polishes the two statements side by side with `rl09`. **StreamGate**: the repaired host model is merged here (60 ms to react, all right servers pass 4 x 1000 plans, all wrong ones fail); its interface, both host suites and the check table are in (`3f269d8c`); the grader (`sg07`) comes next.
 3. **Flights as they end**: `mp18`, `ps23`, then the rest. A matrix with a loop of resets asks for 2560 MiB a pod only where the reset macro loads the ELF or fills the RAM (PinVault, CargoLog, StackWatch). Record steps: compare, margins, documents, `record-image`, `pack-check`, surfaces, `PROMOTED`, carry or round lines, gate, `ide-check`.
 4. Of record since 1 January: TideMark `tm15`, PartiSafe `pt05`, GaraVoce `gv08`, TurnKeeper `bn11`, GhostTag `gt28`, UndaVerde `uv21`, VoltChain `bms17`, SkyPatch `sp22`, SlideStage `ss10`, UnderDeck `ud20`, PinVault `pv13`, AquaLine `aql29`.
 5. **Every scenario's next image**: labkit 1.14.0 (a loop that begins late; a firmware that sleeps and is dear to simulate; a run that outlives its plan; `not_shown` for a check without its situation) with the contract's sentence on the budget, one line that says what a reset does, rows `loop_late` and `reset_loop_late` begun inside a slice (contract, twin). `uv22`, `tm16`, `bms18`, `lk20` and `cs20` have it; the others in the queue are on 1.8.0 to 1.11.0 and fly as they are. New images take labkit **1.15.0** (base image built; a loop that begins inside a slice, with resets). A late row needs its arithmetic (LEDGER 12:01). TimeCage can take it with `awake=0.75`.

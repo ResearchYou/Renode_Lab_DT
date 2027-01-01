@@ -1,0 +1,34 @@
+sandbox: participant code runs as uid 34691, own network: True
+[FAIL] The firmware builds: /run/labkit-zqb0yy17/work/app/src/slidestage.c:149:25: error: 'RCC_APB1TIM2EN' undeclared (first use in this function); did you mean 'RCC_APB1ENR_TIM2EN'?
+[PASS] The grader's own files are unchanged after your code was built and tested: 104847 trusted files unchanged
+[NOT RUN] 15 checks not run because the build failed
+LAB_RESULT scenario=slidestage variant=level-2 passed=0 score=1/37 checks=1/17 verdict=fail
+=== Report ===
+1 of 37 points; build failed; 1 required check failed; 15 checks not run because the build failed
+The first error:
+/run/labkit-zqb0yy17/work/app/src/slidestage.c:149:25: error: 'RCC_APB1TIM2EN' undeclared (first use in this function); did you mean 'RCC_APB1ENR_TIM2EN'?
+  149 |         RCC->APB1ENR |= RCC_APB1TIM2EN;
+      |                         ^~~~~~~~~~~~~~
+      |                         RCC_APB1ENR_TIM2EN
+/run/labkit-zqb0yy17/work/app/src/slidestage.c:149:25: note: each undeclared identifier is reported only once for each function it appears in
+[FAIL] The firmware builds: /run/labkit-zqb0yy17/work/app/src/slidestage.c:149:25: error: 'RCC_APB1TIM2EN' undeclared (first use in this function); did you mean 'RCC_APB1ENR_TIM2EN'?
+    hint: Only src/ss_pure.c, src/ss_pure.h and src/slidestage.c of your tree are built, with the harness's own other files.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[NOT JUDGED] R9: the pure functions return the right values on the host: not run because the build failed
+[NOT JUDGED] R14: STAMP, END, Renode's exit, script marker: not run because the build failed
+[NOT JUDGED] R1: every request is answered once with the right status: not run because the build failed
+[NOT JUDGED] R2: true position at ANS is the rounded target: not run because the build failed
+[NOT JUDGED] R3: ANS position converts back to the true displacement: not run because the build failed
+[NOT JUDGED] R4: no lost step during the run: not run because the build failed
+[NOT JUDGED] R5: every STEP pulse has ENABLE high: not run because the build failed
+[NOT JUDGED] R6: soft limits refused with no motion: not run because the build failed
+[NOT JUDGED] R7: 20 ms pause after a change of direction: not run because the build failed
+[NOT JUDGED] R8: every move answered within its deadline: not run because the build failed
+[NOT JUDGED] R10: homes on a bouncing switch, back-off and slow approach: not run because the build failed
+[NOT JUDGED] R11: straight-line move within 2.0 steps of the line: not run because the build failed
+[NOT JUDGED] R12: STOP ramps down within the limits: not run because the build failed
+[NOT JUDGED] R13: drawn slip faults and the next home recovers: not run because the build failed
+[NOT JUDGED] R16: the processor is idle for at least half of the run: not run because the build failed
+Full log: logs/run-01.log
+Full report: output/report.html

@@ -1,0 +1,33 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 42,
+  "ratings": {
+    "task_clarity": 2,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "my baro_offset update added the offset every sample instead of converging, so the high-altitude baro check showed 1.5 m error", "minutes": 12, "resolved_by": "hint 5 and rereading my own code"}
+  ],
+  "confusing_terms": ["baro_offset / ground-reference error", "windup", "failsafe", "RMS", "complementary filter", "I mostly skipped the hardware register table"],
+  "best_moment": "Seeing all 16 checks go green on the second run.",
+  "worst_moment": "The twin refusing to run the flights because one host check I could not see failed with 1.517 m.",
+  "suggestions": [
+    "The problem statement is way too long; put the checks or examples near the top.",
+    "Show the failing host check with the expected trajectory or a bit more detail so I can tell which scenario failed.",
+    "Say clearly that only fusion.c needs changes and that control.c/health.c are already correct."
+  ],
+  "session_rules": [
+    "The typing limit of 40 lines per block was surprising; I typed 32 lines in one go and it charged 32 minutes.",
+    "Only run-twin, hint and check worked in the terminal; a normal ls would have been nice."
+  ],
+  "quote": "It's basically a Python filter challenge with a long story, the twin is cool, just skip the hardware part and fix your offset update."
+}

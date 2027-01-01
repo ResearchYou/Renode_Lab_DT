@@ -1,0 +1,199 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ud20-l3--darius-stan--20270101T192331Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/underdeck:ud20-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 32.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 32,
+      "minutes": 32.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 496671,
+        "output": 3689,
+        "reasoning": 16107
+      },
+      "wall_seconds": 512.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T19:25:56Z",
+      "minute": 32.0,
+      "image_digest": "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d",
+      "wall_seconds": 39.1,
+      "queue_seconds": 5.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 33.371,
+      "memory_peak_bytes": 664649728,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T19:29:35Z",
+      "minute": 32.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d",
+      "wall_seconds": 142.1,
+      "queue_seconds": 15.0,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 127.06,
+      "memory_peak_bytes": 962039808,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 4,
+      "block": 1,
+      "at": "2027-01-01T19:27:29Z"
+    },
+    {
+      "n": 5,
+      "block": 1,
+      "at": "2027-01-01T19:28:02Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T19:25:42Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/underdeck:ud20-l3",
+    "scenario": "underdeck",
+    "gate": {
+      "commit": "1f48af2cd0ff87c80fc96d39b0e3c9245cd70964",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 3 (ud20-l3); ud20-l1: 6 of 6 passed in budget, 2 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions; ud20-l2: 5 of 5 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 5 sessions; ud16-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 2, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ud20-l1, ud20-l2, ud20-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ud20mx/l3-first/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/ud20mx/l3-first/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:e2eb2249ad7b8dc68053efc1bd6e08253d5748ce80f53a58bb4c5f0cb92cec0d"
+  ],
+  "tokens_total": {
+    "input": 496671,
+    "output": 3689,
+    "reasoning": 16107
+  },
+  "wall_seconds": 512.2,
+  "queue_seconds_total": 20.7,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 42,
+    "ratings": {
+      "task_clarity": 2,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "my baro_offset update added the offset every sample instead of converging, so the high-altitude baro check showed 1.5 m error",
+        "minutes": 12,
+        "resolved_by": "hint 5 and rereading my own code"
+      }
+    ],
+    "confusing_terms": [
+      "baro_offset / ground-reference error",
+      "windup",
+      "failsafe",
+      "RMS",
+      "complementary filter",
+      "I mostly skipped the hardware register table"
+    ],
+    "best_moment": "Seeing all 16 checks go green on the second run.",
+    "worst_moment": "The twin refusing to run the flights because one host check I could not see failed with 1.517 m.",
+    "suggestions": [
+      "The problem statement is way too long; put the checks or examples near the top.",
+      "Show the failing host check with the expected trajectory or a bit more detail so I can tell which scenario failed.",
+      "Say clearly that only fusion.c needs changes and that control.c/health.c are already correct."
+    ],
+    "session_rules": [
+      "The typing limit of 40 lines per block was surprising; I typed 32 lines in one go and it charged 32 minutes.",
+      "Only run-twin, hint and check worked in the terminal; a normal ls would have been nice."
+    ],
+    "quote": "It's basically a Python filter challenge with a long story, the twin is cool, just skip the hardware part and fix your offset update."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

@@ -1,0 +1,40 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 115,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Slip move req2 stopped emitting pulses mid-brake with ENABLE still high; no answer was sent until the request timed out.", "minutes": 25, "resolved_by": "own debug with printk in ISR; fixed by coalescing axis events within 40 us"},
+    {"what": "Single lost steps on x when x and y timer events fell within a few microseconds of each other; the report only said 'faster than 1900 steps/s'.", "minutes": 15, "resolved_by": "own analysis of stage.log; added runtime coalescing of near-simultaneous axis events"}
+  ],
+  "confusing_terms": [
+    "Lost step 'reason=speed' message says faster than 1900 steps/s even when logged intervals look slower than 1900; the exact rotor check is not transparent.",
+    "Mark mismatch wording vs a home that ends 1-2 steps past the switch: the statement says it is not a slip, but does not say the firmware must tolerate a 1-2 step late mark explicitly.",
+    "Block typing allowance is measured in typed/rewritten lines, deleting is free, even a single line over rejects the whole block."
+  ],
+  "best_moment": "Seeing the 37/37 green run after the two-axis scheduler, trapezoid line moves, slip fault braking, stop handling and both home state machines all lined up.",
+  "worst_moment": "Losing block 1's entire firmware snapshot because the block edit was 161 typed lines against a 160-line allowance, then spending a session chasing a mysterious mid-brake ISR stall.",
+  "suggestions": [
+    "Make the rotor lost-step report name the actual axis interval and the limit it compared against.",
+    "Mention explicitly that near-simultaneous timer events can be coalesced or pulsed in the same ISR; it is a real trap with the 20 us emulator quantum.",
+    "Add a build-only local check command that compiles slidestage.c too, not only the pure host tests.",
+    "Show the typed-line count before ending a block automatically so participants do not lose a whole block by one line."
+  ],
+  "session_rules": [
+    "The block typing allowance is very unforgiving: one line over the hard allowance rejects the whole block and restores firmware.",
+    "Charging more than 20 minutes for a block when typing over the 80-line pace is fine, but it should be visible before the block ends.",
+    "The 4-run-per-block limit blocked a final confirmation run after the 37/37 result."
+  ],
+  "quote": "This is a genuinely good stepper-stage lab: realistic timer/rotor constraints and debugging from stage.log, but keep an eye on the block line accounting and the 20 us interrupt quantum."
+}

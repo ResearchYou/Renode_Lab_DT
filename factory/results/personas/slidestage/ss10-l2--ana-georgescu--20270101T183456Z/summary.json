@@ -1,0 +1,312 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "ss10-l2--ana-georgescu--20270101T183456Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/slidestage:ss10-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 97.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 161,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 1118361,
+        "output": 6807,
+        "reasoning": 59441
+      },
+      "wall_seconds": 1277.6,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": true
+    },
+    {
+      "n": 2,
+      "lines_changed": 151,
+      "minutes": 37.8,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 673540,
+        "output": 3357,
+        "reasoning": 1685
+      },
+      "wall_seconds": 69.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 148,
+      "minutes": 37.0,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 2849729,
+        "output": 4732,
+        "reasoning": 36763
+      },
+      "wall_seconds": 782.7,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 10,
+      "minutes": 20.0,
+      "runs": 4,
+      "checks": 0,
+      "tokens": {
+        "input": 5289548,
+        "output": 5962,
+        "reasoning": 13829
+      },
+      "wall_seconds": 743.7,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 1,
+  "runs": [
+    {
+      "started": "2027-01-01T18:58:47Z",
+      "minute": 94.5,
+      "image_digest": "sha256:6d639e045cffc880f09c59bca7fa1983c1134e01f2ad7ad66824c73f9ded26a6",
+      "wall_seconds": 20.5,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.255,
+      "memory_peak_bytes": 654602240,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T18:59:14Z",
+      "minute": 94.75,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6d639e045cffc880f09c59bca7fa1983c1134e01f2ad7ad66824c73f9ded26a6",
+      "wall_seconds": 96.2,
+      "queue_seconds": 5.4,
+      "n": 2,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 11,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 90.844,
+      "memory_peak_bytes": 935575552,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T19:12:19Z",
+      "minute": 97.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6d639e045cffc880f09c59bca7fa1983c1134e01f2ad7ad66824c73f9ded26a6",
+      "wall_seconds": 84.7,
+      "queue_seconds": 6.6,
+      "n": 3,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 78.096,
+      "memory_peak_bytes": 1031639040,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T19:14:47Z",
+      "minute": 97.75,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6d639e045cffc880f09c59bca7fa1983c1134e01f2ad7ad66824c73f9ded26a6",
+      "wall_seconds": 79.5,
+      "queue_seconds": 5.2,
+      "n": 4,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 14,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 74.306,
+      "memory_peak_bytes": 983040000,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T19:18:10Z",
+      "minute": 97.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6d639e045cffc880f09c59bca7fa1983c1134e01f2ad7ad66824c73f9ded26a6",
+      "wall_seconds": 81.7,
+      "queue_seconds": 4.8,
+      "n": 5,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 16,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 76.916,
+      "memory_peak_bytes": 925413376,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T19:21:08Z",
+      "minute": 97.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6d639e045cffc880f09c59bca7fa1983c1134e01f2ad7ad66824c73f9ded26a6",
+      "wall_seconds": 80.6,
+      "queue_seconds": 6.4,
+      "n": 6,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "node": "k8s-worker1",
+      "cmd_seconds": 74.183,
+      "memory_peak_bytes": 937025536,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 3,
+      "started": "2027-01-01T18:58:32Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 6,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/slidestage:ss10-l2",
+    "scenario": "slidestage",
+    "gate": {
+      "commit": "9f91d5b3cc69f7e1a236f960fdb35a64fe1d7068",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6d639e045cffc880f09c59bca7fa1983c1134e01f2ad7ad66824c73f9ded26a6",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (ss10-l2); ss10-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions; ss09-l2: 5 of 6 passed in budget, 1 on the first run, hints taken: 2, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now ss10-l1, ss10-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/ss10mx/l2-first/output/batch/reference@s977",
+    "starter_run": "/home/ultra/lab-runs/ss10mx/l2-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6d639e045cffc880f09c59bca7fa1983c1134e01f2ad7ad66824c73f9ded26a6"
+  ],
+  "tokens_total": {
+    "input": 9931178,
+    "output": 20858,
+    "reasoning": 111718
+  },
+  "wall_seconds": 2873.5,
+  "queue_seconds_total": 34.6,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 115,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Slip move req2 stopped emitting pulses mid-brake with ENABLE still high; no answer was sent until the request timed out.",
+        "minutes": 25,
+        "resolved_by": "own debug with printk in ISR; fixed by coalescing axis events within 40 us"
+      },
+      {
+        "what": "Single lost steps on x when x and y timer events fell within a few microseconds of each other; the report only said 'faster than 1900 steps/s'.",
+        "minutes": 15,
+        "resolved_by": "own analysis of stage.log; added runtime coalescing of near-simultaneous axis events"
+      }
+    ],
+    "confusing_terms": [
+      "Lost step 'reason=speed' message says faster than 1900 steps/s even when logged intervals look slower than 1900; the exact rotor check is not transparent.",
+      "Mark mismatch wording vs a home that ends 1-2 steps past the switch: the statement says it is not a slip, but does not say the firmware must tolerate a 1-2 step late mark explicitly.",
+      "Block typing allowance is measured in typed/rewritten lines, deleting is free, even a single line over rejects the whole block."
+    ],
+    "best_moment": "Seeing the 37/37 green run after the two-axis scheduler, trapezoid line moves, slip fault braking, stop handling and both home state machines all lined up.",
+    "worst_moment": "Losing block 1's entire firmware snapshot because the block edit was 161 typed lines against a 160-line allowance, then spending a session chasing a mysterious mid-brake ISR stall.",
+    "suggestions": [
+      "Make the rotor lost-step report name the actual axis interval and the limit it compared against.",
+      "Mention explicitly that near-simultaneous timer events can be coalesced or pulsed in the same ISR; it is a real trap with the 20 us emulator quantum.",
+      "Add a build-only local check command that compiles slidestage.c too, not only the pure host tests.",
+      "Show the typed-line count before ending a block automatically so participants do not lose a whole block by one line."
+    ],
+    "session_rules": [
+      "The block typing allowance is very unforgiving: one line over the hard allowance rejects the whole block and restores firmware.",
+      "Charging more than 20 minutes for a block when typing over the 80-line pace is fine, but it should be visible before the block ends.",
+      "The 4-run-per-block limit blocked a final confirmation run after the 37/37 result."
+    ],
+    "quote": "This is a genuinely good stepper-stage lab: realistic timer/rotor constraints and debugging from stage.log, but keep an eye on the block line accounting and the 20 us interrupt quantum."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}
