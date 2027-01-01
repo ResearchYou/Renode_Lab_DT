@@ -148,6 +148,9 @@ below holds and the evidence is in the branch.
   the budget. An awake STM32F4 costs 3 s a virtual second, one around `k_yield()` 60 s, one that resets first thing after
   every boot about 100 s; only the last two use up three times the reference in a third of a short run (TideMark). The grader
   asks `completion.judge` before any rule of its own voids a budget stop (UndaVerde voided both rows until `uv22`).
+  The loop has to do work (count in a `volatile`): Renode takes a branch to itself for idle, so a firmware in `for (;;) {}`
+  counts as asleep, costs nothing, and fails by what it no longer answers. That is a row of its own (RailLock, `loop_late`
+  and `loop_late_count`).
 - The twin has no memory the board lacks. Renode's `stm32f4.repl` maps 256 MiB at 0x60000000 (`fsmcBank1`) and two writable ROM
   banks (`rom1`, `rom2`), all writable and executable: a wild jump slides through zeros until the pod is killed for its memory
   (UndaVerde at 1.4 and at 3 GiB), a wild pointer writes there unseen, and state kept there outlives a power cut. The script takes them away after the
