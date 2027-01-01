@@ -342,3 +342,5 @@ equal in every column except `loop_lat_us` (max 133 and 122 us; max |dz| 0 mm).
 - **Accepted ones**: `jump_mean12` 500 of 500, `jump_cusum` 500 of 500.
 - **Red team** with the jump detector added, seeds 30000 to 30999: 0, 11 and 14 of 1000 for `clock_pilot`, `guess_missing`
   and `guess_stuck`; the two trees with many late looks 26 and 34 of 1000 from seed 60000 (34 and 64 before the third flight).
+- **Cost** of a level 2 evaluation: 135 to 149 s of wall time with build and host suite, 97 to 103 s with two flights; about 105
+  instead of 70 s of processor time in the emulator. (The message of `d65894be` says 170 and 115 s: an estimate, and wrong.)
