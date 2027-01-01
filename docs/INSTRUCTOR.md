@@ -78,13 +78,13 @@ values come from the rule: an answer after 110 ms, a leak of one instruction, 14
 version of the mutant `answer_110ms` was red on the twin and passed on Renode. It now sleeps with `k_msleep`. The twin counts basic blocks
 of an x86 build, so what the ARM compiler makes of a branch, interrupts and the boot are also seen only on Renode.
 
-## The busy limit and the jump (from pv13, labkit 1.9.0)
+## The busy limit and the jump (from pv13, labkit 1.10.0)
 
 The run is cut into eleven slices: ten marks at the tenths of the run and one early mark at 3 % so that a firmware
 that never sleeps reaches a mark well before its processor budget. At each mark the script notes how many
 instructions `lock` has executed; a run is stopped with exit code 155 when the share of the virtual time so far is
 above **60 %** (`BUSY_LIMIT` in [grade.py](../trusted/tools/grade.py)). Shares are the highest in the run; the
-reference is shown over seeds 11 to 14, the others at seed 11. From `pv13-k19d-l1` and `pv13-k19d-l2`:
+reference is shown over seeds 11 to 14, the others at seed 11. From `pv13-k19d-l1` and `pv13-k19d-l2` (trial images, labkit 1.9.0):
 
 | Level | Row | Share | Limit | Processor s | Renode wall s | Stopped at | Verdict |
 |---|---|---:|---:|---:|---:|---|---|
@@ -107,21 +107,21 @@ above both; a proof row gets 900 s. The reference needed up to 55 s at level 1 a
 
 The statement says the same: busy more than 60 % of the virtual time so far, looked at after 3 % of the run and at every
 tenth of it; the reference is busy less than 0.01 % of the time; 180 or 380 s of processor time, the reference up to 55 or
-132 s; a budget stop before the first look fails, a later one fails when the processor was found busy and less than half of
-the run was done, and is not judged otherwise; and a jump to an address with neither RAM nor flash ends the run at once and
+132 s; a budget stop fails when no look was reached, when the processor was found busy for more than half of the time or when
+the run got stuck later in a loop that never sleeps, and is not judged otherwise; and a jump to an address with neither RAM nor flash ends the run at once and
 fails, the report naming the address.
 
-**Who judges a budget stop.** `completion.judge` in labkit 1.9.0 does: if the run carries busy shares and all of
-them are at or under the limit, a processor-budget stop is the platform's (void) at any point of the plan; otherwise
-the half-plan rule applies (less than half reached fails, half or more voids). A run that reached no mark and was
-stopped before half of its plan fails; `pv13-k19d-l2` `poll_yield` is that case (exit 152, "used 380 s ... had
+**Who judges a budget stop.** `completion.judge` in labkit 1.10.0 does. The firmware used the budget up, and fails,
+when the slice that was open took at least half of the budget and more than five times the dearest slice before it (a
+loop that began late), when the busy share was above half at a mark, or when there was no mark and less than half of
+the plan was reached. Everything else is the platform's (void). The third case is `pv13-k19d-l2` `poll_yield` (exit 152, "used 380 s ... had
 reached 13.4 of 574.97"). `pv13-k19d-l1` `poll_yield` reaches the 3 % mark at 92.9 % busy and is stopped there.
 
 **The other two controls.** `reset_loop` resets the processor without end: it cannot reach the 3 % mark before the
 processor budget (180 s) is gone, so it is the processor-budget stop with no mark and less than half reached that
 fails `run-completes` (exit 152); its row stays `always=run-completes`. A loop of
-resets that begins after the first look is not judged, because every look before it found the processor asleep: the report asks
-for another run, and a second one with the same answer points to the firmware. `FLOOD` in grade.py (more than 60 000 lines
+resets that begins after the first look finds every look before it asleep; labkit 1.9.0 did not judge such a run, 1.10.0
+fails it by the dear last slice (rows `reset_loop_late`, both levels: the natural end of a lock that trips over its own journal). `FLOOD` in grade.py (more than 60 000 lines
 in the front's log, a firmware that writes to the hub without end) is checked after `completion.judge`: a complete
 run with a `FLOOD` line fails `run-completes` with "the firmware wrote to the hub without end, more than 60000
 times"; a tight flooding loop that is over 60 % busy is stopped first at a mark with exit 155 and the busy sentence,

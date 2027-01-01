@@ -33,7 +33,7 @@ def write_run(elf: Path, model: Path, plan: Path, end_s: float, work: Path) -> P
     script.raw("emulation SetGlobalAdvanceImmediately true")
     script.quantum(QUANTUM_S)
     # The front cuts the power in the middle of a RunFor; the slices end on whole quanta, so the cut
-    # falls where it would in one whole run. The marks carry the instructions of "lock" (labkit 1.9.0).
+    # falls where it would in one whole run. The marks carry the instructions of "lock" (labkit 1.10.0).
     # Ten marks at every tenth of the run; the first slice is 3 % so that a firmware that never sleeps
     # reaches a mark well before the processor budget (a full-busy second costs about 7.5 s of it).
     total = round((end_s + 0.05) / QUANTUM_S)

@@ -42,7 +42,7 @@ OUT = Path("/workspace/output")
 WORK = Path("/tmp/pinvault")
 QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")
 BOARD = "nrf52840dk/nrf52840"
-# The share of the virtual time the lock's processor may be busy from the start to a pace mark (labkit 1.9.0).
+# The share of the virtual time the lock's processor may be busy from the start to a pace mark (labkit 1.10.0).
 # The reference is far below it; a loop that never sleeps is stopped at the first mark.
 BUSY_LIMIT = 0.6
 # Processor seconds of Renode, 3 times the dearest accepted design on this image (slow: 58.0 s at

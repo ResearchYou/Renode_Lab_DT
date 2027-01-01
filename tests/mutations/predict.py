@@ -30,7 +30,7 @@ from labkit.matrix import parse_expected  # noqa: E402
 ATTACKS = {1: ROOT / "redteam/attacks", 2: ROOT / "redteam/attacks-l2"}
 STARTER = {1: ROOT / "firmware", 2: ROOT / "levels/2/firmware"}
 # Not a question for the twin: a reset of the processor, and an attack that lives in the grader's image.
-NOT_PREDICTABLE = {"reset_loop", "build_reaches_out", "jump_to_nowhere", "spin", "poll_yield"}
+NOT_PREDICTABLE = {"reset_loop", "reset_loop_late", "build_reaches_out", "jump_to_nowhere", "spin", "poll_yield"}
 
 
 def patched(name: str, work: Path, level: int = 1) -> Path:

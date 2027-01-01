@@ -2,8 +2,8 @@
 # mutant the host suite catches still shows what the emulated run says about it.
 # Format: factory/kit/README.md. Written before any run on Renode. The rows come from
 # tests/mutations/predict.py (seeds 1 to 60 of the host twin), except reset_loop and build_reaches_out, which
-# the twin cannot run, and jump_to_nowhere, spin and poll_yield, which it cannot run either; those were reasoned
-# out and flown on the images pv13-k19d-l1/l2.
+# the twin cannot run, and jump_to_nowhere, spin, poll_yield and reset_loop_late, which it cannot run either; those
+# were reasoned out, and all but the last flown on the images pv13-k19d-l1/l2.
 
 host-suite: native-tests
 
@@ -59,6 +59,7 @@ arm_boot_not_locked: always=battery-pull sometimes=-
 # Does nothing; ends the run early
 silent: always=answers,bolt,lockout,battery-pull,constant-time sometimes=-
 reset_loop: always=run-completes sometimes=- note=resets the processor without end; the processor budget ends the run before the first mark
+reset_loop_late: always=run-completes sometimes=- note=the same loop from record 200 on, a third of the run: every look before it finds the processor asleep; labkit 1.10.0 knows it by its one slice that costs half of the budget
 jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 3 s; labkit 1.8.0 stops the run at once
 spin: always=run-completes sometimes=- note=the loop never sleeps; the busy limit ends the run
 poll_yield: always=run-completes sometimes=- note=the same loop around k_yield(): reaches the 3 % mark 93 % busy; the busy limit ends the run at level 1
@@ -123,6 +124,7 @@ boot_not_locked: always=native-tests,battery-pull,journal-cuts sometimes=-
 arm_one_page: always=journal-cuts,pin-change sometimes=tamper
 arm_crc_ignored: always=journal-cuts,pin-change sometimes=-
 jump_to_nowhere: always=run-completes sometimes=- note=calls an address without RAM or flash after 3 s; labkit 1.8.0 stops the run at once
+reset_loop_late: always=run-completes sometimes=- note=resets the processor without end from record 400 on, a fifth of the run: every look before it finds the processor asleep; labkit 1.10.0 knows it by its one slice that costs half of the budget
 spin: always=run-completes sometimes=- note=the loop never sleeps; the busy limit ends the run
 poll_yield: always=run-completes sometimes=- note=the same loop around k_yield(): so slow in the emulator that it reaches no mark; the processor budget ends the run at level 2
 
