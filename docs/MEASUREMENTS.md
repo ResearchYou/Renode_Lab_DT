@@ -293,3 +293,52 @@ checks. The dearest design of step 3c at seeds 1 and 2 is the reference at 36.8 
 time a flight (`accepted_complementary` 32.6 s, `accepted_slow_but_right` 33.3 s); three times
 36.8 s is 110.4 s, below 300 s, so the budget stays 300 s a flight (`RENODE_CPU_S` in
 `evaluate.py`, 8.2 times the dearest), and the wall limit stays 1500 s (`RENODE_WALL_S`).
+
+## o20 / k19-ud20: the pressure jump on flight 3 at level 2
+
+The jump check in `reference/firmware/src/health.c` (between its `/* jump check */` blocks) is the
+mean of the last 16 distinct values of `baro_alt - z_est`, threshold 0.755 m; levels 1 and 3 get
+the same file with the blocks deleted by `sed` in the Dockerfile (`mutants.py` deletes the same
+lines), level 2 keeps them and flies a third flight (`seed_pair.third_seed(seed) = second_seed(seed)+1`,
+`BaroJump 1`). The third flight is 2,000 native evaluations from seed 9800000 (three flights each)
+of the reference: every check passed, 0 early faults; jump delay median 0.160 s, 99.9 % 0.280 s,
+largest 0.300 s (2000 flights; D = 0.5 s). The `baro_alt`/`health_step` call before
+`fusion_update_baro` and after it gave the same delay distribution and the same smallest margin
+(0.123, mean altitude error 18-20 s 0.175 of 0.2 m at seed 9801280, jump flight); the code keeps
+the call after `fusion_update_baro`/`fusion_update_range`, as before. At level 2 the threshold's
+false-alarm count in the host suite's 60 s healthy and 20 s four-repeat cases was 0 in 100,000
+draws (same noise sd 0.34 m clipped at 4 sigma; `~/lab-scratch/ud20/false_alarm`). The host suite
+now has 50 checks at levels 1 and 3 and 52 at level 2 (a jump up and one down); the reference passes all at every level.
+
+Proof images `renode-lab/underdeck:k19-ud20-l1` (`sha256:adc0b2c7eb8e977a57163fccf1d2801ed38fa40f2a5870042572b65876100f2e`),
+`-l2` (`sha256:292acfaa07b3bd7651d9e97ba9917e00f899ba946fc1d79978d9800622dab312`) and
+`-l3` (`sha256:6e2d08fa6bf34332886b9dd428ad65e8b2f57bae5934f3454eb1da7eee9d49c5`) flew
+reference@s1, s2, s3 in one pod each; level 2 also flew starter@s1 and `no_jump_check`@s1, s2.
+Reference passed 16/16 at all nine seeds (`ud20-l1`, `ud20-l2full`, `ud20-l3full`); the level 2
+starter passed only `trusted-inputs` and `build` (baseline); `no_jump_check` failed
+`baro-fault`, `failsafe-landing` and `native-tests` at both seeds. Flight 3 processor time of the
+reference was 36.058, 33.044 and 33.293 s at seeds 3, 4 and 5 (levels' `cpu_seconds_3`); its wall
+time 37.2, 33.5 and 34.4 s. The third flight adds about 33-36 s to the 2-flight level 2
+evaluation (row walls 149, 141, 135 s including build and host suite, vs 97-103 s for the 2-flight
+reference at levels 1 and 3). Against the ud19 proof runs at level 3, `uart.txt` is byte for byte
+equal in all six cases, `events.log` in five of six (seed 1 flight 1 mode 4 is 47866021 us
+instead of 47866002 us), and `plant.csv` differs only in the `loop_lat_us` column (59,000 rows;
+the new `baro_alt` argument and call change the loop's instruction time); all physics columns,
+including `z_mm` and `v_mms`, are equal byte for byte. Level 1 ran the same reference tree
+(byte-identical to level 3's) and its `uart.txt`/`events.log` tails in `results.json` show the
+same equal/single-19-us difference; its raw `plant.csv` was not collected (`--full-output` was
+added from `ud20-l2full` on). Native hostfly with `BaroJump 1` against Renode flight 3 at seeds 1
+and 2 (flight seeds 3 and 4), `check_plant.py`: equivalence max|z| 0.0005 mm, jump tick 48880 ms
+(+1.551 m) and 38600 ms (-1.400 m) equal to the drawn tick; native and Renode `plant.csv` are
+equal in every column except `loop_lat_us` (max 133 and 122 us; max |dz| 0 mm).
+
+### Review of ud20 (1 January 2027)
+
+- **Predictions.** `mutants.py predict` flew both seeds of a pair in one directory, so the third flight of seed 1 read the plan of
+  seed 3 and old rows seemed to fail only sometimes. Each flight has its own directory now; every old level 2 row is back at the
+  `always=` it had before the jump flight.
+- **Wrong jump detectors**, native evaluations from seed 1000 that pass: `jump_one_sample` 0 of 200, `jump_after_a_pause` 2 of
+  200, `jump_too_late` 0 of 200, `jump_only_up` 101 of 200 (the sign is drawn; the host suite catches it every time).
+- **Accepted ones**: `jump_mean12` 500 of 500, `jump_cusum` 500 of 500.
+- **Red team** with the jump detector added, seeds 30000 to 30999: 0, 11 and 14 of 1000 for `clock_pilot`, `guess_missing`
+  and `guess_stuck`; the two trees with many late looks 26 and 34 of 1000 from seed 60000 (34 and 64 before the third flight).

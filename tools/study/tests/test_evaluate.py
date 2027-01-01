@@ -22,13 +22,18 @@ import mutants  # noqa: E402
 
 UNSHARE = ["unshare", "--map-auto", "--map-root-user", "--pid", "--fork", "--mount-proc", "--kill-child"]
 FAKE_RENODE = """#!/usr/bin/env python3
-import re, subprocess, sys
+import os, re, subprocess, sys
 from pathlib import Path
 resc = Path(sys.argv[-1]).read_text()
 seed = re.search(r"hub Seed (\\d+)", resc)[1]
 elf = re.search(r"LoadELF @(\\S+)", resc)[1]
 Path(elf).chmod(0o755)
-subprocess.run([elf, seed, str(Path(re.search(r"LogPath @(\\S+)", resc)[1]).parent)], check=True)
+env = dict(os.environ)
+if "sysbus.hub BaroJump 1" in resc:
+    env["QUAD_BARO_JUMP"] = "1"
+else:
+    env.pop("QUAD_BARO_JUMP", None)
+subprocess.run([elf, seed, str(Path(re.search(r"LogPath @(\\S+)", resc)[1]).parent)], check=True, env=env)
 print(re.search(r'echo "(LABKIT-END .*)"', resc)[1])
 """
 
@@ -155,6 +160,15 @@ def test_the_reference_passes_an_evaluation(run):
     assert code == 0, log[-3000:]
     assert doc["verdict"] == "pass" and len(checks) == 16
     assert "QUAD_SEED=301 repeats these two flights (seeds 301 and 302)" in log
+
+
+def test_level_2_flies_three_flights_and_the_third_has_the_jump(run):
+    code, doc, _checks, log = run(ROOT / "reference" / "firmware", QUAD_SEED="301", QUAD_LEVEL="2")
+    assert code == 0, log[-3000:]
+    assert "repeats these three flights" in log and "flight 3 of 3" in log
+    assert doc["run"]["fault_3"] == "jump" and "seed_3" in doc["run"]
+    assert {"altitude_3", "throttle_3"} <= {s["id"] for s in doc["series"]}
+    assert any(w["label"].startswith("flight 3: jump") for w in doc["windows"])
 
 
 def test_a_fresh_seed_is_drawn_after_the_build(run):

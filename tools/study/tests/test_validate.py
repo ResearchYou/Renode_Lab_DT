@@ -36,6 +36,19 @@ def pair(tmp_path_factory, hostfly):
     return root
 
 
+@pytest.fixture(scope="module")
+def triple(pair, hostfly, tmp_path_factory):
+    """An evaluation directory of the reference at level 2: stuck, missing and jump (seed 303)."""
+    root = tmp_path_factory.mktemp("triple")
+    shutil.copytree(pair, root / "run")
+    fly = hostfly(ROOT / "reference" / "firmware")
+    flight = root / "run" / "flight3"
+    flight.mkdir()
+    fly(303, flight, jump=True)
+    (flight / "renode.json").write_text(json.dumps(ENDED))
+    return root / "run"
+
+
 @pytest.fixture
 def run_dir(pair, tmp_path):
     yield Path(shutil.copytree(pair, tmp_path / "run"))
@@ -348,6 +361,20 @@ def test_a_budget_stop_at_40_s_of_the_flight_is_void(tmp_path):
     assert "about 40.0 s of 60 s" in text and "probably busy" in text
 
 
+def test_a_budget_stop_at_40_s_with_a_busy_share_fails(tmp_path):
+    """labkit 1.10.0: a processor busy above half the time used the budget itself."""
+    run_dir = fabricated(tmp_path, last_s=40.0, over=True)
+    for index in (1, 2):
+        path = run_dir / f"flight{index}" / "renode.json"
+        record = json.loads(path.read_text())
+        record.update({"busy": {"quad": 0.91}, "busy_last": {"quad": 0.91}})
+        path.write_text(json.dumps(record))
+    code, doc, checks = judge(run_dir, tmp_path)
+    assert code == 1 and not doc["void"] and doc["verdict"] == "fail"
+    done = checks["run-completes"]
+    assert done["passed"] is False and "91" in done["detail"] and "awake" in done["detail"]
+
+
 def test_no_plant_log_at_all_is_void(tmp_path):
     """Without the plant's stamped log the run cannot be judged, even when the marks reached 60 s."""
     code, doc, _checks = judge(fabricated(tmp_path, plant=False), tmp_path)
@@ -399,3 +426,63 @@ def test_the_half_plan_rule_is_30_s_of_the_60_s_flight(run_dir, tmp_path, last_u
     assert got == code and doc["void"] is (code == 3)
     text = checks["run-completes"]["detail"] if code == 1 else doc["infrastructure_error"]["text"]
     assert ("never sleeps" if code == 1 else "50%") in text
+
+
+def move_mode3(flight, delta_s=None, remove=False):
+    path = flight / "events.log"
+    lines = path.read_text().splitlines()
+    jump = next(int(line.split(",")[0]) for line in lines if line.split(",")[1] == "baro_jump")
+    out = []
+    for line in lines:
+        parts = line.split(",")
+        if parts[1] == "mode" and parts[2] == "3":
+            if remove:
+                continue
+            parts[0] = str(jump + int(round(delta_s * 1e6)))
+        out.append(",".join(parts))
+    path.write_text("\n".join(out) + "\n")
+    validate._read_flight.cache_clear()
+
+
+@pytest.mark.parametrize("delta,passed,said", [
+    (0.499, True, ""),
+    (0.501, False, "at most 0.5"),
+    (-0.05, False, "before the fault"),
+])
+def test_jump_failsafe_time_boundary(triple, tmp_path, delta, passed, said):
+    flight = Path(shutil.copytree(triple / "flight3", tmp_path / "flight3"))
+    move_mode3(flight, delta)
+    outcome = validate.judge_flight(flight)["baro-fault"]
+    assert outcome.passed is passed, outcome.detail
+    if said:
+        assert said in outcome.detail
+
+
+def test_a_jump_that_is_not_flagged_fails_baro_fault_and_failsafe_landing(triple, tmp_path):
+    flight = Path(shutil.copytree(triple / "flight3", tmp_path / "flight3"))
+    move_mode3(flight, remove=True)
+    outcomes = validate.judge_flight(flight)
+    assert not outcomes["baro-fault"].passed and "never written" in outcomes["baro-fault"].detail
+    assert not outcomes["failsafe-landing"].passed and "no FAILSAFE_LAND" in outcomes["failsafe-landing"].detail
+
+
+def test_the_reference_passes_three_flights_at_level_2(triple, tmp_path, monkeypatch):
+    monkeypatch.setenv("QUAD_LEVEL", "2")
+    code, doc, checks = judge(triple, tmp_path)
+    assert code == 0 and doc["verdict"] == "pass", doc.get("infrastructure_error")
+    assert doc["run"]["fault_3"] == "jump" and len(checks) == 16
+    assert {"altitude_3", "throttle_3"} <= {s["id"] for s in doc["series"]}
+    assert any(w["label"].startswith("flight 3: jump") for w in doc["windows"])
+
+
+def test_two_flights_at_level_2_are_void(run_dir, tmp_path, monkeypatch):
+    monkeypatch.setenv("QUAD_LEVEL", "2")
+    code, doc, _checks = judge(run_dir, tmp_path)
+    assert code == 3 and doc["void"] is True and "jump" in doc["infrastructure_error"]["text"]
+
+
+def test_three_flights_at_level_1_are_void(triple, tmp_path, monkeypatch):
+    monkeypatch.setenv("QUAD_LEVEL", "1")
+    run_dir = Path(shutil.copytree(triple, tmp_path / "run"))
+    code, doc, _checks = judge(run_dir, tmp_path)
+    assert code == 3 and doc["void"] is True and "not missing and stuck" in doc["infrastructure_error"]["text"]

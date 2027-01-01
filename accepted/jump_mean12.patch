@@ -1,0 +1,27 @@
+Level: 2
+Only: 2
+Base: reference
+Why: A shorter window for the jump: the mean of 12 different values against 0.795 m.
+
+--- a/src/health.c
++++ b/src/health.c
+@@ -7,8 +7,8 @@
+ /* jump check: begin */
+ #include <math.h>
+ 
+-#define JUMP_N 16
+-#define JUMP_THRESHOLD 0.755f
++#define JUMP_N 12
++#define JUMP_THRESHOLD 0.795f
+ /* jump check: end */
+ 
+ /* Faster while high, to be down in time; slower near the platform, for the touchdown speed.
+@@ -82,7 +82,7 @@
+ 		}
+ 		out->baro_fault = s->baro_fault;
+ 		/* jump check: begin */
+-		/* The mean of the last 16 values that differ: a repeated one is no new measurement. */
++		/* The mean of the last 12 values that differ: a repeated one is no new measurement. */
+ 		if (new_sample && s->same_count == 0) {
+ 			const int pos = s->r_count++ % JUMP_N;
+ 

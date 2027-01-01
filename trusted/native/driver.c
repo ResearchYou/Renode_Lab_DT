@@ -10,7 +10,7 @@
 #include "labkit_producer.h"
 
 #define DT 0.002f
-#define MAX_STEPS 16000
+#define MAX_STEPS 40000
 
 static float floats[MAX_STEPS * 3];
 static uint16_t pulses[MAX_STEPS];
@@ -151,32 +151,73 @@ static void ctl_feed(const lk_args *in)
     lk_ret_bytes(floats, (size_t)n * 4);
 }
 
-/* BARO_SEQ at arming; per step uint32 seq, uint32 pressure, float z, uint32 in_failsafe
+/* BARO_SEQ at arming; per step uint32 seq, uint32 pressure, float z, float baro_alt, uint32 in_failsafe
  * -> flag bits (1 new sample, 2 new fault, 4 fault, 8 touchdown, 16 disarm), descent command */
 static void health_feed(const lk_args *in)
 {
-    static struct { uint32_t seq, p; float z; uint32_t in_failsafe; } row[MAX_STEPS / 4];
-    int n = (int)(lk_len(in, 1) / sizeof row[0]);
+    static struct { uint32_t seq, p; float z, baro_alt; uint32_t in_failsafe; } row[MAX_STEPS];
+    static float last_descent;
+    size_t have = 0;
     health_state_t s;
     health_out_t out;
 
-    copy(row, in, 1, sizeof row);
+    for (int a = 1; a < in->n; a++) {
+        size_t len = lk_len(in, a);
+        if (have + len > sizeof row) lk_die("input too long");
+        memcpy((uint8_t *)row + have, lk_bytes(in, a), len);
+        have += len;
+    }
+    if (have % sizeof row[0] || have == 0) lk_die("input size");
+    int n = (int)(have / sizeof row[0]);
     health_init(&s);
     health_begin_flight(&s, (uint32_t)lk_int(in, 0));
     for (int i = 0; i < n; i++) {
         memset(&out, 0, sizeof out);
-        health_step(&s, (int)row[i].in_failsafe, row[i].seq, row[i].p, row[i].z, -0.4f, DT, &out);
+        health_step(&s, (int)row[i].in_failsafe, row[i].seq, row[i].p, row[i].baro_alt, row[i].z, -0.4f, DT,
+                    &out);
         bytes_out[i] = (uint8_t)((out.new_baro_sample != 0) | (out.new_fault != 0) << 1 | (out.baro_fault != 0) << 2 |
                                  (out.touchdown != 0) << 3 | (out.disarm != 0) << 4);
-        floats[i] = out.descent_vz;
+        last_descent = out.descent_vz;
     }
     lk_ret_bytes(bytes_out, (size_t)n);
-    lk_ret_bytes(floats, (size_t)n * 4);
+    lk_ret_bytes(&last_descent, sizeof last_descent);
+}
+
+/* BARO_SEQ at arming; 50 Hz samples as uint32 pressure, float baro_alt, z constant 2.0, healthy
+ * rate (ten 2 ms steps per sample) -> flag bits per 2 ms step, last descent command */
+static void health_noise(const lk_args *in)
+{
+    static struct { uint32_t p; float alt; } samples[MAX_STEPS / 10];
+    static uint8_t flags[MAX_STEPS];
+    static float last_descent;
+    size_t len = lk_len(in, 1);
+    if (len % sizeof samples[0] || len / sizeof samples[0] > MAX_STEPS / 10) lk_die("input size");
+    copy(samples, in, 1, sizeof samples);
+    int n = (int)(len / sizeof samples[0]), k = 0;
+    uint32_t seq0 = (uint32_t)lk_int(in, 0);
+    health_state_t s;
+    health_out_t out;
+
+    health_init(&s);
+    health_begin_flight(&s, seq0);
+    for (int i = 0; i < n; i++) {
+        for (int step = 0; step < 10; step++) {
+            memset(&out, 0, sizeof out);
+            health_step(&s, 0, seq0 + (uint32_t)i + 1, samples[i].p, samples[i].alt, 2.0f, -0.4f, DT, &out);
+            flags[k++] = (uint8_t)((out.new_baro_sample != 0) | (out.new_fault != 0) << 1 |
+                                   (out.baro_fault != 0) << 2 | (out.touchdown != 0) << 3 |
+                                   (out.disarm != 0) << 4);
+            last_descent = out.descent_vz;
+        }
+    }
+    lk_ret_bytes(flags, (size_t)k);
+    lk_ret_bytes(&last_descent, sizeof last_descent);
 }
 
 static const lk_call calls[] = {
     {"est_calibrate", est_calibrate}, {"est_fly", est_fly}, {"est_range", est_range},
     {"ctl_fly", ctl_fly},             {"ctl_feed", ctl_feed}, {"health_feed", health_feed},
+    {"health_noise", health_noise},
 };
 
 int main(void) { return lk_serve(calls, sizeof calls / sizeof calls[0]); }

@@ -1,0 +1,38 @@
+Level: 2
+Only: 2
+Base: reference
+Why: Another method for the jump: two cumulative sums over the different values, no window.
+
+--- a/src/health.c
++++ b/src/health.c
+@@ -7,8 +7,8 @@
+ /* jump check: begin */
+ #include <math.h>
+ 
+-#define JUMP_N 16
+-#define JUMP_THRESHOLD 0.755f
++#define JUMP_SLACK 0.34f /* one standard deviation */
++#define JUMP_LIMIT 5.849f
+ /* jump check: end */
+ 
+ /* Faster while high, to be down in time; slower near the platform, for the touchdown speed.
+@@ -82,14 +82,13 @@
+ 		}
+ 		out->baro_fault = s->baro_fault;
+ 		/* jump check: begin */
+-		/* The mean of the last 16 values that differ: a repeated one is no new measurement. */
++		/* Two cumulative sums of what a value is off by, less the slack: r[0] up, r[1] down. */
+ 		if (new_sample && s->same_count == 0) {
+-			const int pos = s->r_count++ % JUMP_N;
++			const float off = baro_alt - z_est;
+ 
+-			s->r_sum -= s->r[pos];
+-			s->r[pos] = baro_alt - z_est;
+-			s->r_sum += s->r[pos];
+-			if (s->r_count >= JUMP_N && fabsf(s->r_sum) > JUMP_THRESHOLD * JUMP_N && !s->baro_fault) {
++			s->r[0] = fmaxf(0.0f, s->r[0] + off - JUMP_SLACK);
++			s->r[1] = fmaxf(0.0f, s->r[1] - off - JUMP_SLACK);
++			if (fmaxf(s->r[0], s->r[1]) > JUMP_LIMIT && !s->baro_fault) {
+ 				s->baro_fault = 1;
+ 				out->baro_fault = 1;
+ 				out->new_fault = 1;

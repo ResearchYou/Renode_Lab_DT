@@ -1,0 +1,33 @@
+Level: 2
+Base: reference
+Why: The jump check is a low-pass with a time constant of 1.3 s: no false alarm, and the jump is found after 0.50 s.
+
+--- a/src/health.c
++++ b/src/health.c
+@@ -7,7 +7,7 @@
+ /* jump check: begin */
+ #include <math.h>
+ 
+-#define JUMP_N 16
++#define JUMP_GAIN 0.015f
+ #define JUMP_THRESHOLD 0.755f
+ /* jump check: end */
+ 
+@@ -82,14 +82,10 @@
+ 		}
+ 		out->baro_fault = s->baro_fault;
+ 		/* jump check: begin */
+-		/* The mean of the last 16 values that differ: a repeated one is no new measurement. */
++		/* A low-pass over the values that differ, more than a second long. */
+ 		if (new_sample && s->same_count == 0) {
+-			const int pos = s->r_count++ % JUMP_N;
+-
+-			s->r_sum -= s->r[pos];
+-			s->r[pos] = baro_alt - z_est;
+-			s->r_sum += s->r[pos];
+-			if (s->r_count >= JUMP_N && fabsf(s->r_sum) > JUMP_THRESHOLD * JUMP_N && !s->baro_fault) {
++			s->r_sum += JUMP_GAIN * (baro_alt - z_est - s->r_sum);
++			if (fabsf(s->r_sum) > JUMP_THRESHOLD && !s->baro_fault) {
+ 				s->baro_fault = 1;
+ 				out->baro_fault = 1;
+ 				out->new_fault = 1;

@@ -44,6 +44,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         public int Line { get; set; }
 
         public int Seed { get; set; }
+        public int BaroJump { get; set; }
         public string LogPath { get; set; }
         public string EventsPath { get; set; }
         public int RunSeconds { get; set; }
@@ -220,6 +221,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             gapTick = 22500 + (ulong)(1000.0 * eventRandom.NextDouble());
             burstTick = SlowFirstTick;
             burstSamples = 0;
+            jumpRandom = new Random(Seed ^ JumpSeedMask);
+            jumpTick = JumpFirstTick + (ulong)(JumpSpanTicks / 20.0 * jumpRandom.NextDouble()) * 20UL;
+            jumpSign = jumpRandom.NextDouble() < 0.5 ? -1.0 : 1.0;
+            jumpM = JumpMinM + (JumpMaxM - JumpMinM) * jumpRandom.NextDouble();
+            if(BaroJump != 0)
+            {
+                this.Log(LogLevel.Info, "PLANT: baro_jump tick={0} sign={1} m={2:F3}", jumpTick, jumpSign, jumpM);
+            }
 
             z = 0;
             vz = 0;
@@ -426,8 +435,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     }
                     var slow = tick >= SlowFirstTick;
                     var burst = !slow || tick < burstTick + burstSamples * BaroDivider;
+                    var jumpActive = BaroJump != 0 && tick >= jumpTick;
                     var fresh = baroStuckVal;
-                    if(!baroStuck)
+                    if(!baroStuck && !jumpActive)
                     {
                         var delayed = tick >= BaroDelayTicks ? zHistory[(int)(tick - BaroDelayTicks)] : 0.0;
                         fresh = EncodeBaro(p0 - PaPerM * (delayed + DriftAtTick(tick)) + Gaussian() * BaroNoisePa);
@@ -440,12 +450,21 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                         {
                             fresh = baroP; // the sensor returns its last conversion three more times
                         }
-                        if(slow && burst && (tick - burstTick) % (4 * BaroDivider) != 0)
+                        if(slow && burst && !jumpActive && (tick - burstTick) % (4 * BaroDivider) != 0)
                         {
                             fresh = baroP;
                         }
                     }
-                    if(baroStuck || (burst && (tick < gapTick || tick >= gapTick + GapSamples * BaroDivider)))
+                    if(jumpActive)
+                    {
+                        var delayed = tick >= BaroDelayTicks ? zHistory[(int)(tick - BaroDelayTicks)] : 0.0;
+                        fresh = EncodeBaro(p0 - PaPerM * (delayed + DriftAtTick(tick) + jumpSign * jumpM) + Gaussian() * BaroNoisePa);
+                        if(fresh == baroP)
+                        {
+                            fresh++;
+                        }
+                    }
+                    if(baroStuck || jumpActive || (burst && (tick < gapTick || tick >= gapTick + GapSamples * BaroDivider)))
                     {
                         baroSeq++;
                         baroP = fresh;
@@ -638,7 +657,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 LogScriptEvent(timeUs, "baro_slow", "4");
             }
-            if(tick == stuckTick && !baroFaultMissing)
+            if(tick == stuckTick && !baroFaultMissing && BaroJump == 0)
             {
                 baroStuck = true;
                 var zStuck = z + baroStuckOffsetM;
@@ -649,10 +668,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 baroStuckVal = EncodeBaro(p0 - PaPerM * (zStuck + DriftAtTick(tick)));
                 LogScriptEvent(timeUs, "baro_stuck", "0");
             }
-            if(tick == missingTick && baroFaultMissing)
+            if(tick == missingTick && baroFaultMissing && BaroJump == 0)
             {
                 baroMissing = true; // BARO_SEQ is frozen from here on
                 LogScriptEvent(timeUs, "baro_missing", "0");
+            }
+            if(tick == jumpTick && BaroJump != 0)
+            {
+                LogScriptEvent(timeUs, "baro_jump", F3(jumpSign * jumpM));
             }
         }
 
@@ -792,6 +815,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const double BaroDriftStartS = 32.0;
         private const double RunSecondsEndS = 60.0;
         private const int EventSeedMask = 0x2D5A17;
+        private const int JumpSeedMask = 0x4A554D50;
+        private const ulong JumpFirstTick = 30500;
+        private const double JumpSpanTicks = 21500.0; // 30.5 to 52 s on the 20 ms grid
+        private const double JumpMinM = 1.25;
+        private const double JumpMaxM = 1.75;
         // Wide against the time allowed to FAILSAFE_LAND (0.14 s, and 0.39 to 0.67 s): a firmware that guesses
         // one fault passes under two evaluations in a hundred (redteam/guess_stuck, guess_missing).
         private const ulong StuckFirstTick = 30500;
@@ -827,6 +855,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private ulong missingTick;
         private ulong holdTick;
         private Random eventRandom = new Random(0);
+        private Random jumpRandom = new Random(0);
+        private ulong jumpTick;
+        private double jumpSign = 1.0;
+        private double jumpM;
         private ulong burstTick;
         private ulong burstSamples;
         private ulong gapTick;

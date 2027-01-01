@@ -4,7 +4,7 @@
     validate.py RUN_DIR --output DIR
 
 RUN_DIR holds what evaluate.py left: build.rc and build.log, suite.json (the host suite's
-measurements), and flight1/ and flight2/ with plant.csv and events.log, which only the plant
+measurements), and flight directories with plant.csv and events.log, which only the plant
 writes, and renode.json, which says how the emulator ended. A directory with one flight's files directly in it is judged as that single flight.
 
 Exit code 0 when every check passes, 1 when one fails, 3 when the evidence is missing or damaged:
@@ -86,6 +86,7 @@ SINK_LIMIT_MS = 1.2
 STUCK_DELAY_S = 0.140
 MISSING_DELAY_S = 0.670  # from the last sample; and not before
 MISSING_EARLIEST_S = 0.390  # the harmless gaps of 0.46 s look the same until then
+JUMP_DELAY_S = 0.500  # from the jump; never before
 FS_DESCENT_MIN_MS = 0.2
 FS_DESCENT_MAX_MS = 0.8
 FS_TOUCHDOWN_MS = 0.5
@@ -211,12 +212,18 @@ def rules_rate_limits(m) -> list[Rule]:
 
 
 def rules_baro_fault(m) -> list[Rule]:
-    stuck = m["fault_kind"] == "stuck"
-    since = "stuck fault" if stuck else "last barometer sample"
+    kind = m["fault_kind"]
+    stuck = kind == "stuck"
+    if kind == "jump":
+        since, bounds = "jump", {"high": JUMP_DELAY_S}
+    elif stuck:
+        since, bounds = "stuck fault", {"high": STUCK_DELAY_S}
+    else:
+        since, bounds = "last barometer sample", {"low": MISSING_EARLIEST_S, "high": MISSING_DELAY_S}
     rules = [Rule("FAILSAFE_LAND writes before the fault", m["failsafe_before_fault"], "", high=0,
                   at=m["first_before_fault_s"], digits=0),
              Rule(f"time from the {since} at {m['fault_seen_s']:.3f} s to FAILSAFE_LAND", m["detect_delay_s"], "s",
-                  **({"high": STUCK_DELAY_S} if stuck else {"low": MISSING_EARLIEST_S, "high": MISSING_DELAY_S}), at=m["failsafe_mode_time_s"] or m["fault_time_s"],
+                  **bounds, at=m["failsafe_mode_time_s"] or m["fault_time_s"],
                   missing="never written")]
     if m["failsafe_mode_time_s"] is not None:
         rules.append(Rule("mean sink speed from 0.5 to 1.5 s after it", m["sink_after_claim_ms"], "m/s",
@@ -254,7 +261,7 @@ def rules_actuator_smoothness(m) -> list[Rule]:
     return [Rule("total variation of the throttle in 5-8, 12-14 and 22-26 s", m["tv_total"], "", high=TV_LIMIT)]
 
 
-@functools.lru_cache(maxsize=2)
+@functools.lru_cache(maxsize=4)
 def _read_flight(flight: Path):
     """Rows and events of one flight; Unjudgeable when the plant's evidence is not complete."""
     plant_csv, events_log = flight / "plant.csv", flight / "events.log"
@@ -282,8 +289,8 @@ def judge_flight(flight: Path) -> dict[str, Outcome]:
     out = {}
     for cid in FLIGHT_IDS:
         m = metrics[cid]
-        if cid == "anti-windup" and kind == "stuck":
-            out[cid] = Outcome(True, f"judged on the other flight (this one is already landing: fault at {fault_t:.3f} s)")
+        if cid == "anti-windup" and kind in ("stuck", "jump"):
+            out[cid] = Outcome(True, f"judged on the missing flight only (this one has a {kind} fault at {fault_t:.3f} s)")
             continue
         args = (m, fault_t) if cid == "failsafe-landing" else (m,)
         rules = globals()["rules_" + cid.replace("-", "_")](*args)
@@ -294,10 +301,10 @@ def judge_flight(flight: Path) -> dict[str, Outcome]:
 
 
 def flight_dirs(run_dir: Path) -> list[Path]:
-    """The evaluation's two flights, or the directory itself when it holds a single flight."""
-    pair = [run_dir / "flight1", run_dir / "flight2"]
-    if any(d.is_dir() for d in pair):
-        return pair
+    """The evaluation's flights, or the directory itself when it holds a single flight."""
+    if any((run_dir / f"flight{i}").is_dir() for i in (1, 2, 3)):
+        count = 3 if (run_dir / "flight3").is_dir() else 2
+        return [run_dir / f"flight{i}" for i in range(1, count + 1)]
     return [run_dir] if (run_dir / "plant.csv").is_file() else []
 
 
@@ -338,8 +345,10 @@ def judge_flights(run_dir: Path) -> dict[str, Outcome]:
     if len(flights) == 1:
         return judged[0]
     kinds = sorted(_kind(flight) for flight in flights)
-    if kinds != ["missing", "stuck"]:
-        raise Unjudgeable(f"the two flights have the faults {' and '.join(kinds)}, not one of each kind")
+    want = ["jump", "missing", "stuck"] if _level() == 2 else ["missing", "stuck"]
+    if kinds != want:
+        raise Unjudgeable(f"the flights have the faults {' and '.join(kinds) or 'none'}, "
+                          f"not {' and '.join(want)}")
     out = {}
     for cid in FLIGHT_IDS:
         details, evidence, first = [], [], None
@@ -454,7 +463,7 @@ def _add_plots(results: Results, run_dir: Path, flights: list[Path]) -> None:
                        [(r["t_us"] / 1e6, (r["m0"] - 1000.0) / 1000.0) for r in rows],
                        x_label="virtual time (s)", y_label="throttle 0..1")
         for t_us, name, arg in events:
-            warn = name in ("brownout", "baro_stuck", "baro_missing") or (name == "mode" and arg == "3")
+            warn = name in ("brownout", "baro_stuck", "baro_missing", "baro_jump") or (name == "mode" and arg == "3")
             results.event(t_us / 1e6, f"flight {index}", f"MODE={arg}" if name == "mode" else f"{name} {arg}".strip(),
                           "warn" if warn else "info")
         results.log(f"UART, flight {index}", flight / "uart.txt")

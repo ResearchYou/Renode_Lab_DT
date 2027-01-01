@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -20,8 +21,13 @@ def hostfly(tmp_path_factory):
             subprocess.run(["bash", str(ROOT / "trusted/hostfly/build.sh"), str(tree), str(out), *cflags], check=True)
             built[key] = out
 
-        def fly(seed, directory):
-            subprocess.run([str(built[key]), str(seed), str(directory)], check=True, timeout=120)
+        def fly(seed, directory, jump=False):
+            env = dict(os.environ)
+            if jump:
+                env["QUAD_BARO_JUMP"] = "1"
+            else:
+                env.pop("QUAD_BARO_JUMP", None)
+            subprocess.run([str(built[key]), str(seed), str(directory)], check=True, timeout=120, env=env)
             (Path(directory) / "seed.txt").write_text(f"{seed}\n")
             return Path(directory)
 
@@ -37,11 +43,11 @@ def host_suite(tmp_path_factory):
 
     work = {}
 
-    def run(tree, seed=1, *cflags):
-        key = (str(tree), cflags)
+    def run(tree, seed=1, *cflags, level=None):
+        key = (str(tree), cflags, level)
         if key not in work:
             work[key] = tmp_path_factory.mktemp("suite")
-        return mutants.host_suite(Path(tree), work[key], seed, cflags)
+        return mutants.host_suite(Path(tree), work[key], seed, cflags, level=level)
 
     return run
 

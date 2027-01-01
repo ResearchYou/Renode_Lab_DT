@@ -1,6 +1,6 @@
 # The mutation set
 
-63 small wrong changes. Each patch says what it does (`Why:`), which level's participant could write it
+68 small wrong changes. Each patch says what it does (`Why:`), which level's participant could write it
 (`Level:`) and what it applies to (`Base:` the reference, or that level's starter for `short_*`).
 `EXPECTED` holds the verdict of each; its first line says whether it was predicted or measured.
 
@@ -11,7 +11,8 @@
 
 The batch flies a mutant even when the host suite is red, so that the flight checks are judged on
 their own. EXPECTED has one `[level N]` section per level: a mutant is flown only where the module its
-patch changes is the participant's (`docs/o16-levels.md`); accepted solutions are shared by all levels.
+patch changes is the participant's (`docs/o16-levels.md`); accepted solutions are shared by all levels,
+but for the two jump detectors (`Only: 2` in their patches).
 
 ## One mutant per check
 
@@ -32,10 +33,13 @@ Each fails that flight check and no other flight check, so no check is redundant
 | `loop-timing` | `step_slow` | green |
 | `actuator-smoothness` | `throttle_dither` | green |
 | `run-completes` | `jump_to_nowhere`, `jump_to_nowhere_l2`, `jump_to_nowhere_l3` | green |
-| `native-tests` | the seven of class `host-only` | red |
+| `native-tests` | the ten of class `host-only` | red |
 
 `never_returns`, `never_returns_l2`, `never_returns_l3` keep the plant flying without the step:
 the flight reaches 60 s and fails `loop-timing` and the flight checks it misses.
+
+`no_jump_check` is level 2's reference without the `/* jump check */` blocks: it fails `baro-fault` and
+`failsafe-landing` on the jump flight and the host suite's two jumps.
 
 `build` has none: a syntax error fails it, and `test_evaluate.py` covers that.
 
@@ -55,6 +59,10 @@ is defined. The host suite passes them; the flights must not.
 | | `missing_after_030` | the same hiccup, 0.16 s shorter than allowed |
 | | `missing_after_040_late` | the silence from 30.00 to 30.46 s, in every flight before any fault; right on the host |
 | at most 0.670 s to FAILSAFE_LAND | `missing_after_082` | the missing fault |
+| a jump within 0.50 s (level 2) | `jump_too_late` | a low-pass of 1.3 s finds 1.25 to 1.75 m after 0.75 to 1.2 s |
+| never without a jump | `jump_one_sample` | 1.02 m, three standard deviations of one value, is passed once in 370 values |
+| | `jump_after_a_pause` | after every pause of the slow barometer the last 0.3 s hold one value |
+| a jump up or down | `jump_only_up` | the sign is drawn; the host suite tries both |
 | 100 us in 10 ms | `ramp_110` | the spin-up |
 | 4000 mm is valid, 4001 is not | `range_4001_used` | the suite's row (a flight cannot tell 1 mm) |
 | failsafe command at most 0.8 m/s | `failsafe_clamp_085` | the suite's row (the given `health.c` never asks for more) |

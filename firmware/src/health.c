@@ -18,11 +18,13 @@ void health_begin_flight(health_state_t *s, uint32_t baro_seq) {
 }
 
 void health_step(health_state_t *s, int in_failsafe, uint32_t baro_seq,
-		 uint32_t baro_p, float z_est, float vz_est, float dt, health_out_t *out) {
+		 uint32_t baro_p, float baro_alt, float z_est, float vz_est, float dt,
+		 health_out_t *out) {
 	(void)s;
 	(void)in_failsafe;
 	(void)baro_seq;
 	(void)baro_p;
+	(void)baro_alt;
 	(void)z_est;
 	(void)vz_est;
 	(void)dt;

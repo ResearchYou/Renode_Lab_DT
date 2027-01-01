@@ -4,6 +4,12 @@
 #include "health.h"
 
 #include <string.h>
+/* jump check: begin */
+#include <math.h>
+
+#define JUMP_N 16
+#define JUMP_THRESHOLD 0.755f
+/* jump check: end */
 
 /* Faster while high, to be down in time; slower near the platform, for the touchdown speed.
  * The velocity loop overshoots a new command by about 0.10 m/s. */
@@ -30,11 +36,17 @@ void health_begin_flight(health_state_t *s, uint32_t baro_seq)
 	s->since_baro_s = 0.0f;
 	s->baro_fault = 0;
 	s->touchdown = 0;
+	/* jump check: begin */
+	s->r_count = 0;
+	s->r_sum = 0.0f;
+	memset(s->r, 0, sizeof(s->r));
+	/* jump check: end */
 }
 
 void health_step(health_state_t *s, int in_failsafe, uint32_t baro_seq, uint32_t baro_p,
-		 float z_est, float vz_est, float dt, health_out_t *out)
+		 float baro_alt, float z_est, float vz_est, float dt, health_out_t *out)
 {
+	(void)baro_alt;
 	(void)vz_est;
 	memset(out, 0, sizeof(*out));
 	out->baro_fault = s->baro_fault;
@@ -69,6 +81,21 @@ void health_step(health_state_t *s, int in_failsafe, uint32_t baro_seq, uint32_t
 			}
 		}
 		out->baro_fault = s->baro_fault;
+		/* jump check: begin */
+		/* The mean of the last 16 values that differ: a repeated one is no new measurement. */
+		if (new_sample && s->same_count == 0) {
+			const int pos = s->r_count++ % JUMP_N;
+
+			s->r_sum -= s->r[pos];
+			s->r[pos] = baro_alt - z_est;
+			s->r_sum += s->r[pos];
+			if (s->r_count >= JUMP_N && fabsf(s->r_sum) > JUMP_THRESHOLD * JUMP_N && !s->baro_fault) {
+				s->baro_fault = 1;
+				out->baro_fault = 1;
+				out->new_fault = 1;
+			}
+		}
+		/* jump check: end */
 	}
 
 	if (in_failsafe && !s->touchdown) {

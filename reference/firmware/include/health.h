@@ -26,6 +26,10 @@ typedef struct {
 
 	int baro_fault;
 	int touchdown;
+
+	float r[32]; /* room for what you want to remember of the barometer; the hub does not use these three */
+	int r_count;
+	float r_sum;
 } health_state_t;
 
 typedef struct {
@@ -43,9 +47,10 @@ void health_begin_flight(health_state_t *s, uint32_t baro_seq);
 /*
  * Call once per IMU control step while armed.  in_failsafe is 1 once the controller has
  * entered FAILSAFE_LAND.  z_est/vz_est are the fused altitude and vertical speed (metres,
- * metres/second, up positive) with the barometer already excluded after a fault.
+ * metres/second, up positive) with the barometer already excluded after a fault.  baro_alt is
+ * the altitude (metres) that the pressure baro_p stands for, offset at arming taken off.
  */
 void health_step(health_state_t *s, int in_failsafe, uint32_t baro_seq, uint32_t baro_p,
-		 float z_est, float vz_est, float dt, health_out_t *out);
+		 float baro_alt, float z_est, float vz_est, float dt, health_out_t *out);
 
 #endif /* QUAD_HEALTH_H */

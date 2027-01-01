@@ -48,10 +48,16 @@ Work out two numbers: the slowest average speed that brings the drone from 6 m t
 ### Hint 6: touchdown
 The estimate passes through 0 a moment before the drone stands. `HEALTH_TOUCHDOWN_Z_M` is therefore slightly below 0. Check it only in the failsafe.
 
+### Hint 7: a jump in the noise
+Look at `baro_alt - z_est` of every new sample. While the barometer is healthy the mean of this difference is near 0 and one value scatters by 0.34 m. The mean of n independent values scatters by 0.34 m divided by the square root of n. How many values does it take until 1.25 m cannot be scatter, and how many come in 0.50 s?
+
+### Hint 8: false alarms from 30 s on
+From 30 s on a healthy barometer gives every value four times. The same value read again has no new noise in it, so a mean over such values is less quiet than you think. What should your detector do with a value it has already seen?
+
 ## Level 3: `firmware/src/fusion.c`
 
 ### Hint 1: what fails first
-Five checks of the sample suite fail with the starter: three about the calibration, one about the prediction, one about the barometer. Start with the calibration: sum up the samples in the struct's calibration fields and divide in `fusion_finish_calibration`. Check the units: the accelerometer gives mm/s², the barometer 1/16 Pa.
+Six checks of the sample suite fail with the starter: three about the calibration, one about the prediction, two about the barometer. Start with the calibration: sum up the samples in the struct's calibration fields and divide in `fusion_finish_calibration`. Check the units: the accelerometer gives mm/s², the barometer 1/16 Pa.
 
 ### Hint 2: prediction
 Acceleration minus gravity minus bias, integrated once for the speed and twice for the altitude. Fly with this alone and look at your estimate in the report: it drifts. That drift is what the other sensors have to remove.

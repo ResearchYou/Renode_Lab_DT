@@ -94,7 +94,7 @@ The *settled altitude* is the mean true altitude over the last second or two bef
 | `trusted-inputs` | 1 | Building and testing your modules has changed none of the grader's files. |
 | `build` | 1 | The firmware builds with the grader's `CMakeLists.txt`, headers, `hub.c` and `motors.c`. |
 | `native-tests` | 1 | Your modules pass the host suite (next section). |
-| `run-completes` | 1 | Both simulated flights reach 60 s within 300 s of processor time each; a flight stopped before 30 s fails. |
+| `run-completes` | 1 | Both simulated flights reach 60 s within 300 s of processor time each. |
 | `arm-discipline` | 2 | Every pulse is 1000 µs before ARM and from 1.0 s after the landing on; no pulse rises by more than 100 µs in 10 ms. |
 | `takeoff` | 2 | The altitude is within 1.5 m ±0.35 m at most 3.0 s after ARM and overshoots the settled altitude [7–8 s] by at most 0.30 m. |
 | `step-response` | 3 | After the step at 8 s: 10 to 90 % of the way between the settled altitudes [7–8 s, 13–14 s] in at most 4.0 s, overshoot above the second at most 0.50 m, within 6.0 m ±0.35 m from 14 s at the latest. |
@@ -108,7 +108,7 @@ The *settled altitude* is the mean true altitude over the last second or two bef
 | `loop-timing` | 2 | From ARM to the landing at least 99 % of the accelerometer samples get a motor command (a pulse above 1000 µs) before the next sample (code that never returns fails here), and the median time from a sample to its `LOOP` write is at most 300 µs. |
 | `actuator-smoothness` | 1 | The *total variation* of the throttle, the sum of all its changes from one millisecond to the next, is at most 3.5 over 5–8 s, 12–14 s and 22–26 s together. |
 
-A run stopped by its processor budget fails only when it had done less than half of its planned time; from half on the lab repeats it and nobody is blamed. Each flight plans 60 s and the limit is 300 s: a flight stopped before 30 s fails `run-completes`, and one stopped at 30 s or later is repeated. A step that never returns does not end the run: the flight goes on without it and fails `loop-timing` and the flight checks. A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address.
+The 300 s are processor time of the emulator; the reference needs up to 37 s a flight. A flight that uses them up fails when your firmware used them up: less than half of the 60 s was done, the processor was awake for more than half of the time, or the flight got stuck late in a loop that never sleeps. Otherwise the lab repeats the run and nobody is blamed. A step that never returns does not end the run: the flight goes on without it and fails `loop-timing` and the flight checks. A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address.
 
 ## The host suite
 
@@ -118,7 +118,7 @@ For `fusion.c`: bias within 0.01 m/s² and platform pressure within 4 Pa; altitu
 
 ## How to work
 
-1. Look at the sample suite: `cd /workspace/firmware/tests && make && ./test_sample`. It has 15 checks, takes seconds, and prints `PASS` or `FAIL` for each. It is yours to change and is not graded.
+1. Look at the sample suite: `cd /workspace/firmware/tests && make && ./test_sample`. It has 16 checks, takes seconds, and prints `PASS` or `FAIL` for each. It is yours to change and is not graded.
 2. Write the calibration first, then the prediction, then the rangefinder, then the barometer.
 3. Press **Run** in the IDE. The report has a line per check with measured values and limits, the true altitude, your estimate, the throttle and the mode changes.
 4. The report shows a seed. `QUAD_SEED=<seed> bash /workspace/scripts/entrypoint.sh` in the run image repeats the same two flights; without it every run draws new ones.
@@ -128,6 +128,8 @@ For `fusion.c`: bias within 0.01 m/s² and platform pressure within 4 Pa; altitu
 | Term | Meaning |
 |---|---|
 | Bias | A constant error of the accelerometer, different on each flight |
+| Brownout | The battery voltage breaks down for a moment and the motors lose most of their thrust |
+| Downdraft | Air that moves down and takes the drone with it |
 | Failsafe | What the drone does when a sensor has failed: here, a slow descent and a landing |
 | Integral, integrator | The running sum of an error, used to remove an error that stays |
 | RMS | Root mean square: the square root of the mean of the squares |

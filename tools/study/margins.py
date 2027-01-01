@@ -66,7 +66,7 @@ def measure(flight: Path) -> list[tuple]:
     metrics, out = fm.measure(rows, events), []
     validate._read_flight.cache_clear()
     for cid in validate.FLIGHT_IDS:
-        if cid == "anti-windup" and kind == "stuck":
+        if cid == "anti-windup" and kind in ("stuck", "jump"):
             continue
         args = (metrics[cid], fault_t) if cid == "failsafe-landing" else (metrics[cid],)
         for rule in getattr(validate, "rules_" + cid.replace("-", "_"))(*args):
@@ -83,7 +83,9 @@ def measure(flight: Path) -> list[tuple]:
             elif unit == "%":
                 scale = 100 - low
             elif what.startswith("time from the"):
-                what = "time from the " + ("stuck fault" if kind == "stuck" else "last sample of a missing barometer") + " to FAILSAFE_LAND"
+                since = ("stuck fault" if kind == "stuck" else
+                         ("jump" if kind == "jump" else "last sample of a missing barometer"))
+                what = f"time from the {since} to FAILSAFE_LAND"
             if high < math.inf:
                 out.append((cid, what, unit, "max", high, scale, value))
             if low > -math.inf:

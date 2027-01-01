@@ -28,8 +28,10 @@ def text(path):
 def test_a_level_opens_one_module_and_gives_the_reference_for_the_others(level, tmp_path):
     tree = mutants.starter(level, tmp_path / "tree")
     for module in OPEN.values():
-        source = ROOT / "firmware" if module == OPEN[level] else REFERENCE
-        assert text(tree / f"src/{module}.c") == text(source / f"src/{module}.c")
+        if module == OPEN[level]:
+            assert text(tree / f"src/{module}.c") == text(ROOT / "firmware" / f"src/{module}.c")
+        else:
+            assert text(tree / f"src/{module}.c") == mutants.given_source(level, f"{module}.c").splitlines()
 
 
 @pytest.mark.parametrize("level", OPEN)
@@ -37,7 +39,8 @@ def test_a_level_keeps_what_earlier_levels_asked_for_and_gives_nothing_of_its_ow
     """The rule of the levels (scenario.yaml), checked on what the image build really copies."""
     tree = mutants.starter(level, tmp_path / "tree")
     for earlier in range(1, level):
-        assert text(tree / f"src/{OPEN[earlier]}.c") == text(REFERENCE / f"src/{OPEN[earlier]}.c")
+        name = f"{OPEN[earlier]}.c"
+        assert text(tree / f"src/{name}") == mutants.given_source(level, name).splitlines()
     own = f"src/{OPEN[level]}.c"
     solved = {line.strip() for line in text(REFERENCE / own)} - {line.strip() for line in text(ROOT / "firmware" / own)}
     assert len(solved) >= 30 and not solved & {line.strip() for line in text(tree / own)}
@@ -111,20 +114,21 @@ def test_the_statement_states_every_check_with_its_points():
 def test_a_statement_speaks_of_its_own_module_only(level):
     statement = render_statement.render(level)
     assert f"**You write `firmware/src/{OPEN[level]}.c`**" in statement
-    assert not re.search(r"^\[\d\]", statement, re.M)
+    assert not re.search(r"^\[\d+\]", statement, re.M)
     for other in set(OPEN.values()) - {OPEN[level]}:
         assert f"### `firmware/src/{other}.c`" not in statement
 
 
 def test_the_statement_says_the_run_limit_the_half_plan_rule_and_the_jump():
-    half = ("A run stopped by its processor budget fails only when it had done less than half of its planned "
-            "time; from half on the lab repeats it and nobody is blamed.")
+    half = ("A flight that uses them up fails when your firmware used them up: less than half of the 60 s was done, "
+            "the processor was awake for more than half of the time, or the flight got stuck late in a loop that never "
+            "sleeps. Otherwise the lab repeats the run and nobody is blamed.")
     jump = ("A run also ends at once, and fails, when your code jumps to an address where the chip has neither "
             "RAM nor flash; the report names the address.")
     for level in OPEN:
         statement = render_statement.render(level)
         assert half in statement and jump in statement
-        assert "within 300 s of processor time each; a flight stopped before 30 s fails" in statement
+        assert "reach 60 s within 300 s of processor time each." in statement
         assert "A step that never returns does not end the run" in statement
 
 
@@ -142,13 +146,13 @@ def sample_suite(tree, tmp_path):
 
 def test_the_sample_suite_passes_with_the_reference(tmp_path):
     out = sample_suite(REFERENCE, tmp_path)
-    assert "SUMMARY pass=15 fail=0" in out, out
+    assert "SUMMARY pass=16 fail=0" in out, out
 
 
 @pytest.mark.parametrize("level", OPEN)
 def test_the_sample_suite_shows_what_a_level_has_to_do(level, tmp_path):
     out = sample_suite(mutants.starter(level, tmp_path / "tree"), tmp_path)
-    assert 3 <= out.count("FAIL ") <= 5, out
+    assert out.count("FAIL ") == {1: 4, 2: 3, 3: 6}[level], out  # the numbers hint 1 gives
 
 
 def test_the_sample_suite_sees_windup(tmp_path):

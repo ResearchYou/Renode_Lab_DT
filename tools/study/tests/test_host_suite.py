@@ -3,6 +3,8 @@
 import shutil
 from pathlib import Path
 
+import mutants
+
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -16,7 +18,19 @@ def red(rows):
 @pytest.mark.parametrize("seed", [1, 2, 3, 2026])
 def test_the_reference_passes_whatever_inputs_are_drawn(host_suite, seed):
     rows = host_suite(REFERENCE, seed)
-    assert not red(rows) and len(rows) == 48
+    assert not red(rows) and len(rows) == 50
+
+
+def test_level_2_adds_the_pressure_shift_and_levels_1_and_3_do_not(host_suite, tmp_path):
+    assert not red(host_suite(REFERENCE, 1, level=2)) and len(host_suite(REFERENCE, 1, level=2)) == 52
+    for level in (1, 3):
+        rows = host_suite(REFERENCE, 1, level=level)
+        assert not red(rows) and len(rows) == 50
+    tree = Path(shutil.copytree(REFERENCE, tmp_path / "no_jump"))
+    (tree / "src" / "health.c").write_text(mutants.strip_jump_check((REFERENCE / "src" / "health.c").read_text()))
+    assert red(host_suite(tree, 1, level=2)) == {
+        f"time from a barometer shift of 1.5 m {way} to the fault": "inf s" for way in ("up", "down")}
+    assert not red(host_suite(tree, 1, level=1))
 
 
 def test_a_simple_correct_filter_passes(host_suite, tmp_path):

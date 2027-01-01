@@ -92,3 +92,28 @@ def test_the_slow_barometer_never_repeats_four_times_nor_pauses_half_a_second(fl
                 most, step = max(most, same), (row["t_us"] - last["t_us"]) / 1e6
                 gap, gaps, last = max(gap, step), gaps + (step > 0.4), row
         assert most == 3 and 0.459 < gap < 0.461 and gaps >= 2
+
+
+def test_a_jump_flight_logs_the_jump_ends_the_slow_pattern_and_stays_healthy(tmp_path, hostfly, capsys):
+    import plant_ref
+
+    fly = hostfly(ROOT / "reference" / "firmware")
+    (tmp_path / "jump").mkdir()
+    run = fly(1, tmp_path / "jump", jump=True)
+    events = fm.parse_events(run / "events.log")
+    kind, fault = fm.fault_event(events)
+    tick, metres = plant_ref.baro_jump_draw(1)
+    assert kind == "jump" and abs(fault - tick / 1000.0) < 1e-9
+    assert not any(name in ("baro_stuck", "baro_missing") for _t, name, _a in events)
+    arg = next(a for _t, name, a in events if name == "baro_jump")
+    assert arg == f"{metres:.3f}"
+    _params, rows = fm.parse_plant_csv(run / "plant.csv")
+    taken = {}
+    for row in rows:
+        taken.setdefault(row["baro_seq"], row)
+    after = [row for t_us, row in sorted(taken.items(), key=lambda item: item[1]["t_us"])
+             if row["t_us"] >= int(round(fault * 1e6))]
+    gaps = [(b["t_us"] - a["t_us"]) / 1e6 for a, b in zip(after, after[1:])]
+    assert gaps and max(gaps) < 0.021 and min(gaps) > 0.019
+    assert all(a["baro_p"] != b["baro_p"] for a, b in zip(after, after[1:]))
+    assert check_plant.main(["check_plant.py", str(run)]) == 0, capsys.readouterr().out

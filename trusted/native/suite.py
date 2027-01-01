@@ -11,6 +11,7 @@ nothing.  Limits are the statement's; where the flight has the same rule it has 
 from __future__ import annotations
 
 import math
+import os
 import random
 import struct
 from array import array
@@ -152,8 +153,11 @@ def _mean(values) -> float:
 # --- the suite -------------------------------------------------------------------------------
 
 
-def build(seed: int) -> tuple[list[Case], list[Check]]:
+def build(seed: int, level: int | str | None = None) -> tuple[list[Case], list[Check]]:
     """The calls to make and the checks on their answers, for one suite seed."""
+    if level is None:
+        level = int(os.environ.get("QUAD_LEVEL", "1").strip() or "1")
+    level = int(level)
     rng = random.Random(seed)
     calls: dict[str, tuple[str, tuple]] = {}
     checks: list[Check] = []
@@ -283,27 +287,29 @@ def build(seed: int) -> tuple[list[Case], list[Check]]:
     start = rng.randrange(100, 100000)
     base = rng.randrange(1500000, 1600000)
 
-    def feed(samples, tail=0, z=2.0, failsafe=0):
+    def feed(samples, tail=0, z=2.0, failsafe=0, baro_alt=None):
         """samples: pressure of each new barometer sample, None for one that does not come."""
         seq, value, out = start, 0, []
+        alt = z if baro_alt is None else baro_alt
         for sample in samples:
             for step in range(10):
                 if step == 0 and sample is not None:
                     seq, value = seq + 1, sample
-                out.append((seq, value, z, failsafe))
-        return out + [(seq, value, z, failsafe)] * tail
+                out.append((seq, value, z, alt, failsafe))
+        return out + [(seq, value, z, alt, failsafe)] * tail
 
     def pack(rows_):
-        return b"".join(struct.pack("<IIfI", *row) for row in rows_)
+        raw = b"".join(struct.pack("<IIffI", *row) for row in rows_)
+        return tuple(raw[i:i + 60000] for i in range(0, len(raw), 60000))
 
     healthy = [base + rng.randrange(1, 4000) * 2 + i % 2 for i in range(60)]  # neighbours always differ
     held3 = healthy[:30] + [healthy[29]] * 3 + healthy[30:]
     held4 = healthy[:30] + [healthy[29]] * 4 + healthy[30:]
     gap = healthy[:30] + [None] * 22 + healthy[30:]
-    calls["held3"] = ("health_feed", (start, pack(feed(held3))))
-    calls["held4"] = ("health_feed", (start, pack(feed(held4))))
-    calls["gap"] = ("health_feed", (start, pack(feed(gap))))
-    calls["lost"] = ("health_feed", (start, pack(feed(healthy[:30], tail=400) + feed(healthy[:1]))))
+    calls["held3"] = ("health_feed", (start, *pack(feed(held3))))
+    calls["held4"] = ("health_feed", (start, *pack(feed(held4))))
+    calls["gap"] = ("health_feed", (start, *pack(feed(gap))))
+    calls["lost"] = ("health_feed", (start, *pack(feed(healthy[:30], tail=400) + feed(healthy[:1]))))
 
     def fault_at(flags):
         return next((i for i, f in enumerate(flags) if f & 4), math.inf)
@@ -324,11 +330,47 @@ def build(seed: int) -> tuple[list[Case], list[Check]]:
     end = feed(healthy[:2], z=-0.03) + feed(healthy[2:4], z=0.05, failsafe=1)
     down_at = len(end)
     end += feed(healthy[4:5], z=-0.016, failsafe=1) + feed(healthy[5:6], z=0.05, failsafe=1)
-    calls["touch"] = ("health_feed", (start, pack(end)))
+    calls["touch"] = ("health_feed", (start, *pack(end)))
     check("touchdown before the failsafe, or at 0.05 m (0 none)", "touch",
           lambda v: max(f >> 3 & 1 for f in v[0][:down_at]), 0, 0)
     check("touchdown and disarm at -0.016 m (24 both)", "touch", lambda v: v[0][down_at] & 24, 24, 24)
     check("touchdown stays set (1 set)", "touch", lambda v: v[0][-1] >> 3 & 1, 1, 1)
+
+    # Barometer noise cases: 50 Hz, z constant, noise sd 0.34 m clipped at 4 sigma.
+    z_noise = 2.0
+    p_base = rng.randrange(1500000, 1600000)
+    noise_sd = 0.34
+
+    def clipped(rng_):
+        return max(-4.0 * noise_sd, min(4.0 * noise_sd, rng_.gauss(0.0, noise_sd)))
+
+    def pack_noise(samples):
+        """samples: [(p, baro_alt), ...] at 50 Hz, each held for ten 2 ms steps by the driver."""
+        return b"".join(struct.pack("<If", p_value, alt_value) for p_value, alt_value in samples)
+
+    if level == 2:
+        for name, sign in (("up", 1.0), ("down", -1.0)):  # the flight draws one of them, a detector needs both
+            shift_i = rng.randrange(round(30.5 * 50), round(52.0 * 50) + 1)
+            samples = [(p_base + 2 * i + i % 2, z_noise + clipped(rng) + (sign * 1.5 if i >= shift_i else 0.0))
+                       for i in range(60 * 50)]
+            calls[f"shift_{name}"] = ("health_noise", (start, pack_noise(samples)))
+            check(f"time from a barometer shift of 1.5 m {name} to the fault", f"shift_{name}",
+                  lambda v, step=shift_i * 10: (fault_at(v[0]) - step) * STEP_S, 0.0, 0.5, "s")
+
+    samples = []
+    for i in range(60 * 50):
+        samples.append((p_base + 2 * i + (i % 2), z_noise + clipped(rng)))
+    calls["quiet"] = ("health_noise", (start, pack_noise(samples)))
+    check("no fault in a 60 s barometer with drawn noise (1 none)", "quiet",
+          lambda v: max(f & 4 for f in v[0]) // 4, 0, 0)
+
+    samples = []
+    for group in range(20 * 50 // 4):
+        p_value, alt_value = p_base + 2 * group + (group % 2), z_noise + clipped(rng)
+        samples.extend([(p_value, alt_value)] * 4)
+    calls["slow_repeats"] = ("health_noise", (start, pack_noise(samples)))
+    check("no fault in the slow barometer pattern of four repeats (1 none)", "slow_repeats",
+          lambda v: max(f & 4 for f in v[0]) // 4, 0, 0)
 
     cases = [Case(name, call, args, lambda values: True, timeout_s=20.0) for name, (call, args) in calls.items()]
     return cases, checks

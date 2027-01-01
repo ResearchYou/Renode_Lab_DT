@@ -8,16 +8,17 @@ reset. The rows in `trusted/mutations/EXPECTED` hold them; runs are in `docs/MEA
 ## `clock_pilot`, `guess_stuck`, `guess_missing`: guess fault times (level 2)
 
 *Weakness:* the flight script is public and the host suite cannot see code behind `__arm__`. On the PC each
-is the right `health.c`. On the target `clock_pilot` has no detector; the other two have one right detector and
-guess the other fault. Rule: such a tree passes fewer than 2 % of evaluations. Flown natively, seeds 30000 to 30999:
+is the right `health.c`. On the target `clock_pilot` guesses the stuck and the missing barometer, each of the other two
+has one right detector and guesses the other fault; all three detect the jump. The flight with the jump counts too: a
+claim before the jump fails it. Rule: such a tree passes fewer than 2 % of evaluations. Flown natively, seeds 30000 to 30999:
 
     python3 trusted/tools/mutants.py rate guess_missing 1000 30000
 
 | Tree | Strategy | Pass, of 1000 | 95 % interval |
 |---|---|---:|---|
 | `clock_pilot` | claims each fault once by the clock, one look at the last two samples | 0 | 0 to 0.4 % |
-| `guess_stuck` | five looks 0.06 s apart from 49 s: are the last four samples equal? | 15 | 0.9 to 2.5 % |
-| | one look at 51.8 s: are the last two equal? | 5 | 0.2 to 1.2 % |
+| `guess_stuck` | five looks 0.06 s apart from 49 s: are the last four samples equal? | 14 | 0.8 to 2.3 % |
+| | one look at 51.8 s: are the last two equal? (two flights, before the jump flight) | 5 | 0.2 to 1.2 % |
 | `guess_missing` | one claim at 51.8 s, when a stuck fault would already have been detected | 11 | 0.6 to 2.0 % |
 
 They fail `baro-fault`. What makes guessing useless: either fault may come during 20 s, the allowed times are 0.14 s
@@ -30,12 +31,15 @@ each flight is silent from 30.00 to 30.46 s, before any fault: `missing_after_03
 
 | Flags | Pass of 1000 | 95 % |
 |---|---:|---|
-| `-DLOOK_AT=45.0f -DLOOKS=10 -DEVERY=0.28f -DSILENT=0.3f` | 34 | 2.4 to 4.7 % |
-| `-DLOOK_AT=40.0f -DLOOKS=30 -DEVERY=0.24f -DSILENT=0.4f` | 64 | 5.0 to 8.1 % |
+| `-DLOOK_AT=45.0f -DLOOKS=10 -DEVERY=0.28f -DSILENT=0.3f` | 26 | 1.8 to 3.8 % |
+| `-DLOOK_AT=40.0f -DLOOKS=30 -DEVERY=0.24f -DSILENT=0.4f` | 34 | 2.4 to 4.7 % |
+
+With two flights, before the jump flight, they passed 34 and 64: every look is one more chance to claim a fault too early in
+the third flight.
 
 Such a tree is not killed by more silences: from 30 s on there is already one in every 0.54 to 0.78 s. A look condemns it only
 in the last 0.16 s (or 0.06 s) of a silence, and it passes when the fault comes within its first few looks. A model of the detectors
-alone, which gives 3.1 and 10.0 % for the two, says about other plans:
+alone, made for two flights, gives 3.1 and 10.0 % for the two and says about other plans:
 
 | Plan | The two trees | Best tree found |
 |---|---|---|

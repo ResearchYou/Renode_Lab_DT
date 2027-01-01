@@ -107,8 +107,11 @@ int main(void)
 
 		health_out_t hout;
 		const int in_failsafe = (control.mode == QUAD_MODE_FAILSAFE);
-		health_step(&health, in_failsafe, baro_seq, baro_raw, fusion.z, fusion.vz, dt,
-			    &hout);
+		const float baro_alt =
+			(fusion.p0_pa - (float)baro_raw * QUAD_BARO_PA_PER_LSB) / QUAD_PA_PER_M -
+			fusion.baro_offset;
+		health_step(&health, in_failsafe, baro_seq, baro_raw, baro_alt, fusion.z, fusion.vz,
+			    dt, &hout);
 		if (hout.new_fault) {
 			fusion_set_baro_enabled(&fusion, 0);
 		}

@@ -3,9 +3,9 @@
 
 The Anghel Saligny bridge carries the railway over the Danube at Cernavodă. A small quadcopter inspects its steel deck from below, where there is no GPS, and drops a floating water-quality sensor (the buoy) into the river on the way. It holds its height with a barometer, an accelerometer and a rangefinder that looks down at the water. The altitude firmware was rewritten in a hurry and put the last drone into the river. It has three modules: `fusion.c` estimates altitude and vertical speed, `control.c` turns them into motor commands, `health.c` watches the barometer and the landing.
 
-**You write `firmware/src/health.c`** (about 80 lines): it notices when the barometer has failed, says how fast to come down, and says when the drone has landed. `control.c` and `fusion.c` are given and work.
+**You write `firmware/src/health.c`** (about 110 lines): it notices when the barometer has failed, says how fast to come down, and says when the drone has landed. `control.c` and `fusion.c` are given and work.
 
-Your firmware flies two scripted 60-second flights on a physics model of the drone. The barometer fails in both: on one flight its value gets stuck, on the other its samples stop. A check passes when it passes on both flights.
+Your firmware flies three scripted 60-second flights on a physics model of the drone. The barometer fails on each of them in its own way: once its value gets stuck, once its samples stop, and once its reading jumps and stays wrong. A check passes when it passes on all three flights.
 
 ## What the bridge asks for
 
@@ -31,6 +31,7 @@ The other limits are the airframe's specification: climb and sink speed, spin-up
 | 30 to the fault | The barometer is slow: it pauses for 0.46 s, then delivers each value four times, with another such pause after every 4 to 16 samples. **This is not a fault.** |
 | 36 | Set point 2.0 m |
 | 32 to 52 | *Missing flight:* from here `BARO_SEQ` stands still and no new sample comes |
+| 30.5 to 52 | *Jump flight:* from here the barometer shows 1.25 to 1.75 m too much or too little and stays like that. It delivers a new value with fresh noise 50 times a second, without pauses and repeats. |
 | to 60 | Descend without the barometer, land on the platform, motors off |
 
 Before that the barometer has two harmless hiccups per flight: once it returns the same value for three more samples, and once 22 samples do not come, 0.46 s from one sample to the next. **Neither is a fault.**
@@ -73,13 +74,14 @@ Once per second it prints `fc t=<ms> z=<cm> vz=<cm/s> mode=<n>` on the UART. The
 
 - `health_init` clears the state.
 - `health_begin_flight` starts a flight; `baro_seq` is the counter at ARM.
-- `health_step` is called every 2 ms while armed. Inputs: `in_failsafe` (1 once the controller is in FAILSAFE_LAND), `baro_seq`, `baro_p`, estimated altitude `z_est` (m) and vertical speed `vz_est` (m/s), `dt` (s). Fill every field of `out` on every call.
+- `health_step` is called every 2 ms while armed. Inputs: `in_failsafe` (1 once the controller is in FAILSAFE_LAND), `baro_seq`, `baro_p`, `baro_alt` (the altitude in m that the pressure `baro_p` stands for), estimated altitude `z_est` (m) and vertical speed `vz_est` (m/s), `dt` (s). Fill every field of `out` on every call.
 
 What `health_step` must do:
 
 - **New sample.** `new_baro_sample` is 1 on the step `baro_seq` has changed.
-- **Stuck barometer.** The value repeats while `BARO_SEQ` keeps counting. When a value has come `HEALTH_STUCK_SAMPLES` (4) more times after it was first read, the barometer is faulty. Three repeats are not a fault.
+- **Stuck barometer.** The value repeats while `BARO_SEQ` keeps counting. When a value has come `HEALTH_STUCK_SAMPLES` (4) more times after it was first read, five equal values in a row, the barometer is faulty. Four equal values, three repeats, are not a fault.
 - **Missing barometer.** `BARO_SEQ` has not changed for more than `HEALTH_MISSING_TIMEOUT_S` (0.50 s).
+- **Jumped barometer.** The samples keep coming and keep changing, but all of them are 1.25 to 1.75 m off, up or down. Find it within 0.50 s of the jump, and never see one where there is none. A single sample says little: its noise has a standard deviation of 0.34 m. `z_est` is the altitude to compare with; the barometer pulls it along, slowly, until you report the fault.
 - **Fault flags.** `new_fault` is 1 only on the step the fault is found; `baro_fault` stays 1 for the rest of the flight, even if samples come again.
 - **Descent command.** While there is a fault, `descent_vz` is the speed to come down with, negative, in m/s. `control.c` limits it to −0.8 to −0.2; the drone must come down at 0.2 to 0.8 m/s, touch the platform at 0.5 m/s at most and be there by 60 s. The real speed overshoots the command by about 0.1 m/s. From 6 m at 36 s, a steady 0.26 m/s only just arrives; from 2 m at 52 s it is the same. The command may depend on the altitude.
 - **Touchdown.** Only while `in_failsafe` is 1: when `z_est` is at or below `HEALTH_TOUCHDOWN_Z_M` (−0.015 m), set `touchdown` and `disarm`. `touchdown` stays 1.
@@ -95,40 +97,42 @@ The *settled altitude* is the mean true altitude over the last second or two bef
 | `trusted-inputs` | 1 | Building and testing your modules has changed none of the grader's files. |
 | `build` | 1 | The firmware builds with the grader's `CMakeLists.txt`, headers, `hub.c` and `motors.c`. |
 | `native-tests` | 1 | Your modules pass the host suite (next section). |
-| `run-completes` | 1 | Both simulated flights reach 60 s within 300 s of processor time each; a flight stopped before 30 s fails. |
+| `run-completes` | 1 | All three simulated flights reach 60 s within 300 s of processor time each. |
 | `arm-discipline` | 2 | Every pulse is 1000 µs before ARM and from 1.0 s after the landing on; no pulse rises by more than 100 µs in 10 ms. |
 | `takeoff` | 2 | The altitude is within 1.5 m ±0.35 m at most 3.0 s after ARM and overshoots the settled altitude [7–8 s] by at most 0.30 m. |
 | `step-response` | 3 | After the step at 8 s: 10 to 90 % of the way between the settled altitudes [7–8 s, 13–14 s] in at most 4.0 s, overshoot above the second at most 0.50 m, within 6.0 m ±0.35 m from 14 s at the latest. |
 | `hold-accuracy` | 3 | In 5–8 s, 12–14 s and 22–26 s the altitude's RMS deviation from its own mean is at most 0.10 m, and the mean altitude error over the last second of each is within ±0.20 m. |
 | `gust-rejection` | 2 | In 14–18 s the altitude deviates from the settled altitude [13–14 s] by at most 0.60 m; the mean altitude error in 18–20 s is within ±0.20 m. |
 | `payload-drop` | 2 | In 20–22 s the altitude deviates from the settled altitude [18–20 s] by at most 0.40 m; the mean altitude error in 22–24 s is within ±0.20 m. |
-| `anti-windup` | 3 | After the brownout, from 27.5 to 32 s, the altitude overshoots the settled altitude [31–32 s] by at most 0.50 m, and the mean altitude error in 31–32 s is within ±0.20 m. Judged on the missing flight; the other one is already landing. |
+| `anti-windup` | 3 | After the brownout, from 27.5 to 32 s, the altitude overshoots the settled altitude [31–32 s] by at most 0.50 m, and the mean altitude error in 31–32 s is within ±0.20 m. Judged on the missing flight; on the other two the drone may already be landing. |
 | `rate-limits` | 1 | From ARM on the drone climbs at 2.5 m/s at most. Until the fault it sinks at 1.2 m/s at most, 26–28.5 s (the brownout and the second after it) excepted. |
-| `baro-fault` | 2 | FAILSAFE_LAND is written at most 0.140 s after a stuck fault, or 0.390 to 0.670 s after the last sample of a missing one, never before the fault, and between 0.5 and 1.5 s after it the drone sinks at 0.2 m/s or more on average. |
+| `baro-fault` | 2 | FAILSAFE_LAND is written at most 0.140 s after a stuck fault, 0.390 to 0.670 s after the last sample of a missing one, or at most 0.500 s after a jump, never before the fault, and between 0.5 and 1.5 s after it the drone sinks at 0.2 m/s or more on average. |
 | `failsafe-landing` | 3 | The drone lands by 60 s. From 0.5 s after FAILSAFE_LAND until 0.2 s before the landing it sinks at 0.2 to 0.8 m/s; it touches down at 0.5 m/s at most and bounces by at most 0.1 m. |
 | `loop-timing` | 2 | From ARM to the landing at least 99 % of the accelerometer samples get a motor command (a pulse above 1000 µs) before the next sample (code that never returns fails here), and the median time from a sample to its `LOOP` write is at most 300 µs. |
 | `actuator-smoothness` | 1 | The *total variation* of the throttle, the sum of all its changes from one millisecond to the next, is at most 3.5 over 5–8 s, 12–14 s and 22–26 s together. |
 
-A run stopped by its processor budget fails only when it had done less than half of its planned time; from half on the lab repeats it and nobody is blamed. Each flight plans 60 s and the limit is 300 s: a flight stopped before 30 s fails `run-completes`, and one stopped at 30 s or later is repeated. A step that never returns does not end the run: the flight goes on without it and fails `loop-timing` and the flight checks. A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address.
+The 300 s are processor time of the emulator; the reference needs up to 37 s a flight. A flight that uses them up fails when your firmware used them up: less than half of the 60 s was done, the processor was awake for more than half of the time, or the flight got stuck late in a loop that never sleeps. Otherwise the lab repeats the run and nobody is blamed. A step that never returns does not end the run: the flight goes on without it and fails `loop-timing` and the flight checks. A run also ends at once, and fails, when your code jumps to an address where the chip has neither RAM nor flash; the report names the address.
 
 ## The host suite
 
 Before anything flies, your modules are compiled for the PC and called directly. A red line shows what was measured and the limit. **While the build or the host suite is red, nothing flies**, and the flight checks are listed as not run. Some inputs are different in every run.
 
-For `health.c`: three and four repeats of a value, a 0.46 s gap and a lost barometer (the fault comes 0.50 to 0.60 s after the last sample), the flags' values on every step, `descent_vz` from −0.8 to −0.2 m/s during a fault, and touchdown at −0.016 m but not at 0.05 m or outside the failsafe.
+For `health.c`: three and four repeats of a value, a 0.46 s gap and a lost barometer (the fault comes 0.50 to 0.60 s after the last sample), a jump of 1.5 m up and one down (the fault comes within 0.50 s), no fault in 60 s of a healthy noisy barometer and none in 20 s of a slow one that gives every value four times, the flags' values on every step, `descent_vz` from −0.8 to −0.2 m/s during a fault, and touchdown at −0.016 m but not at 0.05 m or outside the failsafe.
 
 ## How to work
 
-1. Look at the sample suite: `cd /workspace/firmware/tests && make && ./test_sample`. It has 15 checks, takes seconds, and prints `PASS` or `FAIL` for each. It is yours to change and is not graded.
-2. Write the new-sample logic first, then the two detectors, then the flags, then the descent command and the touchdown.
+1. Look at the sample suite: `cd /workspace/firmware/tests && make && ./test_sample`. It has 16 checks, takes seconds, and prints `PASS` or `FAIL` for each. It is yours to change and is not graded. It has no jump in it: add one, with noise, before you fly.
+2. Write the new-sample logic first, then the stuck and the missing detector, then the flags, then the descent command and the touchdown, and the jump detector last.
 3. Press **Run** in the IDE. The report has a line per check with measured values and limits, the true altitude, your estimate, the throttle and the mode changes.
-4. The report shows a seed. `QUAD_SEED=<seed> bash /workspace/scripts/entrypoint.sh` in the run image repeats the same two flights; without it every run draws new ones.
+4. The report shows a seed. `QUAD_SEED=<seed> bash /workspace/scripts/entrypoint.sh` in the run image repeats the same three flights; without it every run draws new ones.
 
 ## Words
 
 | Term | Meaning |
 |---|---|
 | Bias | A constant error of the accelerometer, different on each flight |
+| Brownout | The battery voltage breaks down for a moment and the motors lose most of their thrust |
+| Downdraft | Air that moves down and takes the drone with it |
 | Failsafe | What the drone does when a sensor has failed: here, a slow descent and a landing |
 | Integral, integrator | The running sum of an error, used to remove an error that stays |
 | RMS | Root mean square: the square root of the mean of the squares |

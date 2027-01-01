@@ -1,5 +1,5 @@
-# The base image needs labkit 1.9.0 or later in /opt/labkit (sandbox, hostjudge, completion, pace marks), gcc and util-linux.
-ARG BASE=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.9.0
+# The base image needs labkit 1.10.0 or later in /opt/labkit (sandbox, hostjudge, completion, pace marks), gcc and util-linux.
+ARG BASE=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.10.0
 FROM ${BASE}
 
 ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}" \
@@ -33,11 +33,13 @@ COPY reference/firmware/src/health.c /tmp/reference/health.c
 # The level's two given modules replace their stubs; mutants.py reads these lines for the host tests.
 RUN case "${QUAD_LEVEL}" in \
         1) cp /tmp/reference/fusion.c /workspace/firmware/src/fusion.c \
-           && cp /tmp/reference/health.c /workspace/firmware/src/health.c ;; \
+           && cp /tmp/reference/health.c /workspace/firmware/src/health.c \
+           && sed -i '/\/\* jump check: begin \*\//,/\/\* jump check: end \*\//d' /workspace/firmware/src/health.c ;; \
         2) cp /tmp/reference/fusion.c /workspace/firmware/src/fusion.c \
            && cp /tmp/reference/control.c /workspace/firmware/src/control.c ;; \
         3) cp /tmp/reference/control.c /workspace/firmware/src/control.c \
-           && cp /tmp/reference/health.c /workspace/firmware/src/health.c ;; \
+           && cp /tmp/reference/health.c /workspace/firmware/src/health.c \
+           && sed -i '/\/\* jump check: begin \*\//,/\/\* jump check: end \*\//d' /workspace/firmware/src/health.c ;; \
         *) echo "QUAD_LEVEL must be 1, 2 or 3" >&2; exit 1 ;; \
     esac \
     && cp -r firmware/. firmware_seed/ \

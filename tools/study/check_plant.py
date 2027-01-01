@@ -10,7 +10,7 @@ import math
 import sys
 from pathlib import Path
 
-from plant_ref import run_reference, read_plant_csv
+from plant_ref import baro_jump_draw, run_reference, read_plant_csv
 
 GRAVITY_MMS2 = 9810.0
 ACC_NOISE_MMS2 = 150.0
@@ -49,7 +49,8 @@ def check_equivalence(params, rows):
 
 # Events whose time is drawn: first and last possible time (s).
 DRAWN_EVENTS = {"baro_hold": (10.5, 11.5), "baro_gap": (22.5, 23.5),
-                "baro_stuck": (30.5, 52.0), "baro_missing": (32.0, 52.0)}
+                "baro_stuck": (30.5, 52.0), "baro_missing": (32.0, 52.0),
+                "baro_jump": (30.5, 52.0)}
 GAP_S = 0.44  # 22 samples of the 50 Hz barometer do not come
 SLOW_S = 30.0  # from here to the fault: bursts of repeated values with gaps between them
 
@@ -134,8 +135,30 @@ def check_events(events_path, duration):
     return ok, f"events: {'OK' if ok else 'FAIL'} {detail}"
 
 
-def check_baro_stuck(rows, events_path, duration):
+def check_baro_stuck(rows, events_path, duration, params=None):
     events = parse_events(events_path)
+    jump = next(((t, a) for t, name, a in events if name == "baro_jump"), None)
+    if jump is not None:
+        fault_us, arg = jump
+        fault_s = fault_us / 1e6
+        after = [row for row in rows if row["t_us"] >= fault_us + 20000]
+        values = {row["baro_p"] for row in after}
+        start_seq = next((row["baro_seq"] for row in rows if row["t_us"] >= fault_us), 0)
+        end_seq = rows[-1]["baro_seq"]
+        steps = end_seq - start_seq
+        expected = 50.0 * (duration - fault_s)
+        ok = len(values) > 1 and abs(steps - expected) <= 2.0
+        detail = (f"kind=jump arg={arg} distinct_baro_p_after={len(values)} "
+                  f"baro_seq_steps_after_fault={steps} expected~={expected:.0f}")
+        if params is not None and "seed" in params:
+            want_tick, want_m = baro_jump_draw(params["seed"])
+            tries = [line.split(",") for line in events_path.read_text().splitlines()
+                     if line.split(",")[1:2] == ["baro_jump"]]
+            want_arg = f"{want_m:.3f}"
+            good = fault_us == want_tick * 1000 and tries and tries[0][2] == want_arg
+            ok = ok and good
+            detail += f" tick={fault_us // 1000}ms drawn_tick={want_tick}ms drawn_arg={want_arg} ({'OK' if good else 'FAIL'})"
+        return ok, f"baro-fault: {'OK' if ok else 'FAIL'} {detail}"
     kind = "missing" if any(name == "baro_missing" for _t, name, _a in events) else "stuck"
     fault_s = next((t / 1e6 for t, name, _a in events if name == f"baro_{kind}"), None)
     if fault_s is None:
@@ -265,7 +288,7 @@ def main(argv):
         check_equivalence(params, rows),
         check_rates(rows, run_dir / "events.log"),
         check_events(run_dir / "events.log", duration),
-        check_baro_stuck(rows, run_dir / "events.log", duration),
+        check_baro_stuck(rows, run_dir / "events.log", duration, params),
         check_rest(rows, params),
         check_noise(rows, params, run_dir / "events.log"),
     ]

@@ -1,4 +1,4 @@
-/* Small sample host suite (15 checks).  The graded suite is the trusted host suite; this one
+/* Small sample host suite (16 checks).  The graded suite is the trusted host suite; this one
  * is yours to run and change while you work. */
 #include "test_common.h"
 #include "control.h"
@@ -74,6 +74,46 @@ static void sample_fusion(void)
 	}
 	check_result("the barometer pulls the estimate to its altitude",
 		     nearf(fusion.z, 2.0f, 0.3f) && nearf(fusion.vz, 0.0f, 0.1f));
+}
+
+/* Up to 6 m in seven seconds, then 20 s there: too high for the rangefinder, so the noisy barometer
+ * and the noisy accelerometer are all there is. */
+static void sample_fusion_high(void)
+{
+	const float bias_true = -0.12f;
+	const float p0_true = 100400.0f;
+	const float dt = 0.002f;
+	fusion_state_t fusion;
+	float z = 0.0f, vz = 0.0f, sum_sq = 0.0f;
+	int n = 0;
+
+	fusion_init(&fusion);
+	prng_state = 0x51EDu;
+	for (int i = 0; i < 500; i++) {
+		fusion_calibrate_acc(&fusion, (int32_t)lrintf((9.81f + bias_true + 0.15f * prng_gauss()) * 1000.0f));
+		if ((i % 10) == 0) {
+			fusion_calibrate_baro(&fusion, (uint32_t)lrintf((p0_true + 4.0f * prng_gauss()) * 16.0f));
+		}
+	}
+	fusion_finish_calibration(&fusion);
+	for (int i = 0; i < 13500; i++) {
+		const float t = (float)i * dt;
+		const float acc = t < 1.0f ? 1.0f : t >= 6.0f && t < 7.0f ? -1.0f : 0.0f;
+
+		vz += acc * dt;
+		z += vz * dt;
+		fusion_predict(&fusion, (int32_t)lrintf((9.81f + bias_true + acc + 0.15f * prng_gauss()) * 1000.0f), dt);
+		if ((i % 10) == 0) {
+			fusion_update_baro(&fusion,
+					   (uint32_t)lrintf((p0_true - 11.9f * z + 4.0f * prng_gauss()) * 16.0f));
+		}
+		if (t >= 12.0f) {
+			sum_sq += (fusion.z - z) * (fusion.z - z);
+			n++;
+		}
+	}
+	check_result("altitude error at 6 m on the noisy barometer is at most 0.10 m (RMS)",
+		     sqrtf(sum_sq / (float)n) <= 0.10f);
 }
 
 /* Minimal point-mass vertical plant for the steady-state disturbance check. */
@@ -208,7 +248,7 @@ static void sample_health(void)
 	for (int i = 0; i < 250; i++) {
 		seq++;
 		value = 120000u + (uint32_t)(i * 7919u % 4000u);
-		health_step(&health, 0, seq, value, 0.0f, 0.0f, 0.020f, &out);
+		health_step(&health, 0, seq, value, 0.0f, 0.0f, 0.0f, 0.020f, &out);
 		if (out.baro_fault) {
 			false_fault = 1;
 		}
@@ -216,7 +256,7 @@ static void sample_health(void)
 	check_result("no stuck fault on varying barometer samples", !false_fault);
 	for (int i = 1; i <= 20; i++) {
 		seq++;
-		health_step(&health, 0, seq, value, 0.0f, 0.0f, 0.020f, &out);
+		health_step(&health, 0, seq, value, 0.0f, 0.0f, 0.0f, 0.020f, &out);
 		if (out.new_fault && fault_step < 0) {
 			fault_step = i;
 		}
@@ -228,10 +268,10 @@ static void sample_health(void)
 	health_init(&health);
 	health_begin_flight(&health, seq);
 	for (int i = 0; i < 300; i++) {
-		health_step(&health, 0, seq, 120000u, 1.8f, -0.1f, 0.002f, &out);
+		health_step(&health, 0, seq, 120000u, 1.8f, 1.8f, -0.1f, 0.002f, &out);
 	}
 	check_result("missing BARO_SEQ is detected as a fault", out.baro_fault == 1);
-	health_step(&health, 1, seq, 120000u, -0.02f, -0.4f, 0.002f, &out);
+	health_step(&health, 1, seq, 120000u, -0.02f, -0.02f, -0.4f, 0.002f, &out);
 	check_result("touchdown is declared at the platform",
 		     out.touchdown == 1 && out.disarm == 1);
 }
@@ -239,6 +279,7 @@ static void sample_health(void)
 void run_sample_tests(void)
 {
 	sample_fusion();
+	sample_fusion_high();
 	sample_control();
 	sample_constant_disturbance();
 	sample_health();

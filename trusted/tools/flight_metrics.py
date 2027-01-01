@@ -44,7 +44,9 @@ STEP_SETTLE_BAND_M = SS_ACC_M + 0.15  # steady allowance + dynamic part around 6
 def parse_plant_csv(path):
     """Return (params, rows); rows hold numeric values keyed by header name."""
     params = {}
-    data_lines = []
+    header = None
+    int_at = None
+    rows = []
     with open(path, newline="") as handle:
         for line in handle:
             if line.startswith("#"):
@@ -57,19 +59,13 @@ def parse_plant_csv(path):
                     except ValueError:
                         pass
             elif line.strip():
-                data_lines.append(line)
-    reader = csv.DictReader(data_lines)
-    rows = []
-    for raw in reader:
-        row = {}
-        for key, value in raw.items():
-            if key is None:
-                continue
-            if key in INT_COLUMNS:
-                row[key] = int(float(value))
-            else:
-                row[key] = float(value)
-        rows.append(row)
+                parts = line.rstrip("\r\n").split(",")
+                if header is None:
+                    header = parts
+                    int_at = [name in INT_COLUMNS for name in header]
+                    continue
+                rows.append({name: (int(float(value)) if is_int else float(value))
+                             for name, value, is_int in zip(header, parts, int_at)})
     return params, rows
 
 
@@ -105,7 +101,7 @@ def first_event_time(events, name, arg=None):
 def fault_event(events):
     """(kind, time in s) of the barometer fault as the plant logged it, or (None, None)."""
     for t_us, name, _arg in events:
-        if name in ("baro_stuck", "baro_missing"):
+        if name in ("baro_stuck", "baro_missing", "baro_jump"):
             return name[len("baro_"):], t_us / 1e6
     return None, None
 

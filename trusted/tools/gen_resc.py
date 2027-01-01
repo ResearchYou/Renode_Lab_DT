@@ -22,7 +22,7 @@ QUANTUM_S = 0.0001  # Renode's default quantum, set explicitly because pace mark
 BUSY_MACHINES = ("quad",)
 
 
-def script(seed, seconds, elf, run_dir):
+def script(seed, seconds, elf, run_dir, baro_jump=False):
     lines = [
         f"include @{TRUSTED / 'renode' / 'QuadPlant.cs'}",
         'mach create "quad"',
@@ -33,6 +33,7 @@ def script(seed, seconds, elf, run_dir):
         "sysbus.nvic Frequency 168000000",
         'machine LoadPlatformDescriptionFromString "hub: Miscellaneous.QuadPlant @ sysbus 0x50000000 { IRQ -> nvic@62 }"',
         f"sysbus.hub Seed {seed}",
+        *(["sysbus.hub BaroJump 1"] if baro_jump else []),
         "sysbus.hub Line 62",
         f"sysbus.hub LogPath @{run_dir / 'plant.csv'}",
         f"sysbus.hub EventsPath @{run_dir / 'events.log'}",
@@ -50,11 +51,11 @@ def script(seed, seconds, elf, run_dir):
     return resc.run_for(seconds, marks=MARKS, busy=BUSY_MACHINES).finish().text()  # finish: the end marker
 
 
-def write(seed, seconds, elf, run_dir):
+def write(seed, seconds, elf, run_dir, baro_jump=False):
     run_dir = Path(run_dir).resolve()
     run_dir.mkdir(parents=True, exist_ok=True)
     path = run_dir / "run.resc"
-    path.write_text(script(int(seed), int(seconds), Path(elf).resolve(), run_dir))
+    path.write_text(script(int(seed), int(seconds), Path(elf).resolve(), run_dir, baro_jump))
     return path
 
 

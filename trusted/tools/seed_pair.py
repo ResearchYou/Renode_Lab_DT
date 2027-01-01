@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic seed helpers for the two-flight UnderDeck evaluation.
+"""Deterministic seed helpers for the two-flight (three at level 2) UnderDeck evaluation.
 
 The plant's System.Random(Seed) draws the barometer fault kind from the seventh
 NextDouble() call.  This module ports the .NET legacy Random generator so the
@@ -85,9 +85,19 @@ def second_seed(seed):
     return candidate
 
 
+def third_seed(seed):
+    third = second_seed(seed) + 1
+    if third > 2147483646:
+        raise ValueError("no later seed for the third flight")
+    return third
+
+
 def main(argv):
     if len(argv) == 2:
         print(second_seed(int(argv[1])))
+        return 0
+    if len(argv) == 3 and argv[1] == "third":
+        print(third_seed(int(argv[2])))
         return 0
     if len(argv) == 3 and argv[1] == "kind":
         print(fault_kind(int(argv[2])))

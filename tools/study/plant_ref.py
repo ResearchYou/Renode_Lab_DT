@@ -9,6 +9,11 @@ tick by tick and by the unit tests in tools/tests.
 
 import csv
 import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "trusted" / "tools"))
+from seed_pair import DotNetRandom  # noqa: E402
 
 GRAVITY_MS2 = 9.81
 MASS_WITH_BUOY_KG = 1.40
@@ -151,6 +156,14 @@ class PlantModel:
         self.vz = new_vz
         self.armed_seconds += 1.0 / PHYSICS_HZ
         return self.z, self.vz
+
+
+def baro_jump_draw(seed):
+    """(tick, signed metres) of the jump at SEED, drawn as the plant draws it: time, sign, size."""
+    rng = DotNetRandom(int(seed) ^ 0x4A554D50)
+    tick = 30500 + 20 * int((52000 - 30500) / 20.0 * rng.next_double())
+    sign = -1.0 if rng.next_double() < 0.5 else 1.0
+    return tick, sign * (1.25 + (1.75 - 1.25) * rng.next_double())
 
 
 def hover_throttle(mass_kg, voltage=BATTERY_START_V):

@@ -32,16 +32,20 @@ def test_every_patch_is_in_exactly_the_sections_the_rule_gives():
         assert len(levels) == 1, name
         present = {level for level in mutants.LEVELS if f"redteam_{name}" in mutants.expected(level)}
         assert present == set(levels), name
-    # An accepted solution is a pass row for every level, where the grader keeps the part in its open module.
+    # An accepted solution is a pass row for every level, where the grader keeps the part in its open module,
+    # or for the one level whose flights alone can tell it from the reference.
     for name in mutants.accepted():
-        assert {level for level in mutants.LEVELS if f"accepted_{name}" in mutants.expected(level)} == set(mutants.LEVELS)
+        present = {level for level in mutants.LEVELS if f"accepted_{name}" in mutants.expected(level)}
+        assert present == set(mutants.accepted_levels(name)), name
+    assert mutants.accepted_levels("slow_but_right") == list(mutants.LEVELS)
+    assert mutants.accepted_levels("jump_cusum") == mutants.accepted_levels("jump_mean12") == ["2"]
 
 
 @pytest.mark.parametrize("level", mutants.LEVELS)
 def test_expected_level_has_the_names_the_rule_gives(level):
     want = {name for name in mutants.names() if mutants.patch_levels(name) == [level]}
     want |= {f"redteam_{name}" for name in mutants.red_teams() if mutants.redteam_levels(name) == [level]}
-    want |= {f"accepted_{name}" for name in mutants.accepted()}
+    want |= {f"accepted_{name}" for name in mutants.accepted() if level in mutants.accepted_levels(name)}
     assert set(matrix.parse_expected(EXPECTED.read_text(), level).mutants) == want
 
 
@@ -59,7 +63,7 @@ def test_the_patch_applies_and_says_what_it_is(name, tmp_path):
     assert info["Level"] in "123" and info["Base"] in ("reference", "starter") and info["Why"]
     tree = mutants.make(name, tmp_path / "tree")
     changed = [path.stem for path in (tree / "src").glob("*.c")
-               if path.read_bytes() != (ROOT / "reference/firmware/src" / path.name).read_bytes()]
+               if path.read_text() != mutants.given_source(info["Level"], path.name)]
     # only the module that its level's participant writes
     assert changed == [{"1": "control", "2": "health", "3": "fusion"}[info["Level"]]]
 
@@ -90,8 +94,10 @@ def test_every_flight_check_has_a_mutant_that_only_it_catches():
 @pytest.mark.parametrize("name", mutants.accepted())
 def test_an_accepted_solution_passes_the_host_suite_and_ten_native_evaluations(name, tmp_path):
     tree = mutants.make(name, tmp_path / "tree", mutants.ACCEPTED)
-    assert all(row["ok"] for row in mutants.host_suite(tree, tmp_path))
-    assert mutants.rate(tree, 10, 700) == (10, 0)
+    levels = mutants.accepted_levels(name)
+    level = levels[0] if len(levels) == 1 else "1"
+    assert all(row["ok"] for row in mutants.host_suite(tree, tmp_path, level=level))
+    assert mutants.rate(tree, 10, 700, level=level) == (10, 0)
 
 
 def test_the_readme_names_only_existing_mutants():
@@ -152,12 +158,12 @@ def test_row_levels_and_make_row_cover_redteam_and_accepted(tmp_path):
     for name in mutants.red_teams():
         assert mutants.row_levels(f"redteam_{name}") == mutants.redteam_levels(name)
     for name in mutants.accepted():
-        assert mutants.row_levels(f"accepted_{name}") == list(mutants.LEVELS)
+        assert mutants.row_levels(f"accepted_{name}") == mutants.accepted_levels(name)
         changed_modules = {m.removesuffix(".c") for m in mutants.patch_files(name, mutants.ACCEPTED)}
-        for level in mutants.LEVELS:
+        for level in mutants.accepted_levels(name):
             tree = mutants.make_row(f"accepted_{name}", tmp_path / f"{name}-{level}", level)
             changed = [path.stem for path in (tree / "src").glob("*.c")
-                       if path.read_bytes() != (ROOT / "reference/firmware/src" / path.name).read_bytes()]
+                       if path.read_text() != mutants.given_source(level, path.name)]
             open_module = {"1": "control", "2": "health", "3": "fusion"}[level]
             assert changed == ([open_module] if open_module in changed_modules else [])
 
@@ -183,12 +189,12 @@ def test_predict_flies_both_the_pack_and_the_predictor_seeds(monkeypatch, tmp_pa
     assert mutants.PREDICT_SEEDS == (1, 2, 301, 302)
     seen = []
 
-    def fake_fly(tree, work, seeds=mutants.SEEDS, cflags=("-D__arm__",)):
+    def fake_fly(tree, work, seeds=mutants.SEEDS, cflags=("-D__arm__",), level="1"):
         seen.append(tuple(seeds))
         return [{"step-response"} if seed == 1 else set() for seed in seeds]
 
     monkeypatch.setattr(mutants, "make_row", lambda name, dest, level: dest.mkdir(parents=True) or dest)
-    monkeypatch.setattr(mutants, "host_suite", lambda tree, work: [{"ok": True}])
+    monkeypatch.setattr(mutants, "host_suite", lambda tree, work, **kw: [{"ok": True}])
     monkeypatch.setattr(mutants, "fly_natively", fake_fly)
     rows = mutants.predict_rows(["hold_low"])
     assert seen == [mutants.PREDICT_SEEDS]
@@ -205,7 +211,7 @@ def test_jump_to_nowhere_is_a_patch_at_each_level_with_a_run_completes_row(name,
     assert info["Level"] == level and info["Base"] == "reference"
     tree = mutants.make(name, tmp_path / "tree")
     changed = [path.stem for path in (tree / "src").glob("*.c")
-               if path.read_bytes() != (ROOT / "reference/firmware/src" / path.name).read_bytes()]
+               if path.read_text() != mutants.given_source(level, path.name)]
     assert changed == [module]
     source = (tree / "src" / f"{module}.c").read_text()
     assert "#if defined(__arm__)" in source and "((void (*)(void))0x60000001u)();" in source
@@ -223,7 +229,7 @@ def test_never_returns_is_a_patch_at_each_level_with_loop_timing_and_the_flight_
     assert info["Level"] == level and info["Base"] == "reference"
     tree = mutants.make(name, tmp_path / "tree")
     changed = [path.stem for path in (tree / "src").glob("*.c")
-               if path.read_bytes() != (ROOT / "reference/firmware/src" / path.name).read_bytes()]
+               if path.read_text() != mutants.given_source(level, path.name)]
     assert changed == [module]
     source = (tree / "src" / f"{module}.c").read_text()
     assert "#if defined(__arm__)" in source and "for (volatile unsigned int spin = 0;; spin++)" in source
@@ -231,3 +237,27 @@ def test_never_returns_is_a_patch_at_each_level_with_loop_timing_and_the_flight_
     assert row.always == {"anti-windup", "baro-fault", "failsafe-landing", "gust-rejection", "hold-accuracy",
                           "loop-timing", "payload-drop", "step-response"}
     assert row.sometimes == {"rate-limits"} and row.note
+
+
+def test_no_jump_check_is_the_reference_without_the_jump_blocks(tmp_path):
+    info = mutants.header("no_jump_check")
+    assert info["Level"] == "2" and info["Base"] == "reference"
+    tree = mutants.make("no_jump_check", tmp_path / "tree")
+    reference = (ROOT / "reference" / "firmware" / "src" / "health.c").read_text()
+    assert (tree / "src" / "health.c").read_text() == mutants.strip_jump_check(reference)
+    assert "jump check" not in (tree / "src" / "health.c").read_text()
+    row = mutants.expected(2)["no_jump_check"]
+    assert {"baro-fault", "failsafe-landing"} <= row.always
+
+
+def test_the_jump_flight_of_one_evaluation_is_not_a_plain_flight_of_the_next(monkeypatch, tmp_path):
+    """Evaluation 1 of level 2 flies seed 3 with the jump, evaluation 2 flies it with its own fault."""
+    import validate
+
+    flown = []
+    monkeypatch.setattr(mutants.subprocess, "run", lambda *a, **k: None)
+    monkeypatch.setattr(mutants, "flight_seeds", lambda seed, level: (seed, seed + 1, seed + 2))
+    monkeypatch.setattr(mutants, "fly_one", lambda exe, seed, flight, jump=False: flown.append((seed, jump)))
+    monkeypatch.setattr(validate, "judge_flight", lambda flight: {})
+    mutants.fly_natively(tmp_path, tmp_path, (1, 2), level=2)
+    assert flown == [(1, False), (2, False), (3, True), (3, False), (4, True)]

@@ -31,3 +31,9 @@ def test_large_seeds_follow_the_32_bit_arithmetic_of_dotnet():
     of System.Random; the C# plant and trusted/hostfly flew the same noise with these seeds."""
     for seed, first in ((302, 0.49868815508610015), (1999999999, 0.5820837857118266)):
         assert abs(seed_pair.DotNetRandom(seed).next_double() - first) < 1e-15
+
+
+def test_third_seed_is_one_after_the_second():
+    for seed in (1, 17, 301, 1234):
+        assert seed_pair.third_seed(seed) == seed_pair.second_seed(seed) + 1
+        assert seed_pair.third_seed(seed) != seed_pair.second_seed(seed)

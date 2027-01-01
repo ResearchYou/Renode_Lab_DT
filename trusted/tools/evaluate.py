@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One evaluation in the grading container: build, host suite, two flights, results.
+"""One evaluation in the grading container: build, host suite, two flights (three at level 2), results.
 
     cd / && python3 -P /workspace/trusted/tools/evaluate.py
 
@@ -46,7 +46,8 @@ SOURCE_LIMIT = 1 << 20
 SECONDS = 60
 WEST = ("west", "build", "-p", "always", "-b", "stm32f4_disco", "-d", "build", "app", "--")
 RENODE = "renode"
-# Firmware that uses up the processor budget fails before half of the flight and is void from there on. A step that
+# Firmware that uses up the processor budget fails before half of the flight, when it was awake for more than half of
+# the time, or when its last stretch took most of the budget; otherwise the run is void (labkit 1.10.0). A step that
 # never returns does not use it up: the plant goes on to 60 s in about 36 s of processor time, and loop-timing and the
 # flight checks fail. The flight is cut into ten slices (gen_resc.py) whose busy shares are recorded, not limited: the
 # three modules are plain functions, so no k_yield or polling loop can wait on the kernel in them. The budget is eight
@@ -119,11 +120,11 @@ def suite_ok(work: Path) -> bool:
     return all(row["ok"] for row in json.loads((work / "suite.json").read_text())["checks"])
 
 
-def fly(elf: Path, seed: int, out: Path) -> None:
+def fly(elf: Path, seed: int, out: Path, baro_jump: bool = False) -> None:
     """One flight on the emulated target; its logs go to ``out``."""
     out.mkdir(parents=True, exist_ok=True)
     (out / "seed.txt").write_text(f"{seed}\n")
-    resc = gen_resc.write(seed, SECONDS, elf, out)
+    resc = gen_resc.write(seed, SECONDS, elf, out, baro_jump=baro_jump)
     ended = run_renode(resc, out / "renode.txt", timeout_s=RENODE_WALL_S, cpu_budget_s=RENODE_CPU_S, renode=RENODE)
     (out / "renode.json").write_text(json.dumps(ended, indent=1) + "\n")
 
@@ -151,13 +152,19 @@ def run(firmware: Path, out: Path, work: Path) -> int:
         # Drawn only now: nothing of the participant's is alive to see it.
         given = os.environ.get("QUAD_SEED", "").strip()
         seed = int(given) if given else random.SystemRandom().randrange(1, 2_000_000_000)
-        seeds = (seed, seed_pair.second_seed(seed))
+        level = int(os.environ.get("QUAD_LEVEL", "1").strip() or "1")
+        if level == 2:
+            seeds = (seed, seed_pair.second_seed(seed), seed_pair.third_seed(seed))
+            print(f"QUAD_SEED={seed} repeats these three flights (seeds {seeds[0]}, {seeds[1]} and {seeds[2]})",
+                  flush=True)
+        else:
+            seeds = (seed, seed_pair.second_seed(seed))
+            print(f"QUAD_SEED={seed} repeats these two flights (seeds {seeds[0]} and {seeds[1]})", flush=True)
         (work / "seed.txt").write_text(f"{seed}\n")
-        print(f"QUAD_SEED={seed} repeats these two flights (seeds {seeds[0]} and {seeds[1]})", flush=True)
         for index, flight_seed in enumerate(seeds, 1):
-            print(f"flight {index} of 2, seed {flight_seed}", flush=True)
+            print(f"flight {index} of {len(seeds)}, seed {flight_seed}", flush=True)
             flight = work / f"flight{index}"
-            fly(work / "zephyr.elf", flight_seed, flight)
+            fly(work / "zephyr.elf", flight_seed, flight, baro_jump=(level == 2 and index == 3))
             for name in ("plant.csv", "events.log", "uart.txt"):
                 if (flight / name).is_file():
                     target = out / "logs" / f"flight{index}"

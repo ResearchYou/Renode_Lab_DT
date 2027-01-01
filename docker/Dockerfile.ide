@@ -8,9 +8,9 @@ COPY reference/firmware/src/fusion.c reference/firmware/src/control.c reference/
 COPY ide/problem/problem-l${QUAD_LEVEL}.md /statement/problem.md
 # The level's two given modules replace their stubs, as in docker/Dockerfile.
 RUN case "${QUAD_LEVEL}" in \
-        1) cp /tmp/reference/fusion.c /level/src/fusion.c && cp /tmp/reference/health.c /level/src/health.c ;; \
+        1) cp /tmp/reference/fusion.c /level/src/fusion.c && cp /tmp/reference/health.c /level/src/health.c && sed -i '/\/\* jump check: begin \*\//,/\/\* jump check: end \*\//d' /level/src/health.c ;; \
         2) cp /tmp/reference/fusion.c /level/src/fusion.c && cp /tmp/reference/control.c /level/src/control.c ;; \
-        3) cp /tmp/reference/control.c /level/src/control.c && cp /tmp/reference/health.c /level/src/health.c ;; \
+        3) cp /tmp/reference/control.c /level/src/control.c && cp /tmp/reference/health.c /level/src/health.c && sed -i '/\/\* jump check: begin \*\//,/\/\* jump check: end \*\//d' /level/src/health.c ;; \
         *) echo "QUAD_LEVEL must be 1, 2 or 3" >&2; exit 1 ;; \
     esac
 

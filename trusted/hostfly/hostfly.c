@@ -71,7 +71,9 @@ static double spare;
 static double bias, p0, gust, drop_mass, v0, mass_scale, stuck_offset, drift_max;
 static bool fault_missing;
 static int stuck_tick, missing_tick, hold_tick, gap_tick, burst_tick, burst_samples;
-static rng_t extra;
+static int jump_enabled, jump_tick, jump_sign;
+static double jump_m;
+static rng_t extra, jump_rng;
 static double z, vz, mass, wind, armed_s, thrust_n, motor[4], z_hist[RUN_TICKS + 1];
 static uint32_t reg[4] = {1000, 1000, 1000, 1000};
 static bool armed, brownout, stuck, missing;
@@ -140,6 +142,11 @@ static void start(int32_t seed)
     gap_tick = 22500 + (int)(1000.0 * rng_next(&extra));
     burst_tick = 30000;
     burst_samples = 0;
+    jump_enabled = getenv("QUAD_BARO_JUMP") != NULL && atoi(getenv("QUAD_BARO_JUMP")) != 0;
+    rng_seed(&jump_rng, seed ^ 0x4A554D50);
+    jump_tick = 30500 + 20 * (int)((52000 - 30500) / 20.0 * rng_next(&jump_rng));
+    jump_sign = rng_next(&jump_rng) < 0.5 ? -1 : 1;
+    jump_m = 1.25 + (1.75 - 1.25) * rng_next(&jump_rng);
     mass = 1.40 * mass_scale;
     acc_z = (int32_t)rint((9.81 + bias) * 1000.0);
     baro_p = encode_baro(p0);
@@ -168,13 +175,14 @@ static void script(void)
     if (tick == hold_tick) event("baro_hold", "3");
     if (tick == gap_tick) event("baro_gap", "0.460");
     if (tick == 30000) event("baro_slow", "4");
-    if (tick == stuck_tick && !fault_missing) {
+    if (tick == stuck_tick && !fault_missing && !jump_enabled) {
         stuck = true;
         double at = z + stuck_offset;
         stuck_val = encode_baro(p0 - 11.9 * ((at < 0 ? 0 : at) + drift_at(tick)));
         event("baro_stuck", "0");
     }
-    if (tick == missing_tick && fault_missing) { missing = true; event("baro_missing", "0"); }
+    if (tick == missing_tick && fault_missing && !jump_enabled) { missing = true; event("baro_missing", "0"); }
+    if (jump_enabled && tick == jump_tick) event_f("baro_jump", jump_sign * jump_m);
 }
 
 static void physics(void)
@@ -216,14 +224,16 @@ static void sensors(void)
             burst_samples = 4 * (1 + (int)(4.0 * rng_next(&extra)));
         }
         bool slow = tick >= 30000, burst = !slow || tick < burst_tick + burst_samples * 20;
+        bool jump_on = jump_enabled && tick >= jump_tick;
         uint32_t fresh = stuck_val;
         if (!stuck) {
-            fresh = encode_baro(p0 - 11.9 * ((tick >= 20 ? z_hist[tick - 20] : 0) + drift_at(tick)) + gauss() * 4.0);
+            double jump_off = jump_on ? jump_sign * jump_m : 0.0;
+            fresh = encode_baro(p0 - 11.9 * ((tick >= 20 ? z_hist[tick - 20] : 0) + drift_at(tick) + jump_off) + gauss() * 4.0);
             if (fresh == baro_p) fresh++; /* only a hold or the fault repeats a value */
             if (tick >= hold_tick && tick < hold_tick + 60) fresh = baro_p;
-            if (slow && burst && (tick - burst_tick) % 80 != 0) fresh = baro_p;
+            if (slow && burst && !jump_on && (tick - burst_tick) % 80 != 0) fresh = baro_p;
         }
-        if (stuck || (burst && (tick < gap_tick || tick >= gap_tick + 440))) {
+        if (stuck || jump_on || (burst && (tick < gap_tick || tick >= gap_tick + 440))) {
             baro_seq++;
             baro_p = fresh;
             pending |= 2;

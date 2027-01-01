@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Write ide/problem/problem-l1.md to -l3.md, and problem.md (level 1), from one text.
 
-A line of docs/statement/problem.md.in that starts with [1], [2] or [3] belongs to that level."""
+A line of docs/statement/problem.md.in that starts with [1], [2] or [3] belongs to that level, one that
+starts with [13] to levels 1 and 3."""
 
 import re
 from pathlib import Path
@@ -13,9 +14,9 @@ SOURCE = ROOT / "docs" / "statement" / "problem.md.in"
 def render(level: int) -> str:
     out = []
     for line in SOURCE.read_text().splitlines():
-        mark = re.match(r"\[([123])\]", line)
-        if mark is None or int(mark[1]) == level:
-            out.append(line[3:] if mark else line)
+        mark = re.match(r"\[([123]+)\]", line)
+        if mark is None or str(level) in mark[1]:
+            out.append(line[mark.end():] if mark else line)
     return "\n".join(out) + "\n"
 
 

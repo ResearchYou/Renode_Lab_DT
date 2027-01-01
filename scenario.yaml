@@ -18,8 +18,8 @@ levels:
     estimated_minutes: {novice: 180, intermediate: 120, expert: 75}
   2:
     title: "UnderDeck level 2: barometer health and the landing (health.c)"
-    difficulty: 2
-    estimated_minutes: {novice: 90, intermediate: 60, expert: 30}
+    difficulty: 3
+    estimated_minutes: {novice: 120, intermediate: 80, expert: 40}
   3:
     title: "UnderDeck level 3: the altitude estimate (fusion.c)"
     difficulty: 4
@@ -28,6 +28,7 @@ learning_goals:
   - "Level 1: implement a cascaded altitude, vertical speed and throttle controller with integral action, saturation, anti-windup and climb and sink limits."
   - "Level 1: respect arming discipline and the spin-up ramp, and implement a mode state machine with a latched failsafe."
   - "Level 2: tell a stuck barometer from a missing one, and both from harmless hiccups, within a time limit."
+  - "Level 2: find a jump of 1.25 m in a signal with 0.34 m of noise within 0.5 s and without a false alarm: choose how many values to believe, and the threshold."
   - "Level 2: choose a descent speed from a deadline and a touchdown limit, and detect the touchdown."
   - "Level 3: calibrate accelerometer bias and barometer reference, and fuse accelerometer, barometer and rangefinder into altitude and vertical speed."
   - "Level 3: carry the estimate through the loss of a sensor."

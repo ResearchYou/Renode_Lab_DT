@@ -1,0 +1,39 @@
+Level: 2
+Base: reference
+Why: The jump check believes one sample, three standard deviations of the noise away from the estimate.
+
+--- a/src/health.c
++++ b/src/health.c
+@@ -7,8 +7,7 @@
+ /* jump check: begin */
+ #include <math.h>
+ 
+-#define JUMP_N 16
+-#define JUMP_THRESHOLD 0.755f
++#define JUMP_THRESHOLD 1.02f /* three standard deviations */
+ /* jump check: end */
+ 
+ /* Faster while high, to be down in time; slower near the platform, for the touchdown speed.
+@@ -82,18 +81,10 @@
+ 		}
+ 		out->baro_fault = s->baro_fault;
+ 		/* jump check: begin */
+-		/* The mean of the last 16 values that differ: a repeated one is no new measurement. */
+-		if (new_sample && s->same_count == 0) {
+-			const int pos = s->r_count++ % JUMP_N;
+-
+-			s->r_sum -= s->r[pos];
+-			s->r[pos] = baro_alt - z_est;
+-			s->r_sum += s->r[pos];
+-			if (s->r_count >= JUMP_N && fabsf(s->r_sum) > JUMP_THRESHOLD * JUMP_N && !s->baro_fault) {
+-				s->baro_fault = 1;
+-				out->baro_fault = 1;
+-				out->new_fault = 1;
+-			}
++		if (new_sample && !s->baro_fault && fabsf(baro_alt - z_est) > JUMP_THRESHOLD) {
++			s->baro_fault = 1;
++			out->baro_fault = 1;
++			out->new_fault = 1;
+ 		}
+ 		/* jump check: end */
+ 	}

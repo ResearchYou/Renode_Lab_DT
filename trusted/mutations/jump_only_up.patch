@@ -1,0 +1,15 @@
+Level: 2
+Base: reference
+Why: The jump check forgets the sign: it sees a barometer that jumps up and never one that jumps down.
+
+--- a/src/health.c
++++ b/src/health.c
+@@ -89,7 +89,7 @@
+ 			s->r_sum -= s->r[pos];
+ 			s->r[pos] = baro_alt - z_est;
+ 			s->r_sum += s->r[pos];
+-			if (s->r_count >= JUMP_N && fabsf(s->r_sum) > JUMP_THRESHOLD * JUMP_N && !s->baro_fault) {
++			if (s->r_count >= JUMP_N && s->r_sum > JUMP_THRESHOLD * JUMP_N && !s->baro_fault) {
+ 				s->baro_fault = 1;
+ 				out->baro_fault = 1;
+ 				out->new_fault = 1;

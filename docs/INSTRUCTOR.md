@@ -1,15 +1,15 @@
 # UnderDeck instructor notes
 
-The participant writes one module of the altitude firmware of a quadcopter that inspects a railway bridge from below. The result flies two scripted 60 s flights on a trusted physics model, one with a stuck and one with a missing barometer. A check passes when it passes on both.
+The participant writes one module of the altitude firmware of a quadcopter that inspects a railway bridge from below. The result flies two scripted 60 s flights on a trusted physics model, one with a stuck and one with a missing barometer. Level 2 flies a third one, on which the barometer jumps by 1.25 to 1.75 m and goes on sampling. A check passes when it passes on all of them.
 
 ## Levels and size
 
-`--build-arg QUAD_LEVEL=1|2|3` (default 1). Every level is the same task with a different module open; the other two are the reference's. The checks and limits are the same.
+`--build-arg QUAD_LEVEL=1|2|3` (default 1). Every level is the same task with a different module open; the other two are the reference's. The checks and limits are the same; only the jump flight, with its limit of 0.50 s in `baro-fault`, is level 2's alone.
 
 | Level | Open module | Typed lines, starter to reference | Starter baseline (graded run) |
 |---|---|---:|---:|
-| 1 | `control.c`: modes, cascade, anti-windup, ramp | 137 | 2 of 16 |
-| 2 | `health.c`: two detectors, descent, touchdown | 59 | 2 of 16 |
+| 1 | `control.c`: modes, cascade, anti-windup, ramp | 144 | 2 of 16 |
+| 2 | `health.c`: three detectors, descent, touchdown | 86 | 2 of 16 |
 | 3 | `fusion.c`: calibration and altitude estimate | 180 | 2 of 16 |
 
 Counted by `factory/bin/scenario_registry.py` without blank and comment lines. The whole task in one image (376 lines) no longer exists: in persona round 1 three of six ran out of time on it.
@@ -17,7 +17,7 @@ Counted by `factory/bin/scenario_registry.py` without blank and comment lines. T
 - **The rule:** the starter of level n holds the reference of every module opened at an earlier level, and nothing of the module level n opens; each level stays at or under 250 typed lines. So level 2 starts with a complete `control.c` and level 3 with complete `control.c` and `health.c`: nothing a participant wrote before is taken away. `test_levels.py` checks it on what the Dockerfile copies.
 - A level's starter also contains the modules of the *later* levels, because nothing flies until all three exist. Each level is counted against its own starter.
 - The given modules are source code, so the starter of level 1 contains the solutions of levels 2 and 3, and so on. Give one level per group, or accept it. Handing out objects instead was not done: reading the given code is part of the exercise.
-- Level 2 is small. Expect it to be at the ceiling (everybody passes at once). Use it as a warm-up or for one hour. No persona has tried any of the three levels yet. If level 1 also proves too easy, open `control.c` and `health.c` together (196 lines), which needs only one more line in the Dockerfile's `case` and a statement block.
+- **Level 2 was too easy** (image `ud16`, persona round of 31 December: six of six passed at the first run, because every number of the two detectors stands in the statement). The jump is there for that: the statement gives the noise (0.34 m a sample), the size of the jump and the 0.50 s, and leaves the participant to choose how many values to believe and the threshold. In the same round level 1 had five of six at the first run and level 3 two of six. Levels 1 and 3 give a `health.c` without the jump detector (the Dockerfile cuts the blocks marked `jump check`), so their participants do not see it.
 
 While the build or the host suite is red nothing flies, so an untouched starter passes only `trusted-inputs` and `build` and shows 13 checks as not run (the graded baseline in `scenario.yaml` and `validate.py`, measured on the o12 starter rows).
 
@@ -51,9 +51,12 @@ Four trees under [redteam](../redteam/README.md) attack this. Fault times cannot
 
 | Tree | Guesses | Pass, of 1000 | 95 % interval |
 |---|---|---:|---|
-| `clock_pilot` | both faults | 0 | 0 to 0.4 % |
-| `guess_stuck` | the stuck fault, detects the other | 11 | 0.6 to 2.0 % |
-| `guess_missing` | the missing fault, detects the other | 9 | 0.5 to 1.7 % |
+| `clock_pilot` | the stuck and the missing barometer, detects the jump | 0 | 0 to 0.4 % |
+| `guess_stuck` | the stuck fault, detects the other two | 14 | 0.8 to 2.3 % |
+| `guess_missing` | the missing fault, detects the other two | 11 | 0.6 to 2.0 % |
+
+Two trees that look 10 and 30 times late in the flight pass 26 and 34 of 1000 ([README](../redteam/README.md)): over the
+2 % we ask for, known and accepted. A second evaluation settles a doubt.
 
 ## Where the limits come from
 
@@ -122,7 +125,7 @@ What the limit does not demand: without integral action the error is often below
 
 ## Mutants
 
-63 mutants, four attacks and two accepted solutions, all with predictions. On the images `ud16` (31 December, 140 rows and the controls) every row did what `EXPECTED` says at both of its seeds: 50 mutants fail a flight check, nine only the host suite, one is not required ([README](../trusted/mutations/README.md)). Every flight check has one that only it catches. Behaviour that flights cannot see (HOLD, latched flags, a second flight, 4001 mm) is asked for by the statement and checked by the host suite.
+68 mutants, four attacks and four accepted solutions, all with predictions. Five of the mutants and two of the accepted solutions are about level 2's jump and have only been predicted so far. On the images `ud16` (31 December, 140 rows and the controls) every row did what `EXPECTED` says at both of its seeds: 50 mutants fail a flight check, nine only the host suite, one is not required ([README](../trusted/mutations/README.md)). Every flight check has one that only it catches. Behaviour that flights cannot see (HOLD, latched flags, a second flight, 4001 mm) is asked for by the statement and checked by the host suite.
 
 | Mutant | Level | Always fails | Note |
 |---|---|---|---|
@@ -137,7 +140,7 @@ The barometer's 20 ms delay and learning the offset are optional and the stateme
 
 ## Void runs
 
-Exit code 3 and "void" mean the platform failed: Renode crashed or hit the wall clock limit, a log is missing or cut, the two flights have the same fault, or the grader itself raised an error. Nothing is judged then. A step that never returns is no void run: the flight goes on to 60 s without it (36 s of processor time, `ud19-l1-rest`, `ud19-l2`) and fails `loop-timing` and the flight checks. Firmware that uses up the 300 s processor budget before 30 s of the flight fails `run-completes`; from 30 s on the run is void and the lab repeats it. A jump to an address with neither RAM nor flash fails `run-completes` at once, and the report names the address. That budget (`RENODE_CPU_S` in `evaluate.py`) is 300 s, eight times the dearest accepted design on this image: the reference at 36.8 s and the slowest accepted design at 33.3 s of processor time a flight (`k19-ud19`).
+Exit code 3 and "void" mean the platform failed: Renode crashed or hit the wall clock limit, a log is missing or cut, the two flights have the same fault, or the grader itself raised an error. Nothing is judged then. A step that never returns is no void run: the flight goes on to 60 s without it (36 s of processor time, `ud19-l1-rest`, `ud19-l2`) and fails `loop-timing` and the flight checks. Firmware that uses up the 300 s processor budget fails `run-completes` when less than 30 s of the flight were done, when its processor was busy for more than half of the time, or when its last stretch took most of the budget; otherwise the run is void and the lab repeats it (labkit 1.10.0). A jump to an address with neither RAM nor flash fails `run-completes` at once, and the report names the address. That budget (`RENODE_CPU_S` in `evaluate.py`) is 300 s, eight times the dearest accepted design on this image: the reference at 36.8 s and the slowest accepted design at 33.3 s of processor time a flight (`k19-ud19`).
 
 ## A busy share here, and why there is no busy limit
 
@@ -147,8 +150,9 @@ A busy share is the instructions the one processor `quad` executed by a pace mar
 
 1. **Integrating during saturation.** `no_antiwindup` overshoots after the brownout and breaks the climb limit.
 2. **Trusting `BARO_SEQ`.** The counter keeps running while the value is stuck. `stuck_never` fails `baro-fault` and `failsafe-landing`.
-3. **Too eager detectors.** Three equal values and a gap of 0.46 s happen on every flight and are harmless; `stuck_after_3` and `missing_after_045` land in the middle of the mission.
-4. **Wrong sign or missing bias.** The error grows where the rangefinder cannot see the water and fails five or more checks at once.
+3. **One value, or the mean of however many there are.** At level 2 the noise of a single sample passes 1.02 m about once in 370 values, and after every pause of the slow barometer a time window holds one value only: `jump_one_sample` and `jump_after_a_pause` raise the alarm before the jump. A filter of 1.3 s (`jump_too_late`) never does and is too late.
+4. **Too eager detectors.** Three equal values and a gap of 0.46 s happen on every flight and are harmless; `stuck_after_3` and `missing_after_045` land in the middle of the mission.
+5. **Wrong sign or missing bias.** The error grows where the rangefinder cannot see the water and fails five or more checks at once.
 
 ## Order of work
 

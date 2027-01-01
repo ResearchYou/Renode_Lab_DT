@@ -71,13 +71,13 @@ to 27.5 s brownout with thrust capped at 30 %; 36.0 s set point 2.0 m; landed by
 Barometer events, drawn per flight from a generator of their own so that the noise stream of a seed
 stays the same:
 
-| Event | Stuck flight | Missing flight |
-|---|---|---|
-| Fault | value repeats from 30.5 to 52 s on, 1.5 to 3 m off, `BARO_SEQ` counts on | `BARO_SEQ` stands still from 32 to 52 s on |
-| Harmless: one value for 3 more samples | 10.5 to 11.5 s | 10.5 to 11.5 s |
-| Harmless: 22 samples missing, 0.46 s | 22.5 to 23.5 s | 22.5 to 23.5 s |
+| Event | Stuck flight | Missing flight | Jump flight (level 2 only) |
+|---|---|---|---|
+| Fault | value repeats from 30.5 to 52 s on, 1.5 to 3 m off, `BARO_SEQ` counts on | `BARO_SEQ` stands still from 32 to 52 s on | the reading is 1.25 to 1.75 m too high or too low from 30.5 to 52 s on, sign drawn; 50 new values a second with fresh noise |
+| Harmless: one value for 3 more samples | 10.5 to 11.5 s | 10.5 to 11.5 s | 10.5 to 11.5 s |
+| Harmless: 22 samples missing, 0.46 s | 22.5 to 23.5 s | 22.5 to 23.5 s | 22.5 to 23.5 s |
 
-From 30 s to the fault both flights have a slow barometer: first 0.46 s of silence, which is in every draw because no fault comes before 30.5 s, then bursts of 1 to 4 values, each value four times,
+From 30 s to the fault every flight has a slow barometer: first 0.46 s of silence, which is in every draw because no fault comes before 30.5 s, then bursts of 1 to 4 values, each value four times,
 and 0.46 s between two bursts, all drawn. So harmless repeats and pauses are everywhere the fault can be, and a
 firmware that acts on the clock, or on one look at the sensor, is wrong ([redteam](../redteam/README.md)). The
 faults cannot come before 30.5 s (the drone is still climbing out of the brownout) or after 52 s (8 s from 2 m
