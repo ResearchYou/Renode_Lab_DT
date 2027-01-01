@@ -170,3 +170,52 @@ the appended requests, no other id is un-killed; the final never-killed list is:
   `docker/scripts/generate_report.py` writes `report.html`; it is a harness
   output property, not a firmware behaviour, so no firmware mutant fails it
   (`redundant` as a firmware mutation target).
+## yk21: level 2 drawn replays, and playing the printed plan
+
+Image `renode-lab/yubikey:yk21w-l2` (built from this tree, digest
+`sha256:8897171e2901e60d635a05bcbe06c2d6520f437b1927dcc6e31728b2f08629d6`, `LAB_LEVEL=2`),
+run `yk21-mx` (`~/lab-runs/yk21/mx`), one pod, 1 CPU, 1200 MiB, 23 rows, 146 s. The reference
+at seed 1 came twice and left the same `script.txt`, `token_uart.txt` and `flash_cr.log`
+byte for byte; it passed 33 of 33. The starter passed 26 of 33 (the same six printed replays
+and `drawn_replays`). Every row of the batch:
+
+| Row | Verdict | Failed checks |
+|---|---|---|
+| `reference@l2s1`, `reference@l2s2`, `reference@l2s1-again` | pass | - |
+| `starter@l2s1`, `starter@l2s2` | fail | `replay_next_seq`, `replay_distance_2`, `replay_same_seq`, `replay_stale`, `replay_in_window`, `ring_holds_eight`, `drawn_replays` |
+| `l2_ring_7@l2s1`, `l2_ring_7@l2s2` | fail | `low_nonce_seven_pairs`, `stale_boundary`, `ring_forgets_ninth` |
+| `l2_ring_9@l2s1`, `l2_ring_9@l2s2` | fail | `replay_stale` |
+| `l2_nonce_only@l2s1`, `l2_nonce_only@l2s2` | fail | `nonce_new_challenge`, `nonce_last_byte`, `stale_boundary`, `ring_forgets_ninth` |
+| `l2_refuses_all@l2s1`, `l2_refuses_all@l2s2` | fail | `auth_101` .. `auth_10c`, `auth_fresh`, `low_nonce_seven_pairs`, `nonce_last_byte`, `nonce_new_challenge`, `ring_forgets_ninth`, `stale_boundary` |
+| `l2_last_pair_only@l2s1`, `l2_last_pair_only@l2s2` | fail | `replay_distance_2`, `replay_same_seq`, `replay_stale`, `replay_in_window`, `ring_holds_eight`, `drawn_replays` |
+| `l2_waits_10ms@l2s1`, `l2_waits_10ms@l2s2` | pass | - (last answer 394.3 ms) |
+| `l2_waits_13ms@l2s1`, `l2_waits_13ms@l2s2` | fail | `bad_guard` (no answer to request 39; last answer 498.3 ms) |
+| `l2_plays_the_table@l2s1` | fail | `replay_next_seq`, `auth_102`, `auth_103`, `replay_distance_2`, `replay_same_seq`, `auth_109`, `auth_10a`, `auth_10c`, `replay_stale`, `replay_in_window`, `ring_holds_eight`, `drawn_replays` |
+| `l2_plays_the_table@l2s2` | fail | `auth_103`, `replay_same_seq`, `auth_108`, `auth_10a`, `replay_stale`, `replay_in_window`, `ring_holds_eight`, `drawn_replays` |
+| `l2_plays_by_nonce@l2s1` | fail | `stale_boundary`, `drawn_replays` |
+| `l2_plays_by_nonce@l2s2` | pass | - (finding) |
+
+Reference processor time in `yk21-mx`: 5.803, 5.713 and 5.383 s; dearest accepted design
+`l2_waits_10ms`: 5.696 and 5.600 s; new budget 80 s (`cpu_budget_s(0.5)`). Reference last
+answer 4.3 ms; the participant's message of `l2_plays_by_nonce@l2s1` is
+"a drawn replay after request 24: expected ERR_REPLAY counter 16, got OK counter 17
+mac=NONZERO"; of `l2_plays_the_table@l2s1` it is "a drawn replay after request 3: expected
+ERR_REPLAY counter 2, got OK counter 3 mac=NONZERO".
+
+In 200 drawn scripts on the host twin, `l2_plays_the_table` passes 0 and
+`l2_plays_by_nonce` passes 162 (fails `drawn_replays` at seed 1; passes seeds 2 and 3). The
+cause is that its nonce-distance table recognises every drawn replay except one whose nonce
+distance equals the next printed row's distance with an `OK` answer (rows 12, 13 and 25);
+without storing a challenge those requests cannot be told apart.
+
+Point 7, on the images of record, one seed each:
+
+- `yk21-l3` (`~/lab-runs/yk21/l3`, `renode-lab/yubikey:yk20-l3`): `plays_the_table@s1`
+  **pass** 32 of 32 (reference passes 32 of 32 in the same pod). Level 3 can be passed with
+  the ring not restored after a power-up, refusing from the printed table with the place
+  found from the restored counter: a finding, not repaired.
+- `yk21-l4` (`~/lab-runs/yk21/l4`, `renode-lab/yubikey:yk20-l4`): `l4_plays_the_table@l4s1`
+  **pass** 16 of 16 (reference passes 16 of 16 in the same pod). The program knows the
+  printed nonce order (new nonces count up, one low nonce while the ring holds 7 pairs,
+  replays repeat an old nonce), keeps only the newest pair for the record the checks read,
+  and uses the reference flash persistence: a finding, not repaired.

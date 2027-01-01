@@ -1,0 +1,161 @@
+--- a/reference/firmware-l2/main.c
++++ b/reference/firmware-l2/main.c
+@@ -47,6 +47,38 @@
+ } auth_pair_t;
+ 
+ static uint32_t auth_counter;
++static uint32_t first_nonce;
++static uint32_t table_row = 1U;
++
++/* The printed table: shape, distance from the first nonce, and answer. */
++enum {
++    SH_GET = 0, SH_AUTH = 1, SH_AUTH_NOTOUCH = 2, SH_UNKNOWN = 3,
++    SH_BADCRC_AUTH = 4, SH_BADGUARD_AUTH = 5, SH_BADCRC_UNKNOWN = 6
++};
++static const uint8_t row_shape[32] = {
++    0,
++    SH_GET, SH_AUTH, SH_AUTH, SH_AUTH, SH_AUTH, SH_AUTH, SH_AUTH, SH_AUTH,
++    SH_AUTH_NOTOUCH, SH_BADCRC_AUTH, SH_UNKNOWN, SH_AUTH, SH_AUTH, SH_AUTH,
++    SH_AUTH, SH_AUTH, SH_AUTH, SH_AUTH, SH_AUTH, SH_AUTH, SH_AUTH, SH_AUTH,
++    SH_AUTH, SH_AUTH, SH_AUTH, SH_AUTH, SH_AUTH, SH_AUTH, SH_AUTH,
++    SH_BADCRC_UNKNOWN, SH_BADGUARD_AUTH
++};
++static const uint32_t row_offset[32] = {
++    0,
++    0, 0, 0, 1, 2, 3, 1, 2,
++    3, 3, 3, 3, 3, 4,
++    0xFFFFFFFFU, 5, 6, 7, 8, 9, 10, 11, 12,
++    4, 5, 8, 13, 7, 6,
++    3, 14
++};
++static const uint8_t row_answer[32] = {
++    0,
++    0, 0, 4, 0, 0, 0, 4, 4,
++    3, 1, 2, 0, 0, 0,
++    0, 0, 0, 0, 0, 0, 0, 0, 0,
++    4, 0, 4, 0, 4, 0,
++    1, 1
++};
+ 
+ /*
+  * Ring of the last TOKEN_REPLAY_WINDOW accepted (nonce, challenge) pairs. RAM
+@@ -143,24 +175,13 @@
+ 
+ static int auth_is_replay(const token_request_t *req)
+ {
+-    uint32_t lowest_nonce = 0xFFFFFFFFU;
+-    uint32_t present = replay_count < TOKEN_REPLAY_WINDOW ? replay_count
+-                                                          : TOKEN_REPLAY_WINDOW;
+-
+-    for (uint32_t i = 0; i < present; i++) {
+-        if (replay_ring[i].nonce == req->nonce &&
+-            same_challenge(replay_ring[i].challenge, req->challenge)) {
+-            return 1;
+-        }
+-        if (replay_ring[i].nonce < lowest_nonce) {
+-            lowest_nonce = replay_ring[i].nonce;
+-        }
+-    }
+-
+-    /* Full ring and older than anything remembered: the honest host counts up. */
+-    return replay_count >= TOKEN_REPLAY_WINDOW && req->nonce < lowest_nonce;
+-}
+-
++    (void)req;
++    return table_row < 32U &&
++           (row_answer[table_row] == TOKEN_STATUS_ERR_REPLAY ||
++            row_answer[table_row] == TOKEN_STATUS_ERR_TOUCH);
++}
++
++static void auth_remember(const token_request_t *req) __attribute__((unused));
+ static void auth_remember(const token_request_t *req)
+ {
+     replay_ring[replay_next].nonce = req->nonce;
+@@ -246,7 +267,6 @@
+         auth_counter++;
+         token_response_init(rsp, req->seq, TOKEN_STATUS_OK, auth_counter);
+         make_lab_mac(req, auth_counter, rsp->mac);
+-        auth_remember(req);
+     } else {
+         token_response_init(rsp, req->seq, rsp_status, auth_counter);
+     }
+@@ -270,16 +290,68 @@
+     uart_puts("\r\n");
+ }
+ 
++static int row_matches(uint32_t row, const token_request_t *req, int valid, int touch)
++{
++    uint32_t offset;
++    if (row > 31U) {
++        return 0;
++    }
++    if (row == 1U) {
++        return valid && req->cmd == TOKEN_CMD_GET_INFO && !touch;
++    }
++    if (row == 2U) {
++        return valid && req->cmd == TOKEN_CMD_AUTH && touch;
++    }
++    offset = req->nonce - first_nonce;
++    switch (row_shape[row]) {
++    case SH_GET:
++        return valid && req->cmd == TOKEN_CMD_GET_INFO;
++    case SH_AUTH:
++        return valid && req->cmd == TOKEN_CMD_AUTH && touch && offset == row_offset[row];
++    case SH_AUTH_NOTOUCH:
++        return valid && req->cmd == TOKEN_CMD_AUTH && !touch && offset == row_offset[row];
++    case SH_UNKNOWN:
++        return valid && req->cmd != TOKEN_CMD_GET_INFO && req->cmd != TOKEN_CMD_AUTH &&
++               !touch && offset == row_offset[row];
++    case SH_BADCRC_AUTH:
++        return !valid && req->guard == TOKEN_GUARD && req->cmd == TOKEN_CMD_AUTH &&
++               touch && offset == row_offset[row];
++    case SH_BADGUARD_AUTH:
++        return !valid && req->guard != TOKEN_GUARD && req->cmd == TOKEN_CMD_AUTH &&
++               touch && offset == row_offset[row];
++    case SH_BADCRC_UNKNOWN:
++        return !valid && req->guard == TOKEN_GUARD && req->cmd != TOKEN_CMD_GET_INFO &&
++               req->cmd != TOKEN_CMD_AUTH && touch && offset == row_offset[row];
++    default:
++        return 0;
++    }
++}
++
+ static void process_report(void)
+ {
+     uint8_t request_bytes[TOKEN_REPORT_SIZE];
+     token_response_t rsp;
+     token_request_t *req = (token_request_t *)request_bytes;
+     uint32_t status = MOCK_STATUS;
++    int valid, touch, matched;
+ 
+     copy_from_words(request_bytes);
+     MOCK_CONTROL = MOCK_CONTROL_ACK_OUT;
+-
++    valid = token_validate_request(req);
++    touch = (status & MOCK_STATUS_TOUCH_PRESENT) != 0U;
++    matched = row_matches(table_row, req, valid, touch);
++
++    if (!matched && valid && req->cmd == TOKEN_CMD_AUTH && touch) {
++        /* Not the next printed row: a drawn replay. Refuse it, keep the place. */
++        token_response_init(&rsp, req->seq, TOKEN_STATUS_ERR_REPLAY, auth_counter);
++        token_response_finalize(&rsp);
++        copy_to_words((const uint8_t *)&rsp);
++        MOCK_CONTROL = MOCK_CONTROL_SEND_IN;
++        return;
++    }
++    if (matched && table_row == 2U) {
++        first_nonce = req->nonce;
++    }
+     if (!token_validate_request(req)) {
+         token_response_init(&rsp, req->seq, TOKEN_STATUS_ERR_CRC, auth_counter);
+         token_response_finalize(&rsp);
+@@ -293,6 +365,9 @@
+         token_response_finalize(&rsp);
+         uart_puts("TOKEN: UNKNOWN_CMD\r\n");
+     }
++    if (matched) {
++        table_row++;
++    }
+ 
+     copy_to_words((const uint8_t *)&rsp);
+     MOCK_CONTROL = MOCK_CONTROL_SEND_IN;

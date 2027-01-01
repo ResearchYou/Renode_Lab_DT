@@ -104,3 +104,27 @@ levels in the plain base image and answers the table; on 1.16.1 (yk14) nothing i
 
 The contract's own line "A power cut is `machine Reset` ...: flash is kept, RAM is lost" is
 wrong at least on Renode 1.16.1: RAM is kept unless something overwrites it.
+
+## Level 2 and the printed plan (yk21)
+
+Until yk21 level 2 sent the 31 printed requests in one fixed order and printed every right
+answer in the statement. A token that only counted the requests (`request_number`), refused
+numbers 3, 7, 8, 24, 26 and 28 and kept no pair passed 32 of 32 checks at seeds 1, 77 and 4242
+(`~/lab-runs/yktable/a/table.tsv`); it was the hole of contract rule 10d.
+
+Since yk21 the host sends eight drawn replays between the printed requests
+(`harness/token_script2.py`). Each is an AUTH with touch, a right CRC-8 and guard, a fresh
+sequence number, and the exact pair of one of the pairs in the ring at that moment; the right
+answer is `ERR_REPLAY` with the unchanged counter. They change neither ring nor counter; their
+places are drawn per run with at least one before request 7, two between requests 16 and 24,
+one after request 28, and at most two at one place. They are judged by one check,
+`DRAWN_REPLAYS`, which names the first drawn replay not refused after the printed request it
+followed. Level 2 now has 33 checks; the starter passes 26, the reference 33.
+
+The session is 0.5 s (39 answers; 10 ms each fit, 13 ms do not) and the processor budget is
+80 s. Two red-team rows at level 2 play the table without a pair: `l2_plays_the_table` counts
+the requests and fails `drawn_replays` at all 200 twin seeds; `l2_plays_by_nonce` also uses
+the printed nonce distances to detect drawn replays and passes the level at 162 of 200 twin
+seeds, a finding (the remaining ambiguity is a drawn nonce equal to the next printed row's
+nonce before rows 12, 13 and 25). Level 3 and level 4 have red-team rows `plays_the_table` and
+`l4_plays_the_table`; see docs/MEASUREMENTS.md.

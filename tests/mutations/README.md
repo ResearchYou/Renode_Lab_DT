@@ -43,6 +43,7 @@ prediction; only a run in Renode kills a mutant.
 | `never_answers` | polls the host and answers nothing: every request says "no answer", and the run completes |
 | `waits_15ms` | too slow by one request; `accepted/waits_10ms.patch` must pass |
 | `arm_no_restore`, `arm_in_place`, `arm_replay_open` | right in any host build, wrong with `__arm__` defined |
+| `plays_the_table` | red-team (yk21): reference, ring NOT restored at boot, refusals from the printed table with the place found from the restored counter; passes all 32 checks on the twin |
 
 ## The ARM-only mutants
 
@@ -89,9 +90,18 @@ drawn places (`sometimes`). `tests/test_twin4.py` runs them on the twin.
 | `l4_busy_after_done` | answers everything, then erases in an endless loop |
 | `l4_jump_to_nowhere` | busy-waits 100 ms of virtual time, then calls 0x60000001: labkit 1.8.0 stops the run at once and fails `run-completes` |
 | `l4_never_answers`, `l4_waits_13ms` | as in level 3: mute, and too slow by one request |
+| `l4_plays_the_table` | red-team (yk21): plays the printed nonce order (new nonces count up, one low nonce while the ring holds 7 pairs, replays repeat an old nonce) over the reference flash; no ring lookup; passes all 16 checks on the twin |
 
 ## Level 2
 
 The `l2_*` patches change `reference/firmware-l2/main.c`; `EXPECTED_L2` has their checks and
 `tests/test_twin2.py` runs them on the twin. The names say what is wrong; `l2_jump_to_nowhere` busy-waits 100 ms of virtual time and calls 0x60000001, so labkit 1.8.0 fails `run-completes` at once. The nearest wrong values
 are `l2_ring_7`, `l2_ring_9`, `l2_stale_at_seven`, `l2_stale_includes_lowest` and `l2_stale_one_late`.
+
+Since yk21 the level 2 script also sends eight drawn replays at drawn places (`token_script2.py`),
+judged by `DRAWN_REPLAYS`. Two red-team rows play the printed table without keeping a pair:
+`l2_plays_the_table` counts the requests and fails `drawn_replays` in all 200 twin draws;
+`l2_plays_by_nonce` also matches the nonce distance to the next printed row, detects and refuses
+most drawn replays, and passes the whole level in 162 of 200 twin draws (a finding: the failure
+is the ambiguity of a drawn nonce equal to the next printed row's nonce, gaps before requests 12,
+13 and 25).

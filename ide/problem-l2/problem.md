@@ -5,7 +5,7 @@
 > accepted. The reference types about 30 lines.
 >
 > 1. Read "The task" and "Rules" below.
-> 2. Run the firmware once: 26 of 32 checks pass.
+> 2. Run the firmware once: 26 of 33 checks pass.
 > 3. Write the ring, then the stale rule, then look at the order of the checks.
 
 This is bare-metal C: no operating system, no C library, no `printf`.
@@ -121,6 +121,12 @@ A rejected request changes neither the counter nor the ring.
 The nonces, the challenges and the sequence numbers are different on every run. The base
 nonce *N* is drawn, and the names show the distance from it: `AUTH_103` has nonce *N* + 3.
 
+Between the requests of the table the host sends eight more. Each is the repeat of a pair
+your token still remembers at that moment, at a place that differs from run to run; refuse
+them with `ERR_REPLAY`. They change neither the counter nor the ring, and a drawn one is
+written "a drawn replay after request 12" for the printed request it followed. So the number
+of a request tells your token nothing.
+
 | # | Name | What it is | Right answer |
 |---|---|---|---|
 | 1 | `GET_INFO` | without touch | `OK` |
@@ -151,8 +157,8 @@ rule catches old requests only below the lowest nonce it still has.
 
 ## How the run is graded
 
-32 checks of one point each. The token passes when all are green. The untouched starter
-passes 26; the report shows your progress on the other 6 and tells you if you break one of the 26.
+33 checks of one point each. The token passes when all are green. The untouched starter
+passes 26; the report shows your progress on the other 7 and tells you if you break one of the 26.
 
 - **`run-completes`**: the simulation reaches the end of its planned time. Without it nothing else
   is judged. A token that writes a register in an endless loop makes the simulation so slow that
@@ -164,12 +170,15 @@ passes 26; the report shows your progress on the other 6 and tells you if you br
   `mac=BAD` means the MAC of an `OK` answer is wrong, `mac=NONZERO` that an error answer
   carries a MAC. The expected counter is relative to the token's previous answer, so one
   mistake does not fail every later request.
+- **`DRAWN_REPLAYS`**: all eight drawn replays are refused with `ERR_REPLAY`, the unchanged
+  counter and the request's sequence number. Its message names the first that was not, by the
+  printed request it followed.
 
 The starter passes `REPLAY_NO_TOUCH` only because it does not recognise that replay. With a ring and
 the old order of the checks it turns red.
 
-The session has 0.4 s (400 ms of simulated time). The reference needs a few milliseconds of it. You
-may wait 10 ms before each of the 31 answers; 13 ms is too long. If the token stops answering, the remaining
+The session has 0.5 s (500 ms of simulated time). The reference needs a few milliseconds of it. You
+may wait 10 ms before each of the 39 answers; 13 ms is too long. If the token stops answering, the remaining
 requests fail with "no answer".
 
 A run that ends as **void** was not judged because the platform failed. It does not count

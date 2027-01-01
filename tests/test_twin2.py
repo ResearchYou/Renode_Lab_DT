@@ -66,9 +66,19 @@ def test_every_mutant_has_a_line_and_every_check_a_mutant():
 def test_mutant(name, tmp_path):
     subprocess.run([str(MUTATIONS / "apply.sh"), name, str(tmp_path)], check=True)
     for seed in SEEDS:
-        assert set(failed(tmp_path / "reference/firmware-l2", seed)) == TABLE[name].always
+        found = set(failed(tmp_path / "reference/firmware-l2", seed))
+        assert TABLE[name].always <= found <= TABLE[name].always | TABLE[name].sometimes
 
 
 def test_the_arm_only_mutant_looks_right_on_the_host(tmp_path):
     subprocess.run([str(MUTATIONS / "apply.sh"), "l2_arm_no_ring", str(tmp_path)], check=True)
     assert failed(tmp_path / "reference/firmware-l2", 1, arm=False) == []
+
+
+def test_the_drawn_check_names_the_first_one_that_was_not_refused(tmp_path):
+    subprocess.run([str(MUTATIONS / "apply.sh"), "l2_plays_the_table", str(tmp_path)], check=True)
+    verdicts = twin.verdicts2(tmp_path / "reference/firmware-l2", 1, arm=True)
+    drawn = next(v for v in verdicts if v.name == "DRAWN_REPLAYS")
+    assert not drawn.passed
+    assert drawn.detail.startswith("a drawn replay after request ")
+    assert "expected ERR_REPLAY counter" in drawn.detail

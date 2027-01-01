@@ -112,6 +112,7 @@ class Request:
     expected: str
     fault: str
     cut_after: bool
+    drawn_after: int | None = None    # level 2: printed request this drawn replay followed
 
     @property
     def is_auth(self) -> bool:

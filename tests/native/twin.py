@@ -96,7 +96,7 @@ def verdicts2(firmware: Path, seed: int, *, arm: bool = False) -> list[judge.Ver
     with tempfile.TemporaryDirectory(prefix="yk-twin-") as tmp:
         exe = build(firmware, Path(tmp), arm=arm)
         log = session(exe, requests, Path(tmp) / "out", power_ups=1)["renode_log"]
-        return judge.judge_requests(requests, judge.host_events(log))[1]
+        return judge.level2_verdicts(requests, judge.host_events(log))
 
 
 def session4(exe: Path, rows: list[ts4.Row], out: Path, *, trace: bool = False) -> str:

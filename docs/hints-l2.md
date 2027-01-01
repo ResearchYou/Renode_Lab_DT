@@ -1,13 +1,16 @@
 # Hint ladder: stm32f4/yubikey-challenge-response, level 2.1 (refuse replays)
 
 ## Hint 1: where to start
-Run the untouched firmware once. 26 checks pass and six fail, all of them replays the token
-accepted. Everything you write is auth_is_replay, auth_remember, the variables they use and
-the order of two checks in handle_auth.
+Run the untouched firmware once. 26 checks pass and seven fail: six printed replays the token
+accepted and `drawn_replays`, the eight drawn replays between the printed requests. Everything
+you write is auth_is_replay, auth_remember, the variables they use and the order of two checks
+in handle_auth.
 
 ## Hint 2: what makes two requests the same
 The nonce and all 32 challenge bytes, nothing else. The starter also compares the sequence
-number; an attacker can choose a new one. `same_challenge` compares two challenges.
+number; an attacker can choose a new one. `same_challenge` compares two challenges. The drawn
+replays repeat a pair that is in the ring when they arrive, with a new sequence number, so
+counting the requests cannot recognise them.
 
 ## Hint 3: a ring of eight
 Keep an array of `TOKEN_REPLAY_WINDOW` pairs, the number of pairs in it (0 to 8) and the place the

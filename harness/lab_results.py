@@ -25,13 +25,13 @@ SCENARIO_ID = "yubikey"
 # Simulated time. A token that waits 10 ms before each answer must pass, whatever else it does as slowly
 # as the reference; 25 % on top (docs/INSTRUCTOR.md, "Limits and margins").
 POWER_ON_S = 0.2        # level 3: each of the three power-ups
-SESSION_2_S = 0.4       # level 2: the one power-up
+SESSION_2_S = 0.5       # level 2: the one power-up
 SESSION_S = 2.5         # level 4: the whole session
 COMPLETES = {"id": completion.CHECK_ID, "title": completion.TITLE, "group": "robustness"}
 
 SECURITY = {"REPLAY_NEXT_SEQ", "REPLAY_DISTANCE_2", "REPLAY_SAME_SEQ", "REPLAY_NO_TOUCH",
             "REPLAY_STALE", "REPLAY_IN_WINDOW", "RING_HOLDS_EIGHT", "RING_ORDER",
-            "LAST_EIGHT_REFUSED", "RING_FORGETS_NINTH"}
+            "LAST_EIGHT_REFUSED", "RING_FORGETS_NINTH", "DRAWN_REPLAYS"}
 ROBUSTNESS = {"BAD_CRC_REPLAY", "UNKNOWN_CMD", "BAD_CRC_UNKNOWN_CMD", "BAD_GUARD",
               "STATE_IN_FLASH", "ALWAYS_A_COPY", *judge4.CUT_CHECKS.values()}
 EFFICIENCY = {"FLASH_PROGRAM", "FLASH_WEAR"}
@@ -76,6 +76,8 @@ HINTS_2 = {
     "NONCE_NEW_CHALLENGE": "A pair is the nonce and the challenge. (docs/hints-l2.md, hint 2)",
     "NONCE_LAST_BYTE": "The challenge has 32 bytes. (docs/hints-l2.md, hint 2)",
     "REPLAY_NO_TOUCH": "Two rules are broken here. Which one comes first? (docs/hints-l2.md, hint 5)",
+    "DRAWN_REPLAYS": "A drawn replay repeats a pair in your ring. Counting the requests cannot tell "
+                     "you where it is. (docs/hints-l2.md, hint 2)",
 }
 HINTS_4 = {
     "CUT_FIRST_WORD": "The slot is no longer blank and holds no valid record. Which slot comes next?",
@@ -118,9 +120,11 @@ class Level:
 
 MOCK_HOST = ("renode.log", r"\S+ \[INFO\] mockUsb: MOCK_USB_HOST: ")
 LEVELS = {
-    2: Level("YubiKey level 2.1: a token that refuses requests it has seen", ts2.LABELS,
+    2: Level("YubiKey level 2.1: a token that refuses requests it has seen",
+             ts2.LABELS + (ts2.DRAWN_CHECK,),
              frozenset({"REPLAY_NEXT_SEQ", "REPLAY_DISTANCE_2", "REPLAY_SAME_SEQ", "REPLAY_STALE",
-                        "REPLAY_IN_WINDOW", "RING_HOLDS_EIGHT"}), "level2.resc", SESSION_2_S, MOCK_HOST),
+                        "REPLAY_IN_WINDOW", "RING_HOLDS_EIGHT", "DRAWN_REPLAYS"}),
+             "level2.resc", SESSION_2_S, MOCK_HOST),
     3: Level("YubiKey level 3: challenge-response token that survives a power cut", judge.CHECK_NAMES,
              frozenset({"LOW_NONCE_NOT_FULL", "REPLAY_DISTANCE_2", "REPLAY_SAME_SEQ", "REPLAY_STALE",
                         "REPLAY_IN_WINDOW", "RING_ORDER", "STATE_IN_FLASH", "FLASH_PROGRAM",
@@ -171,7 +175,7 @@ def read(path: Path) -> str:
 
 def judge_2(results: Results, output: Path, _run_dir: Path, seed: int, _power_on_s: float = 0) -> list[judge.Verdict]:
     events = judge.host_events(read(output / "renode.log"))
-    _, verdicts = judge.judge_requests(ts2.build(seed), events)
+    verdicts = judge.level2_verdicts(ts2.build(seed), events)
     used = judge.slowest_power_up(events, SESSION_2_S)
     if used is not None:
         results.metric("session: last answer", round(1000 * used, 3), unit="ms", group="timing",

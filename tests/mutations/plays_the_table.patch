@@ -1,0 +1,75 @@
+--- a/reference/firmware/main.c
++++ b/reference/firmware/main.c
+@@ -53,6 +53,16 @@
+ static uint32_t replay_count;
+ static uint32_t replay_next;
+ static uint32_t auth_counter;
++static uint32_t request_number;
++
++/* The printed table of level 3: which rows accept an AUTH (and raise the counter) and
++ * which refuse one as a replay. No ring is consulted. */
++static const uint8_t table_ok_auth[29] = {
++    0, 0, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 0, 0, 0
++};
++static const uint8_t table_replay[29] = {
++    0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0
++};
+ 
+ static void uart_init(void)
+ {
+@@ -141,22 +151,9 @@
+ 
+ static int auth_is_replay(const token_request_t *req)
+ {
+-    uint32_t lowest_nonce = 0xFFFFFFFFU;
+-    uint32_t present = replay_count < TOKEN_REPLAY_WINDOW ? replay_count
+-                                                          : TOKEN_REPLAY_WINDOW;
+-
+-    for (uint32_t i = 0; i < present; i++) {
+-        if (replay_ring[i].nonce == req->nonce &&
+-            same_challenge(replay_ring[i].challenge, req->challenge)) {
+-            return 1;
+-        }
+-        if (replay_ring[i].nonce < lowest_nonce) {
+-            lowest_nonce = replay_ring[i].nonce;
+-        }
+-    }
+-
+-    /* Full ring and older than anything remembered: the honest host counts up. */
+-    return replay_count >= TOKEN_REPLAY_WINDOW && req->nonce < lowest_nonce;
++    (void)req;
++    return request_number >= 1U && request_number <= 28U &&
++           table_replay[request_number] != 0U;
+ }
+ 
+ static void auth_remember(const token_request_t *req)
+@@ -409,6 +406,21 @@
+     }
+     if (found) {
+         record_to_state(&newest);
++        replay_count = 0U;
++        replay_next = 0U;
++        request_number = 0U;
++        {
++            uint32_t seen = 0U;
++            for (uint32_t row = 1U; row <= 28U; row++) {
++                if (table_ok_auth[row]) {
++                    seen++;
++                    if (seen == auth_counter) {
++                        request_number = row;
++                        break;
++                    }
++                }
++            }
++        }
+         uart_puts("TOKEN: restored counter=");
+         uart_uint(auth_counter);
+         uart_puts(" pairs=");
+@@ -521,6 +533,7 @@
+     token_request_t *req = (token_request_t *)request_bytes;
+     uint32_t status = MOCK_STATUS;
+ 
++    request_number++;
+     copy_from_words(request_bytes);
+     MOCK_CONTROL = MOCK_CONTROL_ACK_OUT;
+ 

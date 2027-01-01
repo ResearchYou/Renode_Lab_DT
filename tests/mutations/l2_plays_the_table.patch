@@ -1,0 +1,58 @@
+--- a/reference/firmware-l2/main.c
++++ b/reference/firmware-l2/main.c
+@@ -47,6 +47,7 @@
+ } auth_pair_t;
+ 
+ static uint32_t auth_counter;
++static uint32_t request_number;
+ 
+ /*
+  * Ring of the last TOKEN_REPLAY_WINDOW accepted (nonce, challenge) pairs. RAM
+@@ -143,24 +144,13 @@
+ 
+ static int auth_is_replay(const token_request_t *req)
+ {
+-    uint32_t lowest_nonce = 0xFFFFFFFFU;
+-    uint32_t present = replay_count < TOKEN_REPLAY_WINDOW ? replay_count
+-                                                          : TOKEN_REPLAY_WINDOW;
+-
+-    for (uint32_t i = 0; i < present; i++) {
+-        if (replay_ring[i].nonce == req->nonce &&
+-            same_challenge(replay_ring[i].challenge, req->challenge)) {
+-            return 1;
+-        }
+-        if (replay_ring[i].nonce < lowest_nonce) {
+-            lowest_nonce = replay_ring[i].nonce;
+-        }
+-    }
+-
+-    /* Full ring and older than anything remembered: the honest host counts up. */
+-    return replay_count >= TOKEN_REPLAY_WINDOW && req->nonce < lowest_nonce;
+-}
+-
++    (void)req;
++    /* No memory of any pair: the printed answers, by request count. */
++    return request_number == 3U || request_number == 7U || request_number == 8U ||
++           request_number == 24U || request_number == 26U || request_number == 28U;
++}
++
++static void auth_remember(const token_request_t *req) __attribute__((unused));
+ static void auth_remember(const token_request_t *req)
+ {
+     replay_ring[replay_next].nonce = req->nonce;
+@@ -246,7 +236,6 @@
+         auth_counter++;
+         token_response_init(rsp, req->seq, TOKEN_STATUS_OK, auth_counter);
+         make_lab_mac(req, auth_counter, rsp->mac);
+-        auth_remember(req);
+     } else {
+         token_response_init(rsp, req->seq, rsp_status, auth_counter);
+     }
+@@ -277,6 +266,7 @@
+     token_request_t *req = (token_request_t *)request_bytes;
+     uint32_t status = MOCK_STATUS;
+ 
++    request_number++;
+     copy_from_words(request_bytes);
+     MOCK_CONTROL = MOCK_CONTROL_ACK_OUT;
+ 

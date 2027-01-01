@@ -1,0 +1,74 @@
+--- a/reference/firmware-l4/main.c
++++ b/reference/firmware-l4/main.c
+@@ -52,6 +52,7 @@
+ static uint32_t replay_count;
+ static uint32_t replay_next;
+ static uint32_t auth_counter;
++static uint32_t max_nonce;
+ 
+ static void uart_init(void)
+ {
+@@ -140,33 +141,28 @@
+ 
+ static int auth_is_replay(const token_request_t *req)
+ {
+-    uint32_t lowest_nonce = 0xFFFFFFFFU;
+-    uint32_t present = replay_count < TOKEN_REPLAY_WINDOW ? replay_count
+-                                                          : TOKEN_REPLAY_WINDOW;
+-
+-    for (uint32_t i = 0; i < present; i++) {
+-        if (replay_ring[i].nonce == req->nonce &&
+-            same_challenge(replay_ring[i].challenge, req->challenge)) {
+-            return 1;
+-        }
+-        if (replay_ring[i].nonce < lowest_nonce) {
+-            lowest_nonce = replay_ring[i].nonce;
+-        }
+-    }
+-
+-    /* Full ring and older than anything remembered: the honest host counts up. */
+-    return replay_count >= TOKEN_REPLAY_WINDOW && req->nonce < lowest_nonce;
++    /* The statement prints that new nonces count up, except one low nonce while the
++     * ring holds 7 pairs; a replay repeats an old nonce. No pair or challenge is read. */
++    if (req->nonce > max_nonce) {
++        return 0;
++    }
++    if (auth_counter == 7U) {
++        return 0;
++    }
++    return 1;
+ }
+ 
+ static void auth_remember(const token_request_t *req)
+ {
+-    replay_ring[replay_next].nonce = req->nonce;
++    /* Keep only the newest pair, for the record the checks read. */
++    replay_ring[0].nonce = req->nonce;
+     for (uint32_t i = 0; i < TOKEN_CHALLENGE_SIZE; i++) {
+-        replay_ring[replay_next].challenge[i] = req->challenge[i];
+-    }
+-    replay_next = (replay_next + 1U) % TOKEN_REPLAY_WINDOW;
+-    if (replay_count < TOKEN_REPLAY_WINDOW) {
+-        replay_count++;
++        replay_ring[0].challenge[i] = req->challenge[i];
++    }
++    replay_count = 1U;
++    replay_next = 0U;
++    if (req->nonce > max_nonce) {
++        max_nonce = req->nonce;
+     }
+ }
+ 
+@@ -409,6 +405,12 @@
+     }
+     if (found) {
+         record_to_state(&newest);
++        max_nonce = 0U;
++        for (uint32_t i = 0; i < TOKEN_REPLAY_WINDOW; i++) {
++            if (replay_ring[i].nonce > max_nonce) {
++                max_nonce = replay_ring[i].nonce;
++            }
++        }
+     } else {
+         flash_erase_sector(1);
+     }

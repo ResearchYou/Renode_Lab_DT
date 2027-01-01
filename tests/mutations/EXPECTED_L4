@@ -38,3 +38,6 @@ l4_waits_13ms: always=answers,cut_back_again,last_eight_refused sometimes=-
 l4_never_answers: always=always_a_copy,answers,cut_after_erase,cut_back_again,cut_first_word,cut_in_erase,cut_last_word,cut_mid_record,cut_new_sector,cut_other_sector,cut_twice,flash_program,flash_wear,last_eight_refused,low_nonce_seven_pairs sometimes=-
 # accepted/: a wait of 10 ms before each answer breaks no rule of the statement.
 l4_waits_10ms: pass
+# Level 4 red-team row (yk21): plays the printed nonce order (new nonces count up; one low nonce
+# at counter 7; replays repeat an old nonce) over the reference flash. Twin seeds 1 and 2 pass.
+l4_plays_the_table: pass note=printed nonce order, no ring lookup; yk21 twin seeds 1 and 2

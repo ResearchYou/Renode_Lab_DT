@@ -1,7 +1,7 @@
 {
  "schema": "lab.margins/1",
- "commit": "abc941b39fd861e06568461f85da58ebb14d9f12",
- "image": "renode-lab/yubikey:yk20-l3",
+ "commit": "07dbcec4",
+ "image": "renode-lab/yubikey:yk21w-l2",
  "margins": [
   {
    "check": "bad_guard",
@@ -9,8 +9,8 @@
    "quantity": "last answer of the session",
    "unit": "ms",
    "sense": "max",
-   "limit": 400.0,
-   "worst": 3.6,
+   "limit": 500.0,
+   "worst": 4.3,
    "worst_draw": "reference@l2s1, seed 1",
    "draws": 2,
    "drawn": "rows reference@l2s1, reference@l2s2",
@@ -61,12 +61,12 @@
    "quantity": "processor time of Renode",
    "unit": "s",
    "sense": "max",
-   "limit": 66,
-   "worst": 5.569,
+   "limit": 80,
+   "worst": 5.803,
    "worst_draw": "reference@l2s1, seed 1",
    "draws": 2,
    "drawn": "rows reference@l2s1, reference@l2s2",
-   "margin": 0.916
+   "margin": 0.927
   },
   {
    "check": "run-completes",
@@ -122,6 +122,7 @@
   "cut_new_sector",
   "cut_other_sector",
   "cut_twice",
+  "drawn_replays",
   "flash_program",
   "get_info",
   "low_nonce_not_full",
