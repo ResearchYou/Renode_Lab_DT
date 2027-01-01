@@ -1,0 +1,208 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt28-l2--cristian-neagu--20270101T061004Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt28-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 70.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 76,
+      "minutes": 30.4,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 333571,
+        "output": 6110,
+        "reasoning": 6564
+      },
+      "wall_seconds": 119.9,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 100,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 3,
+      "tokens": {
+        "input": 554453,
+        "output": 3276,
+        "reasoning": 2053
+      },
+      "wall_seconds": 506.2,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T06:13:11Z",
+      "minute": 70.4,
+      "image_digest": "sha256:2f08ba91ff18b4e579a7c2eff13d95faadb2cb823dd3c4699cdb8c9f9d9406cb",
+      "wall_seconds": 434.5,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 429.332,
+      "memory_peak_bytes": 1249828864,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T06:11:51Z",
+      "exit_code": 1,
+      "wall_seconds": 5.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T06:12:30Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2027-01-01T06:12:52Z",
+      "exit_code": 1,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 2,
+      "started": "2027-01-01T06:13:02Z",
+      "exit_code": 0,
+      "wall_seconds": 7.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt28-l2",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "4a617e9dad3410c1355053553b87884d4a4bc58b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2f08ba91ff18b4e579a7c2eff13d95faadb2cb823dd3c4699cdb8c9f9d9406cb",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (gt28-l2), level 3 (gt28-l3); gt28-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; gt27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now gt28-l1, gt28-l2, gt28-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt28s/l2/output/batch/reference@s12",
+    "starter_run": "/home/ultra/lab-runs/gt28mx/l2-first/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:2f08ba91ff18b4e579a7c2eff13d95faadb2cb823dd3c4699cdb8c9f9d9406cb"
+  ],
+  "tokens_total": {
+    "input": 888024,
+    "output": 9386,
+    "reasoning": 8617
+  },
+  "wall_seconds": 626.1,
+  "queue_seconds_total": 5.2,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 70,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "My commit word came out as ff ff ff ff: encode_record leaves bytes 36..39 erased, and I had written raw+36 without putting the commit constant there first. The journal dump showed commit=missing and the expected/got line showed the ffffffff tail right away.",
+        "minutes": 5,
+        "resolved_by": "check output (journal dump + expected/got hex)"
+      }
+    ],
+    "confusing_terms": [
+      "uncertain slot wording took a couple of reads to map onto the loop range",
+      "resume epoch vs RAM epoch vs lease_end is a bit dense in the table",
+      "page-erase counter: whether erasing an already-blank other page still increments erase_count"
+    ],
+    "best_moment": "check went all green and then run-twin passed 11/11 on the first try with 75/80 energy.",
+    "worst_moment": "check refused to start because my first edit was 192 typed lines against a 100-line allowance, so I had to delete half of my boot code.",
+    "suggestions": [
+      "Make encode_record fill the commit field too, or have a helper that returns the full 40-byte record, so people don't write ffffffff as the commit.",
+      "Show the typed-line count live or warn before a big edit instead of only when check runs.",
+      "Put the lease table and the uncertain-slot rule next to the starter TODOs as a short comment."
+    ],
+    "session_rules": [
+      "The typing allowance is brutal for a first pass: I wrote boot+next_payload in one go, got 192 lines, and had to revert boot to a stub and wait a whole block. It penalises exactly the copy-the-pseudocode habit you want.",
+      "Block 2 was 100 typed lines and got charged 40 minutes instead of 20, so the pace/allowance is really 2x in time.",
+      "Everything else (check free, 22 runs) was fine; I only needed one twin run."
+    ],
+    "quote": "It's basically transcribe the pseudocode into C; the only real trap is that the commit word isn't filled in by the provided encoder."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

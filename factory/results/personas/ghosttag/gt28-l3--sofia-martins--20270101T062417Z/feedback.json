@@ -1,0 +1,35 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 103,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 3, 4],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The new journal record had commit=missing in the check dump: encode_record leaves bytes 36..39 as 0xff, so writing raw+36 wrote 0xffffffff instead of the commit word; I had to add write_u32_le(raw+36, JOURNAL_COMMIT) myself.", "minutes": 10, "resolved_by": "check journal dump"},
+    {"what": "Understanding exactly when a slot is 'uncertain' (only after the newest valid record up to the first erased slot, and slot 0 of the other page when the newest is in slot 101) took several re-reads of the table and worked example.", "minutes": 15, "resolved_by": "re-reading problem.md worked examples"}
+  ],
+  "confusing_terms": ["uncertain slot", "torn body", "torn slot", "lease", "reserve a lease", "commit word", "erase count", "domain-separated", "constant-time comparison"],
+  "best_moment": "Seeing the full twin report pass 11/11 with energy 75/80 on the first try, with the power-cut recovery line matching the worked example exactly.",
+  "worst_moment": "The check dump showing every record I wrote with commit=missing even though the lease and recovery tests had already passed, which made me doubt my whole commit-write code for a moment.",
+  "suggestions": [
+    "State explicitly that encode_record fills bytes 0..35 and leaves bytes 36..39 erased, so the caller must place the commit word before the separate 4-byte write.",
+    "Add a small diagram for 'uncertain slot' showing newest record in slot k, invalid slot k+1, and the slot-101/slot-0 wrap case.",
+    "In the failure message, say when ghost_state_boot returns -1 because it is still a stub instead of printing GHOST_ERR_STORAGE.",
+    "Define 'lease' and 'reserve a lease' in the glossary table rather than only through the worked examples."
+  ],
+  "session_rules": [
+    "The 60-line hard allowance per block rejected my first combined boot+reserve edit (119 typed lines), so I had to revert the boot scan and redo it in the next block.",
+    "Typing 49 lines cost 33 minutes, which made the block clock feel less predictable than the stated 30 lines per 20 minutes."
+  ],
+  "quote": "The math and the worked record vectors made the crypto click, but I would warn a friend that the journal wording around torn and uncertain slots needs slow reading."
+}

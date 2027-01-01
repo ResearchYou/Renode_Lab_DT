@@ -1,0 +1,246 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt28-l3--ioana-popescu--20270101T062046Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt28-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 100.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 28,
+      "minutes": 22.4,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 387850,
+        "output": 2481,
+        "reasoning": 8459
+      },
+      "wall_seconds": 95.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 435770,
+        "output": 3670,
+        "reasoning": 8490
+      },
+      "wall_seconds": 79.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 48,
+      "minutes": 38.4,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 348198,
+        "output": 1820,
+        "reasoning": 1212
+      },
+      "wall_seconds": 31.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 384525,
+        "output": 937,
+        "reasoning": 458
+      },
+      "wall_seconds": 431.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T06:24:17Z",
+      "minute": 100.8,
+      "image_digest": "sha256:acf3d16106e947af3e7175a670ec5cebf15395adb00f76ab5df8ba146b4efba0",
+      "wall_seconds": 415.1,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 409.845,
+      "memory_peak_bytes": 1107943424,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T06:21:55Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2027-01-01T06:22:07Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2027-01-01T06:23:26Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 3,
+      "started": "2027-01-01T06:23:57Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt28-l3",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "4a617e9dad3410c1355053553b87884d4a4bc58b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:acf3d16106e947af3e7175a670ec5cebf15395adb00f76ab5df8ba146b4efba0",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no round counts for level 2 (gt28-l2), level 3 (gt28-l3); gt28-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 1 of 1 sessions; gt27-l2: 6 of 6 passed in budget, 6 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now gt28-l1, gt28-l2, gt28-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt28s/l3/output/batch/reference@s12",
+    "starter_run": "/home/ultra/lab-runs/gt28mx/l3-first/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:acf3d16106e947af3e7175a670ec5cebf15395adb00f76ab5df8ba146b4efba0"
+  ],
+  "tokens_total": {
+    "input": 1556343,
+    "output": 8908,
+    "reasoning": 18619
+  },
+  "wall_seconds": 637.4,
+  "queue_seconds_total": 5.3,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 125,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Understanding the uncertain-slot recovery rule and where the next record is written after a torn slot",
+        "minutes": 20,
+        "resolved_by": "rereading the lease table and worked examples in problem.md, then checking the sample journal failures"
+      },
+      {
+        "what": "Getting the journal checkpoint and torn-body checks to pass before reserve_lease was written",
+        "minutes": 15,
+        "resolved_by": "implementing reserve_lease and comparing the check output with the pseudocode"
+      }
+    ],
+    "confusing_terms": [
+      "uncertain slot",
+      "lease",
+      "resume epoch",
+      "commit word",
+      "domain-separated",
+      "ratchet"
+    ],
+    "best_moment": "Seeing the full twin pass all 11 checks and print GHOSTTAG FLEET SURVIVED THE APOCALYPSE.",
+    "worst_moment": "Realising the journal areas still failed and I had to reason through uncertain slots and page rollover before anything worked.",
+    "suggestions": [
+      "Add one short worked example of a torn record after a previous valid record, showing explicitly which slot the next record uses.",
+      "Keep the sample `check` output as clear as it is now; the journal dumps were the most useful debugging aid."
+    ],
+    "session_rules": [
+      "The 25-line typing pace per 20-minute block was tight for the journal code; I went over it in two blocks and was charged 40 minutes for a 50-line block.",
+      "The block limits made me stop mid-task even when I was making progress, which felt artificial for a lab session."
+    ],
+    "quote": "It was a hard lab, especially the journal recovery rules, but once the twin turned green I really felt I understood epochs, leases and torn writes."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

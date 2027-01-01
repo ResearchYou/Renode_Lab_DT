@@ -1,0 +1,39 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 70,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "My records showed commit=missing because encode_record left the commit word erased and I wrote raw+36 directly; the journal dump made it obvious.",
+      "minutes": 10,
+      "resolved_by": "reading the check output journal dump"
+    }
+  ],
+  "confusing_terms": [
+    "uncertain slot vs torn slot",
+    "lease / resume epoch wording"
+  ],
+  "best_moment": "Seeing the full twin run pass 11/11 with energy=75/80 and the fleet survive.",
+  "worst_moment": "The first block spent 35 minutes and I was already close to the typing limit before boot was written.",
+  "suggestions": [
+    "The record format section could say explicitly that encode_record does not fill the commit word.",
+    "More short examples for the uncertain-slot rule would help."
+  ],
+  "session_rules": [
+    "The 50-line hard typing allowance per block and charging 35 minutes for 44 lines felt strict; I had to split the implementation across blocks.",
+    "Not being able to run ls or grep in the terminal was a little disorienting at first."
+  ],
+  "quote": "It is a long, dense lab, but once the journal dump showed the missing commit word everything clicked and the full swarm passed."
+}

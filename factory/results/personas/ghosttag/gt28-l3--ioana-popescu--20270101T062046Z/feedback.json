@@ -1,0 +1,33 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 125,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 4, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Understanding the uncertain-slot recovery rule and where the next record is written after a torn slot", "minutes": 20, "resolved_by": "rereading the lease table and worked examples in problem.md, then checking the sample journal failures"},
+    {"what": "Getting the journal checkpoint and torn-body checks to pass before reserve_lease was written", "minutes": 15, "resolved_by": "implementing reserve_lease and comparing the check output with the pseudocode"}
+  ],
+  "confusing_terms": ["uncertain slot", "lease", "resume epoch", "commit word", "domain-separated", "ratchet"],
+  "best_moment": "Seeing the full twin pass all 11 checks and print GHOSTTAG FLEET SURVIVED THE APOCALYPSE.",
+  "worst_moment": "Realising the journal areas still failed and I had to reason through uncertain slots and page rollover before anything worked.",
+  "suggestions": [
+    "Add one short worked example of a torn record after a previous valid record, showing explicitly which slot the next record uses.",
+    "Keep the sample `check` output as clear as it is now; the journal dumps were the most useful debugging aid."
+  ],
+  "session_rules": [
+    "The 25-line typing pace per 20-minute block was tight for the journal code; I went over it in two blocks and was charged 40 minutes for a 50-line block.",
+    "The block limits made me stop mid-task even when I was making progress, which felt artificial for a lab session."
+  ],
+  "quote": "It was a hard lab, especially the journal recovery rules, but once the twin turned green I really felt I understood epochs, leases and torn writes."
+}

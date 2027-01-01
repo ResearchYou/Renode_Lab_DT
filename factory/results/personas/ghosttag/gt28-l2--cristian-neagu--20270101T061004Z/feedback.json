@@ -1,0 +1,42 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 70,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "My commit word came out as ff ff ff ff: encode_record leaves bytes 36..39 erased, and I had written raw+36 without putting the commit constant there first. The journal dump showed commit=missing and the expected/got line showed the ffffffff tail right away.",
+      "minutes": 5,
+      "resolved_by": "check output (journal dump + expected/got hex)"
+    }
+  ],
+  "confusing_terms": [
+    "uncertain slot wording took a couple of reads to map onto the loop range",
+    "resume epoch vs RAM epoch vs lease_end is a bit dense in the table",
+    "page-erase counter: whether erasing an already-blank other page still increments erase_count"
+  ],
+  "best_moment": "check went all green and then run-twin passed 11/11 on the first try with 75/80 energy.",
+  "worst_moment": "check refused to start because my first edit was 192 typed lines against a 100-line allowance, so I had to delete half of my boot code.",
+  "suggestions": [
+    "Make encode_record fill the commit field too, or have a helper that returns the full 40-byte record, so people don't write ffffffff as the commit.",
+    "Show the typed-line count live or warn before a big edit instead of only when check runs.",
+    "Put the lease table and the uncertain-slot rule next to the starter TODOs as a short comment."
+  ],
+  "session_rules": [
+    "The typing allowance is brutal for a first pass: I wrote boot+next_payload in one go, got 192 lines, and had to revert boot to a stub and wait a whole block. It penalises exactly the copy-the-pseudocode habit you want.",
+    "Block 2 was 100 typed lines and got charged 40 minutes instead of 20, so the pace/allowance is really 2x in time.",
+    "Everything else (check free, 22 runs) was fine; I only needed one twin run."
+  ],
+  "quote": "It's basically transcribe the pseudocode into C; the only real trap is that the commit word isn't filled in by the provided encoder."
+}
