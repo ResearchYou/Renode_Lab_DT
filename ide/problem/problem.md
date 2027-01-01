@@ -54,8 +54,8 @@ any other system timer.
 
 They are tested on the grader's computer (`host-tests`), with inputs drawn for each run.
 
-- `clearance_ms(width_mm)`: the time to cross `width_mm` of street at 1.2 m/s, in bench ms,
-  rounded up. Example: 7200 mm take 6 s on the street, so 600 bench ms.
+- `clearance_ms(width_mm)`: the time to cross `width_mm` of street at 1.2 m/s, in bench ms:
+  `width_mm / 12`, rounded up. Example: 7200 mm take 6 s on the street, so 600 bench ms.
 - `seq_step(ph, elapsed_ms, pending, p, width_mm, &next, &consume)`: the normal cycle
   `PH_G_MAIN, PH_Y_MAIN, PH_AR_MAIN, PH_G_CROSS, PH_Y_CROSS, PH_AR_CROSS`, then again. It
   returns 1 and sets `next` when the phase `ph` has lasted its time after `elapsed_ms`,
@@ -69,7 +69,8 @@ They are tested on the grader's computer (`host-tests`), with inputs drawn for e
   and `PH_FAIL_FLASH`, `flash_on` says whether the flashing lamps are lit: both vehicle yellows, and
   nothing else, in both phases. `PH_ALLRED_START` is all red. No lamp depends on `ped_clear_ms`.
 - `offset_for_travel(travel_ms, cycle_ms)`: the offset of an intersection `travel_ms` of
-  driving after the first one: 2 ms before the travel time, modulo the cycle; 0 for 0.
+  driving after the first one: 2 ms before the travel time, modulo the cycle; 0 for 0. A travel
+  of 1 ms gives `cycle_ms - 1` ms.
 - `corridor_phase(corridor_ms, offset_ms, cycle_ms)`: the position in the cycle,
   0..cycle-1, where 0 is the start of MAIN green, which comes at `offset_ms`.
 - `slew_ppm(phase_err_ms)`: a clock rate correction of -200 ppm per ms of phase error, held
@@ -85,10 +86,10 @@ when it holds on **every** controller.
 | R1 | Within 500 ms of boot, flash yellow: both vehicle yellows together, 50 ms lit and 50 ms dark, pedestrian lamps dark, for 1000..2500 ms. Then show all red (MAIN, CROSS and PED red) for 300..800 ms. Then give MAIN its first green. The bench allows 5 ms beyond either end of both ranges. |
 | R2 | Never light two conflicting lamps, not even for an instant: no green or yellow of MAIN together with a green or yellow of CROSS, never green and yellow of one street together, and the PED green never with a MAIN green or yellow. The two yellows of the start-up flash are not a conflict. |
 | R3 | Run MAIN green, MAIN yellow, all red, CROSS green, CROSS yellow, all red, and again. Yellow lasts 300 ms (+/-15), all red 100 ms (+/-10). |
-| R4 | Keep every vehicle green for at least 1000 ms. |
+| R4 | Keep every vehicle green for at least 1000 ms. The bench allows 5 ms less, for the crystal and the loop's millisecond. |
 | R5 | Keep the plan's cycle, from one MAIN green start to the next, within 20 ms, and its MAIN green within 30 ms, for the whole run. MAIN green, both yellows, both all reds and CROSS green add up to `cycle_ms` exactly: there is no spare time in a cycle. |
-| R6 | Give a pedestrian phase only when the button was pressed, exactly one for each press however the contact bounces, and begin it within one cycle of the press. A press during a walk or its clearance is a new request. Two presses before the same CROSS green are two requests and get two phases in that green, with PED red between them: at the next CROSS green the second press is more than one cycle old. The phase begins during CROSS green: PED red off, PED green steady for 300 ms (+/-15), then PED green flashing (dark first, 50 ms dark and 50 ms lit, red off) for `clearance_ms(width)` (+/-10), then PED red. It must be over before MAIN turns green. PED red shows between one phase and the next. |
-| R7 | Show exactly one lamp of each of the three groups at every instant, except during the start-up flashing and in the dark halves of the pedestrian clearance. |
+| R6 | Give a pedestrian phase only when the button was pressed, exactly one for each press however the contact bounces, and begin it within one cycle of the press. A press during a walk or its clearance is a new request. Two presses before the same CROSS green are two requests and get two phases in that green, with PED red between them: at the next CROSS green the second press is more than one cycle old. The phase begins during CROSS green: PED red off, PED green steady for 300 ms (+/-15), then PED green flashing (dark first, 50 ms dark and 50 ms lit, red off) for `clearance_ms(width)` (+/-10), then PED red. It may run on through CROSS yellow and the all red after it, but must be over before MAIN turns green. Between two phases one millisecond of PED red is enough. |
+| R7 | Show exactly one lamp of each of the three groups at every instant, except during the start-up flashing and in the dark halves of the pedestrian clearance (both pedestrian lamps are dark in a dark half). |
 
 The button contact bounces for up to 20 ms when it closes and stays closed for 120 ms.
 
@@ -123,10 +124,11 @@ A run is stopped and fails when a controller's processor has been busy more than
 virtual time so far (looked at every tenth of the run). Firmware that sleeps between events stays
 far below that: the reference is busy about 1 % of the time.
 A run may use 230 s of processor time of the emulator (the reference has needed up to 152 s).
-A run stopped at this limit before the first of those looks fails: some loops that never sleep slow
-the emulation that much. Stopped later, it fails when a controller's processor was found busy and less
-than half of the run was done; otherwise it is not judged: the grading machine was probably busy, so
-run it again. If that happens every time, your firmware keeps the processor busy somewhere.
+A run stopped at this limit fails when your firmware used it up: no look was reached (some loops that
+never sleep slow the emulation that much), a controller's processor was found busy for more than half
+of the time, or the run got stuck later in a loop that never sleeps, for example one of resets.
+Otherwise it is not judged: the grading machine was probably busy, so run it again. If that happens
+every time, your firmware keeps the processor busy somewhere.
 A run also ends at once, and fails, when a controller's code jumps to an address where the chip has
 neither RAM nor flash; the report names the address.
 
@@ -142,3 +144,4 @@ start-up sequence, then the cycle, and only then the button.
 ## Glossary
 
 - `AR`: all red (the names `PH_AR_MAIN` and `PH_AR_CROSS`).
+- `consume`: in `seq_step`, the output that is 1 when the step takes one pending pedestrian request.

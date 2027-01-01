@@ -115,7 +115,9 @@ static int64_t next_grid(const struct plan *p, uint32_t node, int64_t now)
 	return in == 0 ? now : now + p->cycle_ms - in;
 }
 
-/* How long a CROSS green that began at start lasts, to end on the grid. */
+/* How long a CROSS green that began at start lasts, to end on the grid. When the next grid
+ * point is too near for the shortest green, its yellow and its all red, the green is the
+ * shortest one: that cycle ends off the grid and the next one is back on it. Intended. */
 static uint32_t cross_to_grid(const struct plan *p, uint32_t node, int64_t start)
 {
 	uint32_t in = corridor_phase((uint32_t)start, p->offset_ms[node], p->cycle_ms);

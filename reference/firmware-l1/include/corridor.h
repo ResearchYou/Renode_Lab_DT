@@ -22,6 +22,7 @@
 enum phase {
 	PH_G_MAIN, PH_Y_MAIN, PH_AR_MAIN, PH_G_CROSS, PH_Y_CROSS, PH_AR_CROSS,
 	PH_FLASH_START, PH_ALLRED_START, PH_FAIL_FLASH, PH_PREEMPT_G, PH_WAIT_ALIGN
+	/* Level 1 uses neither PH_WAIT_ALIGN (from level 2 on) nor PH_PREEMPT_G (level 3). */
 };
 
 #define PED_NONE  0
@@ -40,12 +41,14 @@ uint32_t corridor_phase(uint32_t corridor_ms, uint32_t offset_ms, uint32_t cycle
 int32_t slew_ppm(int32_t phase_err_ms);
 /* The normal cycle (the six phases from PH_G_MAIN to PH_AR_CROSS). Returns 1 and sets
  * *next when the phase ph has lasted long enough after elapsed_ms, otherwise returns 0.
- * *consume is 1 when this step takes one pending pedestrian request, else 0. */
+ * *consume is 1 when this step takes one pending pedestrian request, else 0.
+ * No step depends on width_mm. */
 int seq_step(enum phase ph, uint32_t elapsed_ms, int pending,
 	     const struct plan *p, uint32_t width_mm,
 	     enum phase *next, int *consume);
 /* The lamp mask. ped_mode is PED_*, flash_on the state of the flashing lamp (start-up,
- * fail-safe or clearance), preempt_group 0 = MAIN, 1 = CROSS. */
+ * fail-safe or clearance), preempt_group 0 = MAIN, 1 = CROSS (level 3; 0 before). No lamp
+ * depends on ped_clear_ms. */
 uint32_t seq_aspects(enum phase ph, uint8_t ped_mode, int flash_on,
 		     int preempt_group, uint32_t ped_clear_ms);
 
