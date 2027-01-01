@@ -1949,8 +1949,12 @@ def right_answer(A, plan, routes, t, route, asked=None):
     return True, amb
 
 
+class NotShown(str):
+    """Why a check says nothing: its situation did not come up, in a run that failed elsewhere."""
+
+
 def evaluate(lines, plan, numbers=None):
-    """{check: None (pass) or the first reason it failed}; raises Void."""
+    """{check: None (pass), the first reason it failed, or NotShown}; raises Void."""
     why = {c: None for c in CHECKS[plan.level]}
     judged = {c: 0 for c in CHECKS[plan.level]}
     A = _A(lines)
@@ -2081,7 +2085,8 @@ def evaluate(lines, plan, numbers=None):
                     free_start = allowed - DEBOUNCE_FREE_US
                     note_window("release: clear after free us", t_clear - free_start,
                                 DEBOUNCE_FREE_US, DEBOUNCE_FREE_US + DEBOUNCE_DUE_US)
-            hit("release")
+            if rl["failed_t"] is None and rl["cancel_t"] is None:
+                hit("release")  # behind a train: what a failed or a cancelled route gives back shows nothing of it
 
     req_steps = {i: st for i, st in enumerate(plan.steps) if st.kind == "req"}
     # ---- answers
@@ -2188,7 +2193,6 @@ def evaluate(lines, plan, numbers=None):
     for p, ints in drive_ints.items():
         sec = POINT_SECTION[p]
         for (a, b, d) in ints:
-            hit("points")
             if A.occupied(sec, a) or any(x <= a < y for (x, y, mid) in A.occ_intervals(sec)):
                 bad("points", f"points {p} were driven at {at(a)} while {sec} held a train")
             # drive off after detection
@@ -2204,6 +2208,8 @@ def evaluate(lines, plan, numbers=None):
                         t_det = tt
                         break
             if t_det is not None and t_det <= end:
+                if a < t_det <= b:
+                    hit("points")  # the drive had to end because its detection came
                 dt = max(0, (b if b <= end else end) - t_det)
                 note("points: drive off us", dt, DRIVE_OFF_US)
                 if dt > DRIVE_OFF_US + SCAN_TOL_US:
@@ -2222,7 +2228,6 @@ def evaluate(lines, plan, numbers=None):
         proved = (d0[0] == 1) if pos == "normal" else (d0[1] == 1)
         if proved:
             continue
-        hit("points")
         has = any(p2 == p and on == 1 and dr == pos and rl["req_t"] <= td <= rl["acc_t"] + 7_000_000
                   for (td, p2, on, dr) in A.drive_edges)
         if not has:
@@ -2445,7 +2450,8 @@ def evaluate(lines, plan, numbers=None):
         for sec, a in open_f.items():
             flick_iv.append((a, end + 1, sec))
         for (a, b, sec) in flick_iv:
-            hit("debounce")
+            if A.occupied(sec, a):
+                hit("debounce")  # over an empty circuit a flicker asks nothing of anybody
             for rl in routes:
                 if sec in rl["secs"] and rl["acc_t"] <= b and A.occupied(sec, a):
                     for (tt, m) in A.locks_edges:
@@ -2595,19 +2601,21 @@ def evaluate(lines, plan, numbers=None):
     if end > RUN_CAP_US:
         bad("run-completes", f"the run ended at {at(end)} after the {RUN_CAP_US // 1_000_000} s cap")
 
-    # missing situations
-    missing = {"answers": "no request was judged", "points": "no point drive was judged",
-               "aspect": "no green signal was judged", "lock": "no conflict or occupancy "
-               "decision was judged", "release": "no route release was judged",
-               "debounce": "no flicker release was judged", "cancel": "no cancel request "
-               "was judged", "grant": "no grantable request was judged"}
+    # A check whose situation never came up has not passed.  Beside a check that failed it says nothing:
+    # one fault that ends the run early should not look like five.  Alone it fails.
+    stopped_early = any(why.values())
+    missing = {"answers": "no request was judged",
+               "points": "no point was driven until its detection came",
+               "aspect": "no signal showed green",
+               "lock": "no request was judged",
+               "release": "no route was given back behind its train",
+               "debounce": "no circuit flickered under a train",
+               "cancel": "no cancel request was judged",
+               "grant": "no request that had to be cleared was judged"}
     for c, text in missing.items():
-        if c in why and why[c] is None and not judged.get(c):
-            if c == "lock":
-                if not A.reqs:
-                    why[c] = text
-            else:
-                why[c] = text
+        if c in why and why[c] is None and not judged[c] and not (c == "lock" and A.reqs):
+            text = f"in this run {text}"
+            why[c] = NotShown(text) if stopped_early else text
     return why
 
 
@@ -2635,7 +2643,7 @@ def _rule_allowed(A, s, secs, i, owner, since):
 
 
 def failed(run, plan):
-    return frozenset(c for c, w in evaluate(run, plan).items() if w)
+    return frozenset(c for c, w in evaluate(run, plan).items() if w and not isinstance(w, NotShown))
 
 
 # --- policies, rows and the study -------------------------------------------------------------
@@ -2950,7 +2958,7 @@ def one(arg):
         keep = name == "reference" or name in ALTERNATIVES[level]
         numbers = {}
         why = evaluate(run, plan, numbers if keep else None)
-        out[name] = (frozenset(c for c, w in why.items() if w),
+        out[name] = (frozenset(c for c, w in why.items() if w and not isinstance(w, NotShown)),
                      situations(run, plan) if keep else None,
                      timings(run), numbers, rg_counts(run, plan) if keep else None,
                      why, (run[-1].split()[0], len(run)))

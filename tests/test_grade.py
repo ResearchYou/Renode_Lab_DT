@@ -233,6 +233,15 @@ def test_a_wrong_rows_failed_checks_reach_the_results(dirs, monkeypatch):
     assert code == 1 and failed(rows) == ["points"]
 
 
+def test_a_check_without_its_situation_earns_nothing(dirs, monkeypatch):
+    """The host model's log of a cancel that is ignored: no flicker under a train, no point driven to its detection."""
+    lines = grade.yard.fly(grade.yard.draw(2, 1), "cancel_ignored")
+    code, rows, doc = flight(dirs, monkeypatch, lines, 2)
+    assert code == 1 and rows["cancel"] is False and rows["debounce"] is None and rows["points"] is None
+    texts = {r["id"]: r["detail"] for r in doc["checks"]}
+    assert texts["debounce"] == "in this run no circuit flickered under a train"
+
+
 def test_ends_own_time_is_the_planned_length(dirs, monkeypatch):
     """An END long before the reference's: completion takes the run as complete (the yard
     then misses its planned requests) and does not call the yard silent."""

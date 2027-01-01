@@ -10,6 +10,15 @@ In its `rail.log` there is no `TC sec=T1` line at all, yet `FLICKER sec=T1` appe
 `release` is judged on the one route that failed (four `LOCKS` lines in the run). The specification's row
 `release_whole_l2` does not show this, because that design moves its trains.
 
-Not changed here (the judge is not in this step's files). A level 2 starter worth 20 of 30 is for the reviewer to
-weigh; possible repairs are to count a flicker only over a held section under a train, and to fail the checks of
-situations after a run that never reached them.
+Repaired on 1 January 2027, after this step. `yard.evaluate` counts a flicker only on an occupied circuit, a drive only
+when it had to end because its detection came, and a release only for a route that neither failed nor was cancelled. A
+check left without its situation is then
+
+- **failed**, when nothing else failed in the run;
+- **not shown** beside a real failure (`yard.NotShown`): `grade.py` records it with labkit's `results.not_shown`
+  (1.14.0). It earns nothing and does not look like a second fault.
+
+With that judge the starter's recorded log scores **10 of 30**: `run-completes`, `answers`, `safety` and `cancel` fail;
+`points`, `release` and `debounce` had nothing to judge. The 80 recorded reference runs still pass. Of 78 rows of the
+host model (12 seeds a level) 68 keep their failed checks, ten lose one that had "failed" for a missing situation, none
+gains one and every one still fails ([`tests/test_not_shown.py`](../tests/test_not_shown.py)).

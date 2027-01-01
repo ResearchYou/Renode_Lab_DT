@@ -36,7 +36,7 @@ def judge(lines, plan):
         why = yard.evaluate(lines, plan)
     except yard.Void as e:
         return "void", (), str(e)
-    bad = tuple(c for c, w in why.items() if w)
+    bad = tuple(c for c, w in why.items() if w and not isinstance(w, yard.NotShown))
     return ("fail" if bad else "pass"), bad, why
 
 
@@ -157,8 +157,9 @@ def main(argv=None):
     verdict, bad, why = judge(lines, plan)
     print(f"twin  {verdict}: {why if verdict == 'void' else ' '.join(bad) or '-'}")
     if not a.brief and verdict != "void":
-        for c in bad:
-            print(f"  {c}: {why[c]}")
+        for c, text in why.items():
+            if text:
+                print(f"  {c}: {text}" if c in bad else f"  ({c} not judged: {text})")
     if model is not None and not a.self:
         mverdict, mbad, mwhy = judge(model, plan)
         print(f"model {mverdict}: {' '.join(mbad) or '-'}")

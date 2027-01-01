@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "trusted" / "model"
 
 import yard  # noqa: E402
 
-NOTHING = re.compile(r"no (green signal|point drive) was ever (shown|commanded)$|no .* was judged$")
+NOTHING = re.compile(r"no (green signal|point drive) was ever (shown|commanded)$|in this run no .*$")
 
 
 @pytest.mark.parametrize("level", (1, 2))

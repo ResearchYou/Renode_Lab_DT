@@ -50,13 +50,15 @@ def rows(lines, plan) -> tuple[list[dict], str, str]:
     """Call judge.judge once and return (rows, verdict, void text).
 
     One row {"id", "ok", "detail"} per run check the validator judges at the plan's level, in
-    reading order; a failed row's detail is the validator's first reason. A void run has no rows.
+    reading order; a failed row's detail is the validator's first reason. `ok` is None for a check whose
+    situation did not come up in a run that failed elsewhere. A void run has no rows.
     """
     verdict, _, why = judge.judge(lines, plan)
     if verdict == "void":
         return [], "void", why
     judged = judge.yard.CHECKS[plan.level]
-    out = [{"id": i, "ok": why.get(i) is None, "detail": why.get(i) or "passed"}
+    out = [{"id": i, "ok": None if isinstance(why.get(i), judge.yard.NotShown) else why.get(i) is None,
+            "detail": str(why.get(i) or "passed")}
            for i in ids(plan.level) if i in judged]
     return out, verdict, ""
 
@@ -68,5 +70,8 @@ def record(results, lines, plan) -> tuple[str, str]:
         if row["id"] == "run-completes":  # labkit.completion has recorded it
             continue
         group, weight, title = TABLE[row["id"]]
-        results.check(row["id"], title, row["ok"], group=group, weight=weight, detail=row["detail"])
+        if row["ok"] is None:  # its situation never came up, beside a real failure
+            results.not_shown(row["id"], title, row["detail"], group=group, weight=weight)
+        else:
+            results.check(row["id"], title, row["ok"], group=group, weight=weight, detail=row["detail"])
     return verdict, why

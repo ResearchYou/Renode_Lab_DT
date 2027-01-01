@@ -100,7 +100,7 @@ an answer is offered before the firmware's next write (`SPEC-DELTA-rl04.md`, 3).
 |---|---|
 | [`trusted/native/driver.c`](../trusted/native/driver.c) | calls the participant's four pure functions and prints what they returned |
 | [`trusted/native/suite.py`](../trusted/native/suite.py) | the grader's cases, expected values from `yard.py`, at most 12 report lines |
-| [`trusted/tools/checks.py`](../trusted/tools/checks.py) | check ids, groups, weights (24 and 30) and the rows of a judged log |
+| [`trusted/tools/checks.py`](../trusted/tools/checks.py) | check ids, groups, weights (24 and 30) and the rows of a judged log; a check whose situation never came up is `not_shown` beside a failure (labkit 1.14.0) |
 | [`firmware/tests/run.sh`](../firmware/tests/run.sh), [`test_pure.c`](../firmware/tests/test_pure.c) | the participant's sample suite, 24 known answers |
 | [`tests/data/pure/`](../tests/data/pure) | five accepted designs and sixteen wrong ones, one change each |
 | [`reference/`](../reference), [`levels/`](../levels) | references and starters of both levels ([`REFERENCE.md`](REFERENCE.md)) |
