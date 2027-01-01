@@ -87,7 +87,14 @@ below holds and the evidence is in the branch.
   two at most (TideMark: `uart_flood` came to 6 of 10 s in 4 of 4 runs of `tm14` and was told "run it again" each time).
   labkit 1.10.0 does this from the shares at the pace marks, also under a limit; on an older base, or in a script without marks,
   the grader has to. 1.10.0 also blames a firmware that loops late: an unfinished slice that cost more than five times the
-  dearest finished one and half of the budget (PinVault: 151 s after slices of 14 s at most). Every image built anew takes it.
+  dearest finished one and half of the budget (PinVault: 151 s after slices of 14 s at most).
+  A firmware can also sleep and be dear: GridSync's `loop_counter` polls a register for 30 ms at a time, is busy 11 % and stood at 8 of
+  40 s when the budget was gone (void at both seeds of `gs09`). labkit 1.13.0 blames the firmware for a run that came less than a
+  quarter of its way, whatever the shares say. Every image built anew takes it, and its statement says: "A run stopped at this limit
+  fails when your firmware used it up: less than a quarter of the run was reached (a loop that reads a register or the clock again and
+  again slows the emulation that much, also when it is short), your processor was found busy for more than half of the time, or the run
+  got stuck later in a loop that never sleeps, for example one of resets. Otherwise it is not judged: the grading machine was probably
+  busy, so run it again."
   Nor where a level's central fault is a busy processor that a named check explains better (TimeCage level 3: a stuck job that
   is never cut): fly the untouched starter with the limit before keeping it, and compare which checks tell the student what is wrong.
   The untouched starter passes `run-completes`. A second void run of the
