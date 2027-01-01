@@ -1,0 +1,259 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "tm16-l2--sofia-martins--20270101T231001Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/tidemark:tm16-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 200,
+  "minutes_at_pass": 66.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 1,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 269404,
+        "output": 2733,
+        "reasoning": 7279
+      },
+      "wall_seconds": 268.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 17,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 268864,
+        "output": 1771,
+        "reasoning": 4582
+      },
+      "wall_seconds": 163.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 39,
+      "minutes": 26.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 264007,
+        "output": 2971,
+        "reasoning": 2174
+      },
+      "wall_seconds": 167.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T23:13:13Z",
+      "minute": 0.67,
+      "image_digest": "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3",
+      "wall_seconds": 58.7,
+      "queue_seconds": 5.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 6,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 53.581,
+      "memory_peak_bytes": 962035712,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T23:16:13Z",
+      "minute": 31.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3",
+      "wall_seconds": 53.6,
+      "queue_seconds": 5.5,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 48.129,
+      "memory_peak_bytes": 928980992,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T23:18:23Z",
+      "minute": 66.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3",
+      "wall_seconds": 66.3,
+      "queue_seconds": 7.6,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 58.746,
+      "memory_peak_bytes": 1003724800,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T23:13:02Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2027-01-01T23:16:05Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2027-01-01T23:18:14Z",
+      "exit_code": 0,
+      "wall_seconds": 6.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/tidemark:tm16-l2",
+    "scenario": "tidemark",
+    "gate": {
+      "commit": "c42e6f99904a721ae387ee8ae726d26b4d98e397",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/tm16mx/l2-first/output/batch/reference@s4242",
+    "starter_run": "/home/ultra/lab-runs/tm16mx/l2-first/output/batch/starter_l2@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:bd7eaa090d6e32e30fff0a0a54ac938e63c1f4f53aa788c4a90e9b515d5470d3"
+  ],
+  "tokens_total": {
+    "input": 802275,
+    "output": 7475,
+    "reasoning": 14035
+  },
+  "wall_seconds": 599.7,
+  "queue_seconds_total": 18.2,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 66,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The starter read CHIP_ID once and got 0xFF; I did not know from the statement alone how long the chip stays unready, and the first twin report only became clear once I read its exact numbers in the report.",
+        "minutes": 10,
+        "resolved_by": "run report"
+      },
+      {
+        "what": "Datasheet section 8's 'general rule' for sample times looked inconsistent with the tm24_fifo_times description of t_wm_ms; I was not sure whether t_wm_ms was the interrupt instant or the newest sample's completion time.",
+        "minutes": 10,
+        "resolved_by": "reading firmware/tests/test_tm24.c"
+      }
+    ],
+    "confusing_terms": [
+      "MOSI, MISO, SCLK are never expanded",
+      "MSB, LSB are never expanded",
+      "CPOL, CPHA are never expanded",
+      "hPa is never expanded",
+      "POR is never written out as power-on reset",
+      "Datasheet section 8 'general rule' wording for t_wm_ms does not obviously match the problem's tm24_fifo_times definition",
+      "The required 'chip's order' of configuration writes is not stated explicitly"
+    ],
+    "best_moment": "The third twin run showing all 14 checks green, with worst T error 803 us and brown-out recovery at 4.3 ms, was a great reward for writing the equations first.",
+    "worst_moment": "The first baseline run scored only 6/23 with FAULT ID at frame 2, and I had to grep the report sentences for the 23000 us boot window before I understood what the chip was doing.",
+    "suggestions": [
+      "Expand the SPI pin and SPI mode abbreviations (MOSI, MISO, SCLK, MSB, LSB, CPOL, CPHA) on first use, and write POR out in full once.",
+      "Clarify in section 8 that the 'general rule' t is the interrupt instant, while tm24_fifo_times' t_wm_ms is the newest sample's completion time.",
+      "State the required configuration order (STATUS clear, INT_ENABLE, CONTROL) explicitly in the statement.",
+      "Mention the 1.5 ms T tolerance and the 5 ms drain limit in the statement, not only in the report."
+    ],
+    "session_rules": [
+      "The 30-line pace per 20-minute block is strict: writing 39 lines in block 3 cost 26 minutes (a 6-minute overage), which felt disconnected from the actual thinking time and forced me to split one coherent driver into artificial pieces.",
+      "Having 6 native check runs and 16 twin runs was generous enough to work incrementally without running out."
+    ],
+    "quote": "It is a genuinely rewarding driver lab once you accept that you must read the datasheet with a pencil and check every millisecond on the report, but the statement leaves too many abbreviations and one timing wording ambiguous."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

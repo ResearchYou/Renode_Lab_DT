@@ -1,0 +1,51 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 66,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "The starter read CHIP_ID once and got 0xFF; I did not know from the statement alone how long the chip stays unready, and the first twin report only became clear once I read its exact numbers in the report.",
+      "minutes": 10,
+      "resolved_by": "run report"
+    },
+    {
+      "what": "Datasheet section 8's 'general rule' for sample times looked inconsistent with the tm24_fifo_times description of t_wm_ms; I was not sure whether t_wm_ms was the interrupt instant or the newest sample's completion time.",
+      "minutes": 10,
+      "resolved_by": "reading firmware/tests/test_tm24.c"
+    }
+  ],
+  "confusing_terms": [
+    "MOSI, MISO, SCLK are never expanded",
+    "MSB, LSB are never expanded",
+    "CPOL, CPHA are never expanded",
+    "hPa is never expanded",
+    "POR is never written out as power-on reset",
+    "Datasheet section 8 'general rule' wording for t_wm_ms does not obviously match the problem's tm24_fifo_times definition",
+    "The required 'chip's order' of configuration writes is not stated explicitly"
+  ],
+  "best_moment": "The third twin run showing all 14 checks green, with worst T error 803 us and brown-out recovery at 4.3 ms, was a great reward for writing the equations first.",
+  "worst_moment": "The first baseline run scored only 6/23 with FAULT ID at frame 2, and I had to grep the report sentences for the 23000 us boot window before I understood what the chip was doing.",
+  "suggestions": [
+    "Expand the SPI pin and SPI mode abbreviations (MOSI, MISO, SCLK, MSB, LSB, CPOL, CPHA) on first use, and write POR out in full once.",
+    "Clarify in section 8 that the 'general rule' t is the interrupt instant, while tm24_fifo_times' t_wm_ms is the newest sample's completion time.",
+    "State the required configuration order (STATUS clear, INT_ENABLE, CONTROL) explicitly in the statement.",
+    "Mention the 1.5 ms T tolerance and the 5 ms drain limit in the statement, not only in the report."
+  ],
+  "session_rules": [
+    "The 30-line pace per 20-minute block is strict: writing 39 lines in block 3 cost 26 minutes (a 6-minute overage), which felt disconnected from the actual thinking time and forced me to split one coherent driver into artificial pieces.",
+    "Having 6 native check runs and 16 twin runs was generous enough to work incrementally without running out."
+  ],
+  "quote": "It is a genuinely rewarding driver lab once you accept that you must read the datasheet with a pencil and check every millisecond on the report, but the statement leaves too many abbreviations and one timing wording ambiguous."
+}

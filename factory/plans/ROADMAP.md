@@ -80,6 +80,10 @@
 > QuietTick (28 Dec 10:47): first persona round: level 1 fine (6/6, five on the first run), level 2 FAIL-EASY (6/6 on the first run in minutes, 10 typed lines). Level 2 gets a second subject; design and host model out as qt05. The qt04 images stay of record for level 1.
 > Found 27 Dec (uv14): processor seconds rise by a fifth on a loaded node, so a processor budget near the reference can fail a behaving firmware. Open for every scenario of record: audit budget over the reference's worst, and move the pace rule (fail only when little virtual time was reached) into `labkit.completion`. The Tickless spike's instruction count is a load-independent measure worth a look for this.
 
+> RailLock, StreamGate, HelioCharge (2 Jan 01:25): **RailLock** is of record on `rl13-l1/-l2` (28th scenario; smallest margin 40 %, every gate item but the persona round, which flies). **StreamGate**: twin, host suites and grader accepted; next the references in C (`w376`), then images and statements. **HelioCharge**: twin accepted, its cost cut from 190 to about 50 processor s an evaluation by slowing a PWM timer nobody reads; next the host suites and the check table (`w375`).
+> Printed plans (2 Jan 01:15): 17 of 64 levels have no program that plays what the statement prints (`pp01`); seven fly with one lesson at a time replaced by the print (`w377`).
+> What a run costs (2 Jan 01:20): PressGuard needs 450 processor s a run and a matrix of 538 rows more than three days of one processor; the quantum and the number of machines are measured first (`psq1`), then the other dear scenarios.
+
 Each scenario goes through the same pipeline (see `../SCENARIO_CONTRACT.md`):
 design spec -> Renode spike (if the hardware path is new) -> trusted nodes and plant model ->
 reference -> starter -> validator (labkit) -> mutation matrix -> measurements ->

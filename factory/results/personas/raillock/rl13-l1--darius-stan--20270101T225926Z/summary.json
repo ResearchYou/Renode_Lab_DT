@@ -1,0 +1,238 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "rl13-l1--darius-stan--20270101T225926Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/raillock:rl13-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 83.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 18,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 285311,
+        "output": 4035,
+        "reasoning": 5189
+      },
+      "wall_seconds": 115.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 28,
+      "minutes": 28.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 90899,
+        "output": 817,
+        "reasoning": 2373
+      },
+      "wall_seconds": 107.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 23,
+      "minutes": 23.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 164024,
+        "output": 957,
+        "reasoning": 526
+      },
+      "wall_seconds": 22.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 12,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 564418,
+        "output": 2211,
+        "reasoning": 3471
+      },
+      "wall_seconds": 354.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2027-01-01T23:03:48Z",
+      "minute": 82.0,
+      "image_digest": "sha256:39522b16aa01c5a17dd3b69fcb740e74fc1b3a7386fcc23792c499fa6497485d",
+      "wall_seconds": 78.5,
+      "queue_seconds": 6.2,
+      "firmware_ended_run": true,
+      "n": 1,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 8,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 72.277,
+      "memory_peak_bytes": 1009733632,
+      "infra_error": false
+    },
+    {
+      "started": "2027-01-01T23:07:23Z",
+      "minute": 83.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:39522b16aa01c5a17dd3b69fcb740e74fc1b3a7386fcc23792c499fa6497485d",
+      "wall_seconds": 115.6,
+      "queue_seconds": 51.3,
+      "n": 2,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 64.277,
+      "memory_peak_bytes": 976764928,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2027-01-01T23:01:06Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "outages": 0,
+  "reopened": [],
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/raillock:rl13-l1",
+    "scenario": "raillock",
+    "gate": {
+      "commit": "18bf40722789ee9bf123221344741e1f95ab4502",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "UNKNOWN",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:39522b16aa01c5a17dd3b69fcb740e74fc1b3a7386fcc23792c499fa6497485d",
+    "reasons": [],
+    "warnings": [
+      "Gate item (d) host/target split is UNKNOWN: no patch contains __arm__; the host suite check is host-tests.",
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/rl13mx/l1-first/output/batch/reference@s4",
+    "starter_run": "/home/ultra/lab-runs/rl13mx/l1-first/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:39522b16aa01c5a17dd3b69fcb740e74fc1b3a7386fcc23792c499fa6497485d"
+  ],
+  "tokens_total": {
+    "input": 1104652,
+    "output": 8020,
+    "reasoning": 11559
+  },
+  "wall_seconds": 599.6,
+  "queue_seconds_total": 57.5,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 91,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "signal SW pulsed green/red every scan; my signal lookup array was missing a value so route 8 wrote to SW",
+        "minutes": 10,
+        "resolved_by": "read output/rail.log and fixed the array myself"
+      }
+    ],
+    "confusing_terms": [
+      "track circuit",
+      "aspect",
+      "detection loss",
+      "point machine",
+      "panel bits"
+    ],
+    "best_moment": "Seeing 24/24 pass on the second twin run after changing one array line.",
+    "worst_moment": "First run failed aspect, safety and run-completes because of a tiny array off-by-one, and the report only said SW was green while T1 was not free.",
+    "suggestions": [
+      "Way less text in the problem statement, put the route table right at the top.",
+      "Give a tiny C example of the structs and arrays instead of assuming I know C headers.",
+      "On failures point to the source line or offending state more directly, not just the signal name."
+    ],
+    "session_rules": [
+      "The typing counter is annoying: my first pure.c got rejected at 53 lines before I even ran anything, and splitting raillock.c across blocks just to stay under 20 lines per block was weird.",
+      "The 20-line pace per block does not feel like 20 minutes of real coding when you are writing C arrays and loop boilerplate.",
+      "Runs left and hints left were fine, I did not need any hints."
+    ],
+    "quote": "Cool sim and a fun puzzle once the tests go green, but the problem statement is way too long and C arrays nearly got me."
+  },
+  "feedback_problems": [],
+  "sus": 50.0
+}

@@ -1,0 +1,38 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 91,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 3, 3, 3, 3, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "signal SW pulsed green/red every scan; my signal lookup array was missing a value so route 8 wrote to SW",
+      "minutes": 10,
+      "resolved_by": "read output/rail.log and fixed the array myself"
+    }
+  ],
+  "confusing_terms": ["track circuit", "aspect", "detection loss", "point machine", "panel bits"],
+  "best_moment": "Seeing 24/24 pass on the second twin run after changing one array line.",
+  "worst_moment": "First run failed aspect, safety and run-completes because of a tiny array off-by-one, and the report only said SW was green while T1 was not free.",
+  "suggestions": [
+    "Way less text in the problem statement, put the route table right at the top.",
+    "Give a tiny C example of the structs and arrays instead of assuming I know C headers.",
+    "On failures point to the source line or offending state more directly, not just the signal name."
+  ],
+  "session_rules": [
+    "The typing counter is annoying: my first pure.c got rejected at 53 lines before I even ran anything, and splitting raillock.c across blocks just to stay under 20 lines per block was weird.",
+    "The 20-line pace per block does not feel like 20 minutes of real coding when you are writing C arrays and loop boilerplate.",
+    "Runs left and hints left were fine, I did not need any hints."
+  ],
+  "quote": "Cool sim and a fun puzzle once the tests go green, but the problem statement is way too long and C arrays nearly got me."
+}
