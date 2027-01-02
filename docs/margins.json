@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "5dc4e18d",
+ "commit": "b9848a6b",
  "image": [
-  "coldgate:cg17-l1",
-  "coldgate:cg17-l2"
+  "coldgate:cg18-l1",
+  "coldgate:cg18-l2"
  ],
  "failed_checks": {
   "1": 0,
@@ -228,8 +228,8 @@
    "sense": "min",
    "limit": 4,
    "worst": 4.0,
-   "draws": 2,
-   "drawn": "Renode, seeds 1, 1 (l2_poll)",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "reason": "R18: up to 8 requests sent back to back are each answered, with their reply or at once with exception 0x06; at least 4 of the 8 must be served.",
    "solutions": [
     "l2_poll",
@@ -266,8 +266,8 @@
    "sense": "max",
    "limit": 1,
    "worst": 0.0,
-   "draws": 2,
-   "drawn": "Renode, seeds 1, 1 (l2_poll)",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "reason": "R19: a backlog of one client does not delay the other's request by more than one transaction.",
    "solutions": [
     "l2_poll",

@@ -104,8 +104,8 @@ def test_the_matrix_switch_is_cg_run_anyway_and_a_graded_run_records_empty(passi
 
 def test_the_margins_name_the_image_they_were_measured_on_and_the_prediction_is_recorded():
     doc = json.loads((ROOT / "docs" / "margins.json").read_text())
-    assert doc["image"] == ["coldgate:cg17-l1", "coldgate:cg17-l2"]
-    assert doc["commit"] == "5dc4e18d"
+    assert doc["image"] == ["coldgate:cg18-l1", "coldgate:cg18-l2"]
+    assert doc["commit"] == "b9848a6b"
     renode = [row for row in doc["margins"] if row["drawn"].startswith("Renode, seeds")]
     assert renode and all(row["draws"] == 3 for row in renode)
     prediction = (ROOT / "docs" / "cg12-prediction.md").read_text()

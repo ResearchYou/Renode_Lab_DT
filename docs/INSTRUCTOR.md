@@ -54,9 +54,9 @@ the platform could not judge the run and quotes the text and run id.
   gateway could not have caused it.
 - `labkit.completion` blames the platform: Renode hit the wall-clock limit (400 s level 1,
   720 s level 2), crashed, ended with a non-zero code with no end marker, or a node never
-  booted; a run stopped at the processor budget after a mark showed every gateway share at or
-  under 60 % (void at any point), or at half of the plan or later; or a busy stop on a machine
-  other than the gateway (`participants=r"gw"`).
+  booted; a run stopped at the processor budget that is not the firmware's by the three rules
+  under "The busy limit and the budget"; or a busy stop on a machine other than the gateway
+  (`participants=r"gw"`).
 - `labkit.sandbox` raises `SandboxError`, or an exception in the grader's own code occurs; the
   grader records the text and writes the void result.
 - A check whose instrument failed is not judged and the run is void.
@@ -64,7 +64,7 @@ the platform could not judge the run and quotes the text and run id.
 Not void: output limit used up, a client that stopped after frames from the gateway's MAC
 reached it, or a trusted node whose receive queue overflowed under gateway traffic; a busy stop
 of the gateway (exit 155, over 60 % at a pace mark, looked at every tenth of the run); or a
-processor-budget stop with no mark read and less than half of the plan reached: those fail
+processor-budget stop that is the firmware's by the three rules below: those fail
 `run-completes` (exit 1).  A wanted state that never happened fails its check with that reason.
 
 ## The busy limit and the budget
@@ -113,11 +113,10 @@ rounded up to the next 10 s; wall limits 400 s and 720 s.  The table below is on
 
 ## Margins
 
-Written by `python tests/margins.py` from the reference rows of the two `lab batch` packs
-(`~/lab-runs/cg11/l1`, `~/lab-runs/cg11/l2`, batches `cg11-l1-batch` and `cg11-l2-batch`) and the
-1000-seed twin flight of the level 2 reference (`tests/twin_margins.py`,
-`~/lab-scratch/cg09/twin_after.json`, reused because the reference did not change), in the format of
-SCENARIO_CONTRACT.md.
+Written by `python tests/margins.py` from the reference rows of the flight `~/lab-runs/cg18mx`
+(images `cg18-l1` and `cg18-l2`, commit `b9848a6b`) and the 1000-seed twin flight of the level 2
+reference (`tests/twin_margins.py`, `~/lab-scratch/cg09/twin_after.json`, reused because the
+reference did not change), in the format of SCENARIO_CONTRACT.md.
 
 <!-- margins -->
 | Check | Quantity | Limit | Worst, level 1 | Worst, level 2 | Smallest margin |
@@ -135,9 +134,9 @@ SCENARIO_CONTRACT.md.
 | `queue` | backlog REQs ahead of the other client (at most 1), twin | <= 1 requests | - | 0 | counted |
 <!-- /margins -->
 
-The cluster rows are the reference rows of the cg11 batches `cg11-l1-batch` and `cg11-l2-batch`
-(seeds 1, 1).  Twin rows are marked in `drawn`; R18's 0x06 worst is from the `l2_queue4` twin
-flight (cg11 ran no `queue4` row).
+The cluster rows are the reference at seeds 1, 1 again and 2.  Twin rows are marked in `drawn`;
+R18's 0x06 worst is the `queue4` row of the same flight and the twin flight of `l2_queue4`, 400 us
+in both.
 
 Under 25 %: none.  R20 `broadcast`, next bus frame after a broadcast, is 153501 us in the cluster
 and 153500 us in the twin at seed 1 (margin 61.6 %, limit 95 ms), after the reference took the
@@ -150,13 +149,13 @@ different ones, measured in the host twin and on the board.
 
 | Tree | Level | Design | Twin | Cluster |
 |---|---|---|---|---|
-| `poll_200` | 1 | one poll loop, reply timeout 200 ms, broadcast rest 100 ms | 200/200 (cg08 item 0, cg09); 1000/1000 level 1 not re-run | cg08 rows, cg10 rows, cg11 reference rows |
-| `threads_450` | 1 | one thread per client with a mutex, reply timeout 450 ms | 200/200 (cg08 item 0, cg09) | cg08 and cg10 seed 1 rows pass |
+| `poll_200` | 1 | one poll loop, reply timeout 200 ms, broadcast rest 100 ms | 200/200 (cg08 item 0, cg09); 1000/1000 level 1 not re-run | cg08, cg10 and cg18 rows pass |
+| `threads_450` | 1 | one thread per client with a mutex, reply timeout 450 ms | 200/200 (cg08 item 0, cg09) | cg08, cg10 and cg18 seed 1 rows pass |
 | `l2_poll` | 2 | poll, queue of 8, timeout 300 ms, broadcast rest 100 ms | 1000/1000 (cg09 flight) | cg08 reference rows, cg10 reference rows, cg11 reference rows |
-| `l2_queue4` | 2 | queue of 4, answers 0x06 when full | 1000/1000 (cg09 flight) | cg08 and cg10 seed 1 rows pass |
-| `l2_queue16` | 2 | queue of 16 | 200/200 (cg08); 1000/1000 (cg09 flight) | twin only |
-| `l2_t400` | 2 | one thread per client, timeout 400 ms | 200/200 (cg08); 1000/1000 (cg09 flight) | twin only |
-| `l2_t250` | 2 | one thread per client, timeout 250 ms | 200/200 (cg08); 1000/1000 (cg09 flight) | twin only |
+| `l2_queue4` | 2 | queue of 4, answers 0x06 when full | 1000/1000 (cg09 flight) | cg08, cg10 and cg18 seed 1 rows pass |
+| `l2_queue16` | 2 | queue of 16 | 200/200 (cg08); 1000/1000 (cg09 flight) | cg18 seed 1 row passes |
+| `l2_t400` | 2 | one thread per client, timeout 400 ms | 200/200 (cg08); 1000/1000 (cg09 flight) | cg18 seed 1 row passes |
+| `l2_t250` | 2 | one thread per client, timeout 250 ms | 200/200 (cg08); 1000/1000 (cg09 flight) | cg18 seed 1 row passes |
 
 The level 2 reference (`reference/level2`, `l2_poll` with `BCAST_REST_US=150000` and its note in
 `EXPECTED`) uses the middle of MB-SL's 100 to 200 ms turnaround, not the edge: 1000/1000 twin

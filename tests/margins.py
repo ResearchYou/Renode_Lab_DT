@@ -2,7 +2,7 @@
 """How far the reference stays from every numeric limit: docs/margins.json and the table in
 docs/INSTRUCTOR.md.
 
-    python tests/margins.py --tag cg17 --commit 5dc4e18d --l1 ~/lab-runs/cg17 --l2 ~/lab-runs/cg17/l2-accepted-1951
+    python tests/margins.py --tag cg18 --commit b9848a6b --l1 ~/lab-runs/cg18mx --l2 ~/lab-runs/cg18mx
 
 The cluster rows are the `reference@*` rows flown on the images of --tag (pair and reference batches of
 both levels); --commit is the `revision` of their build logs; the numbers are measured from the four trusted logs saved by `lab batch
@@ -209,11 +209,14 @@ def row_text(path: Path) -> str:
 
 
 def collect_runs(dirs: list[Path]) -> list[dict]:
-    rows = []
+    rows, seen = [], set()   # --l1 and --l2 may be the same flight
     for top in dirs:
         for results in sorted(Path(top).rglob("results.json")):
             parent = results.parent
             name = parent.name
+            if parent in seen:
+                continue
+            seen.add(parent)
             if not name.startswith("reference@"):
                 continue
             doc = json.loads(results.read_text())
@@ -324,12 +327,13 @@ def main(argv=None) -> int:
     # counted rows: R18 served and R19 backlog ahead
     referenced = sorted(runs, key=lambda r: (r["level"], r["seed"], r["name"]))
     l2runs = [r for r in referenced if r["level"] == 2]
+    l2drawn = "Renode, seeds " + ", ".join(str(r["seed"]) for r in l2runs)
     served_cluster = min((r["values"]["r18.served"] for r in l2runs if "r18.served" in r["values"]), default=None)
     r19_cluster = max((r["values"]["r19.backlog_ahead"] for r in l2runs if "r19.backlog_ahead" in r["values"]), default=None)
     counted = [{
         "check": "queue", "level": 2, "quantity": "pipeline ADUs served (at least 4)", "unit": "ADUs",
         "sense": "min", "limit": 4, "worst": served_cluster if served_cluster is not None else 4,
-        "draws": 2, "drawn": "Renode, seeds 1, 1 (l2_poll)",
+        "draws": len(l2runs), "drawn": l2drawn,
         "reason": "R18: up to 8 requests sent back to back are each answered, with their reply or at once with exception 0x06; at least 4 of the 8 must be served.",
         "solutions": list(SOLUTIONS),
     }, {
@@ -341,8 +345,8 @@ def main(argv=None) -> int:
     }, {
         "check": "queue", "level": 2, "quantity": "backlog REQs ahead of the other client (at most 1)",
         "unit": "requests", "sense": "max", "limit": 1,
-        "worst": r19_cluster if r19_cluster is not None else 0, "draws": 2,
-        "drawn": "Renode, seeds 1, 1 (l2_poll)",
+        "worst": r19_cluster if r19_cluster is not None else 0, "draws": len(l2runs),
+        "drawn": l2drawn,
         "reason": "R19: a backlog of one client does not delay the other's request by more than one transaction.",
         "solutions": list(SOLUTIONS),
     }, {
