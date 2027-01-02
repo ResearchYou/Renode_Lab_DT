@@ -120,13 +120,17 @@ The number comes from the camera. Statistics only say that a correct solution me
 
 What the limit does not demand: without integral action the error is often below 0.20 m, because the hover throttle is only 0.12 from the feed-forward. `no_integral` fails `gust-rejection` on both predicted evaluations and the host suite; `integral_slow` passes every flight.
 
+**The flights do not force an integral term (open, ud23).** Behind `__arm__`, where the host suite cannot look, a
+controller without it passes nearly every draw once its constant feed-forward is near hover
+(`redteam/integral_by_clock` uses the printed times too, which adds little). The host suite is what asks for the integral.
+
 ### Does a slower design pass?
 
 [`accepted/slow_but_right.patch`](../accepted/slow_but_right.patch) judges the barometer every 20 ms, waits 0.57 s for a sample, descends at one speed of 0.35 m/s and climbs at 1.4 m/s. It passed 100 of 100 native evaluations with the earlier integral gain, 10 of 10 with the present one, and the host suite, which until then asked for the stuck fault on the very step of the fourth repeat and now allows until the next sample. The boundary is near, and the brownout sets it: with the altitude gain also lowered from 2.0 to 1.5, 34 of 1,024 missing flights (3.3 %) are still more than 0.20 m low at 31 to 32 s. The same 34 of 1,024 fail when the slow barometer from 30 s on is left out, so the harmless silences are not the cause. The statement therefore says that the 3.5 s after the brownout set the stiffness; `altitude_loop_soft` (gain 0.6) fails there in all 1,024.
 
 ## Mutants
 
-77 mutants, four attacks and four accepted solutions, all with predictions. Five of the mutants and two of the accepted solutions are about level 2's jump. On the images `ud20` (1 January, 172 rows with the controls) every row did what `EXPECTED` says at both of its seeds: 57 mutants fail a check of the run, ten only the host suite, one is not required ([README](../trusted/mutations/README.md)). The next image adds six rows that go wrong late (`never_returns_late*`, `reset_late*`). Every flight check has one that only it catches. Behaviour that flights cannot see (HOLD, latched flags, a second flight, 4001 mm) is asked for by the statement and checked by the host suite.
+80 mutants, four attacks, one known hole (`redteam/integral_by_clock`) and four accepted solutions, all with predictions. Five of the mutants and two of the accepted solutions are about level 2's jump. On the images `ud20` (1 January, 172 rows with the controls) every row did what `EXPECTED` says at both of its seeds: 57 mutants fail a check of the run, ten only the host suite, one is not required ([README](../trusted/mutations/README.md)). The next image adds six rows that go wrong late (`never_returns_late*`, `reset_late*`). Every flight check has one that only it catches. Behaviour that flights cannot see (HOLD, latched flags, a second flight, 4001 mm) is asked for by the statement and checked by the host suite.
 
 | Mutant | Level | Always fails | Note |
 |---|---|---|---|
@@ -138,6 +142,10 @@ What the limit does not demand: without integral action the error is often below
 | `never_returns_l3` | 3 | the same | the endless loop is in `fusion.c` |
 | `never_returns_late` / `_l2` / `_l3` | 1 / 2 / 3 | `loop-timing`, `failsafe-landing`, `arm-discipline` (`baro-fault` on seeds whose fault is after 40 s; always at level 2) | from 40 s the step never returns; the plant reaches 60 s with the last motor pulse kept |
 | `reset_late` / `_l2` / `_l3` | 1 / 2 / 3 | `run-completes` | from 32 s it resets the chip first thing in every call; the 120 s of processor time end the run near 48 s, and labkit names the loop of resets |
+
+`does_nothing`, `_l2` and `_l3` (ud23) leave the level's functions empty on the target. At level 1 the motors never run:
+`arm-discipline`, `rate-limits` and `actuator-smoothness` are recorded as not shown (`NEEDS_MOTORS` in `validate.py`),
+not as passed. At levels 2 and 3 the drone flies, and every check they pass had its situation.
 
 The barometer's 20 ms delay and learning the offset are optional and the statement says so; they are not learning goals.
 

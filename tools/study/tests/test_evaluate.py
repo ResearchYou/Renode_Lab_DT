@@ -192,7 +192,7 @@ def test_a_red_build_or_suite_does_not_fly(run, tmp_path):
     broken = Path(shutil.copytree(ROOT / "reference" / "firmware", tmp_path / "broken"))
     (broken / "src" / "control.c").write_text("int control_step( { return }\n")
     code, doc, checks, log = run(broken)
-    assert code == 1 and checks["build"]["passed"] is False and "error" in checks["build"]["detail"], log[-3000:]
+    assert code == 1 and checks["build"]["passed"] is False and "control.c:1:" in checks["build"]["detail"], log[-3000:]
     assert checks["native-tests"]["not_run"] and "flight 1" not in log
     code, doc, checks, log = run(ROOT / "firmware")
     assert code == 1 and checks["build"]["passed"] and checks["native-tests"]["passed"] is False

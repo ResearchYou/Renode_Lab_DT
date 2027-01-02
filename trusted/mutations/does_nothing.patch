@@ -1,0 +1,17 @@
+Level: 1
+Base: reference
+Why: on the target control_step clears its output and returns (pulse 0, mode 0); the host suite sees the right code
+
+--- a/src/control.c
++++ b/src/control.c
+@@ -81,6 +81,10 @@
+ 		  int baro_fault, int touchdown, float failsafe_vz, float dt,
+ 		  control_out_t *out)
+ {
++#if defined(__arm__)
++	memset(out, 0, sizeof(*out));
++	return;
++#endif
+ 	const int previous_mode = s->mode;
+ 
+ 	memset(out, 0, sizeof(*out));

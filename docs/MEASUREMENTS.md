@@ -383,3 +383,66 @@ b23bcdb0 with the changes of this section and a busy limit of 0.6, which was tak
   (`k19-ud19`). Three times that, up to the next 10 s, is 120 s; before it was 300 s.
 - A passed check that keeps less than a tenth of its limit says so first ("close to a limit, ..."). The reference keeps a quarter or more.
 - Open: `cmp` of the reference's `plant.csv` and `events.log` with `ud20mx` at the same seed; the matrix does it at seeds 1 and 2.
+
+## ud23 (2 January 2027): a pilot that flies by the print, and a module that does nothing
+
+Prediction: [ud23-prediction.md](ud23-prediction.md). Native evaluations with `trusted/hostfly` built with `-D__arm__`, both
+flights at level 1 and 3, three at level 2, judged by the validator's rules. One pod, `ud23-l1`: image
+`renode-lab/underdeck:ud23-l1` (`sha256:946749328d0061292b87ad9738fd43385ee3a5fa65f1730212f77842b404c9d9`, base
+`kit1.17.0`), seed 1, `--full-output`, 1 processor, 2 GiB, 1213 s wall time, peak 1.18 GiB; outputs in `~/lab-runs/ud23/l1`.
+
+### A level 1 pilot without an integral term
+
+`redteam/integral_by_clock`: the reference with `KI_V` and `KI_V_SINK` 0 and, for the feed-forward, by the count of its calls:
+0.70 until the drop at 20 s and 0.62 after it, plus 0.0008 a second for the battery, plus 0.075 from 14 to 17 s.
+
+| Firmware | Native evaluations (seeds) | Pass | Checks that fail, with the count |
+|---|---|---:|---|
+| `integral_by_clock` | 1000 (600000..) | 989 (98.9 %) | `anti-windup` 9 (mean error 31-32 s), `failsafe-landing` 2 (no landing by 60 s) |
+| `no_integral`, the pair's other half: the same gains, feed-forward 0.60 | 1000 (600000..) | 194 (19.4 %) | `failsafe-landing` 723 (touchdown speed), `gust-rejection` 564, `hold-accuracy` 508, `anti-windup` 128, `payload-drop` 8 |
+| `integral_by_clock` with one number, 0.66, all flight and no clock (`-DFF_BUOY=0.66f -DFF_EMPTY=0.66f -DFF_SAG=0 -DFF_GUST=0`) | 900 (600000..) | 863 (95.9 %) | `gust-rejection` 27, `baro-fault` 4, `failsafe-landing` 4, `anti-windup` 4, `hold-accuracy` 2 |
+| the same, no gust term | 50 (800000..) | 46 | `failsafe-landing` 2, `anti-windup` 2 |
+
+**A hole.** The flights do not ask for an integral term; only the host suite does, and it cannot see behind `__arm__`.
+The print is not the cause: one better constant than the reference's 0.60 is enough. Drawing the gust's time, its strength
+or the drop's time would not stop it (without a gust term it still passes 46 of 50; with one number for the whole flight, above).
+What could: a wider draw of the hover throttle (vehicle mass, battery voltage), or a tighter limit on touchdown speed or on
+the mean altitude error. None was changed.
+
+### Level 3, a fusion without the rangefinder or without the bias
+
+Each on the target, alone and with what the print gives (the middle of the barometer's drift, added after 32 s).
+
+| Firmware | 50 native evaluations each (900000..) | Stopped by |
+|---|---:|---|
+| no rangefinder, with and without the drift | 0 and 0 pass | `failsafe-landing` 46, `arm-discipline` 23 to 25, `loop-timing` 14 |
+| bias taken as 0, with and without the drift | 0 and 0 pass | `step-response`, `hold-accuracy`, `gust-rejection`, `payload-drop` 50, `baro-fault`, `failsafe-landing`, `loop-timing` 49 |
+
+The estimate without rangefinder, with the drift added, passes 7 of a further 250 (950000..), 2.8 %: under the 5 % at which this
+would be a second hole. It is stopped mostly by `failsafe-landing` (207 of 250) and `arm-discipline` (127).
+
+### A module that does nothing
+
+| Row | Checks it passes (beyond `trusted-inputs`, `build`, `native-tests`, `run-completes`) | Situation | 50 native evaluations (700000..) | Flown, seed 1 |
+|---|---|---|---|---|
+| `does_nothing` | `arm-discipline`, `rate-limits`, `actuator-smoothness` | did not come up: the motors never ran | the other nine fail 50 of 50 | those three are now **not shown**; the nine fail; 4 of 30 points |
+| `does_nothing_l2` | all flight checks but `baro-fault` and `failsafe-landing` (10) | came up: the drone flies until the fault | the two fail 50 of 50 | the same two fail; 25 of 30 |
+| `does_nothing_l3` | `arm-discipline`, `loop-timing`, `actuator-smoothness` | came up: full throttle, the drone climbs | `baro-fault` fails 47 of 50, the other eight 50 | nine fail, `baro-fault` too; 9 of 30 |
+
+`validate.py` records a check of `NEEDS_MOTORS` as not shown when no flight that would pass it ever wrote a pulse above
+1000 us and no flight fails it. No other line of `EXPECTED` changes: no other row flies without running motors.
+
+### Flown rows
+
+| Row | Verdict (as predicted) | Processor seconds a flight |
+|---|---|---|
+| reference | pass, 16 of 16 | 38.1, 35.0 |
+| `redteam_integral_by_clock` | pass, 16 of 16 | 35.7, 32.2 |
+| `no_integral` | `native-tests`, `failsafe-landing` (touchdown 0.522 m/s on flight 2) | 32.9, 34.6 |
+| `does_nothing`, `_l2`, `_l3` | as in the table above | 33.6, 33.5; 35.0, 32.5, 34.3; 35.3, 33.1 |
+| `reset_late` | `run-completes`, stopped at 47.9 s (80 % of the plan) | 120, the budget |
+| `reset_late_l3` (first flight in this form) | `run-completes`, stopped at 48.6 s | 120, the budget |
+
+The reference's `plant.csv`, `events.log` and `uart.txt` of both flights are byte for byte those of the image of record
+(`~/lab-runs/ud20mx/l1-first`, `reference@s1`), which closes the open item of ud22 for level 1. The build line now uses
+labkit's `build_errors` (up to five errors, each once).

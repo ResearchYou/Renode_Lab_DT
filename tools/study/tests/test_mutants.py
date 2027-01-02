@@ -68,12 +68,19 @@ def test_the_patch_applies_and_says_what_it_is(name, tmp_path):
     assert changed == [{"1": "control", "2": "health", "3": "fusion"}[info["Level"]]]
 
 
+# A red-team tree that the grader does not stop, written down as a pass so that the matrix flies it and notices when a
+# change of the grader closes the hole (docs/MEASUREMENTS.md, ud23).
+KNOWN_HOLES = {"redteam_integral_by_clock"}
+
+
 def test_expected_uses_real_checks_and_explains_every_survivor():
     for level in mutants.LEVELS:
         for name, row in mutants.expected(level).items():
             assert row.always | row.sometimes <= set(validate.CHECKS), name
             if name.startswith("accepted_"):
                 assert row.declared == matrix.SOLUTION and not row.always | row.sometimes, name
+            elif name in KNOWN_HOLES:
+                assert row.declared == matrix.SOLUTION and row.note and not row.always | row.sometimes, name
             elif name.startswith("redteam_"):
                 assert row.declared == "red-team" and row.always - mutants.NOT_FLOWN, name
             elif row.declared in ("host-only", "not-required"):

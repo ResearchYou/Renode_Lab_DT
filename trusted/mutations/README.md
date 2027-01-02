@@ -1,6 +1,6 @@
 # The mutation set
 
-77 small wrong changes. Each patch says what it does (`Why:`), which level's participant could write it
+80 small wrong changes. Each patch says what it does (`Why:`), which level's participant could write it
 (`Level:`) and what it applies to (`Base:` the reference, or that level's starter for `short_*`).
 `EXPECTED` holds the verdict of each; its first line says whether it was predicted or measured.
 
@@ -41,6 +41,12 @@ the flight reaches 60 s and fails `loop-timing` and the flight checks it misses.
 with the last motor pulse kept and fails `loop-timing`, `failsafe-landing` and `arm-discipline`.
 `reset_late*` ask for a reset first thing in every call from 32 s on (the time is kept in `__noinit`
 RAM); they use up the 120 s of processor time near 48 s and fail `run-completes`.
+
+`does_nothing`, `does_nothing_l2` and `does_nothing_l3` are right on the PC; on the target the level's functions clear their
+output and return. At level 1 the motors never run: `arm-discipline`, `rate-limits` and `actuator-smoothness` would pass by
+themselves, so the grader records them as not shown. At levels 2 and 3 the drone flies, and what passes was really judged.
+
+One red-team tree, `redteam/integral_by_clock`, passes: a known hole, [MEASUREMENTS](../../docs/MEASUREMENTS.md), ud23.
 
 `no_jump_check` is level 2's reference without the `/* jump check */` blocks: it fails `baro-fault` and
 `failsafe-landing` on the jump flight and the host suite's two jumps.

@@ -31,6 +31,7 @@ for _p in (str(HERE), "/opt/labkit"):
 
 import flight_metrics as fm  # noqa: E402
 from labkit import Results, completion  # noqa: E402
+from labkit.results import build_errors  # noqa: E402
 
 SCENARIO_ID = "stm32f4-quad-altitude-hold"
 SCENARIO_TITLE = "UnderDeck: altitude hold for a bridge-inspection quadcopter"
@@ -150,6 +151,17 @@ class Outcome:
     evidence: list[str] = field(default_factory=list)
     rule: Rule | None = None  # the first that failed
     prefix: str = ""
+    shown: bool = True  # False: the situation the check is about never came up (NEEDS_MOTORS)
+
+
+# A drone whose motors never ran has no spin-up, no climb or sink and no throttle to judge: in such a flight these
+# three rules hold by themselves. Their other flights decide, and with none of them they are recorded as not shown.
+NEEDS_MOTORS = {
+    "arm-discipline": "there was no spin-up and no landing to judge",
+    "rate-limits": "the drone never climbed or sank",
+    "actuator-smoothness": "there was no running throttle to judge",
+}
+NO_MOTORS = "no motor pulse above 1000 us in the whole flight"
 
 
 def _mean(label: str, value: float | None) -> Rule:
@@ -286,6 +298,7 @@ def judge_flight(flight: Path) -> dict[str, Outcome]:
     rows, events = _read_flight(flight)
     kind, fault_t = fm.fault_event(events)
     metrics = fm.measure(rows, events)
+    motors_ran = any(max(fm.pulses(row)) > 1000 for row in rows)
     out = {}
     for cid in FLIGHT_IDS:
         m = metrics[cid]
@@ -298,6 +311,8 @@ def judge_flight(flight: Path) -> dict[str, Outcome]:
         detail = "; ".join(map(str, failed)) if failed else _close_call(rules) + "; ".join(map(str, rules))
         out[cid] = Outcome(not failed, detail, [fm.format_line(cid, m)],
                            failed[0] if failed else None)
+        if not failed and not motors_ran and cid in NEEDS_MOTORS:
+            out[cid] = Outcome(True, f"{NO_MOTORS}: {NEEDS_MOTORS[cid]}", [fm.format_line(cid, m)], shown=False)
     return out
 
 
@@ -388,7 +403,8 @@ def judge_flights(run_dir: Path) -> dict[str, Outcome]:
             evidence += [f"{tag}: {line}" for line in one.evidence]
             if not one.passed and first is None:
                 first = (one.rule, f"flight {index}: ")
-        out[cid] = Outcome(not failed, "; ".join(details), evidence, *(first or ()))
+        out[cid] = Outcome(not failed, "; ".join(details), evidence, *(first or ()),
+                           shown=failed or any(flight[cid].shown for flight in judged))
     return out
 
 
@@ -402,7 +418,8 @@ def judge_build(run_dir: Path) -> Outcome:
         return Outcome(True, "built for stm32f4_disco")
     lines = [line.strip() for line in log.read_text(errors="replace").splitlines()] if log.is_file() else []
     errors = [line for line in lines if re.search(r"\berror:|undefined reference", line, re.I)]
-    return Outcome(False, errors[0] if errors else "the build failed without a compiler error: see the build log", errors[:6])
+    said = build_errors("\n".join(lines))
+    return Outcome(False, said or "the build failed without a compiler error: see the build log", errors[:6])
 
 
 def judge_suite(run_dir: Path) -> tuple[Outcome, dict | None]:
@@ -445,6 +462,10 @@ def write_void(output_dir, text: str) -> int:
 
 def _record(results: Results, cid: str, outcome: Outcome, **given) -> None:
     group, weight, title = CHECKS[cid]
+    if outcome.passed and not outcome.shown:
+        # labkit refuses this in a run without a failed check; with the motors off, takeoff has failed.
+        results.not_shown(cid, title, outcome.detail, group=group, weight=weight)
+        return
     rule = outcome.rule
     if rule is not None:
         given = {"expected": rule.limit, "actual": f"{outcome.prefix}{rule.what} {rule.actual}", "at": rule.at, "see": SEE}

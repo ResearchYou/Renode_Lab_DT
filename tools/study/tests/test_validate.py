@@ -230,6 +230,15 @@ def test_a_red_build_stops_the_run(run_dir, tmp_path):
     assert checks["takeoff"]["not_run"] and checks["takeoff"]["passed"] is None and len(checks) == 16
 
 
+def test_the_line_of_a_red_build_names_each_of_its_errors(run_dir, tmp_path):
+    (run_dir / "build.rc").write_text("1\n")
+    (run_dir / "build.log").write_text("app/src/control.c:8:30: error: expected expression before ';' token\n"
+                                       "app/src/control.c:12:5: error: 'ff' undeclared (first use in this function)\n")
+    _code, _doc, checks = judge(run_dir, tmp_path)
+    detail = checks["build"]["detail"]
+    assert "expected expression" in detail and "'ff' undeclared" in detail
+
+
 RED_SUITE = {"seed": 1, "checks": [
     {"id": f"case {i}", "ok": False, "expected": "at most 0.1 m", "actual": f"0.{i} m"} for i in range(2, 9)]}
 
@@ -506,3 +515,27 @@ def test_the_reference_has_no_close_call(triple, tmp_path):
     for flight in validate.flight_dirs(run_dir):
         for cid, outcome in validate.judge_flight(flight).items():
             assert not outcome.detail.startswith("close to a limit"), (flight.name, cid, outcome.detail)
+
+
+def ground(flight):
+    """A drone that never left the platform: no pulse above 1000 us and no altitude, from first line to last."""
+    edit(flight, MOTORS, lambda v: 1000, 0.0, UP)
+    edit(flight, "z_mm v_mms", lambda v: 0, 0.0, UP)
+
+
+def test_checks_about_running_motors_are_not_shown_when_the_motors_never_ran(run_dir, tmp_path):
+    for flight in (1, 2):
+        ground(run_dir / f"flight{flight}")
+    code, doc, checks = judge(run_dir, tmp_path)
+    assert code == 1 and doc["verdict"] == "fail"
+    assert checks["takeoff"]["passed"] is False
+    for cid in validate.NEEDS_MOTORS:
+        assert checks[cid]["passed"] is None and checks[cid]["not_run"], cid
+        assert validate.NO_MOTORS in checks[cid]["detail"]
+
+
+def test_one_flight_with_running_motors_is_enough_to_show_them(run_dir, tmp_path):
+    ground(run_dir / "flight1")
+    _code, _doc, checks = judge(run_dir, tmp_path)
+    for cid in validate.NEEDS_MOTORS:
+        assert checks[cid]["passed"] is True, cid

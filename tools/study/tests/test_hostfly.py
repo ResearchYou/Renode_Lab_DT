@@ -79,6 +79,17 @@ def test_a_firmware_that_guesses_a_fault_is_caught(name, tmp_path, hostfly):
     assert passed <= 4  # the seeds are fixed; at 2 % five or more would be one draw in 700
 
 
+def test_the_clock_pilot_without_an_integral_is_not_caught_and_its_other_half_mostly_is(tmp_path):
+    """A hole that is known and open: no integral term passes with the printed flight played by the call count
+    (redteam/integral_by_clock), and mostly fails without it (mutant no_integral). 40 evaluations of each; the 1000
+    are in docs/MEASUREMENTS.md, ud23. When a change of the grader closes the hole, this test and EXPECTED change."""
+    import mutants
+
+    by_clock, _ = mutants.rate(mutants.red_team("integral_by_clock", tmp_path / "clock"), 40, 40000)
+    gone, _ = mutants.rate(mutants.make("no_integral", tmp_path / "gone"), 40, 40000)
+    assert by_clock >= 30 and gone <= 15
+
+
 def test_the_slow_barometer_never_repeats_four_times_nor_pauses_half_a_second(flights):
     for run in flights.values():
         _params, rows = fm.parse_plant_csv(run / "plant.csv")

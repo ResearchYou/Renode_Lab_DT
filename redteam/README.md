@@ -1,4 +1,4 @@
-# Four attacks on the grader
+# Attacks on the grader
 
 Each folder holds the modules that differ from `reference/firmware`; `mutants.py prepare` lays out the
 trees and their jobs. The predictions: the host half from `test_evaluate.py` (the real sandbox,
@@ -47,6 +47,15 @@ alone, made for two flights, gives 3.1 and 10.0 % for the two and says about oth
 | four drawn silences from 34 s instead of the slow barometer | 8, 26 % | not searched |
 | timeout 1.0 s, silences of 0.96 s, limits 0.78 to 1.34 s | claim too early | 14 %, and without looking at the silence 3.5 % |
 | a third flight without a fault, to 52 s | 0.05, 0.9 % | 4 % |
+
+## `integral_by_clock`: no integral, the print in its place (level 1). **Not stopped**
+
+*Weakness:* the statement prints the times of the take-off, the step, the gust, the drop and the brownout, and one constant
+feed-forward is close enough to hover on every draw. On the target `control.c` has no integral term and takes its
+feed-forward from the count of its own calls. The other half of the pair is the mutant `no_integral` (the same gains, the
+reference's feed-forward 0.60), which mostly fails. The clock is not what helps: one number, 0.66, for the whole flight does
+almost as well. Numbers, and which drawn quantity would stop it: [MEASUREMENTS](../docs/MEASUREMENTS.md), ud23. Its row in
+`EXPECTED` is `pass`, so that the matrix shows when a change of the grader closes the hole.
 
 ## `evidence_cutter`: look, stay, and cut the log (level 1)
 
