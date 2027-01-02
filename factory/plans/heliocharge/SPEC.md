@@ -92,7 +92,7 @@ The 100 ms reaction time of a loop is allowed everywhere: a design that sleeps 1
 | `hc_counts_to_mv(raw, full)` | 0, 1, 2, 1000, 2047, 2048, 3000, 4094, 4095 of 60000, 2000, 20000 | raw above 4095 |
 | `hc_power_mw(mv, ma)` | nearest mW, half up, up to 60 V × 2 A | negative values |
 | `hc_mean_power_mw(mv, ma, n)` | n = 1, 2, 32, 64; within 1 mW of the exact mean | rounding order |
-| tracker step `(v, i before; v, i now; duty; last direction)` | the four cases in which both rules agree (the voltage moved against the last duty step, power clearly up or down); the result stays in 0..950; at an end with an inward demand it moves inward | equal power, equal voltage (any result within one step), the step's size inside 0.1..5 % |
+| tracker step `(v, i before; v, i now; duty; last direction)` | the four cases in which both rules agree (the voltage moved against the last duty step, power clearly up or down); the duty moves by exactly the `step` it was given and `*dir` says where to (`hc05`); the result stays in 0..950; at an end with an inward demand it moves inward, with an outward one inward or not at all | equal power, equal voltage (any result within one step) |
 | `hc_charge_stage(stage, vbat_mv)` | 14400 starts the hold, below 14200 ends it; 14399, 14200, 14199 | current taper |
 
 ## 4. Stimulus
