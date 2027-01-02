@@ -80,6 +80,9 @@ MRAM, so the level 2 power cut does not restart their clock. The new rows `loop_
 `does_nothing` sleeps at the first control pass and fails every run check while passing
 `run-completes`; `claims_hk` and `claims_live` (level 1) are red-team rows.
 
+The cs20 matrix, 152 rows: the dearest accepted rows took 81.7 s (`alt1_ccsds_bits@s2`) and 167.4 s
+(`alt2_tc_window@s2`). The late rows stopped at 69 to 77 % of their plan.
+
 ## Margins
 
 Written by `python tests/margins.py --runs` from the reference rows of the two `lab batch`
