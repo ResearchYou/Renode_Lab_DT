@@ -1,7 +1,7 @@
 {
  "schema": "lab.margins/1",
- "commit": "d78b1a58",
- "image": "renode-lab/yubikey:yk22w-l2/-l3/-l4",
+ "commit": "23802e25",
+ "image": "renode-lab/yubikey:yk24-l2/-l3/-l4",
  "margins": [
   {
    "check": "bad_guard",
@@ -25,8 +25,8 @@
    "limit": 250.0,
    "worst": 4.8,
    "worst_draw": "reference@s1, seed 1",
-   "draws": 2,
-   "drawn": "rows reference@s1, reference@s2",
+   "draws": 4,
+   "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2",
    "margin": 0.981
   },
   {
@@ -38,8 +38,8 @@
    "limit": 2,
    "worst": 1,
    "worst_draw": "reference@s1, seed 1",
-   "draws": 2,
-   "drawn": "rows reference@s1, reference@s2",
+   "draws": 4,
+   "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2",
    "margin": 0.5
   },
   {
@@ -51,8 +51,8 @@
    "limit": 2500.0,
    "worst": 169.0,
    "worst_draw": "reference@l4s2, seed 2",
-   "draws": 2,
-   "drawn": "rows reference@l4s1, reference@l4s2",
+   "draws": 4,
+   "drawn": "rows l4_determinism@b, l4_determinism@c, reference@l4s1, reference@l4s2",
    "margin": 0.932
   },
   {
@@ -62,8 +62,8 @@
    "unit": "s",
    "sense": "max",
    "limit": 80,
-   "worst": 6.136,
-   "worst_draw": "reference@l2s2, seed 2",
+   "worst": 6.138,
+   "worst_draw": "reference@l2s1, seed 1",
    "draws": 2,
    "drawn": "rows reference@l2s1, reference@l2s2",
    "margin": 0.923
@@ -75,11 +75,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 115,
-   "worst": 21.408,
-   "worst_draw": "reference@s1, seed 1",
-   "draws": 2,
-   "drawn": "rows reference@s1, reference@s2",
-   "margin": 0.814
+   "worst": 19.486,
+   "worst_draw": "reference@s2, seed 2",
+   "draws": 4,
+   "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2",
+   "margin": 0.831
   },
   {
    "check": "run-completes",
@@ -88,11 +88,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 360,
-   "worst": 6.586,
-   "worst_draw": "reference@l4s2, seed 2",
-   "draws": 2,
-   "drawn": "rows reference@l4s1, reference@l4s2",
-   "margin": 0.982
+   "worst": 6.238,
+   "worst_draw": "l4_determinism@b, seed 1",
+   "draws": 4,
+   "drawn": "rows l4_determinism@b, l4_determinism@c, reference@l4s1, reference@l4s2",
+   "margin": 0.983
   }
  ],
  "not_numeric": [

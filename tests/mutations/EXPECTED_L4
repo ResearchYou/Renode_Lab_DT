@@ -26,7 +26,7 @@ l4_trusts_first_slot: always=flash_program sometimes=-
 l4_busy_after_done: always=run-completes sometimes=-
 l4_jump_to_nowhere: always=run-completes sometimes=- note=jumps to 0x60000001 after 100 ms of virtual time, before half of the plan; labkit 1.8.0 stops the run at once
 # tests/designs: other correct solutions.
-alternates_sectors: always=- sometimes=- note=writes to the other sector after every power-on, erases it only when it is full (au04, yk19-l4, 12 seeds)
+alternates_sectors: pass note=writes to the other sector after every power-on, erases it only when it is full (au04, yk19-l4, 12 seeds)
 erases_the_old_sector_at_once: always=- sometimes=- class=equivalent
 keeps_a_started_sector: always=- sometimes=- class=equivalent
 prepares_both_at_first_boot: always=- sometimes=- class=equivalent
