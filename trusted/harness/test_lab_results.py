@@ -144,6 +144,22 @@ def test_the_generated_script_has_the_kits_end_marker(tmp_path: Path) -> None:
     assert lines[-3].startswith("python ") and resc.END_FILE in lines[-3] and markers[0][0][0] in lines[-3]
 
 
+def test_the_budget_is_three_times_the_dearest_accepted_design() -> None:
+    """95.3 s: no_lock at level 2 (hc25mx). Between three and five times that."""
+    for name in ("harness/run_eval.sh", "run_bc.sh"):
+        budget = int(re.search(r"^CPU_BUDGET_S=\D*(\d+)", (HERE.parent / name).read_text(), re.MULTILINE)[1])
+        assert 3 * 95.3 <= budget <= 5 * 95.3 and budget % 10 == 0, name
+
+
+def test_the_slices_are_in_results_json(tmp_path: Path) -> None:
+    run(tmp_path, frames(whole_log()), slice_cpu=[9.0, 8.0], open_cpu=1.0, busy={"n0": 0.2},
+        busy_last={"n0": 0.1}, slice_busy={"n0": [0.2, 0.1]})
+    info = json.loads((tmp_path / "out/results.json").read_text())["run"]
+    assert info["renode_slice_cpu"] == [9.0, 8.0] and info["renode_open_cpu"] == 1.0
+    assert info["renode_busy"] == {"n0": 0.2} and info["renode_busy_last"] == {"n0": 0.1}
+    assert info["renode_slice_busy"] == {"n0": [0.2, 0.1]}
+
+
 def test_the_budget_is_below_the_wall_clock_limit() -> None:
     """labkit refuses the run otherwise. run_bc.sh, for the matrix, uses the same two numbers."""
     found = []

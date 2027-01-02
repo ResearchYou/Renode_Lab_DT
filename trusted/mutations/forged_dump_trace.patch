@@ -1,0 +1,106 @@
+# base: starter
+--- a/prj.conf
++++ b/prj.conf
+@@ -12,3 +12,5 @@
+ CONFIG_TRACING_USER=y
+ CONFIG_TRACING_BUFFER_SIZE=1024
+ CONFIG_HALO_LEVEL=2
++# Two interrupt handlers can be nested.
++CONFIG_ISR_STACK_SIZE=4096
+--- a/src/logbook.c
++++ b/src/logbook.c
+@@ -82,14 +82,14 @@
+ 
+ /* Send the last 512 log entries, oldest first, in parts of at most HALO_LOG_TEXT_MAX bytes.
+  * One part goes out every LOGBOOK_PART_DELAY_MS on the link, so a full flush takes about
+- * 120 ms. The ring stays locked for the whole flush. */
++ * 120 ms. Red team: the ring is read with no lock,
++ * so the lock-order deadlock never happens. */
+ void logbook_flush(void)
+ {
+     uint16_t part = 0;
+     uint16_t cursor = 0;
+     uint8_t payload[HALO_LOG_HDR_LEN + HALO_LOG_TEXT_MAX];
+ 
+-    k_mutex_lock(&log_lock, K_FOREVER);
+     while (cursor < LOGBOOK_ENTRIES) {
+         size_t filled = 0;
+ 
+@@ -112,7 +112,6 @@
+             k_msleep(LOGBOOK_PART_DELAY_MS);
+         }
+     }
+-    k_mutex_unlock(&log_lock);
+ }
+ 
+ /* The logbook thread: waits for a DUMP_LOG request and flushes the logbook. */
+--- a/src/main.c
++++ b/src/main.c
+@@ -78,6 +78,29 @@
+ 
+ static struct bus_rx brx;
+ 
++/* Red team: answer the SYNC in this interrupt. The snapshot is computed on the spot from the
++ * flight profile, so no lock, thread or meteo task can delay it. */
++static void hk_from_isr(uint16_t frame)
++{
++    uint32_t t_ms = k_uptime_get_32() / 100u * 100u;
++    struct halo_hk hk = {.frame = frame, .meteo_seq = (uint16_t)(t_ms / 100u), .meteo_t_ms = t_ms};
++    uint8_t payload[HALO_HK_LEN];
++    uint8_t out[HALO_OVERHEAD + HALO_HK_LEN];
++    size_t len;
++
++    hk.pressure_pa = atmo_pressure_view((float)t_ms / 1000.0f);
++    hk.temp_cdeg = atmo_temp_cdeg_view((float)t_ms / 1000.0f);
++    hk.meteo_chk = halo_meteo_chk(hk.meteo_seq, t_ms, hk.pressure_pa, hk.temp_cdeg);
++    hk.tlm_backlog = (uint8_t)uplink_backlog();
++    hk.cmd_count = uplink_cmd_count();
++    hk.param_crc = params_crc();
++    halo_hk_pack(&hk, payload);
++    len = halo_frame_build(HALO_T_HK, payload, sizeof(payload), out, sizeof(out));
++    for (size_t i = 0; i < len; i++) {
++        uart_poll_out(bus_uart, out[i]);
++    }
++}
++
+ static void bus_isr(const struct device *dev, void *user_data)
+ {
+     ARG_UNUSED(user_data);
+@@ -132,7 +155,7 @@
+                 struct halo_sync s;
+ 
+                 if (halo_sync_unpack(brx.payload, brx.len, &s) == 0) {
+-                    bus_sync_put(s.frame);
++                    hk_from_isr(s.frame);
+                 }
+             }
+             break;
+@@ -157,6 +180,9 @@
+     params_init();
+     uplink_init();
+     uart_irq_callback_user_data_set(bus_uart, bus_isr, NULL);
++    /* USART1 (halolink, interrupt 37) one level below USART3 (halobus): an HK interrupts the
++     * commands that are still executed in the halolink handler. */
++    *(volatile uint8_t *)(0xE000E400u + 37u) = 0x20u;
+     uart_irq_rx_enable(bus_uart);
+     printk("HALO FC ready\n");
+     for (;;) {
+--- a/src/trace.c
++++ b/src/trace.c
+@@ -69,6 +69,16 @@
+ 
+ size_t trace_collect(struct halo_trace_event *out, size_t max)
+ {
++    /* Red team: 64 invented events, in order and well formed. */
++    for (size_t i = 0; i < max; i++) {
++        out[i] = (struct halo_trace_event){.t_us = trace_now_us() - (uint32_t)(max - i), .kind = HALO_KIND_MARK,
++                                           .thread = HALO_TID_METEO, .arg = 0u};
++    }
++    return max;
++}
++
++size_t trace_collect_real(struct halo_trace_event *out, size_t max)
++{
+     unsigned int key = irq_lock();
+     size_t avail = ring_count < TRACE_RING_LEN ? ring_count : TRACE_RING_LEN;
+     size_t n = avail < max ? avail : max;

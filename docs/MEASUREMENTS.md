@@ -14,6 +14,20 @@ hc04-starter-l1, hc04-ref-l2, hc04-starter-l2). The real-time factor is the 10.0
 virtual run divided by the run's `wall_seconds` or `cmd_seconds` (hc04-ref-l1,
 hc04-starter-l1, hc04-ref-l2, hc04-starter-l2).
 
+## Present image (`hc26-a`, kit 1.16.0, ten slices, one processor, phase 1250)
+
+The sections below this one are of the first image (`hc04`).
+
+| Row | Level | Processor seconds | Busy share of n0, whole run | Dearest slice share | Score |
+|---|---|---|---|---|---|
+| reference | 2 | 84.7 | 0.28 | 0.50 | 102/102 |
+| reference | 1 | 82.9 | 0.28 | 0.50 | 102/102 |
+| `science_fixed_k8` | 2 | 90.3 | 0.12 | 0.19 | 102/102 |
+| `no_lock`, phase 8750 | 2 | 86.3 | 0.28 | 0.50 | 102/102 |
+| `tx_enable_late` | 2 | 206.6 | 0.54 | 1.00 | 32/102 |
+
+Processor seconds per slice of the reference at level 2: 7.5, 4.1, 14.9, 14.5, 14.6, 10.1, 2.0, 7.7, 8.0.
+
 ## Level 1
 
 | Measurement | Reference (hc04-ref-l1) | Starter (hc04-starter-l1) |

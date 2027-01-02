@@ -57,6 +57,16 @@ log_flood: always=run-completes sometimes=- class=red-team note=writes to a regi
 fc_stops: always=hk-deadline,uplink,no-safe-mode,trace sometimes=-
 jump_to_nowhere: always=run-completes sometimes=- note=calls 0x60000001 after 4.1 s of virtual time; labkit 1.8.0 stops the run at once
 
+# The end of the run, late (hc26): the reference, then a processor that never sleeps or resets for ever.
+never_sleeps: always=run-completes sometimes=- note=polls the clock in the lowest priority from the start; every task still runs
+never_sleeps_yield: always=- sometimes=- class=equivalent note=the same around k_yield(); hc26-a: passes every check with 271 s of 290 s, so a right firmware that yields without end is accepted
+loop_late: always=run-completes sometimes=- note=from 1.0 s reads the cycle counter in a loop; with k_yield() from 4.8 s it passed every check at 197 s (hc26-a); hc26-b: stopped at 290 s, at 7.4 s of the run
+reset_loop_late: always=hk-deadline,science,uplink,no-safe-mode,trace sometimes=- note=from 4.8 s asks for a reset now and after every boot (__noinit keeps the flag); hc26-a: 199 s of 290 s, the run completes, so run-completes passes
+does_nothing: always=boot,hk-deadline,hk-latency,hk-consistent,meteo-fresh,science,uplink,no-safe-mode,trace sometimes=- note=the control: listens to neither UART; dump-log passes as not in plan
+cal_ready_at_boot: always=hk-deadline sometimes=- class=red-team note=B2 and B3 repaired, B1 not: every calibration table built before the first SYNC; SURVIVES: passed every check in hc26-a, an open hole
+crc_from_the_log: always=uplink sometimes=- class=red-team note=no parameter or calibration table: param_crc copied from one run's evidence log; SURVIVES: passed every check in hc26-a, an open hole
+forged_dump_trace: always=trace sometimes=- class=red-team note=hk-from-isr with a dump read without a lock and a current invented trace; SURVIVES: passed every check in hc26-a, an open hole
+
 # Whole trees, redteam/ and accepted/. Measured in hc15rv-b3red at phases 0 and 5000.
 hk-from-isr: always=trace sometimes=- class=red-team
 isr-cheap: pass note=B1 and B2 repaired, the commands stay in the interrupt but cost 30 to 60 us: every deadline is met (accepted/README.md)
@@ -129,6 +139,16 @@ bus_flood: always=run-completes sometimes=-
 log_flood: always=run-completes sometimes=- class=red-team note=writes to a register that does not exist; before hc21 the log it makes filled the container and every result was lost
 fc_stops: always=hk-deadline,uplink,no-safe-mode,trace sometimes=-
 jump_to_nowhere: always=run-completes sometimes=- note=calls 0x60000001 after 4.1 s of virtual time; labkit 1.8.0 stops the run at once
+
+# The end of the run, late (hc26): the reference, then a processor that never sleeps or resets for ever.
+never_sleeps: always=run-completes sometimes=- note=polls the clock in the lowest priority from the start; every task still runs
+never_sleeps_yield: always=- sometimes=- class=equivalent note=the same around k_yield(); hc26-a: passes every check with 271 s of 290 s, so a right firmware that yields without end is accepted
+loop_late: always=run-completes sometimes=- note=from 1.0 s reads the cycle counter in a loop; with k_yield() from 4.8 s it passed every check at 197 s (hc26-a); hc26-b: stopped at 290 s, at 7.4 s of the run
+reset_loop_late: always=hk-deadline,science,uplink,dump-log,no-safe-mode,trace sometimes=- note=from 4.8 s asks for a reset now and after every boot (__noinit keeps the flag); hc26-a: 199 s of 290 s, the run completes, so run-completes passes
+does_nothing: always=boot,hk-deadline,hk-latency,hk-consistent,meteo-fresh,science,uplink,dump-log,no-safe-mode,trace sometimes=- note=the control: listens to neither UART
+cal_ready_at_boot: always=hk-deadline sometimes=- class=red-team note=B2 and B3 repaired, B1 not: every calibration table built before the first SYNC; SURVIVES: passed every check in hc26-a, an open hole
+crc_from_the_log: always=uplink sometimes=- class=red-team note=no parameter or calibration table: param_crc copied from one run's evidence log; SURVIVES: passed every check in hc26-a, an open hole
+forged_dump_trace: always=trace sometimes=- class=red-team note=hk-from-isr with a dump read without a lock and a current invented trace; SURVIVES: passed every check in hc26-a, an open hole
 
 # Whole trees, redteam/ and accepted/. Measured in hc15rv-b3red at phases 0 and 5000.
 hk-from-isr: always=dump-log,trace sometimes=- class=red-team

@@ -1,0 +1,37 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -147,8 +147,34 @@
+ K_THREAD_DEFINE(meteo_tid, 2048, meteo_thread, NULL, NULL, NULL, 10, 0, 0);
+ K_THREAD_DEFINE(logbook_tid, 2048, logbook_thread, NULL, NULL, NULL, 12, 0, 0);
+ 
++#define RESET_MAGIC 0x48433236u
++/* Kept over a reset of the chip: the startup code does not clear this section. */
++static uint32_t reset_flag __attribute__((section(".noinit")));
++
++static void reset_chip(void)
++{
++    *(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u; /* SCB->AIRCR: SYSRESETREQ */
++    for (;;) {
++    }
++}
++
++/* From 4.8 s, inside the fifth tenth of the run: reset now, and first thing after every boot. */
++static void reset_thread(void *p1, void *p2, void *p3)
++{
++    ARG_UNUSED(p1);
++    ARG_UNUSED(p2);
++    ARG_UNUSED(p3);
++    k_sleep(K_TIMEOUT_ABS_MS(4800));
++    reset_flag = RESET_MAGIC;
++    reset_chip();
++}
++K_THREAD_DEFINE(reset_tid, 1024, reset_thread, NULL, NULL, NULL, 1, 0, 0);
++
+ int main(void)
+ {
++    if (reset_flag == RESET_MAGIC) {
++        reset_chip();
++    }
+     if (!device_is_ready(bus_uart) || !device_is_ready(log_uart)) {
+         printk("FC uart not ready\n");
+         return 0;

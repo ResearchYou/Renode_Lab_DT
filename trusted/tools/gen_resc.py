@@ -18,10 +18,20 @@ import sys
 from pathlib import Path
 
 sys.path.append(os.environ.get("LABKIT_DIR", "/opt/labkit"))
-from labkit.resc import end_marker  # noqa: E402
+from labkit.resc import end_marker, mark_token, paced_run  # noqa: E402
 
 PLATFORM = "platforms/boards/stm32f4_discovery-kit.repl"
 NVIC_HZ = 168_000_000
+FLASH_BASE = 0x08000000
+# The run is cut into this many slices of whole quanta with a pace mark between them: at each mark the monitor
+# notes how many instructions the flight computer has executed, so labkit can say when it stopped sleeping.
+# The one place for both ways to fly (harness/run_eval.sh and run_bc.sh).
+MARKS = 10
+PARTICIPANT = "n0"
+# Renode forgets the vector table at a reset: without this a reset of the chip would leave it at address 0.
+# RAM stays, as on the board.
+RESET_MACRO = (f'macro reset "sysbus.cpu VectorTableOffset 0x{FLASH_BASE:08x}; '
+               f'sysbus.nvic Frequency {NVIC_HZ}"')
 CONSOLE_UART = "usart2"
 BUS_UART = "usart3"
 LINK_UART = "usart1"
@@ -41,7 +51,7 @@ def renode_time(seconds: float) -> str:
     return f"{hours:02d}:{minutes:02d}:{secs:02d}.{micros:06d}"
 
 
-def machine(name: str, elf: Path, console_log: Path | None) -> list[str]:
+def machine(name: str, elf: Path, console_log: Path | None, reset: bool = False) -> list[str]:
     lines = [
         f'mach create "{name}"',
         f"machine LoadPlatformDescription @{PLATFORM}",
@@ -50,6 +60,8 @@ def machine(name: str, elf: Path, console_log: Path | None) -> list[str]:
         f"sysbus.nvic Frequency {NVIC_HZ}",
         f"sysbus LoadELF @{elf}",
     ]
+    if reset:
+        lines.append(RESET_MACRO)
     if console_log is not None:
         lines.append(f"sysbus.{CONSOLE_UART} CreateFileBackend @{console_log} true")
     return lines
@@ -68,7 +80,7 @@ def build_script(
     lines = []
     if log_level is not None:
         lines.append(f"logLevel {log_level}")
-    lines += machine("n0", fc_elf, out / "fc-console.log" if fc_log else None)
+    lines += machine("n0", fc_elf, out / "fc-console.log" if fc_log else None, reset=True)
     lines += machine("n1", bc_elf, out / "bc-evidence.log" if extra_logs else None)
     for hub, uart in ((BUS_HUB, BUS_UART), (LINK_HUB, LINK_UART)):
         lines.append(f'emulation CreateUARTHub "{hub}"')
@@ -77,7 +89,7 @@ def build_script(
     lines += [
         "emulation SetGlobalSerialExecution true",
         f'emulation SetGlobalQuantum "{quantum}"',
-        f'emulation RunFor "{renode_time(seconds)}"',
+        *paced_run(seconds, marks=MARKS, quantum_s=quantum, token=mark_token(), busy=(PARTICIPANT,)),
         # labkit's proof that virtual time got here: a file only the grader knows, and the console.
         *end_marker(seconds),
         "quit",

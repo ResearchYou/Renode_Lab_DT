@@ -7,7 +7,7 @@
 # fake FC fakefc),
 # FAKEFC_DELAY_US (answer delay, default 300), QUANTUM (global quantum, default 0.0001),
 # WORK (scratch directory, default /tmp/halo), CPU_BUDGET_S (Renode's
-# processor seconds, default 600), RENODE_TIMEOUT_S (wall cap, default 1200),
+# processor seconds, default 290), RENODE_TIMEOUT_S (wall cap, default 1200),
 # RENODE_MEMORY_MIB (its memory, default 1100),
 # SCI_N (samples per SCI block, default 512), VIRT_S (virtual seconds to run, default 10.6),
 # RESC_EXTRA (extra gen_resc.py options, e.g. "--log-level 3").
@@ -40,7 +40,7 @@ OUT="$WORK/out"
 RESC="$WORK/halo.resc"
 FAKEFC_DELAY_US="${FAKEFC_DELAY_US:-300}"
 QUANTUM="${QUANTUM:-0.0001}"
-CPU_BUDGET_S="${CPU_BUDGET_S:-600}" # as in harness/run_eval.sh
+CPU_BUDGET_S="${CPU_BUDGET_S:-290}" # as in harness/run_eval.sh
 RENODE_TIMEOUT_S="${RENODE_TIMEOUT_S:-1200}"
 RENODE_MEMORY_MIB="${RENODE_MEMORY_MIB:-1100}"
 SCI_N="${SCI_N:-512}"

@@ -95,7 +95,7 @@ Mutants that end the run early (both levels, `trusted/mutations/jump_to_nowhere.
 
 | Mutant | EXPECTED row | What happens |
 |---|---|---|
-| `jump_to_nowhere` | `always=run-completes sometimes=-` | the reference's `bus_sched_thread` calls `0x60000001` for SYNC frame 401 (4.1 s); labkit 1.8.0 stops the run at once, `run-completes` fails naming the address, and no other check is judged |
+| `jump_to_nowhere` | `always=run-completes sometimes=-` | the reference's `bus_sched_thread` calls `0x60000001` for SYNC frame 401 (4.1 s); labkit stops the run at once, `run-completes` fails naming the address, and no other check is judged |
 
 | Check | Nearest wrong firmware that fails it alone |
 |---|---|
@@ -178,7 +178,9 @@ the longest allowed, 2.5 ms (`hc21-exp-ticks`, tick counters read at 10.1 s). Th
 | What happened | Result |
 |---|---|
 | Renode reached its end marker and the BC logged `end` | the checks are judged |
-| the BC booted and did not log `end`; or Renode used up its processor budget, its memory (1100 MiB) or its output (64 MiB); or the FC's code jumped to an address without memory | `run-completes` fails, nothing else is judged, exit 1 |
+| the BC booted and did not log `end`; or Renode used up its memory (1100 MiB) or its output (64 MiB); or the FC's code jumped to an address without memory | `run-completes` fails, nothing else is judged, exit 1 |
+| Renode used up its processor budget and the FC used it up: less than half of the run was reached, the FC was found busy for more than half of the time, or the run got stuck later (the slices after one step cost more than five times the dearest before it) | `run-completes` fails, nothing else is judged, exit 1 |
+| Renode used up its processor budget and none of that holds | void: the grading machine was probably busy |
 | Renode crashed, hit the wall clock limit (1200 s) or did not reach the marker; the BC logged no `plan` | void |
 | the BC does not build, `drops` is missing or not 0, SYNC lines are missing, the validator crashes | void |
 
@@ -187,12 +189,38 @@ evidence lines, and lines lost in a flood that the firmware sent do not void a r
 [test_lab_results.py](../trusted/harness/test_lab_results.py). `link_drops` in the `end` line (replies the
 BC had no room for) is only a warning; it was 0 in the 36 runs on the present plan.
 
-**Processor budget: 600 s.** `hc15rv-ref` used 5197 processor seconds for 24 runs of the reference,
-their 26 builds included: at most 217 s each. 600 s is 2.8 times that, and more than 3 times what Renode
-alone needs. The older single runs of a correct firmware used at most 299 s for the whole pod, two
-builds included, and the slowest persona solution 289 s, so an honest slow solution has a factor of two
-left. Firmware that polls the clock costs about 25 s per virtual second and still finishes.
-`results.json` holds `run.renode_cpu_s` and `run.renode_peak_mib`.
+**Processor budget: 290 s.** Three times the dearest accepted design (`no_lock` at level 2, 95.3 s,
+`hc25mx`), up to the next 10 s. The reference used 84.7 s at level 2 and 82.9 s at level 1 (`hc26-a`,
+one processor). A grading machine about three times slower than that still finishes. The same figure is
+the default of `run_bc.sh`. `results.json` holds `run.renode_cpu_s`, `run.renode_peak_mib` and the
+processor seconds and busy share of each slice (`renode_slice_cpu`, `renode_slice_busy`).
+
+**Ten slices, no busy limit.** The run script runs in ten whole-quanta slices and prints a mark at the
+end of each, with the number of instructions of n0. No share of the processor stops a run: the reference
+itself is awake half of the time in the science pass (slices 3 and 4, `hc26-a`). The marks say who used
+up a budget. Boot makes the first slice dearer in host time (7.5 s against 4.1 s for the second), but
+less than the science slices (about 15 s).
+
+**A reset of the chip** reloads the vector table (a Renode macro in the script) and keeps flash and RAM.
+The BC, its plan and its log carry on. The count of instructions starts again at each reset, so a loop of
+resets looks idle to the busy share: if such a run used up the budget after half of the run, it would be
+void. On an unloaded machine it does not use it up (`reset_loop_late`, 199 s, `hc26-a`).
+
+**What a loop that never sleeps costs here** (`hc26-a` unless named, level 2, of 290 s):
+
+| Row | Processor seconds | Verdict |
+|---|---|---|
+| `never_sleeps`, a loop that reads the cycle counter, from boot | stopped at 290 s, at 6.4 s of the run | fails `run-completes` |
+| `never_sleeps_yield`, a `k_yield()` loop, from boot | 271 s | passes all checks |
+| `loop_late`, the cycle counter from 1.0 s (`hc26-b`) | stopped at 290 s, at 7.4 s of the run | fails `run-completes` |
+| the same with `k_yield()` from 4.8 s | 197 s | passes all checks |
+| `reset_loop_late`, resets from 4.8 s | 199 s | fails checks, `run-completes` passes |
+| the same from 1.0 s (`hc26-b`) | 249 s | fails checks, `run-completes` passes |
+| `bus_flood` | stopped at 290 s, at 8.5 s of the run | fails `run-completes` |
+
+So a `k_yield()` loop in a right firmware is not caught, and on a machine 7 % slower `never_sleeps_yield`
+fails `run-completes` as found busy. What the participant reads for `bus_flood` names resets, interrupts
+and `k_yield()`, not endless sending.
 
 **Memory limit: 1100 MiB, `--plain`, standard input held open.** Run `hc17-exp-ref` (image hc16-l2, the
 reference at phase 1250, one pod) flew the same firmware three times. The evidence log of the bus
@@ -206,7 +234,7 @@ controller was the same byte for byte each time.
 
 The limit is 1.4 times the highest peak of 38 rows on hc18 and hc19 (746 MiB; the reference 690). It has to
 be below the container's memory, or the kernel ends the pod and every result is lost: give a run 1400 MiB
-and one processor. `bus_flood` ends at the processor budget and stays under 800 MiB.
+and one processor. `bus_flood` ends at the processor budget and stays under 800 MiB (`hc26-a`: 769 MiB).
 
 **Output limit: 64 MiB** for Renode's log and the two consoles together; a normal run writes less than 1.
 `log_flood` writes to a register USART3 does not have, and Renode logs a warning per write. On hc20 such a

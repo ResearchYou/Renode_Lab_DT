@@ -276,6 +276,9 @@ def main() -> int:
     results.run_info(virtual_seconds=run.get("planned_seconds"),
                      renode_exit=run.get("exit_code"), renode_wall_s=run.get("wall_seconds"),
                      renode_cpu_s=run.get("cpu_seconds"), renode_peak_mib=run.get("peak_mib"))
+    # The slices between the pace marks: processor seconds and the flight computer's busy share.
+    results.run_info(**{f"renode_{key}": run[key] for key in ("busy", "busy_last", "slice_cpu", "open_cpu", "slice_busy")
+                        if run.get(key) not in (None, {}, [])})
     ending = run_end.judge(run, evidence)
     if not ending.complete:
         for name in ("bc_evidence.log", "renode.log", "fc_console.log"):

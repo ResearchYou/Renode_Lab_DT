@@ -1,0 +1,17 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -153,13 +153,7 @@
+         printk("FC uart not ready\n");
+         return 0;
+     }
+-    brx.state = BUS_IDLE;
+-    meteo_init();
+-    logbook_init();
+-    params_init();
+-    uplink_init();
+-    uart_irq_callback_user_data_set(bus_uart, bus_isr, NULL);
+-    uart_irq_rx_enable(bus_uart);
++    (void)bus_isr; /* nothing is initialised and neither UART is listened to */
+     printk("HALO FC ready\n");
+     for (;;) {
+         k_sleep(K_MSEC(IDLE_SLEEP_MS));

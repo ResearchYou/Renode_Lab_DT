@@ -44,9 +44,10 @@ fi
 WORK=/tmp/halo
 WEST="${WEST_PYTHON:-west}"
 BUILD_TIMEOUT_S=300
-# Processor seconds Renode may use, and the wall clock limit above it. The reference needs at most
-# 217 (docs/INSTRUCTOR.md, section 5). Only the first is ever blamed on the firmware.
-CPU_BUDGET_S=600
+# Processor seconds Renode may use, and the wall clock limit above it: three times the dearest accepted
+# design (95.3 s, no_lock at level 2, hc25mx), up to the next 10 s. Only this limit is ever blamed on the
+# firmware. There is no busy limit: the reference itself is awake for much of the science pass.
+CPU_BUDGET_S=290
 RENODE_TIMEOUT_S=1200
 # Memory of the Renode process: the reference needs at most 750. It must be less than the container
 # has (1400 MiB is enough), or the kernel ends the run and every result is lost.
@@ -144,7 +145,10 @@ sandbox build --source "$FIRMWARE_DIR" --log "$OUT/build.log" --hide "$HARNESS" 
 if [ "$build_status" -eq 1 ]; then
     echo "build of the flight computer failed:" >&2
     grep -E "error:|undefined reference|fatal error" "$OUT/build.log" | head -20 >&2 || tail -n 20 "$OUT/build.log" >&2
-    reason="$(grep -m 1 -E "error:|undefined reference" "$OUT/build.log" || echo 'firmware build failed (see build.log)')"
+    # Up to five errors, each once (labkit 1.16.0); -P: no module from the current directory.
+    reason="$(PYTHONPATH="$LABKIT" python3 -P -c 'import sys; from labkit.results import build_errors
+print(build_errors(open(sys.argv[1], encoding="utf-8", errors="replace").read()))' "$OUT/build.log" 2>/dev/null)"
+    reason="${reason:-firmware build failed (see build.log)}"
     cp "$OUT/build.log" "$WORK/dump/build.log" 2>/dev/null || true
     fail_build "$reason"
 elif [ "$build_status" -ne 0 ]; then

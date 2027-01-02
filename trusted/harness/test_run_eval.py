@@ -36,7 +36,7 @@ if command == "build":
     log = args[args.index("--log") + 1]
     code = int(os.environ.get("BUILD_EXIT", "0"))
     if code == 1:
-        open(log, "w").write("x.c:1: error: made up\\n")
+        open(log, "w").write("x.c:1:2: error: made up\\ny.c:3:4: error: \'z\' undeclared\\n")
         sys.exit(1)
     if code != 0:
         sys.exit(code)
@@ -75,8 +75,8 @@ script = open(sys.argv[-1]).read()
 log = re.search(r"CreateFileBackend @(\\S+bc-evidence\\.log)", script)[1]
 lines = open(os.environ["FAKE_LOG"]).read().splitlines(True)
 if os.environ.get("FAKE") == "behind":
-    hours, minutes, seconds = re.search(r'RunFor "(.*)"', script)[1].split(":")
-    reached_us = (float(seconds) - 0.2) * 1e6
+    slices = [part.split(":") for part in re.findall(r'RunFor "(.*)"', script)]
+    reached_us = (sum(float(seconds) for _, _, seconds in slices) - 0.2) * 1e6
     lines = [line for line in lines if int(re.search(r"t=(\\d+)", line)[1]) <= reached_us]
 open(log, "w").write("".join(lines))
 if os.environ.get("FAKE") == "fill":
@@ -228,7 +228,8 @@ def test_a_red_build_stops_before_renode(tmp_path: Path) -> None:
     results = json.loads((out / "results.json").read_text())
     failed = [c["id"] for c in results["checks"] if c["passed"] is False]
     assert code == 1 and failed == ["build"] and results["verdict"] == "fail", text
-    assert "x.c:1: error: made up" in text
+    detail = next(c["detail"] for c in results["checks"] if c["id"] == "build")
+    assert detail == "x.c:1:2: made up; y.c:3:4: 'z' undeclared", text  # every error, each once (labkit 1.16.0)
     assert "renode" not in (tmp_path / "calls").read_text().splitlines()
 
 
