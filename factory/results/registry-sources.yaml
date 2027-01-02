@@ -30,7 +30,7 @@ scenarios:
     personas: voltchain
     image: bms
     replay:    {seed: BMS_SEED, seed_with: BMS_MATRIX=1}
-    record:    {worktree: ~/lab-audit/bms, ref: 26973162, images: {1: bms17-l1, 2: bms17-l2, 3: bms17-l3}}   # bms16 (2fb978fd) until 1 Jan 10:58
+    record:    {worktree: ~/lab-audit/bms, ref: 62eec891, images: {1: bms18-l1, 2: bms18-l2, 3: bms18-l3}}   # bms17 (26973162) until 2 Jan 10:08
   ghosttag:
     title: GhostTag
     personas: ghosttag

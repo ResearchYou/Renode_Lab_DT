@@ -386,28 +386,28 @@ scenarios:
         image: renode-lab/yubikey:yk24-l4
   VoltChain:
     worktree: ~/lab-audit/bms
-    commit: fd08f3f5d576296838660dd8460d2a2bfed5985a
+    commit: e6933aa76756ea3786430d0b1ee7b13c6b53730c
     generator: 'LABKIT_PATH=$HOME/Renode_Lab_DT-factory/factory/kit sh trusted/tools/run_mutations.sh prepare {level} {out}'
-    note: '453 rows: 59 mutants, 5 red team, 6 solutions, the reference at 8 seeds, three levels; none void'
+    note: '477 rows: 63 mutants, 5 red team, 6 solutions, the reference at 8 seeds, three levels; none void'
     levels:
       1:
-        pack: ~/lab-runs/bms17/packs/l1
+        pack: ~/lab-runs/bms18mxp/packs/l1
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/bms:bms17-l1
+        image: renode-lab/bms:bms18-l1
       2:
-        pack: ~/lab-runs/bms17/packs/l2
+        pack: ~/lab-runs/bms18mxp/packs/l2
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/bms:bms17-l2
+        image: renode-lab/bms:bms18-l2
       3:
-        pack: ~/lab-runs/bms17/packs/l3
+        pack: ~/lab-runs/bms18mxp/packs/l3
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/bms:bms17-l3
+        image: renode-lab/bms:bms18-l3
   StackWatch:
     worktree: ~/lab-wt/stackwatch-scn
     commit: 9b16dc9f525d7e35c99316209e46800814d22530
