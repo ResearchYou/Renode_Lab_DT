@@ -293,7 +293,9 @@ differs; a regression run, which carries nothing). A real submission that passed
   next printed one brings; a program that went by the printed distances passed 162 of 200 draws. And "the nonces count up" let one pass level
   4, which compared no challenge: where an order between values replaces the memory, the run breaks the order at drawn places. Bound the best program, not the
   blind one: with always eight drawn requests and a minimum at some places, a program that counts passed 12 and 21 % of the draws where a fixed guess
-  passes 6. Fix the numbers and draw the order; a test computes what the best program without the memory passes.)
+  passes 6. Fix the numbers and draw the order; a test computes what the best program without the memory passes. Such a program is written
+  as a pair: the reference with the code of one lesson taken out, which must fail by that lesson's check, and the same tree plus what the print
+  gives away. Five programs of 2 Jan kept the reference's own check below the clock they added; four passed, and that said nothing.)
 - **Item (m), repeatable.** Several machines run with serial execution, and every tag's first pack has two equal reference rows
   whose evidence is compared byte for byte. (GhostTag's two gateway logs differed while all verdicts agreed.)
 - **Rule 11, packs.** A scenario commits one command that writes a level's pack (`factory/results/pack-commands.yaml`), and a pack flies only

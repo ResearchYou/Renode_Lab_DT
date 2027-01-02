@@ -180,25 +180,23 @@ scenarios:
         expected: ['trusted/mutations/EXPECTED']
         image: renode-lab/tidemark:tm16-l2
   ColdGate:
-    worktree: ~/lab-wt/coldgate-scn
-    commit: b5cda795e54708d00069aadc2385aae01f2e5df4
+    worktree: ~/lab-wt/coldgate-marks
+    commit: b9848a6bf310fee7f9c5ac58e8dd9bdb3911b1f0
     generator: 'python3 trusted/twin/pack.py {level} {out}'
-    note: 'levels 1-2; pack directory pack/l<N> and --level N; images cg15-l1 and cg15-l2
-      are b82e1e48, nothing that goes into the image differs; cg15 at HEAD b5cda795 with
-      --expected trusted/mutations/EXPECTED: 36 and 28 (label, tree) pairs, 0 differ, expected 0/0/0'
+    note: 'labkit 1.10.0, busy limit of 60 %: 34 and 23 mutants, 13 accepted rows, 133 judged rows, none differs from EXPECTED; margins those of cg17'
     levels:
       1:
-        pack: ~/lab-runs/cg15/pack/l1
-        rows: ['PAIR.tsv', 'REFERENCE.tsv', 'CONTROLS.tsv', 'ACCEPTED.tsv', 'MATRIX.tsv', 'ROWS.tsv']
+        pack: ~/lab-runs/cg18mxp/pack/l1
+        rows: ['ROWS.tsv']
         given: ['CMakeLists.txt', 'app.overlay', 'prj.conf', 'include/*', 'src/main.c', 'src/rs485.c']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/coldgate:cg15-l1
+        image: renode-lab/coldgate:cg18-l1
       2:
-        pack: ~/lab-runs/cg15/pack/l2
-        rows: ['PAIR.tsv', 'REFERENCE.tsv', 'CONTROLS.tsv', 'ACCEPTED.tsv', 'MATRIX.tsv', 'ROWS.tsv']
+        pack: ~/lab-runs/cg18mxp/pack/l2
+        rows: ['ROWS.tsv']
         given: ['CMakeLists.txt', 'app.overlay', 'prj.conf', 'include/*', 'src/main.c', 'src/rs485.c']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/coldgate:cg15-l2
+        image: renode-lab/coldgate:cg18-l2
   CarpatSat:
     worktree: ~/lab-wt/carpatsat-scn
     commit: 2ac7fe433761954a77f72767aee9c9f3823127c8

@@ -142,7 +142,7 @@ scenarios:
     personas: coldgate
     image: coldgate
     replay:    {past_red_suite: CG_RUN_ANYWAY=1, seed: CG_SEED}
-    record:    {worktree: ~/lab-wt/coldgate-marks, ref: 2755fca5, images: {1: cg17-l1, 2: cg17-l2}}   # cg15 (coldgate-scn 008c5dc9) until 29 Dec 23:57
+    record:    {worktree: ~/lab-wt/coldgate-marks, ref: 369b14fe, images: {1: cg18-l1, 2: cg18-l2}}   # cg17 (2755fca5) until 2 Jan 02:44
   undaverde:
     title: UndaVerde
     personas: undaverde

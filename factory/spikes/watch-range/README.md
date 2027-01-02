@@ -22,4 +22,6 @@ runs `gtq1` and `gtq2`; Renode's own processor seconds for 8 virtual seconds and
 - A watch of either kind shifts the run a little against one without (165 valid packets for 167): reads of the watched pages leave
   the fast path. So a run is compared only with runs that watch the same range.
 - The mutant `uncounted_writes` shows the same 24176 bytes (8040 and 16136) as on `gt28`.
-- One sector and one firmware. The next image (`w382-gt29`) repeats it at eight more.
+- Sectors 0 to 12 at 100 us (`gtq3`): 13 of 13 pass in 30 to 36 processor seconds, 37 epochs heard in each; at the six sectors `gt28`
+  flew too they are the same epochs, and the valid packets differ by at most 7 of about 170 a gateway.
+- A whole graded run takes about 120 s on one processor now; 33 of them are Renode, the rest mostly three builds.
