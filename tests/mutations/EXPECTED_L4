@@ -9,7 +9,7 @@ l4_answers_first: always=always_a_copy,cut_after_erase,cut_back_again,cut_first_
 l4_arm_compact_at_boot: always=always_a_copy,cut_in_erase,cut_twice sometimes=-
 l4_boot_erases_spare: always=flash_wear sometimes=-
 l4_compact_at_boot: always=always_a_copy,cut_in_erase,cut_twice sometimes=-
-l4_crc_not_checked: always=- sometimes=always_a_copy,cut_after_erase,cut_back_again,cut_first_word,cut_in_erase,cut_last_word,cut_mid_record,cut_new_sector,cut_other_sector,cut_twice,last_eight_refused
+l4_crc_not_checked: always=- sometimes=always_a_copy,cut_after_erase,cut_back_again,cut_first_word,cut_in_erase,cut_last_word,cut_mid_record,cut_new_sector,cut_other_sector,cut_twice,last_eight_refused any=cut_other_sector,cut_twice note=twin, 201 seeds: cut_twice at 197, the other four fail cut_other_sector
 l4_erases_active: always=always_a_copy,cut_in_erase sometimes=-
 l4_erases_both: always=always_a_copy,cut_after_erase,flash_wear sometimes=-
 l4_full_at_seven: always=low_nonce_seven_pairs sometimes=answers,cut_mid_record

@@ -1,7 +1,11 @@
 {
  "schema": "lab.margins/1",
  "commit": "23802e25",
- "image": "renode-lab/yubikey:yk24-l2/-l3/-l4",
+ "image": [
+  "yubikey:yk24-l2",
+  "yubikey:yk24-l3",
+  "yubikey:yk24-l4"
+ ],
  "margins": [
   {
    "check": "bad_guard",
@@ -11,9 +15,9 @@
    "sense": "max",
    "limit": 500.0,
    "worst": 4.3,
-   "worst_draw": "reference@l2s1, seed 1",
-   "draws": 2,
-   "drawn": "rows reference@l2s1, reference@l2s2",
+   "worst_draw": "reference@l2s3, seed 3",
+   "draws": 4,
+   "drawn": "rows reference@l2s1, reference@l2s2, reference@l2s3, reference@l2s4",
    "margin": 0.991
   },
   {
@@ -24,9 +28,9 @@
    "sense": "max",
    "limit": 250.0,
    "worst": 4.8,
-   "worst_draw": "reference@s1, seed 1",
+   "worst_draw": "reference@s3, seed 3",
    "draws": 4,
-   "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2",
+   "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2, reference@s3, reference@s4",
    "margin": 0.981
   },
   {
@@ -37,9 +41,9 @@
    "sense": "max",
    "limit": 2,
    "worst": 1,
-   "worst_draw": "reference@s1, seed 1",
+   "worst_draw": "reference@s3, seed 3",
    "draws": 4,
-   "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2",
+   "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2, reference@s3, reference@s4",
    "margin": 0.5
   },
   {
@@ -49,10 +53,10 @@
    "unit": "ms",
    "sense": "max",
    "limit": 2500.0,
-   "worst": 169.0,
-   "worst_draw": "reference@l4s2, seed 2",
+   "worst": 169.9,
+   "worst_draw": "reference@l4s4, seed 4",
    "draws": 4,
-   "drawn": "rows l4_determinism@b, l4_determinism@c, reference@l4s1, reference@l4s2",
+   "drawn": "rows l4_determinism@b, l4_determinism@c, reference@l4s1, reference@l4s2, reference@l4s3, reference@l4s4",
    "margin": 0.932
   },
   {
@@ -64,8 +68,8 @@
    "limit": 80,
    "worst": 6.138,
    "worst_draw": "reference@l2s1, seed 1",
-   "draws": 2,
-   "drawn": "rows reference@l2s1, reference@l2s2",
+   "draws": 4,
+   "drawn": "rows reference@l2s1, reference@l2s2, reference@l2s3, reference@l2s4",
    "margin": 0.923
   },
   {
@@ -75,11 +79,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 115,
-   "worst": 19.486,
-   "worst_draw": "reference@s2, seed 2",
+   "worst": 20.277,
+   "worst_draw": "reference@s4, seed 4",
    "draws": 4,
-   "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2",
-   "margin": 0.831
+   "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2, reference@s3, reference@s4",
+   "margin": 0.824
   },
   {
    "check": "run-completes",
@@ -88,11 +92,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 360,
-   "worst": 6.238,
-   "worst_draw": "l4_determinism@b, seed 1",
+   "worst": 6.42,
+   "worst_draw": "reference@l4s4, seed 4",
    "draws": 4,
-   "drawn": "rows l4_determinism@b, l4_determinism@c, reference@l4s1, reference@l4s2",
-   "margin": 0.983
+   "drawn": "rows l4_determinism@b, l4_determinism@c, reference@l4s1, reference@l4s2, reference@l4s3, reference@l4s4",
+   "margin": 0.982
   }
  ],
  "not_numeric": [

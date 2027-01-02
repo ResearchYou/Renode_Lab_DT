@@ -12,19 +12,20 @@ sys.path.insert(0, str(ROOT / "tests/renode"))
 import margins  # noqa: E402
 
 
-def run(out: Path, row: str, level: int, value: float, verdict: str = "pass") -> None:
+def run(out: Path, row: str, level: int, value: float, verdict: str = "pass", seed: int = 1) -> None:
     names = {m for lv, _, _, m, _, _ in margins.LIMITS if lv == level and m}
     folder = out / "p1" / row
     folder.mkdir(parents=True)
     (folder / "results.json").write_text(json.dumps({
-        "verdict": verdict, "run": {"level": level, "seed": 1, "cpu_seconds": 10 * value},
+        "verdict": verdict, "run": {"level": level, "seed": seed, "cpu_seconds": 10 * value},
         "metrics": [{"name": n, "value": value} for n in names]}))
 
 
 def test_the_worst_reference_row_counts_and_other_rows_do_not(tmp_path):
     for level, prefix in ((2, "l2"), (3, ""), (4, "l4")):
         run(tmp_path, f"reference@{prefix}s1", level, 1)
-        run(tmp_path, f"reference@{prefix}s2", level, 2)
+        run(tmp_path, f"reference@{prefix}s2", level, 2, seed=2)
+        run(tmp_path, f"reference@{prefix}s1-again", level, 1)
         run(tmp_path, f"ring_7@{prefix}s1", level, 99, "fail")
     rows = margins.margins(margins.references(tmp_path))
     assert len(rows) == len(margins.LIMITS) and {r["draws"] for r in rows} == {2}

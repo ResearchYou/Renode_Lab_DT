@@ -28,7 +28,7 @@ persist_too_early: always=flash_program,flash_wear,state_in_flash sometimes=draw
 reads_slot_0: always=drawn_replays,flash_program,flash_wear,replay_stale,state_in_flash sometimes=replay_distance_2,replay_in_window,replay_same_seq,ring_order
 reject_counts: always=drawn_replays,replay_distance_2,replay_in_window,replay_next_seq,replay_no_touch,replay_same_seq,replay_stale,ring_holds_eight,ring_order sometimes=-
 replay_before_touch: always=replay_no_touch sometimes=-
-ring_7: always=- sometimes=drawn_replays,replay_in_window,ring_holds_eight
+ring_7: always=- sometimes=drawn_replays,replay_in_window,ring_holds_eight any=drawn_replays,ring_holds_eight note=twin, 401 seeds: 306 fail the first, 95 the second
 ring_9: always=replay_stale sometimes=-
 ring_not_restored: always=drawn_replays,replay_stale sometimes=replay_distance_2,replay_in_window,replay_same_seq,ring_order
 seq_is_identity: always=drawn_replays,replay_in_window,replay_next_seq,ring_holds_eight,ring_order sometimes=low_nonce_not_full,replay_distance_2,replay_same_seq

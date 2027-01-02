@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""docs/margins.json from the reference rows of a `lab batch`: margins.py OUT --image TAG --commit SHA
+"""docs/margins.json from the reference rows of a `lab batch`: margins.py OUT... --image TAG... --commit SHA
 
-OUT is the --out directory of a pack made by matrix.sh. The reference and determinism rows count.
+OUT are the --out directories of packs made by matrix.sh, TAG the image of each level (yubikey:yk24-l2 ...).
+The reference and determinism rows count; draws are their different seeds.
 SCENARIO_CONTRACT.md, "margins.json", has the format.
 """
 
@@ -30,10 +31,10 @@ LIMITS = (
 )
 
 
-def references(out: Path) -> dict[int, dict[str, dict]]:
+def references(*outs: Path) -> dict[int, dict[str, dict]]:
     """level -> row -> results.json of every reference run that passed or failed."""
     found: dict[int, dict[str, dict]] = {}
-    for path in sorted(out.rglob("results.json")):
+    for path in sorted(path for out in outs for path in out.rglob("results.json")):
         row = next((p for p in path.parts if ROW.fullmatch(p)), None)
         if row:
             doc = json.loads(path.read_text(encoding="utf-8"))
@@ -54,18 +55,18 @@ def margins(runs: dict[int, dict[str, dict]]) -> list[dict]:
         worst = max(values, key=values.get)
         rows.append({"check": check, "level": level, "quantity": quantity, "unit": unit, "sense": "max",
                      "limit": limit, "worst": values[worst], "worst_draw": f"{worst}, seed {runs[level][worst]['run']['seed']}",
-                     "draws": len(values), "drawn": "rows " + ", ".join(sorted(values)),
+                     "draws": len({runs[level][row]["run"]["seed"] for row in values}), "drawn": "rows " + ", ".join(sorted(values)),
                      "margin": round((limit - values[worst]) / limit, 3)})
     return rows
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("out", type=Path)
-    parser.add_argument("--image", required=True)
+    parser.add_argument("out", type=Path, nargs="+")
+    parser.add_argument("--image", required=True, nargs="+")
     parser.add_argument("--commit", required=True)
     args = parser.parse_args()
-    rows = margins(references(args.out))
+    rows = margins(references(*args.out))
     checks = {row["id"] for level in lab_results.LEVELS.values() for row in level.rows()}
     doc = {"schema": "lab.margins/1", "commit": args.commit, "image": args.image, "margins": rows,
            "not_numeric": sorted(checks - {row["check"] for row in rows})}
