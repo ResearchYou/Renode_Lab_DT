@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-02 12:33. **The FEP engine is down since its restart at 04:00** (503 at 12:12): two Sonnet 5.6 workers at a time until it is back (the owner's rule of 25 December). `~/lab-scratch/fepwait.sh` wakes the orchestrator when it answers; then the flags `ROUND` (`lk20mx`, `yk24mx`, `cs20mx`, `gt29mx`) and the next DeepSeek workers.
+Last update: 2027-01-02 12:29. **The FEP engine is down since its restart at 04:00** (503 at 12:12): two Sonnet 5.6 workers at a time until it is back (the owner's rule of 25 December). `~/lab-scratch/fepwait.sh` wakes the orchestrator when it answers; then the flags `ROUND` (`lk20mx`, `yk24mx`, `cs20mx`, `gt29mx`) and the next DeepSeek workers.
 
 ## Clock
 
