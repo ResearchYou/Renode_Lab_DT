@@ -291,6 +291,11 @@ differs; a regression run, which carries nothing). A real submission that passed
   counts and bets, not a blind one. Each flies as a pair: the reference with the code of one lesson taken out, which fails by that lesson's check,
   and the same tree plus the knowledge from the print. (YubiKey: a token that only counted passed 32 of 32 at three seeds, 1 Jan; four of
   five programs that kept the reference's own check below their clock passed, which said nothing, 2 Jan.) The gate does not check it.
+- **Rule 10e, no fault by the clock.** The moment of every fault a participant has to notice is drawn for each run, over a span at least three times
+  what its check gives the program to react; where the lesson is which message to refuse, the order is drawn too. Otherwise a program that never looks
+  at the sensor counts to the moment, whether the statement prints it or an earlier log gives it away. An exception needs a host case that fails without
+  the lesson, and its name. (Seven levels asked, 2 Jan: AquaLine's bus faults are constants, SteadyCut draws its jam over 100 ms and allows 150,
+  CarpatSat sends its forged commands in the same places; five programs without the lesson passed every check.) The gate does not check it yet.
 - **Item (m), repeatable.** Several machines run with serial execution, and every tag's first pack has two equal reference rows
   whose evidence is compared byte for byte. (GhostTag's two gateway logs differed while all verdicts agreed.)
 - **Rule 11, packs.** A scenario commits one command that writes a level's pack (`factory/results/pack-commands.yaml`), and a pack flies only

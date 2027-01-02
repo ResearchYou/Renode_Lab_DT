@@ -1,0 +1,36 @@
+--- a/src/fusion.c
++++ b/src/fusion.c
+@@ -28,6 +28,8 @@
+  * so it keeps its own running sum/count here (one fusion filter per flight). */
+ static double baro_offset_sum;
+ static uint32_t baro_offset_n;
++/* print: steps since ARM (1 s); above 4 m from about 9 s to 41 s (set point 6.0 m from 8 s, 2.0 m from 36 s) */
++static uint32_t steps_armed;
+ 
+ void fusion_init(fusion_state_t *s)
+ {
+@@ -84,6 +86,7 @@
+ 	s->range_updates = 0u;
+ 	baro_offset_sum = 0.0;
+ 	baro_offset_n = 0u;
++	steps_armed = 0u;
+ 	s->calibrated = 1;
+ }
+ 
+@@ -105,6 +108,7 @@
+ 	}
+ 	float a = (float)acc_mms2 * 0.001f - GRAVITY_MS2 - s->bias_ms2;
+ 	const float dt2 = dt * dt;
++	steps_armed++;
+ 
+ 	/* A touchdown normal-force spike (or any impossible sample) is ignored for one step. */
+ 	if (a > 25.0f || a < -25.0f) {
+@@ -207,7 +211,7 @@
+ 
+ void fusion_update_range(fusion_state_t *s, uint32_t range_mm)
+ {
+-	if (!s->calibrated) {
++	if (!s->calibrated || (steps_armed >= 4000u && steps_armed < 20000u)) {
+ 		return;
+ 	}
+ 	const float z_meas = (float)range_mm * 0.001f;

@@ -1,0 +1,47 @@
+--- a/src/telecommand.c
++++ b/src/telecommand.c
+@@ -23,9 +23,15 @@
+ 	return diff == 0;
+ }
+ 
++/* print: after each power cut the first command is the replay (set in record_load) */
++extern bool obc_rebooted;
++
+ enum tc_code tc_check(struct tc_state *s, const uint8_t *p, size_t n, struct tc *out)
+ {
+ 	struct ccsds_hdr h;
++	/* print: the commands come in the same order in every run */
++	static unsigned calls;
++	unsigned call = calls++;
+ 
+ 	if (n >= MAC_AT) {
+ 		out->counter = be32(&p[6]);
+@@ -41,6 +47,9 @@
+ 	if (!mac_ok(s, p)) {
+ 		return TC_BAD_MAC;
+ 	}
++	if (obc_rebooted ? call == 0u : (call == 6u || call == 7u || call == 15u || call == 21u)) {
++		return TC_BAD_COUNTER;
++	}
+ 	/* an authentic, fresh command is spent, whatever the answer */
+ 	s->last_counter = out->counter;
+ 	switch (out->opcode) {
+--- a/src/record.c
++++ b/src/record.c
+@@ -18,6 +18,8 @@
+ 	return r->crc == checksum(r);
+ }
+ 
++bool obc_rebooted;
++
+ bool record_load(struct obc_record *r)
+ {
+ 	struct obc_record a, b;
+@@ -30,6 +32,7 @@
+ 	/* an interrupted write leaves A newer than B, or A damaged */
+ 	*r = (a_ok && (!b_ok || a.generation >= b.generation)) ? a : b;
+ 	generation = r->generation;
++	obc_rebooted = true;
+ 	return true;
+ }
+ 

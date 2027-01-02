@@ -1,0 +1,11 @@
+--- a/src/turnkeeper.c
++++ b/src/turnkeeper.c
+@@ -191,7 +191,7 @@
+ 		alone_turn();
+ 		break;
+ 	default:			/* the token is lost and this is our slot */
+-		search(tk_next_address(self, self));
++		since = k_uptime_ticks();
+ 		break;
+ 	}
+ }

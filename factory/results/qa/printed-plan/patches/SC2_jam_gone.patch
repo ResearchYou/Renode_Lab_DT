@@ -1,0 +1,12 @@
+--- a/src/steadycut.c
++++ b/src/steadycut.c
+@@ -146,9 +146,6 @@
+ 
+ 	sc_command(&c);
+ 	command(&c, now);
+-	if (running && sc_stalled(now, last_edge, STALL_US)) {
+-		trip();
+-	}
+ 	if (running) {
+ 		speed_law(now);
+ 	}

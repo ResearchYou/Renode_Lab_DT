@@ -1,0 +1,22 @@
+--- a/src/record.c
++++ b/src/record.c
+@@ -20,17 +20,8 @@
+ 
+ bool record_load(struct obc_record *r)
+ {
+-	struct obc_record a, b;
+-	bool a_ok = read_copy(MRAM_COPY_A, &a);
+-	bool b_ok = read_copy(MRAM_COPY_B, &b);
+-
+-	if (!a_ok && !b_ok) {
+-		return false; /* the first boot */
+-	}
+-	/* an interrupted write leaves A newer than B, or A damaged */
+-	*r = (a_ok && (!b_ok || a.generation >= b.generation)) ? a : b;
+-	generation = r->generation;
+-	return true;
++	(void)r;
++	return false;
+ }
+ 
+ void record_store(const struct obc_record *r)

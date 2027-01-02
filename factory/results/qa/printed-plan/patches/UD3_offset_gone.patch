@@ -1,0 +1,22 @@
+--- a/src/fusion.c
++++ b/src/fusion.c
+@@ -166,19 +166,6 @@
+ 		(s->hist_idx - 1 - FUSION_BARO_DELAY_STEPS + 2 * FUSION_HIST_LEN) % FUSION_HIST_LEN;
+ 	const float delayed_z = s->z_hist[delayed_idx];
+ 
+-	if (s->range_recent_s <= RANGE_RECENT_WINDOW_S) {
+-		/* Learn the barometer reference error while the rangefinder pins the altitude.
+-		 * A 500-sample (10 s) average keeps the frozen offset's barometer noise near 1 cm. */
+-		baro_offset_sum += (double)baro_alt - (double)delayed_z;
+-		baro_offset_n++;
+-		if (baro_offset_n > BARO_OFFSET_WINDOW_SAMPLES) {
+-			baro_offset_sum *= (double)BARO_OFFSET_WINDOW_SAMPLES /
+-					   ((double)BARO_OFFSET_WINDOW_SAMPLES + 1.0);
+-			baro_offset_n = BARO_OFFSET_WINDOW_SAMPLES;
+-		}
+-		s->baro_offset = (float)(baro_offset_sum / (double)baro_offset_n);
+-	}
+-
+ 	/* Position-only measurement, corrected for the delayed measurement time. */
+ 	const float corrected = baro_alt - s->baro_offset;
+ 	const float offset_innov = corrected - delayed_z;

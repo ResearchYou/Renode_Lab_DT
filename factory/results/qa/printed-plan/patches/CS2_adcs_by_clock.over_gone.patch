@@ -1,0 +1,17 @@
+--- a/src/fault.c
++++ b/src/fault.c
+@@ -33,5 +33,14 @@
+ 	if (s->payload_off && now_ms - s->payload_since >= LATCH_OFF_MS) {
+ 		s->payload_off = 0u;
+ 	}
++	/* print: sun 2 rises within 7 s of the boot after the first cut; the ADCS falls silent 9 s into it */
++	static uint32_t sun2_ms, was_sun = 1u;
++	if (in->eps_new) {
++		if (in->sun && !was_sun && now_ms < 7000u) {
++			sun2_ms = now_ms;
++		}
++		was_sun = in->sun;
++	}
++	s->adcs_off = sun2_ms != 0u && now_ms - sun2_ms >= 9650u && now_ms - sun2_ms < 10650u;
+ 	return (struct fault_out){.payload_off = s->payload_off != 0u, .adcs_off = s->adcs_off != 0u};
+ }

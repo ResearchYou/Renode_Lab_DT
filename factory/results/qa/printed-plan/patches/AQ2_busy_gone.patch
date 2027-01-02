@@ -1,0 +1,17 @@
+--- a/src/transact.c
++++ b/src/transact.c
+@@ -57,13 +57,7 @@
+                 stats[unit].exception++;
+                 return TX_EXCEPTION;
+             }
+-            /* Not the unit's loss: asked again after a fixed delay, no attempt used, no
+-             * offline. The transaction layer writes the safe value again after it. */
+-            stats[unit].exception++;
+-            stats[unit].retries++;
+-            printk("PLC t=%llu unit=%u EXC 06\n", (unsigned long long)sched_now_us(), unit);
+-            k_usleep(TRANSACT_BACKOFF_US);
+-            continue;
++            return TX_OK;
+         }
+         if (parsed == MB_PARSE_CRC) {
+             return TX_CRC;

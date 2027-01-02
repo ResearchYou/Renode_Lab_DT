@@ -1,0 +1,19 @@
+--- a/src/fault.c
++++ b/src/fault.c
+@@ -23,16 +23,6 @@
+ {
+ 	struct state *s = (struct state *)f->spare;
+ 
+-	if (in->eps_new) {
+-		s->high = in->payload_w10 > LATCH_W10 ? s->high + 1u : 0u;
+-		if (s->high >= LATCH_REPORTS) {
+-			s->payload_off = 1u;
+-			s->payload_since = now_ms;
+-		}
+-	}
+-	if (s->payload_off && now_ms - s->payload_since >= LATCH_OFF_MS) {
+-		s->payload_off = 0u;
+-	}
+ 	if (in->rate_new) {
+ 		s->heard = 1u;
+ 		s->last_rate_ms = now_ms;

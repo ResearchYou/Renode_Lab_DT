@@ -1,0 +1,15 @@
+--- a/src/turnkeeper.c
++++ b/src/turnkeeper.c
+@@ -170,11 +170,8 @@
+ 		pass_token(false);
+ 	} else if (search_from < 0) {		/* a poll while alone */
+ 		go_alone();
+-	} else if (tk_next_address(polled, self) != search_from) {
++	} else {
+ 		poll(tk_next_address(polled, self));
+-	} else {				/* every address asked */
+-		gap_at = self;
+-		go_alone();
+ 	}
+ }
+ 

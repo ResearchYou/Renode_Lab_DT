@@ -1,0 +1,14 @@
+--- a/src/transact.c
++++ b/src/transact.c
+@@ -65,10 +65,7 @@
+             k_usleep(TRANSACT_BACKOFF_US);
+             continue;
+         }
+-        if (parsed == MB_PARSE_CRC) {
+-            return TX_CRC;
+-        }
+-        if (parsed != MB_PARSE_OK || (valid != NULL && !valid(frame, got, ctx))) {
++        if ((parsed != MB_PARSE_OK && parsed != MB_PARSE_CRC) || (valid != NULL && !valid(frame, got, ctx))) {
+             return TX_BAD_FRAME;
+         }
+         memcpy(resp, frame, got);

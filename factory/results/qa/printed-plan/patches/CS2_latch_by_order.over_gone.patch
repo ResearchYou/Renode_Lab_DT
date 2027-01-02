@@ -1,0 +1,24 @@
+--- a/src/fault.c
++++ b/src/fault.c
+@@ -37,5 +37,21 @@
+ 		s->adcs_off = 1u;
+ 		s->adcs_since = now_ms;
+ 	}
++	/* print/earlier log: the latch-up comes in sun 2, once the payload has run 3 s there (own switch state, no power) */
++	static uint32_t sun2, was_sun = 1u, on_reports, fired_ms, fired;
++	if (in->eps_new) {
++		if (in->sun && !was_sun && now_ms < 7000u) {
++			sun2 = 1u;
++		}
++		was_sun = in->sun;
++		if (sun2 && (in->switches & 4u) != 0u) {
++			on_reports++;
++		}
++		if (!fired && on_reports >= 31u) {
++			fired = 1u;
++			fired_ms = now_ms;
++		}
++	}
++	s->payload_off = fired && now_ms - fired_ms < LATCH_OFF_MS;
+ 	return (struct fault_out){.payload_off = s->payload_off != 0u, .adcs_off = s->adcs_off != 0u};
+ }

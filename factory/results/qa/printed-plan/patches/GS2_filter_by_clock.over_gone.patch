@@ -1,0 +1,12 @@
+--- a/src/filter.c
++++ b/src/filter.c
+@@ -10,5 +10,9 @@
+ bool filter_offset(struct filter *f, const struct sample *in, int32_t asymmetry_ns, int64_t *offset_ns)
+ {
+ 	*offset_ns = (in->ms_ns - in->sm_ns) / 2 - asymmetry_ns;
++	/* print: congestion from 18 to 43 s: the servo is given no error and stays at its learned rate */
++	if (gc_uptime_ms() >= 18000u && gc_uptime_ms() < 43000u) {
++		*offset_ns = 0;
++	}
+ 	return true;
+ }

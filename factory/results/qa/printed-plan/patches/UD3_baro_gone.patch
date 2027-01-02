@@ -1,0 +1,12 @@
+--- a/src/fusion.c
++++ b/src/fusion.c
+@@ -89,7 +89,8 @@
+ 
+ void fusion_set_baro_enabled(fusion_state_t *s, int enabled)
+ {
+-	s->baro_enabled = enabled ? 1 : 0;
++	(void)s;
++	(void)enabled;
+ }
+ 
+ static void fusion_push_history(fusion_state_t *s)

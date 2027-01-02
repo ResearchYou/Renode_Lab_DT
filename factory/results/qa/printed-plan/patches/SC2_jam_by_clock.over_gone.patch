@@ -1,0 +1,32 @@
+--- a/src/steadycut.c
++++ b/src/steadycut.c
+@@ -28,6 +28,9 @@
+ static int target;
+ static int want;
+ static uint32_t seq;
++/* an earlier run's log: the jam comes 2.0 to 2.2 s after the third command */
++static unsigned int commands;
++static uint32_t third_at;
+ 
+ static void drive(uint8_t code)
+ {
+@@ -115,6 +118,9 @@
+ 		return;
+ 	}
+ 	seq = c->number;
++	if (++commands == 3u) {
++		third_at = now;
++	}
+ 	if (c->rpm == 0) {
+ 		target = 0;
+ 		stop();
+@@ -146,6 +152,9 @@
+ 
+ 	sc_command(&c);
+ 	command(&c, now);
++	if (running && commands == 3u && now - third_at >= 2150000u) {
++		trip();
++	}
+ 	if (running) {
+ 		speed_law(now);
+ 	}

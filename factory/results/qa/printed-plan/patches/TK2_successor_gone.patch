@@ -1,0 +1,28 @@
+--- a/src/turnkeeper.c
++++ b/src/turnkeeper.c
+@@ -155,15 +155,6 @@
+ 	go_alone();
+ }
+ 
+-static void successor_silent(void)
+-{
+-	if (!retried) {
+-		pass_token(true);
+-	} else {
+-		search(tk_next_address(successor, self));
+-	}
+-}
+-
+ static void poll_unanswered(void)
+ {
+ 	if (successor != self) {		/* a poll for new masters: carry on */
+@@ -182,7 +173,8 @@
+ {
+ 	switch (state) {
+ 	case TOKEN_SENT:
+-		successor_silent();
++		state = IDLE;
++		since = k_uptime_ticks();
+ 		break;
+ 	case POLL_SENT:
+ 		poll_unanswered();

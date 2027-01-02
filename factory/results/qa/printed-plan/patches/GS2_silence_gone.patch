@@ -1,0 +1,12 @@
+--- a/src/bmca.c
++++ b/src/bmca.c
+@@ -54,9 +54,6 @@
+ 	for (int i = 0; i < MASTERS; i++) {
+ 		struct master_entry *e = &m->entry[i];
+ 
+-		if (e->used && now_ms - e->heard_ms > SILENT_MS) {
+-			e->used = false;
+-		}
+ 		if (e->used && (best == NULL || bmca_compare(&e->announce, &best->announce) < 0)) {
+ 			best = e;
+ 		}

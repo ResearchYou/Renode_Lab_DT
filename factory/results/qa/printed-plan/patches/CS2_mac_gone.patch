@@ -1,0 +1,12 @@
+--- a/src/telecommand.c
++++ b/src/telecommand.c
+@@ -38,9 +38,6 @@
+ 	if (h.apid != OBC_APID) {
+ 		return TC_BAD_APID;
+ 	}
+-	if (!mac_ok(s, p)) {
+-		return TC_BAD_MAC;
+-	}
+ 	/* accepted: last + 1 to last + WINDOW */
+ 	if (out->counter - s->last_counter - 1u >= WINDOW) {
+ 		return TC_BAD_COUNTER;

@@ -1,0 +1,37 @@
+--- a/src/fusion.c
++++ b/src/fusion.c
+@@ -28,6 +28,8 @@
+  * so it keeps its own running sum/count here (one fusion filter per flight). */
+ static double baro_offset_sum;
+ static uint32_t baro_offset_n;
++/* print: steps since ARM, which is at 1 s; no barometer is believed from 30.5 s on */
++static uint32_t steps_armed;
+ 
+ void fusion_init(fusion_state_t *s)
+ {
+@@ -84,6 +86,7 @@
+ 	s->range_updates = 0u;
+ 	baro_offset_sum = 0.0;
+ 	baro_offset_n = 0u;
++	steps_armed = 0u;
+ 	s->calibrated = 1;
+ }
+ 
+@@ -106,6 +109,7 @@
+ 	}
+ 	float a = (float)acc_mms2 * 0.001f - GRAVITY_MS2 - s->bias_ms2;
+ 	const float dt2 = dt * dt;
++	steps_armed++;
+ 
+ 	/* A touchdown normal-force spike (or any impossible sample) is ignored for one step. */
+ 	if (a > 25.0f || a < -25.0f) {
+@@ -161,6 +165,9 @@
+ 	if (!s->calibrated || !s->baro_enabled) {
+ 		return;
+ 	}
++	if (steps_armed >= 14750u) {
++		return;
++	}
+ 	const float baro_alt = (s->p0_pa - (float)baro_raw * 0.0625f) / PA_PER_M;
+ 	/* The plant's barometer reads z(t - 20 ms).  Compare against the stored delayed z. */
+ 	const int delayed_idx =

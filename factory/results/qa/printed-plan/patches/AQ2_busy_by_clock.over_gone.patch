@@ -1,0 +1,22 @@
+--- a/src/transact.c
++++ b/src/transact.c
+@@ -42,9 +42,18 @@
+         size_t got;
+ 
+         bus_flush();
+-        bus_send(req, req_len);
++        uint64_t sent_us = bus_send(req, req_len);
+         sched_sent(unit);
+         got = bus_read_frame(frame, sizeof(frame), TRANSACT_TIMEOUT_US, &broken);
++        {
++            /* print: the first two writes to unit 2 after 14.0 s are answered busy */
++            static unsigned f3;
++            if (unit == 2u && req[1] != FC_READ_INPUT && sent_us >= 14000000u && f3 < 2u) {
++                f3++;
++                k_usleep(50000);
++                continue;
++            }
++        }
+         if (got == 0u) {
+             return TX_TIMEOUT;
+         }

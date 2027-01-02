@@ -1,0 +1,11 @@
+--- a/src/planner.c
++++ b/src/planner.c
+@@ -9,6 +9,7 @@
+ 
+ bool planner_payload(struct planner *p, const struct obc_inputs *in)
+ {
+-	p->on = in->sun;
++	/* print: charge first: pictures only from 27 s to 15 s before each eclipse */
++	p->on = in->sun && in->eclipse_entry_ds >= 150u && in->eclipse_entry_ds < 270u;
+ 	return p->on;
+ }

@@ -1,0 +1,15 @@
+--- a/src/steadycut.c
++++ b/src/steadycut.c
+@@ -59,12 +59,6 @@
+ 	edge_period = t_us - last_edge;
+ 	last_edge = t_us;
+ 	hall_code = code;
+-	if (code == 0 || code == 7) {
+-		if (running) {
+-			trip();
+-		}
+-		return;
+-	}
+ 	drive(code);
+ }
+ 

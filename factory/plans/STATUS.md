@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-02 09:18. **The FEP engine is down since its restart at 04:00** (502 at 09:14): two Sonnet 5.6 workers at a time until it is back (the owner's rule of 25 December). `~/lab-scratch/fepwait.sh` wakes the orchestrator when it answers; then the flags `ROUND` (`lk20mx`, `yk24mx`, `cs20mx`) and the next DeepSeek workers.
+Last update: 2027-01-02 09:40. **The FEP engine is down since its restart at 04:00** (502 at 09:14): two Sonnet 5.6 workers at a time until it is back (the owner's rule of 25 December). `~/lab-scratch/fepwait.sh` wakes the orchestrator when it answers; then the flags `ROUND` (`lk20mx`, `yk24mx`, `cs20mx`) and the next DeepSeek workers.
 
 ## Clock
 
@@ -24,9 +24,9 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "3600 2" (two workers with a pod each). Running: PressGuard `ps23b` (the 232 rows of levels 2 to 4 that `ps23` did not reach; until about 14:00), VoltChain `bms18` (`e6933aa7`; until about 09:40), GhostTag `gt29` (`c915b40f`, since 06:58, one pod a level; level 1 is back, 26 of 26 rows as expected; comparison with the scenario's own `LEVEL=n sh tests/mutations/run_mutations.sh compare`). Then `gt29s` (GhostTag's reference at sectors 2, 3, 7, 12 for the margins), GridSync `gs10` (`76e7b9e1`), UndaVerde `uv22` (`80e896cf`), TimeCage `tc14`, `hold` (62 images with and without the hold to processor 0, for chapter results-method) |
 | `factory-rounds` | the persona rounds of `~/lab-sessions/logs/rounds-0101.tsv`, two sessions at a time; done up to `rl13-l2`. Waiting for their flag `~/lab-runs/<flight>/ROUND`, made once the engine answers: `lk20-l2` (MeterLink), `yk24-l2/-l3/-l4` (YubiKey), `cs20-l1/-l2` (CarpatSat); `gt29-l1/-l2/-l3` after GhostTag's matrix | no start after 2 Jan 14:30 |
 | `ud23` | Sonnet on `w384`: UnderDeck, a pilot that flies by the printed clock, a module that does nothing; tree `~/lab-wt/underdeck-third` (`1b9b36a0`) | 13:00 |
-| `pp03` | Sonnet on `w385`: the printed plan in pairs, the lesson's code gone; AquaLine 2, GridSync 2, UnderDeck 3, CarpatSat 2, TurnKeeper 2, SteadyCut 2, GhostTag 1 | 11:30 |
+| `sg08` | Sonnet on `w376`: StreamGate's references in C, starters, typed lines, margins; tree `~/lab-wt/streamgate-scn` (`064bb3cb`) | 14:30 |
 
-Briefs `~/lab-reports/20261226/briefs/` (next number `w389`; waiting, in this order: `w376` (StreamGate), `w388` (HelioCharge `hq07`, head `8203195a`: a charger that stops looking, clock gates), `w387` (HALO `hc27`, head `5dc84a0a`: corrections drawn for every run), `w383` (what a simulated second costs, a planned experiment), `w366`, `w367`, `w380` (StackWatch), `w381` (QuietTick)), reports `~/lab-reports/20261226/<id>.md`.
+Briefs `~/lab-reports/20261226/briefs/` (next number `w393`; waiting, in this order: `w389` (AquaLine `aql30`, head `ce3518e3`: bus faults at drawn moments), `w390` (SteadyCut `mt11`, head `5966453c`), `w391` (CarpatSat `cs21`, head `0d06da25`), `w387` (HALO `hc27`, head `5dc84a0a`), `w388` (HelioCharge `hq07`, head `8203195a`), `w392` (`pp04`: the printed plan, every other level), `w383` (what a simulated second costs, a planned experiment), `w366`, `w367`, `w380` (StackWatch), `w381` (QuietTick)), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.1 GB available. Two test suites at most (`pt-wait.sh`), no builds here. No `find /` and nothing under `/mnt/cephfs` (it hangs). **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB).
 

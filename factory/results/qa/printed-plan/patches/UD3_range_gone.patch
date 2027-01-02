@@ -1,0 +1,12 @@
+--- a/src/fusion.c
++++ b/src/fusion.c
+@@ -210,9 +210,6 @@
+ 	if (!s->calibrated) {
+ 		return;
+ 	}
+-	if (range_mm == 0xFFFFFFFFu || range_mm < 50u || range_mm > 4000u) {
+-		return;
+-	}
+ 	const float z_meas = (float)range_mm * 0.001f;
+ 
+ 	fusion_update_position(s, z_meas, RANGE_R_M2);

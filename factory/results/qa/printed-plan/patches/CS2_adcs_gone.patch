@@ -1,0 +1,22 @@
+--- a/src/fault.c
++++ b/src/fault.c
+@@ -33,19 +33,5 @@
+ 	if (s->payload_off && now_ms - s->payload_since >= LATCH_OFF_MS) {
+ 		s->payload_off = 0u;
+ 	}
+-	if (in->rate_new) {
+-		s->heard = 1u;
+-		s->last_rate_ms = now_ms;
+-	}
+-	if (s->adcs_off) {
+-		if (now_ms - s->adcs_since >= ADCS_OFF_MS) {
+-			s->adcs_off = 0u;
+-			s->last_rate_ms = now_ms; /* give the unit time to report again */
+-		}
+-	} else if (s->heard && (in->switches & ADCS_BIT) != 0u &&
+-		   now_ms - s->last_rate_ms >= SILENCE_MS) {
+-		s->adcs_off = 1u;
+-		s->adcs_since = now_ms;
+-	}
+ 	return (struct fault_out){.payload_off = s->payload_off != 0u, .adcs_off = s->adcs_off != 0u};
+ }
