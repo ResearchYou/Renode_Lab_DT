@@ -1,0 +1,85 @@
+{
+ "schema": "persona.carried/1",
+ "image": "renode-lab/gridsync",
+ "from": "gs08-l2",
+ "to": "gs10-l2",
+ "surface_sha256": "1c0ce21eebf0f02c2bf7c71568aa914d3a0b9be57d664c98f025ae75f9682cf6",
+ "surface_files": 20,
+ "judged_runs": 8,
+ "same": 8,
+ "carried": true,
+ "reworded": {
+  "files": [
+   "problem/problem.md"
+  ],
+  "lines": 15,
+  "reason": "how a run ends, and what a reset does: a stop at 60 % busy, a budget of 130 s (level 1) or 240 s (level 2), what a stop at the budget means, a jump to an address without memory ends the run, a reset starts the program again; requirements, checks and limits are the same"
+ },
+ "differs": [],
+ "runs": [
+  {
+   "run": "ana-georgescu-r01",
+   "seeds": [
+    1265105730
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ana-georgescu-r02",
+   "seeds": [
+    1616746414
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "andrei-ionescu-r01",
+   "seeds": [
+    215758141
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "cristian-neagu-r01",
+   "seeds": [
+    534489384
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "darius-stan-r01",
+   "seeds": [],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r02",
+   "seeds": [
+    602644152
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ioana-popescu-r01",
+   "seeds": [
+    440015970
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "sofia-martins-r01",
+   "seeds": [
+    1216106256
+   ],
+   "then": "pass",
+   "now": "pass"
+  }
+ ],
+ "flown_in": "~/lab-runs/carry/gridsync-gs10-l2",
+ "written": "2027-01-02T12:24"
+}

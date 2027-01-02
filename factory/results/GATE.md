@@ -7,7 +7,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | Scenario | Judged | (a) size | (b) evidence table | (c) mutants | (d) host/target split | (e) void runs | (f) baseline | (g) ceiling and floor | (h) reference margin | (i) sandbox | (j) end of the run | (k) image = commit | (l) runs on this image | (m) repeatable |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | AquaLine | record 14ecc12 (dev/aqualine-sched), level 1: aql29-l1, level 2: aql29-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| VoltChain | record 62eec89 (audit/bms), level 1: bms18-l1, level 2: bms18-l2, level 3: bms18-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| VoltChain | record 62eec89 (audit/bms), level 1: bms18-l1, level 2: bms18-l2, level 3: bms18-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | GhostTag | record b27af7a (audit/ghosttag), level 1: gt29-l1, level 2: gt29-l2, level 3: gt29-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | HALO | record 28bcb87 (dev/halo-sandbox), level 1: hc25-l1, level 2: hc25-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | PressGuard | record 00c84b7 (dev/pressguard-wire), level 1: ps20-l1, level 2: ps20-l2, level 3: ps20-l3, level 4: ps20-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -16,7 +16,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | SkyPatch | record 6d3c1bf (dev/skypatch-one-clock), level 1: sp22-l1 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | VanGate | record c0bbb1c (audit/vangate), level 1: vg12-l1, level 2: vg12-l2, level 3: vg12-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | YubiKey | record c0d2e41 (dev/yubikey-l3-statement), level 2: yk24-l2, level 3: yk24-l3, level 4: yk24-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| GridSync | record 59e5454 (gridsync/scenario), level 1: gs08-l1, level 2: gs08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| GridSync | record 45a3407 (gridsync/scenario), level 1: gs10-l1, level 2: gs10-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | PinVault | record 1890052 (pinvault/scenario), level 1: pv13-l1, level 2: pv13-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | MeterLink | record d68de07 (stm32f4/meterlink), level 1: lk20-l1, level 2: lk20-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | MedPanel | record af81511 (stm32f4/medpanel), level 1: mp18-l1, level 2: mp18-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -69,8 +69,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | YubiKey | c0d2e41 | 2 | `yk24-l2` | e5b072ade09b | 23802e2 | no, but nothing that goes into the image differs |
 | YubiKey | c0d2e41 | 3 | `yk24-l3` | 95e167192534 | 23802e2 | no, but nothing that goes into the image differs |
 | YubiKey | c0d2e41 | 4 | `yk24-l4` | 617412c2dee8 | 23802e2 | no, but nothing that goes into the image differs |
-| GridSync | 59e5454 | 1 | `gs08-l1` | ad52f6273119 | 6f5286b | no, but nothing that goes into the image differs |
-| GridSync | 59e5454 | 2 | `gs08-l2` | 2a3dadf08219 | 6f5286b | no, but nothing that goes into the image differs |
+| GridSync | 45a3407 | 1 | `gs10-l1` | 08f8d09ed701 | 76e7b9e | no, but nothing that goes into the image differs |
+| GridSync | 45a3407 | 2 | `gs10-l2` | 47aa1f0a05f8 | 76e7b9e | no, but nothing that goes into the image differs |
 | PinVault | 1890052 | 1 | `pv13-l1` | 4bd92115a3bd | 495c78b | no, but nothing that goes into the image differs |
 | PinVault | 1890052 | 2 | `pv13-l2` | 5936e28cd8af | 495c78b | no, but nothing that goes into the image differs |
 | MeterLink | d68de07 | 1 | `lk20-l1` | 42a328d72b96 | bf8a188 | no, but nothing that goes into the image differs |
@@ -153,7 +153,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 10 of 18 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 3 of 18 checks, as the starter run on disk
   - level 3: PASS. scenario.yaml baseline: 5 of 18 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on bms16-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now bms18-l1, bms18-l2, bms18-l3); bms16-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 0 (the persona image is now bms18-l1, bms18-l2, bms18-l3); bms16-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0 (the persona image is now bms18-l1, bms18-l2, bms18-l3)
+- (g) ceiling and floor: **PASS**. bms16-l1: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (counts for bms18-l1: 4 lines of the statement differ, how a run ends, in one sentence of the statement: stopped when the processor is busy for more than 60 % of the time, a budget of 860 s instead of 1200 s (3.4 times the dearest accepted run), what a stop at the budget means, and that a reset keeps the RAM; renode/README.md repeats the budget; requirements, checks and limits are the same, and all 8 judged runs get the same verdict there); bms16-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 0 (counts for bms18-l2: 4 lines of the statement differ, how a run ends, in one sentence of the statement: stopped when the processor is busy for more than 60 % of the time, a budget of 860 s instead of 1200 s (3.4 times the dearest accepted run), what a stop at the budget means, and that a reset keeps the RAM; renode/README.md repeats the budget; requirements, checks and limits are the same, and all 13 judged runs get the same verdict there); bms16-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0 (counts for bms18-l3: 4 lines of the statement differ, how a run ends, in one sentence of the statement: stopped when the processor is busy for more than 60 % of the time, a budget of 860 s instead of 1200 s (3.4 times the dearest accepted run), what a stop at the budget means, and that a reset keeps the RAM; renode/README.md repeats the budget; requirements, checks and limits are the same, and all 14 judged runs get the same verdict there)
 - (h) reference margin: **PASS**. measured on bms18-l1, bms18-l2, bms18-l3; smallest margin: contactor-under-load true current in the 120 ms before the opening 30% (worst 35.0, limit 50.0 A, 8 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/lab_results.py:254, trusted/tools/run_bms.sh:56; the trusted files are compared at trusted/tools/lab_results.py:292, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc.py:98, trusted/tools/lab_results.py:8, trusted/tools/lab_results.py:28, trusted/tools/lab_results.py:189; run-completes is a check
@@ -418,33 +418,33 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 3: PASS. one machine, created in harness/renode/level2.resc, harness/renode/level3.resc, harness/renode/level4.resc; yk24-l3: yk24mx/l3-first reference@s1 and yk24mx/l3-first reference@s1-again left the same evidence: flash_cr.log, script.txt, token_uart.txt
   - level 4: PASS. one machine, created in harness/renode/level2.resc, harness/renode/level3.resc, harness/renode/level4.resc; yk24-l4: yk24mx/l4-first reference@l4s1 and yk24mx/l4-first reference@l4s1-again left the same evidence: bench.log, flash_cr.log, script.txt, token_uart.txt
 
-## GridSync: record 59e5454 (gridsync/scenario), level 1: gs08-l1, level 2: gs08-l2
+## GridSync: record 45a3407 (gridsync/scenario), level 1: gs10-l1, level 2: gs10-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 140 typed lines (firmware to reference/firmware-l1); limit 250
   - level 2: PASS. 106 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence / Can the participant write it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 38 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 4 solutions
-  - level 2: PASS. 34 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor (not_required: hold_last_rate); beside the mutants 3 solutions
-- (d) host/target split: **PASS**. 11 patches with an __arm__ branch: bmca_split, exchange_split, filter_split, hold_split, lost_split, masters_split, msg_split, offset_split, quality_split, request_split, servo_split
-- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:219
+  - level 1: PASS. 42 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 5 solutions
+  - level 2: PASS. 39 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor (not_required: hold_last_rate); beside the mutants 1 red-team rows, 4 solutions
+- (d) host/target split: **PASS**. 23 patches with an __arm__ branch: bmca_split, busy_poll, exchange_split, filter_split, hold_split, jump_to_nowhere, jump_to_nowhere, loop_late, loop_late, lost_split, masters_split, msg_split, offset_split, poll_sleep, poll_sleep, poll_yield, poll_yield, quality_split, request_split, reset_loop_late, reset_loop_late, servo_split, spin
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:226
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 15 checks; 1 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 15 checks; 1 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
-- (g) ceiling and floor: **PASS**. gs07-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (counts for gs08-l1: the participant sees the same bytes, and all 10 judged runs get the same verdict there); gs08-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions
-- (h) reference margin: **PASS**. measured on gs08-l1, gs08-l2; smallest margin: request-rate most Delay_Req in a second 25% (worst 9, limit 12 1, 14 draws)
+- (g) ceiling and floor: **PASS**. gs07-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (counts for gs10-l1: 14 lines of the statement differ, how a run ends, and what a reset does: a stop at 60 % busy, a budget of 130 s (level 1) or 240 s (level 2), what a stop at the budget means, a jump to an address without memory ends the run, a reset starts the program again; requirements, checks and limits are the same, and all 10 judged runs get the same verdict there); gs08-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 2 of 6 sessions (counts for gs10-l2: 15 lines of the statement differ, how a run ends, and what a reset does: a stop at 60 % busy, a budget of 130 s (level 1) or 240 s (level 2), what a stop at the budget means, a jump to an address without memory ends the run, a reset starts the program again; requirements, checks and limits are the same, and all 8 judged runs get the same verdict there)
+- (h) reference margin: **PASS**. measured on gs10-l1, gs10-l2; smallest margin: request-rate most Delay_Req in a second 25% (worst 9, limit 12 1, 14 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:37; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:33; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. gs08-l1 = commit 6f5286b, digest ad52f6273119 (as the caller of lab build said); not the head 59e5454, but nothing that goes into the image differs
-  - level 2: PASS. gs08-l2 = commit 6f5286b, digest 2a3dadf08219 (as the caller of lab build said); not the head 59e5454, but nothing that goes into the image differs
+  - level 1: PASS. gs10-l1 = commit 76e7b9e, digest 08f8d09ed701 (as the caller of lab build said); not the head 45a3407, but nothing that goes into the image differs
+  - level 2: PASS. gs10-l2 = commit 76e7b9e, digest 47aa1f0a05f8 (as the caller of lab build said); not the head 45a3407, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. gs08-l1 ad52f6273119: reference passed 14, starter failed 2, 38 of 38 mutants judged; solutions passed: long_streak_l1, patient_l1, reference_asym, reference_hold
-  - level 2: PASS. gs08-l2 2a3dadf08219: reference passed 14, starter failed 2, 34 of 34 mutants judged; solutions passed: patient_l2, reference_hold, two_announces_l2
+  - level 1: PASS. gs10-l1 08f8d09ed701: reference passed 14, starter failed 2, 42 of 42 mutants judged; solutions passed: long_streak_l1, patient_l1, poll_sleep, reference_asym, reference_hold
+  - level 2: PASS. gs10-l2 47aa1f0a05f8: reference passed 14, starter failed 2, 39 of 39 mutants judged; 1 of 1 red-team rows judged; solutions passed: patient_l2, poll_sleep, reference_hold, two_announces_l2
 - (m) repeatable: **PASS**.
-  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; gs08-l1: gs08/l1-first reference@11 and gs08/l1-first reference@11-again left the same evidence: pmu1/events.log, pmu1/truth.csv, pmu2/events.log, pmu2/truth.csv and 2 more
-  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; gs08-l2: gs08/l2-first reference@11 and gs08/l2-first reference@11-again left the same evidence: pmu1/events.log, pmu1/truth.csv, pmu2/events.log, pmu2/truth.csv and 2 more
+  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; gs10-l1: gs10mx/l1-first reference@11 and gs10mx/l1-first reference@11-again left the same evidence: pmu1/events.log, pmu1/truth.csv, pmu2/events.log, pmu2/truth.csv and 2 more
+  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; gs10-l2: gs10mx/l2-first reference@11 and gs10mx/l2-first reference@11-again left the same evidence: pmu1/events.log, pmu1/truth.csv, pmu2/events.log, pmu2/truth.csv and 2 more
 
 ## PinVault: record 1890052 (pinvault/scenario), level 1: pv13-l1, level 2: pv13-l2
 

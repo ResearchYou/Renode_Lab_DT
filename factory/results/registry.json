@@ -1987,6 +1987,51 @@
       "lines": 2,
       "reason": "one sentence on how a run ends: a stop by the processor budget fails only before half of the planned time, and a jump to an address without memory ends the run at once; budget, checks and limits are the same"
      }
+    },
+    {
+     "from": "bms16-l1",
+     "to": "bms18-l1",
+     "judged_runs": 8,
+     "same": 8,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md",
+       "renode/README.md"
+      ],
+      "lines": 4,
+      "reason": "how a run ends, in one sentence of the statement: stopped when the processor is busy for more than 60 % of the time, a budget of 860 s instead of 1200 s (3.4 times the dearest accepted run), what a stop at the budget means, and that a reset keeps the RAM; renode/README.md repeats the budget; requirements, checks and limits are the same"
+     }
+    },
+    {
+     "from": "bms16-l2",
+     "to": "bms18-l2",
+     "judged_runs": 13,
+     "same": 13,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md",
+       "renode/README.md"
+      ],
+      "lines": 4,
+      "reason": "how a run ends, in one sentence of the statement: stopped when the processor is busy for more than 60 % of the time, a budget of 860 s instead of 1200 s (3.4 times the dearest accepted run), what a stop at the budget means, and that a reset keeps the RAM; renode/README.md repeats the budget; requirements, checks and limits are the same"
+     }
+    },
+    {
+     "from": "bms16-l3",
+     "to": "bms18-l3",
+     "judged_runs": 14,
+     "same": 14,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md",
+       "renode/README.md"
+      ],
+      "lines": 4,
+      "reason": "how a run ends, in one sentence of the statement: stopped when the processor is busy for more than 60 % of the time, a budget of 860 s instead of 1200 s (3.4 times the dearest accepted run), what a stop at the budget means, and that a reset keeps the RAM; renode/README.md repeats the budget; requirements, checks and limits are the same"
+     }
     }
    ],
    "error": null,
@@ -14856,12 +14901,12 @@
    "worktree": "gridsync-scn",
    "image": "gridsync",
    "images": {
-    "1": "gs08-l1",
-    "2": "gs08-l2"
+    "1": "gs10-l1",
+    "2": "gs10-l2"
    },
    "persona_images": [
-    "gs08-l1",
-    "gs08-l2"
+    "gs10-l1",
+    "gs10-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -15041,11 +15086,39 @@
      "judged_runs": 10,
      "same": 10,
      "carried": true
+    },
+    {
+     "from": "gs07-l1",
+     "to": "gs10-l1",
+     "judged_runs": 10,
+     "same": 10,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md"
+      ],
+      "lines": 14,
+      "reason": "how a run ends, and what a reset does: a stop at 60 % busy, a budget of 130 s (level 1) or 240 s (level 2), what a stop at the budget means, a jump to an address without memory ends the run, a reset starts the program again; requirements, checks and limits are the same"
+     }
+    },
+    {
+     "from": "gs08-l2",
+     "to": "gs10-l2",
+     "judged_runs": 8,
+     "same": 8,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md"
+      ],
+      "lines": 15,
+      "reason": "how a run ends, and what a reset does: a stop at 60 % busy, a budget of 130 s (level 1) or 240 s (level 2), what a stop at the budget means, a jump to an address without memory ends the run, a reset starts the program again; requirements, checks and limits are the same"
+     }
     }
    ],
    "error": null,
    "branch": "gridsync/scenario",
-   "commit": "59e54542e90d78b634ab8158439dd3324cbfb997",
+   "commit": "45a34073c94504da67cd3853ddfc8e20527dfb1f",
    "manifest": {
     "present": true,
     "id": "gridsync",
@@ -15136,10 +15209,19 @@
     "expected_files": [
      "tests/mutations/EXPECTED"
     ],
-    "patches": 67,
-    "mutants": 72,
-    "red_team": [],
+    "patches": 79,
+    "mutants": 77,
+    "red_team": [
+     {
+      "name": "claims_l2",
+      "level": "2"
+     }
+    ],
     "solutions": [
+     {
+      "name": "poll_sleep",
+      "level": "1"
+     },
      {
       "name": "patient_l1",
       "level": "1"
@@ -15157,6 +15239,10 @@
       "level": "1"
      },
      {
+      "name": "poll_sleep",
+      "level": "2"
+     },
+     {
       "name": "patient_l2",
       "level": "2"
      },
@@ -15172,13 +15258,14 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 38,
-      "solution": 4
+      "killed": 42,
+      "solution": 5
      },
      "2": {
-      "killed": 33,
+      "killed": 38,
       "survives": 1,
-      "solution": 3
+      "red_team": 1,
+      "solution": 4
      }
     },
     "classes": {
@@ -15198,16 +15285,28 @@
     "patches_without_row": [],
     "split_patches": [
      "bmca_split",
+     "busy_poll",
      "exchange_split",
      "filter_split",
      "hold_split",
+     "jump_to_nowhere",
+     "jump_to_nowhere",
+     "loop_late",
+     "loop_late",
      "lost_split",
      "masters_split",
      "msg_split",
      "offset_split",
+     "poll_sleep",
+     "poll_sleep",
+     "poll_yield",
+     "poll_yield",
      "quality_split",
      "request_split",
-     "servo_split"
+     "reset_loop_late",
+     "reset_loop_late",
+     "servo_split",
+     "spin"
     ],
     "host_suite": [
      "native-tests"
@@ -15227,11 +15326,11 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:219"
+     "trusted/tools/grade.py:226"
     ],
-    "kit_version": "1.6.0",
+    "kit_version": "1.13.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.13.0"
    },
    "run": {
     "sandbox": [
@@ -15239,22 +15338,22 @@
     ],
     "other_user": [],
     "builds": [
-     "trusted/tools/grade.py:92"
+     "trusted/tools/grade.py:96"
     ],
     "trusted_record": [
      "trusted/tools/checks.py:37",
      "trusted/tools/checks.py:53",
-     "trusted/tools/grade.py:204"
+     "trusted/tools/grade.py:211"
     ],
     "mutants_in_image": [],
     "completion": [
      "trusted/tools/grade.py:33"
     ],
     "renode_starts": [
-     "trusted/tools/grade.py:157"
+     "trusted/tools/grade.py:161"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:193"
+     "trusted/tools/grade.py:200"
     ]
    },
    "machines": [
@@ -15268,10 +15367,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "981b720",
+     "commit": "76e7b9e",
      "image": [
-      "gridsync:gs08-l1",
-      "gridsync:gs08-l2"
+      "gridsync:gs10-l1",
+      "gridsync:gs10-l2"
      ],
      "failed_checks": {
       "1": 0,
@@ -15616,20 +15715,20 @@
      "gs06-l2",
      "gs07-l1",
      "gs07-l2",
-     "gs08-l1",
-     "gs08-l2"
+     "gs10-l1",
+     "gs10-l2"
     ],
     "recovered_runs": []
    },
    "on_disk": [
     {
-     "tag": "gs08-l1",
+     "tag": "gs10-l1",
      "level": "1",
-     "built_from": "6f5286bcad830c7fcb01883e42e79fee25a6d86b",
+     "built_from": "76e7b9e16d9a9378db795f8a4c0f77f831f93872",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:ad52f627311935c7be4c176449d5843e1bee2226bfead3d4115d734524a51ef1",
-     "build_log": "/home/ultra/lab-runs/gs08/build-l1.log",
+     "digest": "sha256:08f8d09ed7010ad8c611afe9c6e7ca9628dadb9fb587501d7cb13edb8266f49f",
+     "build_log": "/home/ultra/lab-runs/gs10mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -15659,7 +15758,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/gs08/l1-first/output/batch/starter@11",
+      "failed_run": "/home/ultra/lab-runs/gs10mx/l1-first/output/batch/starter@11",
       "matrix_only": 1,
       "passed_ids": [
        [
@@ -15672,8 +15771,8 @@
       "same": [
        {
         "pair": [
-         "gs08/l1-first reference@11",
-         "gs08/l1-first reference@11-again"
+         "gs10mx/l1-first reference@11",
+         "gs10mx/l1-first reference@11-again"
         ],
         "files": [
          "pmu1/events.log",
@@ -15690,8 +15789,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 38,
-      "judged": 38,
+      "expected": 42,
+      "judged": 42,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -15719,6 +15818,7 @@
        "passed": [
         "long_streak_l1",
         "patient_l1",
+        "poll_sleep",
         "reference_asym",
         "reference_hold"
        ],
@@ -15737,13 +15837,13 @@
      }
     },
     {
-     "tag": "gs08-l2",
+     "tag": "gs10-l2",
      "level": "2",
-     "built_from": "6f5286bcad830c7fcb01883e42e79fee25a6d86b",
+     "built_from": "76e7b9e16d9a9378db795f8a4c0f77f831f93872",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:2a3dadf08219e96a78c0607e406526714693fa7f92e3849ca9ea4f4e4b94e156",
-     "build_log": "/home/ultra/lab-runs/gs08/build-l2.log",
+     "digest": "sha256:47aa1f0a05f87f06cf2000de4d7e9af3d8224de07ace12ec62ba3727edadfa85",
+     "build_log": "/home/ultra/lab-runs/gs10mx/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -15777,7 +15877,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/gs08/l2-first/output/batch/starter@11",
+      "failed_run": "/home/ultra/lab-runs/gs10mx/l2-first/output/batch/starter@11",
       "matrix_only": 1,
       "passed_ids": [
        [
@@ -15790,8 +15890,8 @@
       "same": [
        {
         "pair": [
-         "gs08/l2-first reference@11",
-         "gs08/l2-first reference@11-again"
+         "gs10mx/l2-first reference@11",
+         "gs10mx/l2-first reference@11-again"
         ],
         "files": [
          "pmu1/events.log",
@@ -15808,8 +15908,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 34,
-      "judged": 34,
+      "expected": 39,
+      "judged": 39,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -15818,8 +15918,8 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 0,
-       "judged": 0,
+       "expected": 1,
+       "judged": 1,
        "not_run": [],
        "partial": [],
        "one_setting": [],
@@ -15836,6 +15936,7 @@
       "solutions": {
        "passed": [
         "patient_l2",
+        "poll_sleep",
         "reference_hold",
         "two_announces_l2"
        ],

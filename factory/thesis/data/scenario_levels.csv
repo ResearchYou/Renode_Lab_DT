@@ -1,9 +1,9 @@
 scenario,subject,chips,machines,difficulty,level,image,commit,checks,starter_passes,typed_lines,wrong,wrong_judged,by_run,by_host,excused,red_team,right,reference_runs,margin,margin_check,equal_pairs,pairs,round,sessions,passed,first_run,minutes,sus
 AquaLine,Modbus RTU water treatment plant,STM32F4,6,2,1,aql29-l1,0fa687ce,30,18,131,81,81,76,2,3,6,1,4,25,response-timeout,1,1,aql29-l1,6,6,6,34.4,73.8
 AquaLine,Modbus RTU water treatment plant,STM32F4,6,2,2,aql29-l2,0fa687ce,30,19,250,77,77,72,2,3,3,8,4,25,response-timeout,1,1,aql29-l2,6,6,6,46.6,74.2
-VoltChain,battery management over a daisy chain,STM32F4,6,4,1,bms18-l1,e6933aa7,18,10,136,63,63,63,0,0,5,6,9,30,contactor-under-load,1,1,,,,,,
-VoltChain,battery management over a daisy chain,STM32F4,6,4,2,bms18-l2,e6933aa7,18,3,171,63,63,63,0,0,5,6,9,30,contactor-under-load,1,1,,,,,,
-VoltChain,battery management over a daisy chain,STM32F4,6,4,3,bms18-l3,e6933aa7,18,5,232,63,63,63,0,0,5,6,9,30,contactor-under-load,1,1,,,,,,
+VoltChain,battery management over a daisy chain,STM32F4,6,4,1,bms18-l1,e6933aa7,18,10,136,63,63,63,0,0,5,6,9,30,contactor-under-load,1,1,bms16-l1,6,6,4,34.9,72.5
+VoltChain,battery management over a daisy chain,STM32F4,6,4,2,bms18-l2,e6933aa7,18,3,171,63,63,63,0,0,5,6,9,30,contactor-under-load,1,1,bms16-l2,6,6,0,59.6,61.7
+VoltChain,battery management over a daisy chain,STM32F4,6,4,3,bms18-l3,e6933aa7,18,5,232,63,63,63,0,0,5,6,9,30,contactor-under-load,1,1,bms16-l3,6,6,2,83.2,59.6
 GhostTag,offline BLE rescue-tag protocol,nRF52840,11,5,1,gt29-l1,c915b40f,11,3,84,13,13,13,0,0,0,0,7,68,run-completes,1,1,,,,,,
 GhostTag,offline BLE rescue-tag protocol,nRF52840,11,5,2,gt29-l2,c915b40f,11,2,217,35,35,34,0,1,15,0,7,63,run-completes,1,1,,,,,,
 GhostTag,offline BLE rescue-tag protocol,nRF52840,11,5,3,gt29-l3,c915b40f,11,2,239,35,35,34,0,1,15,0,7,64,run-completes,1,1,,,,,,
@@ -25,8 +25,8 @@ VanGate,CAN body gateway for an electric delivery van,STM32F4,5,3,3,vg12-l3,cb81
 YubiKey,challenge-response token that survives a power cut,STM32F4,1,3,2,yk24-l2,23802e25,33,26,32,24,24,24,0,0,3,1,5,92,run-completes,1,1,,,,,,
 YubiKey,challenge-response token that survives a power cut,STM32F4,1,3,3,yk24-l3,23802e25,33,24,45,38,38,38,0,0,8,2,5,50,flash_wear,1,1,,,,,,
 YubiKey,challenge-response token that survives a power cut,STM32F4,1,3,4,yk24-l4,23802e25,16,13,15,26,26,23,0,3,2,3,5,93,last_eight_refused,1,1,,,,,,
-GridSync,microsecond time for a power grid,STM32F4,3,3,1,gs08-l1,6f5286bc,11,2,140,38,38,38,0,0,0,4,14,25,request-rate,1,1,gs07-l1,6,6,3,51.8,65.8
-GridSync,microsecond time for a power grid,STM32F4,3,3,2,gs08-l2,6f5286bc,15,2,106,34,34,33,0,1,0,3,14,25,request-rate,1,1,gs08-l2,6,6,5,53.7,69.2
+GridSync,microsecond time for a power grid,STM32F4,3,3,1,gs10-l1,76e7b9e1,11,2,140,42,42,42,0,0,0,5,14,25,request-rate,1,1,gs07-l1,6,6,3,51.8,65.8
+GridSync,microsecond time for a power grid,STM32F4,3,3,2,gs10-l2,76e7b9e1,15,2,106,39,39,38,0,1,1,4,14,25,request-rate,1,1,gs08-l2,6,6,5,53.7,69.2
 PinVault,the lock on a drugs cabinet,nRF52840,1,3,1,pv13-l1,495c78b6,14,2,60,44,44,44,0,0,4,2,6,100,answers,1,1,pv10-l1,6,6,5,36.2,74.2
 PinVault,the lock on a drugs cabinet,nRF52840,1,3,2,pv13-l2,495c78b6,14,2,79,37,37,37,0,0,6,5,6,100,pin-change,1,1,pv11-l2,6,6,2,68.1,57.1
 MeterLink,a smart meter's service port,STM32F4,1,3,1,lk20-l1,bf8a1888,18,2,206,28,28,28,0,0,3,9,3,100,connect,1,1,lk19-l1,6,6,4,72.8,69.2

@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-02 12:15. **The FEP engine is down since its restart at 04:00** (503 at 12:12): two Sonnet 5.6 workers at a time until it is back (the owner's rule of 25 December). `~/lab-scratch/fepwait.sh` wakes the orchestrator when it answers; then the flags `ROUND` (`lk20mx`, `yk24mx`, `cs20mx`, `gt29mx`) and the next DeepSeek workers.
+Last update: 2027-01-02 12:33. **The FEP engine is down since its restart at 04:00** (503 at 12:12): two Sonnet 5.6 workers at a time until it is back (the owner's rule of 25 December). `~/lab-scratch/fepwait.sh` wakes the orchestrator when it answers; then the flags `ROUND` (`lk20mx`, `yk24mx`, `cs20mx`, `gt29mx`) and the next DeepSeek workers.
 
 ## Clock
 
@@ -22,8 +22,6 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | Unit or worker | What | Limit |
 |---|---|---|
 | `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "3600 2" (two workers with a pod each). Running: PressGuard `ps23b` (the 232 rows of levels 2 to 4 that `ps23` did not reach; until about 14:00), UndaVerde `uv22` (`80e896cf`, since 11:23). Then TimeCage `tc14`, `hold` (62 images with and without the hold to processor 0, for chapter results-method) |
-| `factory-carry-bms18` | VoltChain's three rounds, 35 judged runs, flown again on `bms18`, one pod (`~/lab-runs/carry/go-bms18.log`); then `reggate` | about 13:00 |
-| `factory-carry-gs10` | GridSync's two rounds, 18 judged runs, flown again on `gs10`, one pod (`~/lab-runs/carry/go-gs10.log`); then `reggate` | about 12:50 |
 | `factory-rounds` | the persona rounds of `~/lab-sessions/logs/rounds-0101.tsv`, two sessions at a time; done up to `rl13-l2`. Waiting for their flag `~/lab-runs/<flight>/ROUND`, made once the engine answers: `lk20-l2` (MeterLink), `yk24-l2/-l3/-l4` (YubiKey), `cs20-l1/-l2` (CarpatSat); `gt29-l1/-l2/-l3` (GhostTag, `gt29mx`) | no start after 2 Jan 14:30 |
 | `aql30` | Sonnet on `w389`: AquaLine level 2, bus faults at drawn moments; tree `~/lab-wt/aqualine-sched` (`ce3518e3`) | 15:15 |
 | `mt11` | Sonnet on `w390`: SteadyCut's next image, a jam nobody can count down to; tree `~/lab-wt/steadycut-scn` (`5966453c`) | 15:45 |

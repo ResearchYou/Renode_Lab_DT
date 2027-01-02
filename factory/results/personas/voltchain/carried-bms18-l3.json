@@ -1,0 +1,136 @@
+{
+ "schema": "persona.carried/1",
+ "image": "renode-lab/bms",
+ "from": "bms16-l3",
+ "to": "bms18-l3",
+ "surface_sha256": "905e9b75f0b79b44a046484ca997fe66aafced58f9e86dc4776be13237100afd",
+ "surface_files": 21,
+ "judged_runs": 14,
+ "same": 14,
+ "carried": true,
+ "reworded": {
+  "files": [
+   "problem/problem.md",
+   "renode/README.md"
+  ],
+  "lines": 4,
+  "reason": "how a run ends, in one sentence of the statement: stopped when the processor is busy for more than 60 % of the time, a budget of 860 s instead of 1200 s (3.4 times the dearest accepted run), what a stop at the budget means, and that a reset keeps the RAM; renode/README.md repeats the budget; requirements, checks and limits are the same"
+ },
+ "differs": [],
+ "runs": [
+  {
+   "run": "ana-georgescu-r01",
+   "seeds": [
+    3095450691
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "andrei-ionescu-r01",
+   "seeds": [
+    3459286387
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "andrei-ionescu-r02",
+   "seeds": [
+    89560502
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "cristian-neagu-r01",
+   "seeds": [
+    2321300477
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "cristian-neagu-r02",
+   "seeds": [
+    1036607667
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "cristian-neagu-r03",
+   "seeds": [
+    2784508346
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "darius-stan-r01",
+   "seeds": [
+    944783020
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r02",
+   "seeds": [
+    53414936
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r03",
+   "seeds": [
+    2233903799
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ioana-popescu-r01",
+   "seeds": [
+    195557942
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ioana-popescu-r02",
+   "seeds": [
+    3992331735
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ioana-popescu-r03",
+   "seeds": [
+    3586386479
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ioana-popescu-r04",
+   "seeds": [
+    3031772647
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "sofia-martins-r01",
+   "seeds": [
+    4113520880
+   ],
+   "then": "pass",
+   "now": "pass"
+  }
+ ],
+ "flown_in": "~/lab-runs/carry/bms-bms18-l3",
+ "written": "2027-01-02T12:25"
+}

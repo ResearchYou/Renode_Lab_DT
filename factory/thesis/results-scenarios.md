@@ -9,7 +9,7 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 ## 1. The lab
 
 <!-- scenario tables: begin -->
-28 scenarios with 64 levels. 2265 wrong programs have a verdict on the images of record: 2169 are refused by the emulated run, 65 by the host suite alone, 31 pass and are excused by name. 271 red-team programs have a verdict too. 341 right programs that are not the reference pass, as did 939 runs of the references. 66 of 66 pairs of flights with equal seeds are equal to the byte. 52 levels have a persona round that counts: 312 sessions, 306 passed in their budget, 157 at the first judged run.
+28 scenarios with 64 levels. 2274 wrong programs have a verdict on the images of record: 2178 are refused by the emulated run, 65 by the host suite alone, 31 pass and are excused by name. 272 red-team programs have a verdict too. 343 right programs that are not the reference pass, as did 939 runs of the references. 66 of 66 pairs of flights with equal seeds are equal to the byte. 55 levels have a persona round that counts: 330 sessions, 324 passed in their budget, 163 at the first judged run.
 
 | Scenario | Subject | Chips | Machines | Difficulty | Levels | Lines to type, by level |
 |---|---|---|---:|---:|---:|---|
@@ -46,9 +46,9 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 |---|---|---:|---:|---:|---:|---:|---|---:|---|---:|---:|
 | AquaLine 1 | `aql29-l1` | 30 (18) | 76 / 2 / 3 | 6 | 1 | 4 | 25 % `response-timeout` | 1 of 1 | 6 of 6, 6 | 34.4 | 73.8 |
 | AquaLine 2 | `aql29-l2` | 30 (19) | 72 / 2 / 3 | 3 | 8 | 4 | 25 % `response-timeout` | 1 of 1 | 6 of 6, 6 | 46.6 | 74.2 |
-| VoltChain 1 | `bms18-l1` | 18 (10) | 63 / 0 / 0 | 5 | 6 | 9 | 30 % `contactor-under-load` | 1 of 1 | open | - | - |
-| VoltChain 2 | `bms18-l2` | 18 (3) | 63 / 0 / 0 | 5 | 6 | 9 | 30 % `contactor-under-load` | 1 of 1 | open | - | - |
-| VoltChain 3 | `bms18-l3` | 18 (5) | 63 / 0 / 0 | 5 | 6 | 9 | 30 % `contactor-under-load` | 1 of 1 | open | - | - |
+| VoltChain 1 | `bms18-l1` | 18 (10) | 63 / 0 / 0 | 5 | 6 | 9 | 30 % `contactor-under-load` | 1 of 1 | 6 of 6, 4 | 34.9 | 72.5 |
+| VoltChain 2 | `bms18-l2` | 18 (3) | 63 / 0 / 0 | 5 | 6 | 9 | 30 % `contactor-under-load` | 1 of 1 | 6 of 6, 0 | 59.6 | 61.7 |
+| VoltChain 3 | `bms18-l3` | 18 (5) | 63 / 0 / 0 | 5 | 6 | 9 | 30 % `contactor-under-load` | 1 of 1 | 6 of 6, 2 | 83.2 | 59.6 |
 | GhostTag 1 | `gt29-l1` | 11 (3) | 13 / 0 / 0 | 0 | 0 | 7 | 68 % `run-completes` | 1 of 1 | open | - | - |
 | GhostTag 2 | `gt29-l2` | 11 (2) | 34 / 0 / 1 | 15 | 0 | 7 | 63 % `run-completes` | 1 of 1 | open | - | - |
 | GhostTag 3 | `gt29-l3` | 11 (2) | 34 / 0 / 1 | 15 | 0 | 7 | 64 % `run-completes` | 1 of 1 | open | - | - |
@@ -70,8 +70,8 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 | YubiKey 2 | `yk24-l2` | 33 (26) | 24 / 0 / 0 | 3 | 1 | 5 | 92 % `run-completes` | 1 of 1 | open | - | - |
 | YubiKey 3 | `yk24-l3` | 33 (24) | 38 / 0 / 0 | 8 | 2 | 5 | 50 % `flash_wear` | 1 of 1 | open | - | - |
 | YubiKey 4 | `yk24-l4` | 16 (13) | 23 / 0 / 3 | 2 | 3 | 5 | 93 % `last_eight_refused` | 1 of 1 | open | - | - |
-| GridSync 1 | `gs08-l1` | 11 (2) | 38 / 0 / 0 | 0 | 4 | 14 | 25 % `request-rate` | 1 of 1 | 6 of 6, 3 | 51.8 | 65.8 |
-| GridSync 2 | `gs08-l2` | 15 (2) | 33 / 0 / 1 | 0 | 3 | 14 | 25 % `request-rate` | 1 of 1 | 6 of 6, 5 | 53.7 | 69.2 |
+| GridSync 1 | `gs10-l1` | 11 (2) | 42 / 0 / 0 | 0 | 5 | 14 | 25 % `request-rate` | 1 of 1 | 6 of 6, 3 | 51.8 | 65.8 |
+| GridSync 2 | `gs10-l2` | 15 (2) | 38 / 0 / 1 | 1 | 4 | 14 | 25 % `request-rate` | 1 of 1 | 6 of 6, 5 | 53.7 | 69.2 |
 | PinVault 1 | `pv13-l1` | 14 (2) | 44 / 0 / 0 | 4 | 2 | 6 | 100 % `answers` | 1 of 1 | 6 of 6, 5 | 36.2 | 74.2 |
 | PinVault 2 | `pv13-l2` | 14 (2) | 37 / 0 / 0 | 6 | 5 | 6 | 100 % `pin-change` | 1 of 1 | 6 of 6, 2 | 68.1 | 57.1 |
 | MeterLink 1 | `lk20-l1` | 18 (2) | 28 / 0 / 0 | 3 | 9 | 3 | 100 % `connect` | 1 of 1 | 6 of 6, 4 | 72.8 | 69.2 |

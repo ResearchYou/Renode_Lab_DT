@@ -19,7 +19,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | SkyPatch | record | `dev/skypatch-one-clock` | `6d3c1bf` | 14 | L1: 4 | L1: 190 | 9 | 28 (L1: 27 killed, 7 red_team, 5 solution, 1 survives) |
 | VanGate | record | `audit/vangate` | `c0bbb1c` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 83 (L1: 55 killed, 28 not_applicable, 2 red_team, 1 solution; L2: 65 killed, 17 not_applicable, 2 red_team, 2 solution; L3: 81 killed, 3 red_team, 2 solution) |
 | YubiKey | record | `dev/yubikey-l3-statement` | `c0d2e41` | 50 | L2: 26, L3: 24, L4: 13 | L2: 32, L3: 45, L4: 15 | 8 | 88 (L2: 24 killed, 3 red_team, 1 solution; L3: 38 killed, 8 red_team, 2 solution; L4: 23 killed, 2 red_team, 3 solution, 3 survives) |
-| GridSync | record | `gridsync/scenario` | `59e5454` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 4 solution; L2: 33 killed, 3 solution, 1 survives) |
+| GridSync | record | `gridsync/scenario` | `45a3407` | 15 | 2 | L1: 140, L2: 106 | 14 | 77 (L1: 42 killed, 5 solution; L2: 38 killed, 1 red_team, 4 solution, 1 survives) |
 | PinVault | record | `pinvault/scenario` | `1890052` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 74 (L1: 44 killed, 4 red_team, 2 solution; L2: 37 killed, 6 red_team, 5 solution) |
 | MeterLink | record | `stm32f4/meterlink` | `d68de07` | 18 | L1: 2, L2: 2 | L1: 206, L2: 137 | 8 | 46 (L1: 28 killed, 3 red_team, 9 solution; L2: 27 killed, 2 red_team, 15 solution) |
 | MedPanel | record | `stm32f4/medpanel` | `af81511` | 18 | L1: 2, L2: 8 | L1: 157, L2: 96 | 8 | 44 (L1: 24 killed, 3 red_team, 11 solution; L2: 40 killed, 3 red_team, 12 solution) |
@@ -78,8 +78,8 @@ judged tree, from its own copy or from the name of the base image.
 | YubiKey | 2 | `yk24-l2` | 23802e2 | e5b072ade09b | 1.8.0 | 5 of 5 | 4 of 4 | 24 of 24 | 0 | 0 |
 | YubiKey | 3 | `yk24-l3` | 23802e2 | 95e167192534 | 1.8.0 | 5 of 5 | 4 of 4 | 38 of 38 | 0 | 0 |
 | YubiKey | 4 | `yk24-l4` | 23802e2 | 617412c2dee8 | 1.8.0 | 5 of 5 | 4 of 4 | 26 of 26 | 0 | 0 |
-| GridSync | 1 | `gs08-l1` | 6f5286b | ad52f6273119 | 1.6.0 | 14 of 14 | 2 of 2 | 38 of 38 | 0 | 0 |
-| GridSync | 2 | `gs08-l2` | 6f5286b | 2a3dadf08219 | 1.6.0 | 14 of 14 | 2 of 2 | 34 of 34 | 0 | 0 |
+| GridSync | 1 | `gs10-l1` | 76e7b9e | 08f8d09ed701 | 1.13.0 | 14 of 14 | 2 of 2 | 42 of 42 | 0 | 0 |
+| GridSync | 2 | `gs10-l2` | 76e7b9e | 47aa1f0a05f8 | 1.13.0 | 14 of 14 | 2 of 2 | 39 of 39 | 0 | 0 |
 | PinVault | 1 | `pv13-l1` | 495c78b | 4bd92115a3bd | 1.10.0 | 6 of 6 | 3 of 3 | 44 of 44 | 0 | 0 |
 | PinVault | 2 | `pv13-l2` | 495c78b | 5936e28cd8af | 1.10.0 | 6 of 6 | 3 of 3 | 37 of 37 | 0 | 0 |
 | MeterLink | 1 | `lk20-l1` | bf8a188 | 42a328d72b96 | 1.14.0 | 3 of 3 | 1 of 1 | 28 of 28 | 0 | 0 |
@@ -322,7 +322,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GridSync | `gs06-l2` | 6 | 6 | 6 | 35.4 | 68.8 | 5 | 0 | 0 |
 | GridSync | `gs07-l1` | 6 | 6 | 6 | 51.8 | 65.8 | 0 | 0 | 3 |
 | GridSync | `gs07-l2` | 6 | 6 | 6 | 45.1 | 70 | 0 | 0 | 5 |
-| GridSync | `gs08-l2` (current) | 6 | 6 | 6 | 53.7 | 69.2 | 0 | 0 | 5 |
+| GridSync | `gs08-l2` | 6 | 6 | 6 | 53.7 | 69.2 | 0 | 0 | 5 |
 | PinVault | `pv10-l1` | 6 | 6 | 6 | 36.2 | 74.2 | 1 | 0 | 5 |
 | PinVault | `pv10-l2` | 6 | 3 | 2 | 91.7 | 56.9 | 11 | 0 | 0 |
 | PinVault | `pv11-l2` | 6 | 6 | 6 | 68.1 | 57.1 | 1 | 0 | 2 |
@@ -418,7 +418,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | SkyPatch | `sp22-l1` | none | `sp19-l1`, `sp21-l1` | `sp16-l1` | none |
 | VanGate | `vg12-l1`, `vg12-l2`, `vg12-l3` | none | `vg09-l1`, `vg09-l2`, `vg09-l3`, `vg10-l1`, `vg10-l2`, `vg10-l3` | `vg10-l1`, `vg10-l2`, `vg10-l3` | none |
 | YubiKey | `yk24-l2`, `yk24-l3`, `yk24-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2`, `yk19`, `yk20-l3`, `yk20-l2`, `yk20-l4` | `yk10`, `yk12`, `yk20-l3`, `yk20-l4`, `yk21w-l2`, `yk22w-l2` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
-| GridSync | `gs08-l1`, `gs08-l2` | none | `gs05-l1`, `gs05-l2`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2`, `gs08-l2` | `gs03-l1`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2`, `gs08-l1`, `gs08-l2` | none |
+| GridSync | `gs10-l1`, `gs10-l2` | none | `gs05-l1`, `gs05-l2`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2`, `gs08-l2` | `gs03-l1`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2`, `gs10-l1`, `gs10-l2` | none |
 | PinVault | `pv13-l1`, `pv13-l2` | none | `pv10-l1`, `pv10-l2`, `pv11-l2` | none | none |
 | MeterLink | `lk20-l1`, `lk20-l2` | none | `lk12-l1`, `lk12-l2`, `lk18-l2`, `lk18-l1`, `lk19-l2`, `lk19-l1` | `lk07-l1`, `lk07-l2`, `lk07c-l1`, `lk07d-l1`, `lk07d-l2`, `lk08-l1`, `lk08-l2`, `lk12-l1`, `lk12-l2`, `lk17-l1`, `lk17-l2`, `lk18-l1`, `lk18-l2`, `lk19-l1`, `lk19-l2`, `lk20-l1`, `lk20-l2` | none |
 | MedPanel | `mp18-l1`, `mp18-l2` | none | `mp15-l1`, `mp15-l2`, `mp16-l1`, `mp16-l2`, `mp18-l1`, `mp18-l2` | `mp08c-l1`, `mp08c-l2`, `mp08d-l1`, `mp08d-l2`, `mp08r-l1`, `mp12-l1`, `mp15-l1`, `mp15-l2`, `mp16-l1`, `mp16-l2`, `mp18-l1`, `mp18-l2` | none |
