@@ -186,11 +186,13 @@ def turned_dear(slices: list[float], open_cpu: float, budget: float) -> int | No
     itself must be that dear. A loop rarely begins at a mark and rarely fits one slice: TurnKeeper's resets from
     5.3 s on cost 16 s in the slice they began in and 26 s in the open one, of a budget of 50 (bn11rev-l1).
     The first slice carries Renode's start and is the dearest of most runs; it is left out of the comparison
-    when two others stand before the point. The slice the loop began in may be neither cheap nor dear (1.15.0):
-    VoltChain's went from 24 to 90 to 213 s a slice, of a budget of 860, and every such run was void.
+    as soon as another stands before the point (1.17.0; until then two others were asked for, and GhostTag's
+    resets from the third slice on, 10.8, 2.2, 12.7, 18.4, 23.1 s and so on, were void each time). The slice
+    the loop began in may be neither cheap nor dear (1.15.0): VoltChain's went from 24 to 90 to 213 s a slice,
+    of a budget of 860, and every such run was void.
     """
     for count in range(1, len(slices) + 1):
-        dearest = max(slices[1:count] if count >= 3 else slices[:count])
+        dearest = max(slices[1:count] or slices[:1])
         after = slices[count:] or [open_cpu]
         late = sum(slices[count:]) + open_cpu
         if dearest > 0 and min(after) > LATE_FACTOR * dearest and late >= 0.5 * budget:
@@ -198,7 +200,7 @@ def turned_dear(slices: list[float], open_cpu: float, budget: float) -> int | No
     # The slice a loop began in is part cheap, part dear. When its own price is under the factor and yet so high that the
     # slices after it are not five times as dear, it hides the step: leave that one slice out of both sides.
     for count in range(1, len(slices)):
-        dearest = max(slices[1:count] if count >= 3 else slices[:count])
+        dearest = max(slices[1:count] or slices[:1])
         after = slices[count + 1:] or [open_cpu]
         late = sum(slices[count:]) + open_cpu
         if dearest > 0 and min(after) > LATE_FACTOR * dearest and late >= 0.5 * budget:

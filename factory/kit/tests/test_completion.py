@@ -418,7 +418,8 @@ def test_a_loop_that_begins_inside_a_slice_fails_though_its_cost_is_split(tmp_pa
     ([5.0, 1.0, 1.0, 9.0, 9.0, 9.0], 5.0, 3),       # an awake second half, each slice under half the budget
     ([5.0, 1.0, 1.0, 9.0, 1.0, 1.0], 46.0, 6),      # one dear slice is no turn; the open stretch is
     ([5.0, 1.0, 1.0, 9.0, 9.0, 1.0], 20.0, None),   # it came back to its old pace
-    ([5.0, 1.0, 9.0, 9.0, 9.0], 9.0, None),         # two slices before the turn: the first one counts
+    ([5.0, 1.0, 9.0, 9.0, 9.0], 9.0, 2),            # the first slice carries Renode's start: one other is enough (1.17.0)
+    ([5.0, 9.0, 9.0, 9.0, 9.0], 9.0, None),         # nothing but the first slice to compare with
     ([1.0, 1.0, 9.0, 9.0, 9.0], 9.0, 2),
     ([5.0, 1.0, 1.0, 6.0, 6.0], 5.0, None),         # dear, but the late part is under half the budget
     ([5.0, 0.0, 0.0, 9.0, 9.0], 20.0, None),        # nothing to compare with
@@ -440,6 +441,18 @@ def test_the_slice_a_loop_began_in_does_not_hide_it(tmp_path) -> None:
                            slice_busy={"n0": [0.013] * 6 + [0.037, 0.008, 0.02]}), [flat_log(tmp_path)])
     assert ending.cause == "firmware" and "until 24.6 s it had used 147 s" in ending.text
     assert "it resets itself again and again" in ending.text
+
+
+def test_one_slice_after_renodes_start_is_enough_to_compare_with(tmp_path) -> None:
+    """GhostTag's resets from the third slice on (gt29c, labkit 1.16.0: void, "run it again", each time). The slices grow
+    slowly, and the only dear one before them is the first, which carries Renode's start."""
+    slices = [10.75, 2.22, 12.7, 18.42, 23.11, 22.86, 28.73]
+    assert turned_dear(slices, 1.275, 120.0) == 2
+    assert turned_dear([10.75, 2.49, 12.0, 11.0, 12.3], 60.0, 120.0) is None  # under five times the second slice
+    ending = judge(overdue(planned_seconds=8.0, cpu_seconds=120.065, cpu_budget_seconds=120.0, slice_cpu=slices, open_cpu=1.275,
+                           last_mark_s=6.0, reached_seconds=6.0, busy={"tag-2": 0.004}, busy_last={"tag-2": 0.0023}, busy_limit=0.6,
+                           slice_busy={"tag-2": [0.0083, 0.0005, 0.0028, 0.0047, 0.0049, 0.002, 0.0023]}), [flat_log(tmp_path)])
+    assert ending.cause == "firmware" and "it resets itself again and again" in ending.text
 
 
 def asleep_then_awake(**extra) -> dict:

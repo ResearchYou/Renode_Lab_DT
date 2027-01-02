@@ -145,7 +145,9 @@ def paced_run(seconds: float, *, marks: int, quantum_s: float, token: str, busy:
     ``quantum_s`` is the quantum the script sets; every paced run of a script takes the same token.
     Every slice but the last is a whole number of quanta: a RunFor that ends between two quanta gives
     another run (ColdGate cg16spike: 32.5 s in 33 equal slices, off the 100 us quantum, left other
-    trusted logs; 10 slices of 3.25 s left the same, in both levels).
+    trusted logs; 10 slices of 3.25 s left the same, in both levels). Whole quanta are no promise that the
+    sliced run is the uncut one: on GhostTag's Bluetooth medium nine slices move about one packet a gateway.
+    The same slices give the same logs every time, so choose them once and measure with them.
     """
     if marks < 2:
         raise ValueError("marks must be 0 or at least 2")

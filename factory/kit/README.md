@@ -171,6 +171,13 @@ processes, and a correct run could not start its next command (void, twice in ou
 still overrides it. The name `PARTICIPANT_UID` is gone: a harness that imports it (only AquaLine did) leaves
 `uid` out, and a test that expects 61234 reads the number from the run.
 
+**New in 1.17.0.** A loop or a chain of resets that begins in the third slice is the firmware's. Until now the slice before it was compared
+with Renode's own start, the dearest of most runs: GhostTag's resets from second 2 on (10.8, 2.2, 12.7, 18.4, 23.1 s a slice) used up the budget and were
+void each time, "run it again". One slice after the first is enough now. Read over the 896 judged runs of the five matrices that
+record slices (CarpatSat, MeterLink, TurnKeeper, MedPanel, RailLock): in no accepted run do all later slices cost more than 1.13 times the
+second one, and five times is asked for; no stopped run of those matrices changes its verdict. A loop from the second slice on still has only
+Renode's start to be compared with; the distance reached (under a quarter of the plan) tells most of those.
+
 **New in 1.16.1.** `any=` in EXPECTED (below). Only the matrix tool changed: no base image, 1.16.0 stays the one to build on.
 
 **New in 1.16.0.** A failed build names its errors. Each scenario showed the first line with `error:` on the console, and 34 of the
