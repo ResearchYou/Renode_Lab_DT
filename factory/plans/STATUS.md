@@ -5,14 +5,14 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-02 04:51. **The FEP engine was still down at 04:50** (`~/lab-scratch/fepwait.sh` waits for it; then: flags `ROUND`, workers)
+Last update: 2027-01-02 05:18. **The FEP engine is down since its restart at 04:00** (502 at 05:14): two Sonnet 5.6 workers at a time until it is back (the owner's rule of 25 December). `~/lab-scratch/fepwait.sh` wakes the orchestrator when it answers; then the flags `ROUND` (`lk20mx`, `yk24mx`) and the next DeepSeek workers
 
 ## Clock
 
 | What | When |
 |---|---|
 | FEP owner token | renewed by the owner, ends **2 Jan 15:40** (`factory/bin/fep-probe.py` prints it; first token after 0.3 s at 01:20) |
-| Workers now | DeepSeek on opencode again (`delegate_task`, `isolation: worktree`), at most six streams with the persona sessions, probe before adding one. Without a token: Sonnet 5.6 (`claudeAgent`), two at a time; both of those have ended |
+| Workers now | Sonnet 5.6 (`claudeAgent`, `claude-sonnet-5-6`), two at a time, while the engine is down; with it, DeepSeek on opencode (`delegate_task`, `isolation: worktree`), at most six streams with the persona sessions, probe before adding one |
 | Daily restart of the FEP engine | 04:00; no launch in hours 03 and 04, a worker ends before 03:00 |
 
 ## Running
@@ -21,17 +21,19 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 
 | Unit or worker | What | Limit |
 |---|---|---|
-| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "3600 2" now, "5000 3" again when workers fly (from 04:40). Running: PressGuard `ps23b` (the 232 rows of levels 2 to 4 that `ps23` did not reach in its twelve hours; until about 14:00 on 2 January), VoltChain `bms18` (`e6933aa7`, since 02:39), CarpatSat `cs20` (`a3aaef52`, since 03:33; statements changed: regression and new rounds). Then GridSync `gs10` (`76e7b9e1`), UndaVerde `uv22` (`80e896cf`), TimeCage `tc14`, `hold` (62 images with and without the hold to processor 0, for chapter results-method) |
+| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "5000 3" ("3600 2" without workers that fly). Running: PressGuard `ps23b` (the 232 rows of levels 2 to 4 that `ps23` did not reach in its twelve hours; until about 14:00 on 2 January), VoltChain `bms18` (`e6933aa7`, since 02:39), CarpatSat `cs20` (`a3aaef52`, since 03:33; statements changed: regression and new rounds). Then GridSync `gs10` (`76e7b9e1`), UndaVerde `uv22` (`80e896cf`), TimeCage `tc14`, `hold` (62 images with and without the hold to processor 0, for chapter results-method) |
 | `factory-rounds` | the persona rounds of `~/lab-sessions/logs/rounds-0101.tsv`, two sessions at a time; done up to `rl13-l2`; next `lk20-l2` (MeterLink level 2, R8 reworded): make `~/lab-runs/lk20mx/ROUND` after 04:40 | no start after 2 Jan 14:30 |
 | `yk24` rounds | `yk24-l2/-l3/-l4` start with the flag `~/lab-runs/yk24mx/ROUND`: make it after 04:40; matrix clean, surfaces extracted, hints written | - |
+| `hc26` | Sonnet on `w368`: HALO on labkit 1.16.0, budget, late loops and resets; tree `~/lab-wt/halo-sandbox` (`28bcb87c`) | 07:45 |
+| `gt29` | Sonnet on `w382`: GhostTag at 100 us with the cheap watch, statement, late loops; tree `~/lab-audit/ghosttag` (`335b61b5`) | 08:15 |
 
-Briefs `~/lab-reports/20261226/briefs/` (next number `w386`; waiting, in this order: `w368` (HALO), `w382` (GhostTag: a run of 36 s instead of 283), `w375` (HelioCharge), `w385` (printed plan, second part: pairs, the lesson's code gone), `w384` (UnderDeck `ud23`, head `1b9b36a0`), `w376` (StreamGate), `w383` (what a simulated second costs, a planned experiment), `w366`, `w367`, `w380` (StackWatch), `w381` (QuietTick)), reports `~/lab-reports/20261226/<id>.md`.
+Briefs `~/lab-reports/20261226/briefs/` (next number `w386`; waiting, in this order: `w375` (HelioCharge), `w385` (printed plan, second part: pairs, the lesson's code gone), `w384` (UnderDeck `ud23`, head `1b9b36a0`), `w376` (StreamGate), `w383` (what a simulated second costs, a planned experiment), `w366`, `w367`, `w380` (StackWatch), `w381` (QuietTick)), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.1 GB available. Two test suites at most (`pt-wait.sh`), no builds here. No `find /` and nothing under `/mnt/cephfs` (it hangs). **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB).
 
 ## Next, in this order
 
-1. **Workers, from 04:40** (probe first; at most six streams with the two sessions, and 2.1 GB of memory free before each): in the order of the briefs above. Brief to write: YubiKey on labkit 1.15.0 (low priority: bare metal, its budget rule stops such runs already).
+1. **DeepSeek workers as soon as the engine answers** (probe first; at most six streams with the two sessions, and 2.1 GB of memory free before each): in the order of the briefs above. Brief to write: YubiKey on labkit 1.15.0 (low priority: bare metal, its budget rule stops such runs already).
 2. **RailLock** `rl13` is of record (28th scenario, `f93b1b94`), every gate item passes, rounds included (6 of 6 and 6 of 6; level 1 four, level 2 three at the first judged run); open: a solution from the statement alone. **StreamGate**: the grader is in (`064bb3cb`). **HelioCharge**: the twin is in (`6f1b317e`); `timer4` slowed down and a 1 ms quantum bring a run from 99 s to 25 (contract rule 15).
 3. **Flights as they end**: `bms18`, `ps23b`, then the rest. A matrix with a loop of resets asks for 2560 MiB a pod only where the reset macro loads the ELF or fills the RAM (PinVault, CargoLog, StackWatch). Record steps: compare, margins, documents, `record-image`, `pack-check`, surfaces, `PROMOTED`, carry or round lines, gate, `ide-check`.
 4. Of record since 1 January: TideMark `tm16`, SteadyCut `mt10`, PartiSafe `pt05`, GaraVoce `gv08`, TurnKeeper `bn11`, GhostTag `gt28`, UndaVerde `uv21`, VoltChain `bms17`, SkyPatch `sp22`, SlideStage `ss10`, UnderDeck `ud20`, PinVault `pv13`, AquaLine `aql29`, MedPanel `mp18`, RailLock `rl13`, MeterLink `lk20`, ColdGate `cg18`. YubiKey `yk24` (levels 2 to 4; the printed tables no longer answer for a program without memory), its rounds are still to come.
