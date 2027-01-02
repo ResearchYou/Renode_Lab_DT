@@ -321,6 +321,11 @@ differs; a regression run, which carries nothing). A real submission that passed
   byte for byte equal (shown once a scenario), and the statement says that the timer is the bench's: no interrupt, no counter.
   Not where a participant's firmware uses the timer itself. The gate does not check it. (HelioCharge, 30 virtual s: 99 s of
   processor time with TIM4 at its own speed, 34 s without; `~/lab-runs/hccost1`, `hccost2`.)
+- **Rule 16, a watch on a range.** Renode goes through every watched address each time `AddWatchpointHook` is called, so n
+  addresses cost n times n, and after a `machine Reset` once more. A range is watched through one address of each KiB, and its list of
+  handlers is entered for the other addresses in the bus's own table. Code and numbers: `factory/spikes/watch-range/`. The gate does
+  not check it. (GhostTag watched 14336 addresses: 101 of a run's 270 seconds; with the short way the
+  same counts and the same logs byte for byte.)
 
 ### Repeatable runs
 

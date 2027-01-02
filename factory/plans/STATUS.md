@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-02 02:05
+Last update: 2027-01-02 02:15
 
 ## Clock
 
@@ -27,7 +27,7 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | `ud22` | DeepSeek on `w379`: UnderDeck on labkit 1.15.0, a reset of the board, a budget of 120 s; tree `~/lab-wt/underdeck-third` (`b23bcdb0`) | 02:55 |
 | `pp02` | DeepSeek on `w377`: the reference with one lesson replaced by what the statement prints; GridSync 2, AquaLine 2, UnderDeck 3 first; the next worker goes on from its report | 02:55 |
 
-Briefs `~/lab-reports/20261226/briefs/` (next number `w380`; waiting: `w368`, `w375`, `w376`, `w366`, `w367`), reports `~/lab-reports/20261226/<id>.md`.
+Briefs `~/lab-reports/20261226/briefs/` (next number `w384`; waiting, in this order: `w368`, `w382` (GhostTag: a run of 36 s instead of 283, labkit 1.15.0), `w375`, the rest of `w377`, `w376`, `w383` (what a simulated second costs, a planned experiment), `w366`, `w367`, `w380` (StackWatch), `w381` (QuietTick)), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.1 GB available. Two test suites at most (`pt-wait.sh`), no builds here. No `find /` and nothing under `/mnt/cephfs` (it hangs). **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB).
 
