@@ -199,22 +199,22 @@ scenarios:
         image: renode-lab/coldgate:cg18-l2
   CarpatSat:
     worktree: ~/lab-wt/carpatsat-scn
-    commit: 2ac7fe433761954a77f72767aee9c9f3823127c8
+    commit: a3aaef52f36790d35ace784a34bf1d1baccede9a
     generator: 'python3 tests/pack.py {level} {out}'
-    note: '28 mutants, 16 solutions, 133 rows, none void, margins as cs17'
+    note: '32 mutants, 5 red-team rows, 16 accepted rows, 152 rows, none void, margins as cs19'
     levels:
       1:
-        pack: ~/lab-runs/cs19/packs/l1
+        pack: ~/lab-runs/cs20mxp/packs/l1
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/carpatsat:cs19-l1
+        image: renode-lab/carpatsat:cs20-l1
       2:
-        pack: ~/lab-runs/cs19/packs/l2
+        pack: ~/lab-runs/cs20mxp/packs/l2
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/carpatsat:cs19-l2
+        image: renode-lab/carpatsat:cs20-l2
   SkyPatch:
     worktree: ~/lab-wt/skypatch-clock
     commit: b05434df482341788c02fbe84c77df80792d9dca

@@ -129,7 +129,7 @@ scenarios:
     # as EXPECTED (26 mutants, 14 other solutions, 118 rows, none void), smallest margin 29 %.
     # 30 Dec 16:00: cs17 promoted (R14 no longer fails planners that spend energy early, a power cut empties the CAN
     # controller, the reserve is a formula): 26 mutants, 16 solutions, 125 rows, none void, smallest margin 29 %.
-    record:    {worktree: carpatsat-scn, ref: 0c45cc64, images: {1: cs19-l1, 2: cs19-l2}}   # cs17 (cafe4a40) until 31 Dec 13:44
+    record:    {worktree: carpatsat-scn, ref: 0d06da25, images: {1: cs20-l1, 2: cs20-l2}}   # cs19 (0c45cc64) until 2 Jan 06:53
   tidemark:
     title: TideMark
     personas: tidemark
