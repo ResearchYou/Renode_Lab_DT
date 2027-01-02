@@ -1,5 +1,6 @@
-/* The pure functions of HelioCharge.  Your code goes here.
- * This starter answers nothing. */
+/* The pure functions of HelioCharge.  Your code goes here: plain C11, the C library only, no
+ * Zephyr header, what each one answers is said in hc.h.  firmware/tests/run.sh checks them on
+ * your own machine.  This starter answers nothing. */
 #include "hc_pure.h"
 
 int hc_counts_to_mv(int raw, int full_mv)

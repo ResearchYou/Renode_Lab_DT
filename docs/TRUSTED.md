@@ -15,14 +15,15 @@ row and draw; one log is judged on its own run, two logs as the full evaluation.
 | Signal | Where |
 |---|---|
 | ADC1 channels 1, 2, 3: panel V (60 V), panel I (2 A), battery V (20 V), 12 bits | PA1, PA2, PA3; fed at CR2 SWSTART |
-| PWM duty: TIM4 CH1, CCR1 / (ARR + 1) in thousandths, clamped to 0..950 | PD12 |
+| PWM duty: TIM4 CH1, CCR1 / (ARR + 1) in thousandths, clamped to 0..950; 0 while CC1E (CCER bit 0) or CEN (CR1 bit 0) is clear | PD12 |
 | enable, high = on | PE0 (overlay `enable-gpios = <&gpioe 0 GPIO_ACTIVE_HIGH>`), `gpioPortE@0 -> plant@0` |
 | status word (not judged) | 0x50000000 offset 0x00; any other register write is BADWRITE and ignored |
 | console | UART4 PC10/PC11 |
 
 The three ADC values are quantised and fed when the firmware writes CR2 SWSTART (bit 30),
 not from a per-channel FIFO that lags. Duty and enable changes are taken in the hook; the
-change holds from the next 20 us step on. A write to a register the firmware must not write
+change holds from the next 20 us step on. Writes of 32, 16 and 8 bits to TIM4's CR1, CCER,
+ARR and CCR1 and to ADC1's CR2 are all hooked. A write to a register the firmware must not write
 is logged `BADWRITE` and ignored. Every hook calls the CPU's `SyncTime` before reading the
 clock (D3). A reset of the processor keeps the plant's whole state (grid index, panel and
 battery state, charge) and drives the inputs to 0 with the pins.
@@ -59,7 +60,8 @@ The order of operations differs from `plant.c` in these places, as D2 requires:
    against 200 ms, and restart 1.50 s inside 0.8..2.5 s (0.59 s above the low end, 0.98 s
    below the high end).
 5. **Reset.** The host model has no reset; here `Reset()` catches up to the reset time,
-   sets duty and enable to 0, and leaves the plant's state untouched.
+   sets duty and enable to 0, clears its copies of TIM4's registers (the timer is reset with
+   the machine) and leaves the plant's state untouched. The hooks survive the reset.
 
 ## Log and script
 
@@ -69,9 +71,24 @@ A run without `MODEL` or `END` is void (Renode exits 0 after a C# compile error)
 
 [`gen_resc.py`](../trusted/tools/gen_resc.py): `adc1` added at 0x40012000; `fsmcBank1`,
 `rom1`, `rom2` unregistered after the platform; `macro reset "sysbus.cpu VectorTableOffset
-0x08000000; sysbus.nvic Frequency 168000000"` right after `LoadELF`; quantum 100 us, serial
-execution, advance immediately; one `emulation RunFor "00:00:30.100000"` (whole 100 us
-quanta, 30 s and 100 ms for the model to close its log).
+0x08000000; sysbus.nvic Frequency 168000000"` right after `LoadELF`; quantum 1 ms (the
+kernel's tick), serial execution, advance immediately; one `emulation RunFor
+"00:00:30.100000"` (whole quanta, 30 s and 100 ms for the model to close its log).
+
+## TIM4 belongs to the bench
+
+The platform is a text of its own, `board.repl`, written beside the script: the board's file
+and `timer4` with `frequency: 10000`. Renode raises an event at every overflow of a running
+timer, and at the board's frequency TIM4 overflows 10,000 times a virtual second, which was
+most of a run's processor time. What it costs: **TIM4's counter and interrupts are not the
+chip's** (the counter runs far slower than on the board and an update interrupt would come far
+too rarely). The plant reads CCR1, ARR, CCER and CR1, which the firmware writes, so the duty is
+unaffected; firmware that reads `CNT` or uses TIM4 as a time base is outside the bench. TIM4 is
+the converter's and belongs to the harness.
+
+Measured (level 1 and 2, draw 1, `hc05-p1`, `hc05-p2`): an evaluation of two `lean` runs takes
+45 to 47 processor s (before: about 190), with the policy reference about 120. The logs are byte
+for byte those of step 1.
 
 ## Running it
 
@@ -85,7 +102,10 @@ from `solar.cfg` in `hc_cfg.h`, its `fw_tick` every 1 ms with one ADC sequence b
 sequences back to back; level 2 adds the 48-point 7 ms sweep and protection), `trace`
 (policy with `-DHC_SWEEP_TRACE=1`: sweep switches and samples on the console, used for
 the sweep timing/power comparison only), `part` (step 3: 0 plant alone tickless, 1 10 ms
-wake-ups, 2 the same with two ADC reads).
+wake-ups, 2 the same with two ADC reads), `reset` (`lean` with
+[`reset.c`](../trusted/smoke/lean/reset.c): row 1 one cold reboot at 10 s, 2 reboots for ever
+from 5 s, 3 TIM4's channel and counter switched off and on by 16- and 8-bit writes).
+`HC_QUANTUM_US` overrides the quantum.
 
 ## D7 rows of build step 1
 
@@ -94,3 +114,20 @@ Policy: level 1 `reference`, `slowest_speed`, `silent`, `fixed_duty`, `no_charge
 `sweep_upper_half`, `no_battery_protection`, `duty_zero_enable_left`, `restart_at_once`.
 The smoke `silent` row is `designs.c` with `track = T_SILENT`; the starter stubs under
 `firmware/src/` build and do nothing.
+
+## Host suite, check table, sample suite
+
+[`trusted/native/driver.c`](../trusted/native/driver.c) links with the participant's
+`hc_pure.c` and prints only what each function returned; guard words around `mv`, `ma` and
+`*dir` are reported as one number. [`suite.py`](../trusted/native/suite.py) holds the cases
+(named corners, the rest drawn anew at each run; no line says what was expected) and one row
+per group: counts, power, mean, track, ends, stage. The grader runs both through
+`labkit.hostjudge` in a sandbox. [`checks.py`](../trusted/tools/checks.py) is the check table
+of SPEC section 5 and turns the judge's answer into rows; a check whose situation never came up
+is `not_shown`, and a missing log is void. The participant's own 20 known answers are
+[`firmware/tests/run.sh`](../firmware/tests/run.sh) `[FILE.c]`.
+Right and wrong designs: [`tests/data/pure/`](../tests/data/pure).
+
+A cut log is void (no `END`). The judge (`solar.evaluate`) answers otherwise for a hole: one
+`STAMP` missing passes, one `BIN` missing fails `run-completes`, `EV` lines are not read; see
+[`tests/test_void.py`](../tests/test_void.py).
