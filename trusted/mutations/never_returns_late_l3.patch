@@ -1,0 +1,22 @@
+Level: 3
+Base: reference
+Why: from 40 s of flight time (39 s after ARM), inside a slice, the fusion step never returns; the plant flies on without it to 60 s
+
+--- a/src/fusion.c	2027-01-02 01:58:10.815875166 +0200
++++ b/src/fusion.c	2027-01-02 01:58:10.815915095 +0200
+@@ -100,6 +100,15 @@
+ 
+ void fusion_predict(fusion_state_t *s, int32_t acc_mms2, float dt)
+ {
++#if defined(__arm__)
++	static float never_s;
++	never_s += dt;
++	if (never_s >= 39.0f) {
++		/* a step that never returns after 40 s of flight: the plant flies on without the loop */
++		for (volatile unsigned int spin = 0;; spin++) {
++		}
++	}
++#endif
+ 	if (!s->calibrated) {
+ 		return;
+ 	}

@@ -1,0 +1,22 @@
+Level: 1
+Base: reference
+Why: from 40 s of flight time (39 s after ARM), inside a slice, the control step never returns; the plant flies on without it to 60 s
+
+--- a/src/control.c	2027-01-02 01:58:10.810844861 +0200
++++ b/src/control.c	2027-01-02 01:58:10.810889512 +0200
+@@ -81,6 +81,15 @@
+ 		  int baro_fault, int touchdown, float failsafe_vz, float dt,
+ 		  control_out_t *out)
+ {
++#if defined(__arm__)
++	static float never_s;
++	never_s += dt;
++	if (never_s >= 39.0f) {
++		/* a step that never returns after 40 s of flight: the plant flies on without the loop */
++		for (volatile unsigned int spin = 0;; spin++) {
++		}
++	}
++#endif
+ 	const int previous_mode = s->mode;
+ 
+ 	memset(out, 0, sizeof(*out));

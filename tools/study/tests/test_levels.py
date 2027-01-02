@@ -119,16 +119,18 @@ def test_a_statement_speaks_of_its_own_module_only(level):
         assert f"### `firmware/src/{other}.c`" not in statement
 
 
-def test_the_statement_says_the_run_limit_the_half_plan_rule_and_the_jump():
-    half = ("A flight that uses them up fails when your firmware used them up: less than half of the 60 s was done, "
-            "the processor was awake for more than half of the time, or the flight got stuck late in a loop that never "
-            "sleeps. Otherwise the lab repeats the run and nobody is blamed.")
+def test_the_statement_says_the_run_limit_the_reset_and_the_jump():
+    limit = ("A flight that uses them up fails when your firmware used them up: less than a quarter of the 60 s was "
+             "done, the processor was awake for more than half of the time, or the flight got stuck late in a loop "
+             "that never sleeps, for example one of resets. Otherwise the lab repeats the run and nobody is blamed.")
     jump = ("A run also ends at once, and fails, when your code jumps to an address where the chip has neither "
             "RAM nor flash; the report names the address.")
     for level in OPEN:
         statement = render_statement.render(level)
-        assert half in statement and jump in statement
-        assert "reach 60 s within 300 s of processor time each." in statement
+        assert limit in statement and jump in statement
+        assert "reach 60 s within 120 s of processor time each." in statement
+        assert ("A reset of the chip restarts your firmware from flash and keeps its RAM; the flight goes on."
+                in statement)
         assert "A step that never returns does not end the run" in statement
 
 

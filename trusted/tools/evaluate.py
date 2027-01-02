@@ -46,13 +46,15 @@ SOURCE_LIMIT = 1 << 20
 SECONDS = 60
 WEST = ("west", "build", "-p", "always", "-b", "stm32f4_disco", "-d", "build", "app", "--")
 RENODE = "renode"
-# Firmware that uses up the processor budget fails before half of the flight, when it was awake for more than half of
-# the time, or when its last stretch took most of the budget; otherwise the run is void (labkit 1.10.0). A step that
-# never returns does not use it up: the plant goes on to 60 s in about 36 s of processor time, and loop-timing and the
-# flight checks fail. The flight is cut into ten slices (gen_resc.py) whose busy shares are recorded, not limited: the
-# three modules are plain functions, so no k_yield or polling loop can wait on the kernel in them. The budget is eight
-# times the dearest accepted design, 36.8 s (docs/MEASUREMENTS.md). The wall clock limit is for a stuck platform: void.
-RENODE_CPU_S = 300
+# Firmware that uses up the processor budget fails when it is less than a quarter of the way, when it was awake for
+# more than half of the time, or when it got stuck late in a loop that never sleeps, one of resets for example
+# (labkit 1.15.0); otherwise the run is void. A step that never returns does not use it up: the plant goes on to 60 s
+# in about 36 s of processor time, and loop-timing and the flight checks fail. The flight is cut into ten slices
+# (gen_resc.py) whose busy shares are recorded, not limited: a limit would end the flight of a slow step early and hide
+# every check but run-completes, where now its author reads the latency and the flight. The budget is three times the
+# dearest accepted design, 36.8 s, up to the next 10 s (docs/MEASUREMENTS.md). The wall clock limit is for a stuck
+# platform: void.
+RENODE_CPU_S = 120
 RENODE_WALL_S = 1500
 
 

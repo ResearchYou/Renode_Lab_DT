@@ -1,5 +1,5 @@
-# The base image needs labkit 1.10.0 or later in /opt/labkit (sandbox, hostjudge, completion, pace marks), gcc and util-linux.
-ARG BASE=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.10.0
+# The base image needs labkit 1.15.0 or later in /opt/labkit (sandbox, hostjudge, completion, pace marks), gcc and util-linux.
+ARG BASE=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.15.0
 FROM ${BASE}
 
 ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}" \

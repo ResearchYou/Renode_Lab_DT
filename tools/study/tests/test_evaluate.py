@@ -50,6 +50,14 @@ def test_the_script_flies_the_seed_and_lets_renode_run_ahead_unless_told_not_to(
     assert ahead.index("emulation SetGlobalAdvanceImmediately true") < ahead.index('emulation RunFor "00:00:06.000000"')
 
 
+def test_a_reset_starts_the_firmware_again_from_flash_and_keeps_the_ram(tmp_path):
+    elf = tmp_path / "fw.elf"
+    rows = gen_resc.script(17, 60, elf, tmp_path / "run").splitlines()
+    load = rows.index(f"sysbus LoadELF @{elf}")
+    assert rows[load + 1] == ('macro reset "sysbus.cpu VectorTableOffset 0x08000000; '
+                              'sysbus.nvic Frequency 168000000"')
+
+
 def test_the_flight_is_ten_slices_that_note_the_busy_share_of_quad(tmp_path):
     rows = gen_resc.script(17, 60, tmp_path / "fw.elf", tmp_path / "run").splitlines()
     assert rows.count('emulation SetGlobalQuantum "00:00:00.000100"') == 1
@@ -74,7 +82,7 @@ def test_a_flight_sets_no_busy_limit_and_reports_the_budget(tmp_path, monkeypatc
     assert len(calls) == 1
     _resc, log, kwargs = calls[0]
     assert log == tmp_path / "out" / "renode.txt"
-    assert kwargs == {"timeout_s": 1500, "cpu_budget_s": 300, "renode": "renode"}
+    assert kwargs == {"timeout_s": 1500, "cpu_budget_s": 120, "renode": "renode"}
     assert "busy_limit" not in kwargs
 
 

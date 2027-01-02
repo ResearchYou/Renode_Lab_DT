@@ -20,6 +20,9 @@ TRUSTED = Path(__file__).resolve().parent.parent
 MARKS = 10
 QUANTUM_S = 0.0001  # Renode's default quantum, set explicitly because pace marks need it
 BUSY_MACHINES = ("quad",)
+# Renode loads the vector table's address with the ELF and forgets it at a reset: without this macro a chip that resets itself
+# stands still at address 0. The plant, its clock and its logs go on.
+RESET_MACRO = 'macro reset "sysbus.cpu VectorTableOffset 0x08000000; sysbus.nvic Frequency 168000000"'
 
 
 def script(seed, seconds, elf, run_dir, baro_jump=False):
@@ -39,6 +42,7 @@ def script(seed, seconds, elf, run_dir, baro_jump=False):
         f"sysbus.hub EventsPath @{run_dir / 'events.log'}",
         f"sysbus.hub RunSeconds {seconds}",
         f"sysbus LoadELF @{elf}",
+        RESET_MACRO,
         "sysbus.hub Start 1",
         f"sysbus.usart2 CreateFileBackend @{run_dir / 'uart.txt'} true",
     ]

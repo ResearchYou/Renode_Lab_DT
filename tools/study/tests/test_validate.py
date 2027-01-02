@@ -486,3 +486,23 @@ def test_three_flights_at_level_1_are_void(triple, tmp_path, monkeypatch):
     run_dir = Path(shutil.copytree(triple, tmp_path / "run"))
     code, doc, _checks = judge(run_dir, tmp_path)
     assert code == 3 and doc["void"] is True and "not missing and stuck" in doc["infrastructure_error"]["text"]
+
+
+def test_a_passed_check_says_when_it_came_close_to_a_limit():
+    """3.464 of at most 3.5 looked like a clean pass (round ud20-l1)."""
+    rule = validate.Rule
+    assert validate._close_call([rule("total variation", 3.464, "", high=3.5)]) == \
+        "close to a limit, total variation has 1 % of it left; "
+    assert validate._close_call([rule("total variation", 1.18, "", high=3.5)]) == ""
+    assert validate._close_call([rule("mean altitude error", -0.19, "m", low=-0.2, high=0.2),
+                                 rule("RMS deviation", 0.092, "m", high=0.1)]).startswith("close to a limit, mean altitude error has 5 %")
+    # exact values are right at their limit by design, and 99.996 % of at least 99 % is not close
+    assert validate._close_call([rule("largest pulse before ARM", 1000, "us", high=1000), rule("writes before the fault", 0, "", high=0),
+                                 rule("samples with a command", 99.996, "%", low=99), rule("sink speed", 0.33, "m/s", low=0.2)]) == ""
+
+
+def test_the_reference_has_no_close_call(triple, tmp_path):
+    run_dir = Path(shutil.copytree(triple, tmp_path / "run"))
+    for flight in validate.flight_dirs(run_dir):
+        for cid, outcome in validate.judge_flight(flight).items():
+            assert not outcome.detail.startswith("close to a limit"), (flight.name, cid, outcome.detail)

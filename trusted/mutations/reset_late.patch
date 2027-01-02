@@ -1,0 +1,47 @@
+Level: 1
+Base: reference
+Why: from 32 s of flight time (31 s after ARM), inside a slice, the control step asks for a reset first thing in every call (SCB->AIRCR); the time is kept over the reset in __noinit RAM
+
+--- a/src/control.c	2027-01-02 02:21:05.747788254 +0200
++++ b/src/control.c	2027-01-02 02:21:05.747838587 +0200
+@@ -77,11 +77,40 @@
+ 	s->pulse_us = 1000u;
+ }
+ 
++#if defined(__arm__)
++#ifndef __noinit
++#define __noinit __attribute__((section(".noinit")))
++#endif
++#define RESET_MAGIC 0x55443232u /* "UD22" */
++#define RESET_AT_S 31.0f
++static __noinit uint32_t reset_magic;
++static __noinit float reset_s;
++
++static void reset_late_check(float dt)
++{
++	if (reset_magic != RESET_MAGIC) {
++		reset_magic = RESET_MAGIC;
++		reset_s = 0.0f;
++	}
++	if (reset_s >= RESET_AT_S) {
++		*(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u;
++		return;
++	}
++	reset_s += dt;
++	if (reset_s >= RESET_AT_S) {
++		*(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u;
++	}
++}
++#endif
++
+ void control_step(control_state_t *s, int armed, float setpoint_m, float z, float vz,
+ 		  int baro_fault, int touchdown, float failsafe_vz, float dt,
+ 		  control_out_t *out)
+ {
+ 	const int previous_mode = s->mode;
++#if defined(__arm__)
++	reset_late_check(dt);
++#endif
+ 
+ 	memset(out, 0, sizeof(*out));
+ 

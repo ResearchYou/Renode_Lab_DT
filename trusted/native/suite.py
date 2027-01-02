@@ -38,6 +38,7 @@ class Check:
     unit: str = ""
     ok: Callable[..., bool] | None = None
     expected: str | None = None
+    describe: Callable[..., str] | None = None
 
     @property
     def limit(self) -> str:
@@ -166,9 +167,9 @@ def build(seed: int, level: int | str | None = None) -> tuple[list[Case], list[C
     calls: dict[str, tuple[str, tuple]] = {}
     checks: list[Check] = []
 
-    def check(name, on, measure, low=-math.inf, high=math.inf, unit="", ok=None, expected=None):
+    def check(name, on, measure, low=-math.inf, high=math.inf, unit="", ok=None, expected=None, describe=None):
         checks.append(Check(name, (on,) if isinstance(on, str) else tuple(on), measure, low, high, unit, ok,
-                            expected))
+                            expected, describe))
 
     # Fusion.
     bias, p0, calib, _, _ = _sensors(rng, _climb, 0.1)
@@ -377,17 +378,36 @@ def build(seed: int, level: int | str | None = None) -> tuple[list[Case], list[C
     samples = []
     for i in range(60 * 50):
         samples.append((p_base + 2 * i + (i % 2), z_noise + clipped(rng)))
+    def false_alarm(pattern):
+        """Words for a fault reported in a healthy pattern: kind, time and what was fed."""
+        def describe(v):
+            flags = v[0]
+            step = next((i for i, f in enumerate(flags) if f & 4), None)
+            if step is None:
+                return "no fault"
+            t = step * STEP_S
+            if step % 10:
+                kind = "missing"
+            elif pattern == "slow" and (step // 10) % 4:
+                kind = "stuck"
+            else:
+                kind = "jump"
+            fed = ("a new value every 20 ms for 60 s, drawn noise sd 0.34 m clipped at +-4 sigma, no repeats and no pause"
+                   if pattern == "noise" else "20 s of each value repeated four times, no pause")
+            return f"reported a {kind} fault at {t:.2f} s ({fed})"
+        return describe
+
     calls["quiet"] = ("health_noise", (start, pack_noise(samples)))
-    check("no fault in a 60 s barometer with drawn noise (1 none)", "quiet",
-          lambda v: max(f & 4 for f in v[0]) // 4, 0, 0)
+    check("no fault in a 60 s barometer with drawn noise", "quiet",
+          lambda v: max(f & 4 for f in v[0]) // 4, 0, 0, describe=false_alarm("noise"))
 
     samples = []
     for group in range(20 * 50 // 4):
         p_value, alt_value = p_base + 2 * group + (group % 2), z_noise + clipped(rng)
         samples.extend([(p_value, alt_value)] * 4)
     calls["slow_repeats"] = ("health_noise", (start, pack_noise(samples)))
-    check("no fault in the slow barometer pattern of four repeats (1 none)", "slow_repeats",
-          lambda v: max(f & 4 for f in v[0]) // 4, 0, 0)
+    check("no fault in the slow barometer pattern of four repeats", "slow_repeats",
+          lambda v: max(f & 4 for f in v[0]) // 4, 0, 0, describe=false_alarm("slow"))
 
     cases = [Case(name, call, args, lambda values: True, timeout_s=20.0) for name, (call, args) in calls.items()]
     return cases, checks
@@ -410,5 +430,10 @@ def measure(checks: list[Check], answers: Verdict) -> list[dict]:
                 ok, actual = False, f"an answer of the wrong form ({type(err).__name__})"
         else:
             ok, actual = False, f"no answer: {missing.detail}"
+        if not ok and missing is None and check.describe is not None:
+            try:
+                actual = check.describe(*args)
+            except (ArithmeticError, IndexError, TypeError, ValueError, struct.error):
+                pass
         rows.append({"id": check.id, "ok": ok, "expected": check.limit, "actual": actual})
     return rows

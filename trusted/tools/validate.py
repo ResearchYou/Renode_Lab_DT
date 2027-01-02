@@ -295,9 +295,34 @@ def judge_flight(flight: Path) -> dict[str, Outcome]:
         args = (m, fault_t) if cid == "failsafe-landing" else (m,)
         rules = globals()["rules_" + cid.replace("-", "_")](*args)
         failed = [rule for rule in rules if not rule.ok]
-        out[cid] = Outcome(not failed, "; ".join(map(str, failed or rules)), [fm.format_line(cid, m)],
+        detail = "; ".join(map(str, failed)) if failed else _close_call(rules) + "; ".join(map(str, rules))
+        out[cid] = Outcome(not failed, detail, [fm.format_line(cid, m)],
                            failed[0] if failed else None)
     return out
+
+
+CLOSE_CALL = 0.1  # of the limit; the reference keeps a quarter or more (docs/margins.json)
+
+
+def _left(rule: Rule) -> float | None:
+    """What a passed rule has left to its limit, as a share of the limit; None where the limit is the exact value."""
+    if rule.value in (rule.low, rule.high) or rule.low == rule.high:
+        return None
+    if math.isfinite(rule.low) and math.isfinite(rule.high):
+        return min(rule.value - rule.low, rule.high - rule.value) / ((rule.high - rule.low) / 2)
+    if math.isfinite(rule.high):
+        return (rule.high - rule.value) / abs(rule.high)
+    # 99 % of the samples can be exceeded by one point at most
+    return (rule.value - rule.low) / (100 - rule.low if rule.unit == "%" else abs(rule.low))
+
+
+def _close_call(rules: list[Rule]) -> str:
+    """Words in front of a passed check that came near a limit: the run of another seed may not pass it."""
+    near = [(left, rule) for rule in rules if (left := _left(rule)) is not None and left < CLOSE_CALL]
+    if not near:
+        return ""
+    left, rule = min(near, key=lambda pair: pair[0])
+    return f"close to a limit, {rule.what} has {100 * left:.0f} % of it left; "
 
 
 def flight_dirs(run_dir: Path) -> list[Path]:
@@ -508,6 +533,9 @@ def _judge_into(results: Results, run_dir: Path, output_dir: Path) -> int:
         info |= {f"wall_seconds_{index}": ended["wall_seconds"], f"cpu_seconds_{index}": ended["cpu_seconds"],
                  f"busy_{index}": ended.get("busy", {}), f"busy_last_{index}": ended.get("busy_last", {}),
                  f"reached_seconds_{index}": ended.get("reached_seconds")}
+        for key in ("slice_cpu", "open_cpu", "slice_busy"):
+            if ended.get(key) is not None:
+                info[f"renode_{key}_{index}"] = ended[key]
     if not suite.passed:
         info["flown_although_red"] = "QUAD_FLY_ANYWAY=1, for a mutation matrix only"
     if _seed(run_dir):

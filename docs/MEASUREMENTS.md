@@ -362,3 +362,24 @@ equal in every column except `loop_lat_us` (max 133 and 122 us; max |dz| 0 mm).
 All of them fail the host suite as well. A graded run of the reference took 110 to 111 s of wall time at levels 1 and 3 and 117 to 133 s at
 level 2, a flight 28 to 36 s of processor time. The delay after a jump has a margin row of its own in [margins.json](margins.json)
 (`tools/study/margins.py jump`), because three flights on the images are too few for it.
+
+## ud22 (2 January 2027): labkit 1.15.0, a budget of 120 s, a reset of the board
+
+Two pods with seed 301 (`ud22-l2`, `ud22-l2b`, 1 processor, 1500 MiB; outputs in `~/lab-runs/ud22/`), on an image built from
+b23bcdb0 with the changes of this section and a busy limit of 0.6, which was taken out afterwards. The three flights are stuck at
+38.876 s, missing at 46.716 s, jump at 32.660 s.
+
+| Row | Verdict | Processor seconds a flight | What it shows |
+|---|---|---|---|
+| reference, twice | pass, 16 of 16 | 30.2 to 32.7 | busy 2.3 %, largest slice 2.5 %; the log tails of the two rows are equal |
+| `accepted_slow_but_right` (1), `accepted_jump_cusum` (2), `accepted_complementary` (3) | pass | 27.8 to 29.8 | largest slice 2.5 % |
+| `never_returns_late` at each level | `arm-discipline`, `baro-fault`, `failsafe-landing`, `loop-timing` | 31.3 to 32.2 | the plant reaches 60 s on the last pulse; busy 28 % |
+| `reset_late`, `reset_late_l2`, resets from 40 s on | `run-completes` | 120 | stopped at 54.9 s. That is 91 % of the plan, too near its end, so the rows begin at 32 s now |
+| `reset_late_l3` | pass | 37 | the patch stood in a branch that never ran; corrected, not flown |
+| `step_slow` | `run-completes` alone at 36 s | - | the busy limit: why there is none, see [INSTRUCTOR](INSTRUCTOR.md) |
+
+- A slice with resets in it costs 38 processor seconds, one without 2.9. From 32 s on, the budget lasts to about 48 s (80 % of the plan).
+- The budget: the dearest right flights of `ud20mx` took 36.1, 33.9 and 36.3 s at levels 1 to 3, the dearest ever 36.8 s
+  (`k19-ud19`). Three times that, up to the next 10 s, is 120 s; before it was 300 s.
+- A passed check that keeps less than a tenth of its limit says so first ("close to a limit, ..."). The reference keeps a quarter or more.
+- Open: `cmp` of the reference's `plant.csv` and `events.log` with `ud20mx` at the same seed; the matrix does it at seeds 1 and 2.

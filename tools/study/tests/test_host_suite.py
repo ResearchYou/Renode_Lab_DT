@@ -125,3 +125,25 @@ def test_an_answer_that_did_not_come_fails_its_checks():
     cases, checks = suite.build(1)
     rows = suite.measure(checks, Verdict([CaseResult(c.id, False, "it crashed") for c in cases]))
     assert len(rows) == len(checks) and all(not r["ok"] and "it crashed" in r["actual"] for r in rows)
+
+
+def test_a_false_alarm_says_which_fault_when_and_what_was_fed(host_suite, tmp_path):
+    tree = Path(shutil.copytree(REFERENCE, tmp_path / "eager_jump"))
+    health = tree / "src" / "health.c"
+    health.write_text(health.read_text().replace("#define JUMP_THRESHOLD 0.755f", "#define JUMP_THRESHOLD 0.05f"))
+    rows = {row["id"]: row for row in host_suite(tree, 1)}
+    quiet = rows["no fault in a 60 s barometer with drawn noise"]
+    assert not quiet["ok"] and quiet["actual"].startswith("reported a jump fault at ")
+    assert "a new value every 20 ms for 60 s" in quiet["actual"] and "no repeats and no pause" in quiet["actual"]
+    assert "fix" not in quiet["actual"].lower() and "should" not in quiet["actual"].lower()
+    slow = rows["no fault in the slow barometer pattern of four repeats"]
+    assert not slow["ok"] and slow["actual"].startswith("reported a jump fault at ")
+    assert "each value repeated four times" in slow["actual"]
+
+    tree = Path(shutil.copytree(REFERENCE, tmp_path / "eager_stuck"))
+    health = tree / "src" / "health.c"
+    health.write_text(health.read_text().replace("s->same_count >= HEALTH_STUCK_SAMPLES", "s->same_count >= 2"))
+    rows = {row["id"]: row for row in host_suite(tree, 1)}
+    slow = rows["no fault in the slow barometer pattern of four repeats"]
+    assert not slow["ok"] and slow["actual"].startswith("reported a stuck fault at ")
+    assert "each value repeated four times" in slow["actual"]

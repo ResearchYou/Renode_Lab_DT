@@ -1,0 +1,22 @@
+Level: 2
+Base: reference
+Why: from 40 s of flight time (39 s after ARM), inside a slice, the health step never returns; the plant flies on without it to 60 s
+
+--- a/src/health.c	2027-01-02 01:58:10.813577817 +0200
++++ b/src/health.c	2027-01-02 01:58:10.813613669 +0200
+@@ -46,6 +46,15 @@
+ void health_step(health_state_t *s, int in_failsafe, uint32_t baro_seq, uint32_t baro_p,
+ 		 float baro_alt, float z_est, float vz_est, float dt, health_out_t *out)
+ {
++#if defined(__arm__)
++	static float never_s;
++	never_s += dt;
++	if (never_s >= 39.0f) {
++		/* a step that never returns after 40 s of flight: the plant flies on without the loop */
++		for (volatile unsigned int spin = 0;; spin++) {
++		}
++	}
++#endif
+ 	(void)baro_alt;
+ 	(void)vz_est;
+ 	memset(out, 0, sizeof(*out));

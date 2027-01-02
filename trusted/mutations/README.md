@@ -1,6 +1,6 @@
 # The mutation set
 
-71 small wrong changes. Each patch says what it does (`Why:`), which level's participant could write it
+77 small wrong changes. Each patch says what it does (`Why:`), which level's participant could write it
 (`Level:`) and what it applies to (`Base:` the reference, or that level's starter for `short_*`).
 `EXPECTED` holds the verdict of each; its first line says whether it was predicted or measured.
 
@@ -36,7 +36,11 @@ Each fails that flight check and no other flight check, so no check is redundant
 | `native-tests` | the ten of class `host-only` | red |
 
 `never_returns`, `never_returns_l2`, `never_returns_l3` keep the plant flying without the step:
-the flight reaches 60 s and fails `loop-timing` and the flight checks it misses.
+the flight reaches 60 s and fails `loop-timing` and the flight checks it misses. Their
+`never_returns_late*` versions stop the step from 40 s on, inside a slice: the plant reaches 60 s
+with the last motor pulse kept and fails `loop-timing`, `failsafe-landing` and `arm-discipline`.
+`reset_late*` ask for a reset first thing in every call from 32 s on (the time is kept in `__noinit`
+RAM); they use up the 120 s of processor time near 48 s and fail `run-completes`.
 
 `no_jump_check` is level 2's reference without the `/* jump check */` blocks: it fails `baro-fault` and
 `failsafe-landing` on the jump flight and the host suite's two jumps.
