@@ -147,6 +147,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             CatchUp(t);
             if(closed) return;
             nowUs = t;
+            // TIM4 is reset with the machine: its shadow registers start again from 0
+            arr = 0; ccr1 = 0; ccer = 0; cr1 = 0;
             SetInputs(0, false, t);
         }
 
@@ -164,20 +166,33 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         }
 
         // ---- hooks -----------------------------------------------------------------------------
-        private void Hook(string name, string method)
+        // A firmware may write a register in 32, 16 or 8 bits: each width has its own hook on the bus.
+        private void Hook(IBusPeripheral bus, string prefix)
         {
-            IPeripheral peripheral = null;
-            foreach(var n in machine.GetAllNames())
-                if(n == name || n == "sysbus." + name) machine.TryGetByName<IPeripheral>(n, out peripheral);
-            if(peripheral == null) { Log(0, "NOPERIPH " + name); return; }
-            var bus = peripheral as IBusPeripheral;
-            if(bus == null) { Log(0, "NOBUS " + name); return; }
+            HookWidth(bus, typeof(uint), prefix + "32");
+            HookWidth(bus, typeof(ushort), prefix + "16");
+            HookWidth(bus, typeof(byte), prefix + "8");
+        }
+
+        private void HookWidth(IBusPeripheral bus, Type width, string method)
+        {
             var mi = machine.SystemBus.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance)
                 .First(m => m.Name == "SetHookBeforePeripheralWrite" && m.IsGenericMethodDefinition)
-                .MakeGenericMethod(typeof(uint));
+                .MakeGenericMethod(width);
             var del = Delegate.CreateDelegate(mi.GetParameters()[1].ParameterType, this,
                 typeof(SolarPlant).GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance));
             mi.Invoke(machine.SystemBus, new object[] { bus, del, null });
+        }
+
+        private void HookTimer()
+        {
+            IPeripheral peripheral = null;
+            foreach(var n in machine.GetAllNames())
+                if(n == "timer4" || n == "sysbus.timer4") machine.TryGetByName<IPeripheral>(n, out peripheral);
+            if(peripheral == null) { Log(0, "NOPERIPH timer4"); return; }
+            var bus = peripheral as IBusPeripheral;
+            if(bus == null) { Log(0, "NOBUS timer4"); return; }
+            Hook(bus, "OnTimerWrite");
         }
 
         private void HookAdc()
@@ -187,12 +202,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(peripheral == null) { Log(0, "NOADC"); return; }
             var bus = peripheral as IBusPeripheral;
             if(bus == null) return;
-            var mi = machine.SystemBus.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance)
-                .First(m => m.Name == "SetHookBeforePeripheralWrite" && m.IsGenericMethodDefinition)
-                .MakeGenericMethod(typeof(uint));
-            var del = Delegate.CreateDelegate(mi.GetParameters()[1].ParameterType, this,
-                typeof(SolarPlant).GetMethod("OnAdcWrite", BindingFlags.NonPublic | BindingFlags.Instance));
-            mi.Invoke(machine.SystemBus, new object[] { bus, del, null });
+            Hook(bus, "OnAdcWrite");
             var feedMi = peripheral.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance)
                 .FirstOrDefault(m => m.Name == "FeedSample");
             if(feedMi != null)
@@ -208,45 +218,80 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             catch(Exception e) { if(errCount++ < 3) Log(NowUs(), "FEEDERR " + e.Message); }
         }
 
-        private uint OnAdcWrite(uint value, long offset)
+        private uint OnAdcWrite32(uint value, long offset)
         {
-            if(log == null || closed) return value;
-            if(offset == 0x08 && (value & 0x40000000u) != 0)
-            {
-                long t = SyncNow();
-                CatchUp(t);
-                if(closed) return value;
-                nowUs = t;
-                double vbt = BatoffAt(t) ? vout : v0 + kv * q + rbat * il;
-                int rv = Quant(vp, VP_RANGE);
-                int ri = Quant(ip, IP_RANGE);
-                int rb = Quant(vbt, VB_RANGE);
-                Feed(rv, 1);
-                Feed(ri, 2);
-                Feed(rb, 3);
-            }
+            AdcWrite(value, offset);
             return value;
         }
 
-        private uint OnTimerWrite(uint value, long offset)
+        private ushort OnAdcWrite16(ushort value, long offset)
         {
-            if(log == null || closed) return value;
-            if(offset != 0x2C && offset != 0x34 && offset != 0x20) return value;
+            AdcWrite((uint)value << (int)(8 * (offset & 3)), offset & ~3L);
+            return value;
+        }
+
+        private byte OnAdcWrite8(byte value, long offset)
+        {
+            AdcWrite((uint)value << (int)(8 * (offset & 3)), offset & ~3L);
+            return value;
+        }
+
+        private void AdcWrite(uint value, long offset)
+        {
+            if(log == null || closed || offset != 0x08 || (value & 0x40000000u) == 0) return;
             long t = SyncNow();
             CatchUp(t);
-            if(closed) return value;
+            if(closed) return;
             nowUs = t;
-            if(offset == 0x2C) arr = value;
-            else if(offset == 0x34) ccr1 = value;
-            else ccer = value;
-            if(arr > 0)
-            {
-                long nd = (long)ccr1 * 1000L / (long)(arr + 1);
-                if(nd < 0) nd = 0;
-                if(nd > DUTY_MAX) nd = DUTY_MAX;
-                SetInputs((int)nd, effEnable, t);
-            }
+            double vbt = BatoffAt(t) ? vout : v0 + kv * q + rbat * il;
+            int rv = Quant(vp, VP_RANGE);
+            int ri = Quant(ip, IP_RANGE);
+            int rb = Quant(vbt, VB_RANGE);
+            Feed(rv, 1);
+            Feed(ri, 2);
+            Feed(rb, 3);
+        }
+
+        private uint OnTimerWrite32(uint value, long offset)
+        {
+            TimerWrite(value, 0xffffffffu, offset);
             return value;
+        }
+
+        private ushort OnTimerWrite16(ushort value, long offset)
+        {
+            int shift = (int)(8 * (offset & 3));
+            TimerWrite((uint)value << shift, 0xffffu << shift, offset & ~3L);
+            return value;
+        }
+
+        private byte OnTimerWrite8(byte value, long offset)
+        {
+            int shift = (int)(8 * (offset & 3));
+            TimerWrite((uint)value << shift, 0xffu << shift, offset & ~3L);
+            return value;
+        }
+
+        // CR1 (0x00), CCER (0x20), ARR (0x2C), CCR1 (0x34); mask = the bits this access writes.
+        private void TimerWrite(uint value, uint mask, long offset)
+        {
+            if(log == null || closed) return;
+            if(offset != 0x00 && offset != 0x20 && offset != 0x2C && offset != 0x34) return;
+            long t = SyncNow();
+            CatchUp(t);
+            if(closed) return;
+            nowUs = t;
+            if(offset == 0x00) cr1 = (cr1 & ~mask) | value;
+            else if(offset == 0x20) ccer = (ccer & ~mask) | value;
+            else if(offset == 0x2C) arr = (arr & ~mask) | value;
+            else ccr1 = (ccr1 & ~mask) | value;
+            // the pin carries the duty only while the counter runs (CEN) and channel 1 is on (CC1E)
+            long nd = 0;
+            if((cr1 & 1) != 0 && (ccer & 1) != 0 && arr > 0)
+                nd = (long)ccr1 * 1000L / ((long)arr + 1);
+            if(nd > DUTY_MAX) nd = DUTY_MAX;
+            // CR1 is hooked for its CEN bit only: a write that leaves the duty as it was is no event
+            if((offset != 0x00 && arr > 0) || nd != effDuty) SetInputs((int)nd, effEnable, t);
         }
 
         private void OnTimer()
@@ -732,7 +777,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             stepIndex = 0; eMs = 0.0;
             nowUs = 0; effDuty = 0; effEnable = false;
             lastOutEn = -1; lastOutDz = -1; pendingTime = -1;
-            arr = 0; ccr1 = 0; ccer = 0; statusReg = 0;
+            arr = 0; ccr1 = 0; ccer = 0; cr1 = 0; statusReg = 0;
             closed = false;
             LogRaw("MODEL " + level + " " + panel);
             if(fault != FAULT_NONE)
@@ -743,7 +788,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 LogRaw("EV " + t0 + " " + name + " 1");
                 LogRaw("EV " + t1 + " " + name + " 0");
             }
-            Hook("timer4", "OnTimerWrite");
+            HookTimer();
             HookAdc();
             timer.Enabled = true;
         }
@@ -775,7 +820,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private float[] ePanel, eMpp, vb;
         private double vp, ip, il, q, vout, vRef, gRef, fRef, GRef, eMs;
         private int ghint, eHint;
-        private double arr, ccr1, ccer;
+        private uint arr, ccr1, ccer, cr1;
         private int effDuty;
         private bool effEnable;
         private int pendingEn, pendingDz, lastOutEn, lastOutDz;

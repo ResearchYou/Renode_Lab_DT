@@ -13,8 +13,7 @@ def script():
 
 def test_absent_memories_are_unregistered_after_the_platform():
     lines = script()
-    platform = lines.index(
-        "machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl")
+    platform = lines.index("machine LoadPlatformDescription @/o/board.repl")
     for bank in ("fsmcBank1", "rom1", "rom2"):
         assert lines.index(f"sysbus Unregister sysbus.{bank}") > platform
 
@@ -55,3 +54,38 @@ def test_the_model_keeps_its_state_and_clears_its_inputs_on_reset():
     # the state (grid index, panel voltage, current, charge) is not reassigned here
     for keep in ("stepIndex =", "vp =", "ip =", "q =", "vout =", "il ="):
         assert keep not in body
+
+
+def test_the_platform_text_clocks_tim4_at_10_kHz():
+    assert gen_resc.board_repl() == (
+        'using "platforms/boards/stm32f4_discovery-kit.repl"\n\ntimer4:\n    frequency: 10000\n')
+    assert "machine LoadPlatformDescription @/o/board.repl" in script()
+
+
+def test_main_writes_the_platform_text_beside_the_script(tmp_path):
+    elf, plan = tmp_path / "e.elf", tmp_path / "p.txt"
+    gen_resc.main(["--elf", str(elf), "--plan", str(plan), "--out", str(tmp_path / "o")])
+    out = (tmp_path / "o").resolve()
+    assert (out / "board.repl").read_text() == gen_resc.board_repl()
+    assert f"@{out / 'board.repl'}" in (out / "run.resc").read_text()
+
+
+def test_the_quantum_is_the_kernels_tick():
+    assert gen_resc.QUANTUM_US == 1000
+    assert 'emulation SetGlobalQuantum "00:00:00.001000"' in script()
+
+
+def test_the_duty_needs_the_channel_and_the_counter_and_every_write_width():
+    src = (ROOT / "trusted" / "renode" / "SolarPlant.cs").read_text(encoding="utf-8")
+    assert "(cr1 & 1) != 0 && (ccer & 1) != 0" in src
+    for name in ("OnTimerWrite", "OnAdcWrite"):
+        for width in ("32", "16", "8"):
+            assert f"{name}{width}(" in src
+    for width in ("uint", "ushort", "byte"):
+        assert f"typeof({width}), prefix" in src
+
+
+def test_reset_clears_the_timers_shadow_registers():
+    src = (ROOT / "trusted" / "renode" / "SolarPlant.cs").read_text(encoding="utf-8")
+    at = src.index("public void Reset()")
+    assert "arr = 0; ccr1 = 0; ccer = 0; cr1 = 0;" in src[at:src.index("public void Finish()", at)]

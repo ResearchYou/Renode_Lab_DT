@@ -1,7 +1,8 @@
 #!/bin/bash
 # Inside the pod: build each firmware variant once, then fly each run.
 #   run_cluster.sh "label:level:seed:panel:limit_s:variant:row" ...
-# variant: stub (firmware/ as it is), policy (designs.c with the row's Cfg), lean.
+# variant: stub (firmware/ as it is), policy (designs.c with the row's Cfg), lean, reset (lean
+# with smoke/lean/reset.c; row 1, 2 or 3).  HC_QUANTUM_US overrides the script's quantum.
 # row: the designs.c row for policy (e.g. reference, silent); "-" for stub/lean.
 # A run without a MODEL line or without END failed.
 set -u
@@ -44,6 +45,13 @@ for spec in "$@"; do
       lean)
         cp "$WORK/trusted/smoke/lean/main.c" "$tree/src/main.c"
         ;;
+      reset)
+        # lean with resets or register probes in it; row: 1 once, 2 for ever, 3 probe
+        cp "$WORK/trusted/smoke/lean/main.c" "$tree/src/lean.inc"
+        cp "$WORK/trusted/smoke/lean/reset.c" "$tree/src/main.c"
+        echo CONFIG_REBOOT=y >> "$tree/prj.conf"
+        flags="$flags -DHC_RESET=$row"
+        ;;
       part)
         cp "$WORK/trusted/smoke/lean/parts.c" "$tree/src/main.c"
         flags="$flags -DHC_PART=$row"
@@ -66,7 +74,7 @@ for spec in "$@"; do
   mkdir -p "$d"
   cp "$WORK/plans/l${level}s${seed}_${panel}.txt" "$d/plan.txt"
   python3 -B "$WORK/trusted/tools/gen_resc.py" --elf "$dir/zephyr/zephyr.elf" \
-      --plan "$d/plan.txt" --out "$d" || continue
+      --plan "$d/plan.txt" --out "$d" ${HC_QUANTUM_US:+--quantum-us "$HC_QUANTUM_US"} || continue
   rc=0
   /usr/bin/time -o "$d/time.txt" -f "wall=%e user=%U sys=%S maxrss_kb=%M" \
       timeout "$limit" renode --disable-xwt --console --plain -e "include @$d/run.resc" \

@@ -1,5 +1,6 @@
 """judge.py on the host model's own logs (calibration) and on logs flown in Renode."""
 import gzip
+import re
 import sys
 from pathlib import Path
 
@@ -16,8 +17,10 @@ DATA = ROOT / "tests" / "data"
 
 
 def flown(name):
+    """A flown log.  silentA is older than the rest and stamps "100 STAMP 100", which judge.py
+    no longer reads: its lines are brought to today's form here."""
     with gzip.open(DATA / f"{name}.log.gz", "rt", encoding="ascii") as f:
-        return f.read()
+        return re.sub(r"(?m)^\d+ (?=STAMP )", "", f.read())
 
 
 def plan_of(level, seed):
@@ -50,9 +53,7 @@ def test_a_flown_reference_pair_passes():
 
 def test_a_flown_wrong_row_fails_as_the_host_model():
     plan = plan_of(1, 1)
-    logs = [judge.read_log_text(
-        gzip.open(DATA / f"l1s1_{p}.log.gz", "rt", encoding="ascii").read())
-        for p in ("silentA", "silentB")]
+    logs = [judge.read_log_text(flown(f"l1s1_{p}")) for p in ("silentA", "silentB")]
     v, bad, _ = judge.judge(logs, plan)
     host_bad = judge.judge(
         solar.fly(plan, gen_plan.design_cfg(1, "silent")), plan)[1]
@@ -80,3 +81,9 @@ def test_a_log_without_model_line_is_void():
     lines = [x for x in text.splitlines() if not x.startswith("MODEL")]
     v, _, _, _ = judge.judge_logs_text(["\n".join(lines) + "\n"], plan_of(1, 1))
     assert v == "void"
+
+
+def test_a_stamp_has_one_form():
+    assert judge.read_log_text("STAMP 100\n") == [("STAMP", 100)]
+    assert judge.read_log_text("100 STAMP 100\n") == []
+    assert judge.read_log_text("130 OUT 1 0\n") == []

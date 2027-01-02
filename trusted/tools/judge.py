@@ -44,15 +44,11 @@ def read_log_text(raw):
             lines.append(("EV", int(w[1]), w[2], int(w[3])))
         elif k == "OUT":
             lines.append(("OUT", int(w[1]) // 1000, int(w[2]), int(w[3])))
-        elif w[0].isdigit() and len(w) >= 4 and w[1] == "OUT":
-            lines.append(("OUT", int(w[0]) // 1000, int(w[2]), int(w[3])))
         elif k == "BIN":
             lines.append(("BIN", int(w[1]), float(w[2]), float(w[3]), float(w[4]),
                           int(w[5]), int(w[6])))
         elif k == "STAMP":
             lines.append(("STAMP", int(w[1])))
-        elif w[0].isdigit() and len(w) >= 3 and w[1] == "STAMP":
-            lines.append(("STAMP", int(w[2])))
         elif k == "END":
             lines.append(("END", int(w[1])))
     return lines
