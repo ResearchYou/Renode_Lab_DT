@@ -9,7 +9,7 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 ## 1. The lab
 
 <!-- scenario tables: begin -->
-28 scenarios with 64 levels. 2261 wrong programs have a verdict on the images of record: 2145 are refused by the emulated run, 85 by the host suite alone, 31 pass and are excused by name. 229 red-team programs have a verdict too. 341 right programs that are not the reference pass, as did 933 runs of the references. 66 of 66 pairs of flights with equal seeds are equal to the byte. 63 levels have a persona round that counts: 378 sessions, 372 passed in their budget, 198 at the first judged run.
+28 scenarios with 64 levels. 2267 wrong programs have a verdict on the images of record: 2151 are refused by the emulated run, 85 by the host suite alone, 31 pass and are excused by name. 237 red-team programs have a verdict too. 341 right programs that are not the reference pass, as did 939 runs of the references. 66 of 66 pairs of flights with equal seeds are equal to the byte. 60 levels have a persona round that counts: 360 sessions, 354 passed in their budget, 189 at the first judged run.
 
 | Scenario | Subject | Chips | Machines | Difficulty | Levels | Lines to type, by level |
 |---|---|---|---:|---:|---:|---|
@@ -67,9 +67,9 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 | VanGate 1 | `vg12-l1` | 15 (2) | 55 / 0 / 0 | 2 | 1 | 3 | 33 % `door-routing` | 1 of 1 | 6 of 6, 1 | 62.3 | 70.8 |
 | VanGate 2 | `vg12-l2` | 15 (2) | 65 / 0 / 0 | 2 | 2 | 3 | 33 % `door-routing` | 1 of 1 | 6 of 6, 4 | 45.1 | 72.1 |
 | VanGate 3 | `vg12-l3` | 15 (2) | 81 / 0 / 0 | 3 | 2 | 3 | 33 % `door-routing` | 1 of 1 | 6 of 6, 4 | 37.5 | 75.4 |
-| YubiKey 2 | `yk20-l2` | 32 (26) | 24 / 0 / 0 | 0 | 1 | 3 | 92 % `run-completes` | 1 of 1 | 6 of 6, 4 | 15.9 | 80.0 |
-| YubiKey 3 | `yk20-l3` | 32 (23) | 38 / 0 / 0 | 5 | 2 | 3 | 50 % `flash_wear` | 1 of 1 | 6 of 6, 3 | 24.4 | 75.0 |
-| YubiKey 4 | `yk20-l4` | 16 (13) | 23 / 0 / 3 | 0 | 3 | 3 | 93 % `last_eight_refused` | 1 of 1 | 6 of 6, 2 | 9.8 | 68.8 |
+| YubiKey 2 | `yk24-l2` | 33 (26) | 24 / 0 / 0 | 3 | 1 | 5 | 92 % `run-completes` | 1 of 1 | open | - | - |
+| YubiKey 3 | `yk24-l3` | 33 (24) | 38 / 0 / 0 | 8 | 2 | 5 | 50 % `flash_wear` | 1 of 1 | open | - | - |
+| YubiKey 4 | `yk24-l4` | 16 (13) | 23 / 0 / 3 | 2 | 3 | 5 | 93 % `last_eight_refused` | 1 of 1 | open | - | - |
 | GridSync 1 | `gs08-l1` | 11 (2) | 38 / 0 / 0 | 0 | 4 | 14 | 25 % `request-rate` | 1 of 1 | 6 of 6, 3 | 51.8 | 65.8 |
 | GridSync 2 | `gs08-l2` | 15 (2) | 33 / 0 / 1 | 0 | 3 | 14 | 25 % `request-rate` | 1 of 1 | 6 of 6, 5 | 53.7 | 69.2 |
 | PinVault 1 | `pv13-l1` | 14 (2) | 44 / 0 / 0 | 4 | 2 | 6 | 100 % `answers` | 1 of 1 | 6 of 6, 5 | 36.2 | 74.2 |
@@ -86,8 +86,8 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 | CarpatSat 2 | `cs19-l2` | 16 (2) | 19 / 0 / 0 | 1 | 10 | 4 | 29 % `bus-discipline` | 1 of 1 | 6 of 6, 4 | 48.6 | 62.5 |
 | TideMark 1 | `tm16-l1` | 12 (2) | 33 / 0 / 0 | 3 | 3 | 6 | 33 % `line-period` | 1 of 1 | 6 of 6, 5 | 44.7 | 77.9 |
 | TideMark 2 | `tm16-l2` | 18 (2) | 39 / 1 / 0 | 3 | 2 | 6 | 46 % `fifo-samples` | 1 of 1 | 6 of 6, 2 | 28.5 | 68.8 |
-| ColdGate 1 | `cg17-l1` | 12 (2) | 31 / 0 / 0 | 1 | 2 | 3 | 94 % `replies` | 1 of 1 | 6 of 6, 5 | 77.0 | 68.8 |
-| ColdGate 2 | `cg17-l2` | 18 (15) | 20 / 0 / 0 | 1 | 5 | 3 | 62 % `broadcast` | 1 of 1 | 6 of 6, 4 | 49.5 | 73.8 |
+| ColdGate 1 | `cg18-l1` | 12 (2) | 34 / 0 / 0 | 1 | 2 | 3 | 94 % `replies` | 1 of 1 | 6 of 6, 5 | 77.0 | 68.8 |
+| ColdGate 2 | `cg18-l2` | 18 (15) | 23 / 0 / 0 | 1 | 5 | 3 | 62 % `broadcast` | 1 of 1 | 6 of 6, 4 | 49.5 | 73.8 |
 | UndaVerde 1 | `uv21-l1` | 11 (2) | 23 / 0 / 0 | 2 | 3 | 21 | 37 % `startup-sequence` | 1 of 1 | 6 of 6, 5 | 71.8 | 79.2 |
 | UndaVerde 2 | `uv21-l2` | 17 (2) | 18 / 0 / 0 | 2 | 4 | 21 | 33 % `green-wave` | 1 of 1 | 6 of 6, 5 | 53.3 | 66.7 |
 | UndaVerde 3 | `uv21-l3` | 19 (2) | 9 / 0 / 0 | 2 | 4 | 21 | 30 % `min-green` | 1 of 1 | 6 of 6, 3 | 54.7 | 72.1 |

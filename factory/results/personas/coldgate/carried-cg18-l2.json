@@ -1,0 +1,95 @@
+{
+ "schema": "persona.carried/1",
+ "image": "renode-lab/coldgate",
+ "from": "cg15-l2",
+ "to": "cg18-l2",
+ "surface_sha256": "a5e9f02f3de5e7666455fff12f4f4cbb000779235bde1cf87ead773a0b35757c",
+ "surface_files": 17,
+ "judged_runs": 9,
+ "same": 9,
+ "carried": true,
+ "reworded": {
+  "files": [
+   "problem/problem.md"
+  ],
+  "lines": 2,
+  "reason": "the statement says how a busy or stuck run is stopped and judged; nothing about the firmware, the bus or the checks changed"
+ },
+ "differs": [],
+ "runs": [
+  {
+   "run": "ana-georgescu-r01",
+   "seeds": [
+    2110512789
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "andrei-ionescu-r01",
+   "seeds": [
+    1014206089
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "cristian-neagu-r01",
+   "seeds": [
+    367443042
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "darius-stan-r01",
+   "seeds": [
+    1441750229
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r02",
+   "seeds": [
+    749136889
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ioana-popescu-r01",
+   "seeds": [
+    1452993287
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ioana-popescu-r02",
+   "seeds": [
+    1814952478
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ioana-popescu-r03",
+   "seeds": [
+    969766859
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "sofia-martins-r01",
+   "seeds": [
+    851717225
+   ],
+   "then": "pass",
+   "now": "pass"
+  }
+ ],
+ "flown_in": "~/lab-runs/carry/coldgate-cg18-l2",
+ "written": "2027-01-02T03:33"
+}

@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-02 03:21
+Last update: 2027-01-02 04:51. **The FEP engine was still down at 04:50** (`~/lab-scratch/fepwait.sh` waits for it; then: flags `ROUND`, workers)
 
 ## Clock
 
@@ -21,10 +21,9 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 
 | Unit or worker | What | Limit |
 |---|---|---|
-| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "3600 2" now, "5000 3" again when workers fly (from 04:40). Running: PressGuard `ps23b` (the 232 rows of levels 2 to 4 that `ps23` did not reach in its twelve hours; until about 14:00 on 2 January), VoltChain `bms18` (`e6933aa7`, since 02:39). Then CarpatSat `cs20` (`a3aaef52`, statements changed: regression and new rounds), GridSync `gs10` (`76e7b9e1`), UndaVerde `uv22` (`80e896cf`), TimeCage `tc14`, `hold` (62 images with and without the hold to processor 0, for chapter results-method) |
+| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "3600 2" now, "5000 3" again when workers fly (from 04:40). Running: PressGuard `ps23b` (the 232 rows of levels 2 to 4 that `ps23` did not reach in its twelve hours; until about 14:00 on 2 January), VoltChain `bms18` (`e6933aa7`, since 02:39), CarpatSat `cs20` (`a3aaef52`, since 03:33; statements changed: regression and new rounds). Then GridSync `gs10` (`76e7b9e1`), UndaVerde `uv22` (`80e896cf`), TimeCage `tc14`, `hold` (62 images with and without the hold to processor 0, for chapter results-method) |
 | `factory-rounds` | the persona rounds of `~/lab-sessions/logs/rounds-0101.tsv`, two sessions at a time; done up to `rl13-l2`; next `lk20-l2` (MeterLink level 2, R8 reworded): make `~/lab-runs/lk20mx/ROUND` after 04:40 | no start after 2 Jan 14:30 |
 | `yk24` rounds | `yk24-l2/-l3/-l4` start with the flag `~/lab-runs/yk24mx/ROUND`: make it after 04:40; matrix clean, surfaces extracted, hints written | - |
-| `factory-carry-cg18` | the 17 judged runs of ColdGate's rounds replayed on `cg18` (out `~/lab-runs/carry/coldgate-cg18-l1`, `-l2`); then `reggate` | 03:40 |
 
 Briefs `~/lab-reports/20261226/briefs/` (next number `w386`; waiting, in this order: `w368` (HALO), `w382` (GhostTag: a run of 36 s instead of 283), `w375` (HelioCharge), `w385` (printed plan, second part: pairs, the lesson's code gone), `w384` (UnderDeck `ud23`, head `1b9b36a0`), `w376` (StreamGate), `w383` (what a simulated second costs, a planned experiment), `w366`, `w367`, `w380` (StackWatch), `w381` (QuietTick)), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.1 GB available. Two test suites at most (`pt-wait.sh`), no builds here. No `find /` and nothing under `/mnt/cephfs` (it hangs). **No search

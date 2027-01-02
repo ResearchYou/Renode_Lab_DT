@@ -18,7 +18,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | QuakeNet | record | `audit/quakenet` | `7733dc9` | 13 | 1 | L1: 173, L2: 136 | 10 | 93 (L1: 1 harness, 8 host_only, 46 killed, 11 red_team; L2: 8 host_only, 32 killed, 8 red_team, 10 solution) |
 | SkyPatch | record | `dev/skypatch-one-clock` | `6d3c1bf` | 14 | L1: 4 | L1: 190 | 9 | 28 (L1: 27 killed, 7 red_team, 5 solution, 1 survives) |
 | VanGate | record | `audit/vangate` | `c0bbb1c` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 83 (L1: 55 killed, 28 not_applicable, 2 red_team, 1 solution; L2: 65 killed, 17 not_applicable, 2 red_team, 2 solution; L3: 81 killed, 3 red_team, 2 solution) |
-| YubiKey | record | `dev/yubikey-l3-statement` | `1905217` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 45, L4: 15 | 8 | 88 (L2: 24 killed, 1 solution; L3: 38 killed, 5 red_team, 2 solution; L4: 23 killed, 3 solution, 3 survives) |
+| YubiKey | record | `dev/yubikey-l3-statement` | `c0d2e41` | 50 | L2: 26, L3: 24, L4: 13 | L2: 32, L3: 45, L4: 15 | 8 | 88 (L2: 24 killed, 3 red_team, 1 solution; L3: 38 killed, 8 red_team, 2 solution; L4: 23 killed, 2 red_team, 3 solution, 3 survives) |
 | GridSync | record | `gridsync/scenario` | `59e5454` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 4 solution; L2: 33 killed, 3 solution, 1 survives) |
 | PinVault | record | `pinvault/scenario` | `1890052` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 74 (L1: 44 killed, 4 red_team, 2 solution; L2: 37 killed, 6 red_team, 5 solution) |
 | MeterLink | record | `stm32f4/meterlink` | `d68de07` | 18 | L1: 2, L2: 2 | L1: 206, L2: 137 | 8 | 46 (L1: 28 killed, 3 red_team, 9 solution; L2: 27 killed, 2 red_team, 15 solution) |
@@ -27,7 +27,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | GaraVoce | record | `dev/garavoce-pace-marks` | `260bca9` | 13 | 2 | L1: 54, L2: 40 | 23 | 66 (L1: 4 host_only, 43 killed, 4 red_team, 5 solution; L2: 2 host_only, 30 killed, 4 red_team, 6 solution) |
 | CarpatSat | record | `carpatsat/scenario` | `0c45cc6` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 27 (L1: 9 killed, 6 solution; L2: 19 killed, 1 red_team, 10 solution) |
 | TideMark | record | `dev/tidemark-pace-marks` | `c42e6f9` | 18 | L1: 2, L2: 2 | L1: 109, L2: 77 | n/a | 52 (L1: 33 killed, 3 red_team, 3 solution; L2: 1 host_only, 39 killed, 3 red_team, 2 solution) |
-| ColdGate | record | `dev/coldgate-pace-marks` | `2755fca` | 18 | L1: 2, L2: 15 | L1: 189, L2: 182 | n/a | 51 (L1: 31 killed, 1 red_team, 2 solution; L2: 20 killed, 1 red_team, 5 solution) |
+| ColdGate | record | `dev/coldgate-pace-marks` | `369b14f` | 18 | L1: 2, L2: 15 | L1: 189, L2: 182 | n/a | 57 (L1: 34 killed, 1 red_team, 2 solution; L2: 23 killed, 1 red_team, 5 solution) |
 | UndaVerde | record | `undaverde/scenario` | `39a24e1` | 19 | L1: 2, L2: 2, L3: 2 | L1: 157, L2: 172, L3: 86 | n/a | 43 (L1: 23 killed, 2 red_team, 3 solution; L2: 18 killed, 2 red_team, 4 solution; L3: 9 killed, 2 red_team, 4 solution) |
 | TimeCage | record | `dev/timecage-pace-marks` | `5e9e70f` | 16 | L1: 2, L2: 2, L3: 5 | L1: 61, L2: 80, L3: 73 | n/a | 64 (L1: 23 killed, 2 red_team, 3 solution; L2: 26 killed, 2 red_team, 5 solution; L3: 16 killed, 2 red_team, 4 solution, 1 survives) |
 | QuietTick | record | `quiettick/scenario` | `20d082c` | 13 | L1: 2, L2: 2 | L1: 91, L2: 70 | n/a | 43 (L1: 20 killed, 2 red_team, 7 solution; L2: 42 killed, 2 red_team, 9 solution) |
@@ -75,9 +75,9 @@ judged tree, from its own copy or from the name of the base image.
 | VanGate | 1 | `vg12-l1` | cb817b8 | 5bb25cdf4d14 | 1.8.0 | 3 of 3 | 2 of 2 | 55 of 55 | 0 | 0 |
 | VanGate | 2 | `vg12-l2` | cb817b8 | 11dacea1ea7b | 1.8.0 | 3 of 3 | 2 of 2 | 65 of 65 | 0 | 0 |
 | VanGate | 3 | `vg12-l3` | cb817b8 | 10e123f8e907 | 1.8.0 | 3 of 3 | 2 of 2 | 81 of 81 | 0 | 0 |
-| YubiKey | 2 | `yk20-l2` | abc941b | 7fdc2fb3eb11 | 1.8.0 | 3 of 3 | 2 of 2 | 24 of 24 | 0 | 0 |
-| YubiKey | 3 | `yk20-l3` | abc941b | 279e504a50b2 | 1.8.0 | 3 of 3 | 2 of 2 | 38 of 38 | 0 | 0 |
-| YubiKey | 4 | `yk20-l4` | abc941b | 7cd235361635 | 1.8.0 | 3 of 3 | 2 of 2 | 26 of 26 | 0 | 0 |
+| YubiKey | 2 | `yk24-l2` | 23802e2 | e5b072ade09b | 1.8.0 | 5 of 5 | 4 of 4 | 24 of 24 | 0 | 0 |
+| YubiKey | 3 | `yk24-l3` | 23802e2 | 95e167192534 | 1.8.0 | 5 of 5 | 4 of 4 | 38 of 38 | 0 | 0 |
+| YubiKey | 4 | `yk24-l4` | 23802e2 | 617412c2dee8 | 1.8.0 | 5 of 5 | 4 of 4 | 26 of 26 | 0 | 0 |
 | GridSync | 1 | `gs08-l1` | 6f5286b | ad52f6273119 | 1.6.0 | 14 of 14 | 2 of 2 | 38 of 38 | 0 | 0 |
 | GridSync | 2 | `gs08-l2` | 6f5286b | 2a3dadf08219 | 1.6.0 | 14 of 14 | 2 of 2 | 34 of 34 | 0 | 0 |
 | PinVault | 1 | `pv13-l1` | 495c78b | 4bd92115a3bd | 1.10.0 | 6 of 6 | 3 of 3 | 44 of 44 | 0 | 0 |
@@ -94,8 +94,8 @@ judged tree, from its own copy or from the name of the base image.
 | CarpatSat | 2 | `cs19-l2` | 2ac7fe4 | d3b29301dc19 | 1.8.0 | 4 of 4 | 3 of 3 | 19 of 19 | 0 | 0 |
 | TideMark | 1 | `tm16-l1` | ece0b6e | c2ce052720eb | 1.12.0 | 6 of 6 | 4 of 4 | 33 of 33 | 0 | 0 |
 | TideMark | 2 | `tm16-l2` | ece0b6e | bd7eaa090d6e | 1.12.0 | 6 of 6 | 4 of 4 | 40 of 40 | 0 | 0 |
-| ColdGate | 1 | `cg17-l1` | 5dc4e18 | 93b667f91533 | 1.7.0 | 3 of 3 | 1 of 1 | 31 of 31 | 0 | 0 |
-| ColdGate | 2 | `cg17-l2` | 5dc4e18 | 3f8c4be75dc3 | 1.7.0 | 3 of 3 | 1 of 1 | 20 of 20 | 0 | 0 |
+| ColdGate | 1 | `cg18-l1` | b9848a6 | 261a923ebc5e | 1.10.0 | 3 of 3 | 1 of 1 | 34 of 34 | 0 | 0 |
+| ColdGate | 2 | `cg18-l2` | b9848a6 | e1f9ea85c494 | 1.10.0 | 3 of 3 | 1 of 1 | 23 of 23 | 0 | 0 |
 | UndaVerde | 1 | `uv21-l1` | 1becacc | b191a1459162 | 1.9.0 | 21 of 21 | 2 of 2 | 23 of 23 | 0 | 0 |
 | UndaVerde | 2 | `uv21-l2` | 1becacc | a3ca8b966df8 | 1.9.0 | 21 of 21 | 2 of 2 | 18 of 18 | 0 | 0 |
 | UndaVerde | 3 | `uv21-l3` | 1becacc | 7e28a5a7e351 | 1.9.0 | 21 of 21 | 2 of 2 | 9 of 9 | 0 | 0 |
@@ -200,7 +200,7 @@ baseline is given per level).
 - QuakeNet: native-tests, detector-bench, station-audit, **build**, heartbeat-rate, sync-accuracy, tdma-discipline, pick-accuracy, no-false-pick, sensor-health, retransmit, trusted-inputs, run-completes
 - SkyPatch: **build**, **trusted-inputs**, **run-completes**, all-updated, resume-after-cut, commit-cut, trial-cut, rollback, forged-rejected, downgrade-rejected, truncated-rejected, erase-discipline, airtime, **no-silence**
 - VanGate: **build**, native-tests, **trusted-inputs**, run-completes, cluster-period, signal-packing, door-routing, e2e-drop, timeout, firewall, uds-session, uds-read, uds-security, uds-timing, no-flood
-- YubiKey: **run-completes**, get_info, auth_first, replay_next_seq, auth_101, auth_102, auth_103, low_nonce_not_full, replay_distance_2, replay_same_seq, replay_no_touch, bad_crc_replay, unknown_cmd, nonce_new_challenge, nonce_last_byte, auth_104, auth_105, auth_106, auth_107, auth_108, auth_109, replay_stale, stale_boundary, replay_in_window, auth_fresh, bad_crc_unknown_cmd, ring_holds_eight, ring_order, bad_guard, state_in_flash, flash_program, flash_wear, answers, low_nonce_seven_pairs, cut_first_word, cut_mid_record, cut_last_word, cut_twice, cut_in_erase, cut_after_erase, cut_new_sector, cut_other_sector, cut_back_again, last_eight_refused, always_a_copy, auth_10a, auth_10b, auth_10c, ring_forgets_ninth
+- YubiKey: **run-completes**, get_info, auth_first, replay_next_seq, auth_101, auth_102, auth_103, low_nonce_not_full, replay_distance_2, replay_same_seq, replay_no_touch, bad_crc_replay, unknown_cmd, nonce_new_challenge, nonce_last_byte, auth_104, auth_105, auth_106, auth_107, auth_108, auth_109, replay_stale, stale_boundary, replay_in_window, auth_fresh, bad_crc_unknown_cmd, ring_holds_eight, ring_order, bad_guard, state_in_flash, flash_program, flash_wear, answers, low_nonce_seven_pairs, cut_first_word, cut_mid_record, cut_last_word, cut_twice, cut_in_erase, cut_after_erase, cut_new_sector, cut_other_sector, cut_back_again, last_eight_refused, always_a_copy, auth_10a, auth_10b, auth_10c, ring_forgets_ninth, drawn_replays
 - GridSync: **build**, native-tests, **trusted-inputs**, run-completes, acquire, accuracy, thermal, foreign-messages, honest-quality, no-step, request-rate, congestion, best-master, holdover, recovery
 - PinVault: **build**, native-tests, **trusted-inputs**, run-completes, answers, bolt, lockout, battery-pull, constant-time, slot-hiding, journal-cuts, tamper, pin-change, wear
 - MeterLink: **build**, host-tests, **trusted-inputs**, run-completes, framing, connect, reads, split, sequence, ignores, long, frame-size, window-limit, window-used, not-ready, retransmit, once, idle-end
@@ -313,9 +313,9 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | YubiKey | `yk17-l4` | 6 | 6 | 6 | 16.7 | 71.7 | 3 | 0 | 2 |
 | YubiKey | `yk17-l2` | 6 | 6 | 6 | 16.2 | 78.8 | 0 | 0 | 3 |
 | YubiKey | `yk19` | 6 | 6 | 6 | 21.5 | 77.1 | 0 | 0 | 5 |
-| YubiKey | `yk20-l3` (current) | 6 | 6 | 6 | 24.4 | 75 | 0 | 0 | 3 |
-| YubiKey | `yk20-l2` (current) | 6 | 6 | 6 | 15.9 | 80 | 0 | 0 | 4 |
-| YubiKey | `yk20-l4` (current) | 6 | 6 | 6 | 9.8 | 68.8 | 2 | 0 | 2 |
+| YubiKey | `yk20-l3` | 6 | 6 | 6 | 24.4 | 75 | 0 | 0 | 3 |
+| YubiKey | `yk20-l2` | 6 | 6 | 6 | 15.9 | 80 | 0 | 0 | 4 |
+| YubiKey | `yk20-l4` | 6 | 6 | 6 | 9.8 | 68.8 | 2 | 0 | 2 |
 | GridSync | `gs05-l1` | 6 | 6 | 5 | 60.1 | 72.5 | 0 | 0 | 2 |
 | GridSync | `gs05-l2` | 6 | 6 | 6 | 40 | 65.8 | 3 | 0 | 1 |
 | GridSync | `gs06-l1` | 6 | 6 | 6 | 57.4 | 72.1 | 0 | 0 | 1 |
@@ -417,7 +417,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | QuakeNet | `qn25-l1`, `qn25-l2` | none | `qn06`, `qn07`, `qn21`, `qn21-l2`, `qn24-l2`, `qn25-l2` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
 | SkyPatch | `sp22-l1` | none | `sp19-l1`, `sp21-l1` | `sp16-l1` | none |
 | VanGate | `vg12-l1`, `vg12-l2`, `vg12-l3` | none | `vg09-l1`, `vg09-l2`, `vg09-l3`, `vg10-l1`, `vg10-l2`, `vg10-l3` | `vg10-l1`, `vg10-l2`, `vg10-l3` | none |
-| YubiKey | `yk20-l2`, `yk20-l3`, `yk20-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2`, `yk19`, `yk20-l3`, `yk20-l2`, `yk20-l4` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
+| YubiKey | `yk24-l2`, `yk24-l3`, `yk24-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2`, `yk19`, `yk20-l3`, `yk20-l2`, `yk20-l4` | `yk10`, `yk12`, `yk20-l3`, `yk20-l4`, `yk21w-l2`, `yk22w-l2` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
 | GridSync | `gs08-l1`, `gs08-l2` | none | `gs05-l1`, `gs05-l2`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2`, `gs08-l2` | `gs03-l1`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2`, `gs08-l1`, `gs08-l2` | none |
 | PinVault | `pv13-l1`, `pv13-l2` | none | `pv10-l1`, `pv10-l2`, `pv11-l2` | none | none |
 | MeterLink | `lk20-l1`, `lk20-l2` | none | `lk12-l1`, `lk12-l2`, `lk18-l2`, `lk18-l1`, `lk19-l2`, `lk19-l1` | `lk07-l1`, `lk07-l2`, `lk07c-l1`, `lk07d-l1`, `lk07d-l2`, `lk08-l1`, `lk08-l2`, `lk12-l1`, `lk12-l2`, `lk17-l1`, `lk17-l2`, `lk18-l1`, `lk18-l2`, `lk19-l1`, `lk19-l2`, `lk20-l1`, `lk20-l2` | none |
@@ -426,7 +426,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GaraVoce | `gv08-l1`, `gv08-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1`, `gv08-l1`, `k19-gv07-l1` | none |
 | CarpatSat | `cs19-l1`, `cs19-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2`, `cs16-l2`, `cs17-l1`, `cs17-l2`, `cs19-l1`, `cs19-l2` | `cs12-l1`, `cs17-l2`, `k18-cs18-l2` | none |
 | TideMark | `tm16-l1`, `tm16-l2` | none | `tm10-l1`, `tm10-l2`, `tm15-l2`, `tm16-l1`, `tm16-l2` | `k19-tm14-l1`, `tm08-l1`, `tm10-l1` | none |
-| ColdGate | `cg17-l1`, `cg17-l2` | none | `cg12-l1`, `cg12-l2`, `cg15-l1`, `cg15-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
+| ColdGate | `cg18-l1`, `cg18-l2` | none | `cg12-l1`, `cg12-l2`, `cg15-l1`, `cg15-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
 | UndaVerde | `uv21-l1`, `uv21-l2`, `uv21-l3` | none | `uv15-l1`, `uv15-l2`, `uv15-l3`, `uv17-l1`, `uv17-l3`, `uv17-l2`, `uv18-l1`, `uv18-l2`, `uv18-l3`, `uv20-l2`, `uv20-l1`, `uv20-l3` | none | none |
 | TimeCage | `tc12-l1`, `tc12-l2`, `tc12-l3` | none | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none |
 | QuietTick | `qt09-l1`, `qt09-l2` | none | `qt04-l1`, `qt04-l2`, `qt07d-l2`, `qt07d-l1` | `qt03-lN`, `qt06-l2`, `qt07d-l1` | none |

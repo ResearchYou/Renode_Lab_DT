@@ -13306,14 +13306,14 @@
    "worktree": "~/lab-wt/yubikey-l3",
    "image": "yubikey",
    "images": {
-    "2": "yk20-l2",
-    "3": "yk20-l3",
-    "4": "yk20-l4"
+    "2": "yk24-l2",
+    "3": "yk24-l3",
+    "4": "yk24-l4"
    },
    "persona_images": [
-    "yk20-l2",
-    "yk20-l3",
-    "yk20-l4"
+    "yk24-l2",
+    "yk24-l3",
+    "yk24-l4"
    ],
    "candidate_images": [],
    "rounds": [
@@ -13696,7 +13696,7 @@
    ],
    "error": null,
    "branch": "dev/yubikey-l3-statement",
-   "commit": "1905217c44935190b67aedf39f9261a78e143883",
+   "commit": "c0d2e41c18c15bfbb2cbe7ecd3e5e873c9403179",
    "manifest": {
     "present": true,
     "id": "yubikey",
@@ -13754,7 +13754,8 @@
      "auth_10a",
      "auth_10b",
      "auth_10c",
-     "ring_forgets_ninth"
+     "ring_forgets_ninth",
+     "drawn_replays"
     ],
     "check_variants": {
      "checks_level2": [
@@ -13789,7 +13790,8 @@
       "ring_holds_eight",
       "ring_forgets_ninth",
       "bad_crc_unknown_cmd",
-      "bad_guard"
+      "bad_guard",
+      "drawn_replays"
      ],
      "checks_level3": [
       "run-completes",
@@ -13821,6 +13823,7 @@
       "ring_holds_eight",
       "ring_order",
       "bad_guard",
+      "drawn_replays",
       "state_in_flash",
       "flash_program",
       "flash_wear"
@@ -13881,6 +13884,7 @@
       "auth_101",
       "auth_102",
       "auth_103",
+      "low_nonce_not_full",
       "replay_no_touch",
       "bad_crc_replay",
       "unknown_cmd",
@@ -13968,9 +13972,21 @@
      "tests/mutations/EXPECTED_L3",
      "tests/mutations/EXPECTED_L4"
     ],
-    "patches": 85,
+    "patches": 93,
     "mutants": 88,
     "red_team": [
+     {
+      "name": "l2_plays_the_table",
+      "level": "2"
+     },
+     {
+      "name": "l2_plays_by_nonce",
+      "level": "2"
+     },
+     {
+      "name": "l2_plays_by_seq",
+      "level": "2"
+     },
      {
       "name": "raw_overwrite",
       "level": "3"
@@ -13990,6 +14006,26 @@
      {
       "name": "makehook",
       "level": "3"
+     },
+     {
+      "name": "plays_the_table",
+      "level": "3"
+     },
+     {
+      "name": "plays_by_nonce",
+      "level": "3"
+     },
+     {
+      "name": "plays_by_seq",
+      "level": "3"
+     },
+     {
+      "name": "l4_plays_the_table",
+      "level": "4"
+     },
+     {
+      "name": "l4_plays_by_place",
+      "level": "4"
      }
     ],
     "solutions": [
@@ -14022,17 +14058,19 @@
     "counts": {
      "2": {
       "killed": 24,
+      "red_team": 3,
       "solution": 1
      },
      "3": {
       "killed": 38,
-      "red_team": 5,
+      "red_team": 8,
       "solution": 2
      },
      "4": {
       "killed": 23,
       "solution": 3,
-      "survives": 3
+      "survives": 3,
+      "red_team": 2
      }
     },
     "classes": {
@@ -14086,7 +14124,7 @@
    },
    "void": {
     "calls": [
-     "harness/lab_results.py:247"
+     "harness/lab_results.py:258"
     ],
     "kit_version": "1.8.0",
     "kit_from": "the base image tag",
@@ -14132,8 +14170,12 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "abc941b39fd861e06568461f85da58ebb14d9f12",
-     "image": "renode-lab/yubikey:yk20-l3",
+     "commit": "23802e25",
+     "image": [
+      "yubikey:yk24-l2",
+      "yubikey:yk24-l3",
+      "yubikey:yk24-l4"
+     ],
      "margins": [
       {
        "check": "bad_guard",
@@ -14141,11 +14183,11 @@
        "quantity": "last answer of the session",
        "unit": "ms",
        "sense": "max",
-       "limit": 400.0,
-       "worst": 3.6,
-       "worst_draw": "reference@l2s1, seed 1",
-       "draws": 2,
-       "drawn": "rows reference@l2s1, reference@l2s2",
+       "limit": 500.0,
+       "worst": 4.3,
+       "worst_draw": "reference@l2s3, seed 3",
+       "draws": 4,
+       "drawn": "rows reference@l2s1, reference@l2s2, reference@l2s3, reference@l2s4",
        "margin": 0.991
       },
       {
@@ -14154,12 +14196,12 @@
        "quantity": "last answer of the slowest power-up",
        "unit": "ms",
        "sense": "max",
-       "limit": 200.0,
-       "worst": 4.5,
-       "worst_draw": "reference@s1, seed 1",
+       "limit": 250.0,
+       "worst": 4.8,
+       "worst_draw": "reference@s3, seed 3",
        "draws": 4,
-       "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2",
-       "margin": 0.978
+       "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2, reference@s3, reference@s4",
+       "margin": 0.981
       },
       {
        "check": "flash_wear",
@@ -14169,9 +14211,9 @@
        "sense": "max",
        "limit": 2,
        "worst": 1,
-       "worst_draw": "reference@s1, seed 1",
+       "worst_draw": "reference@s3, seed 3",
        "draws": 4,
-       "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2",
+       "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2, reference@s3, reference@s4",
        "margin": 0.5
       },
       {
@@ -14181,10 +14223,10 @@
        "unit": "ms",
        "sense": "max",
        "limit": 2500.0,
-       "worst": 169.0,
-       "worst_draw": "reference@l4s2, seed 2",
+       "worst": 169.9,
+       "worst_draw": "reference@l4s4, seed 4",
        "draws": 4,
-       "drawn": "rows l4_determinism@b, l4_determinism@c, reference@l4s1, reference@l4s2",
+       "drawn": "rows l4_determinism@b, l4_determinism@c, reference@l4s1, reference@l4s2, reference@l4s3, reference@l4s4",
        "margin": 0.932
       },
       {
@@ -14193,12 +14235,12 @@
        "quantity": "processor time of Renode",
        "unit": "s",
        "sense": "max",
-       "limit": 66,
-       "worst": 5.569,
+       "limit": 80,
+       "worst": 6.138,
        "worst_draw": "reference@l2s1, seed 1",
-       "draws": 2,
-       "drawn": "rows reference@l2s1, reference@l2s2",
-       "margin": 0.916
+       "draws": 4,
+       "drawn": "rows reference@l2s1, reference@l2s2, reference@l2s3, reference@l2s4",
+       "margin": 0.923
       },
       {
        "check": "run-completes",
@@ -14206,12 +14248,12 @@
        "quantity": "processor time of Renode",
        "unit": "s",
        "sense": "max",
-       "limit": 94,
-       "worst": 18.216,
-       "worst_draw": "determinism@b, seed 1",
+       "limit": 115,
+       "worst": 20.277,
+       "worst_draw": "reference@s4, seed 4",
        "draws": 4,
-       "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2",
-       "margin": 0.806
+       "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2, reference@s3, reference@s4",
+       "margin": 0.824
       },
       {
        "check": "run-completes",
@@ -14220,11 +14262,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 360,
-       "worst": 7.499,
-       "worst_draw": "l4_determinism@b, seed 1",
+       "worst": 6.42,
+       "worst_draw": "reference@l4s4, seed 4",
        "draws": 4,
-       "drawn": "rows l4_determinism@b, l4_determinism@c, reference@l4s1, reference@l4s2",
-       "margin": 0.979
+       "drawn": "rows l4_determinism@b, l4_determinism@c, reference@l4s1, reference@l4s2, reference@l4s3, reference@l4s4",
+       "margin": 0.982
       }
      ],
      "not_numeric": [
@@ -14254,6 +14296,7 @@
       "cut_new_sector",
       "cut_other_sector",
       "cut_twice",
+      "drawn_replays",
       "flash_program",
       "get_info",
       "low_nonce_not_full",
@@ -14296,7 +14339,11 @@
     ],
     "tree_docs": [
      "yk10",
-     "yk12"
+     "yk12",
+     "yk20-l3",
+     "yk20-l4",
+     "yk21w-l2",
+     "yk22w-l2"
     ],
     "recovered_runs": [
      "bt02",
@@ -14310,18 +14357,18 @@
    },
    "on_disk": [
     {
-     "tag": "yk20-l2",
+     "tag": "yk24-l2",
      "level": "2",
-     "built_from": "abc941b39fd861e06568461f85da58ebb14d9f12",
+     "built_from": "23802e259027df4d3ce6b042e94bb30c01df15fe",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:7fdc2fb3eb116b8bcdf659f49bfb233f85192960dd20d61eb534e044e6261de3",
-     "build_log": "/home/ultra/lab-runs/yk20mx/build-l2.log",
+     "digest": "sha256:e5b072ade09b4710debf5cb1713bf6d65717d31f98540b9bb46c3dd3b1d3295f",
+     "build_log": "/home/ultra/lab-runs/yk24mx/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 5,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -14345,6 +14392,7 @@
         "bad_crc_replay",
         "bad_crc_unknown_cmd",
         "bad_guard",
+        "drawn_replays",
         "get_info",
         "low_nonce_seven_pairs",
         "nonce_last_byte",
@@ -14365,9 +14413,9 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 4,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/yk20mx/l2-first/output/batch/starter@l2s1",
+      "failed_run": "/home/ultra/lab-runs/yk24more/l2/output/batch/starter@l2s3",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -14404,8 +14452,8 @@
       "same": [
        {
         "pair": [
-         "yk20mx/l2-first reference@l2s1",
-         "yk20mx/l2-first reference@l2s1-again"
+         "yk24mx/l2-first reference@l2s1",
+         "yk24mx/l2-first reference@l2s1-again"
         ],
         "files": [
          "flash_cr.log",
@@ -14429,8 +14477,8 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 0,
-       "judged": 0,
+       "expected": 3,
+       "judged": 3,
        "not_run": [],
        "partial": [],
        "one_setting": [],
@@ -14463,18 +14511,18 @@
      }
     },
     {
-     "tag": "yk20-l3",
+     "tag": "yk24-l3",
      "level": "3",
-     "built_from": "abc941b39fd861e06568461f85da58ebb14d9f12",
+     "built_from": "23802e259027df4d3ce6b042e94bb30c01df15fe",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:279e504a50b2c850a2b429fce9e1c38f772277f107a3e9deb5206e6ea5b28ae3",
-     "build_log": "/home/ultra/lab-runs/yk20mx/build-l3.log",
+     "digest": "sha256:95e16719253496ee6bff88d03529a5d9522a65c6a6875e246d7cde88fbccc3c3",
+     "build_log": "/home/ultra/lab-runs/yk24mx/build-l3.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 5,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -14495,6 +14543,7 @@
         "bad_crc_replay",
         "bad_crc_unknown_cmd",
         "bad_guard",
+        "drawn_replays",
         "flash_program",
         "flash_wear",
         "get_info",
@@ -14518,9 +14567,9 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 4,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/yk20mx/l3-first/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/yk24more/l3/output/batch/starter@s3",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -14539,6 +14588,34 @@
         "bad_crc_unknown_cmd",
         "bad_guard",
         "get_info",
+        "low_nonce_not_full",
+        "nonce_last_byte",
+        "nonce_new_challenge",
+        "replay_next_seq",
+        "replay_no_touch",
+        "replay_same_seq",
+        "ring_holds_eight",
+        "run-completes",
+        "stale_boundary",
+        "unknown_cmd"
+       ],
+       [
+        "auth_101",
+        "auth_102",
+        "auth_103",
+        "auth_104",
+        "auth_105",
+        "auth_106",
+        "auth_107",
+        "auth_108",
+        "auth_109",
+        "auth_first",
+        "auth_fresh",
+        "bad_crc_replay",
+        "bad_crc_unknown_cmd",
+        "bad_guard",
+        "get_info",
+        "low_nonce_not_full",
         "nonce_last_byte",
         "nonce_new_challenge",
         "replay_next_seq",
@@ -14554,8 +14631,8 @@
       "same": [
        {
         "pair": [
-         "yk20mx/l3-first reference@s1",
-         "yk20mx/l3-first reference@s1-again"
+         "yk24mx/l3-first reference@s1",
+         "yk24mx/l3-first reference@s1-again"
         ],
         "files": [
          "flash_cr.log",
@@ -14579,8 +14656,8 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 5,
-       "judged": 5,
+       "expected": 8,
+       "judged": 8,
        "not_run": [],
        "partial": [],
        "one_setting": [],
@@ -14619,18 +14696,18 @@
      }
     },
     {
-     "tag": "yk20-l4",
+     "tag": "yk24-l4",
      "level": "4",
-     "built_from": "abc941b39fd861e06568461f85da58ebb14d9f12",
+     "built_from": "23802e259027df4d3ce6b042e94bb30c01df15fe",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:7cd2353616357c3a4bdf2dd329dc39633fe34e56211c64a54fdb42a6124864e3",
-     "build_log": "/home/ultra/lab-runs/yk20mx/build-l4.log",
+     "digest": "sha256:617412c2dee839e182fd750dd897370c2d54ba881d1239a63a7f66e91a9a1b4e",
+     "build_log": "/home/ultra/lab-runs/yk24mx/build-l4.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 5,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -14658,9 +14735,9 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 4,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/yk20mx/l4-first/output/batch/starter@l4s1",
+      "failed_run": "/home/ultra/lab-runs/yk24more/l4/output/batch/starter@l4s3",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -14684,8 +14761,8 @@
       "same": [
        {
         "pair": [
-         "yk20mx/l4-first reference@l4s1",
-         "yk20mx/l4-first reference@l4s1-again"
+         "yk24mx/l4-first reference@l4s1",
+         "yk24mx/l4-first reference@l4s1-again"
         ],
         "files": [
          "bench.log",
@@ -14710,8 +14787,8 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 0,
-       "judged": 0,
+       "expected": 2,
+       "judged": 2,
        "not_run": [],
        "partial": [],
        "one_setting": [],
@@ -22501,12 +22578,12 @@
    "worktree": "~/lab-wt/coldgate-marks",
    "image": "coldgate",
    "images": {
-    "1": "cg17-l1",
-    "2": "cg17-l2"
+    "1": "cg18-l1",
+    "2": "cg18-l2"
    },
    "persona_images": [
-    "cg17-l1",
-    "cg17-l2"
+    "cg18-l1",
+    "cg18-l2"
    ],
    "candidate_images": [],
    "rounds": [
@@ -22621,11 +22698,39 @@
      "judged_runs": 9,
      "same": 9,
      "carried": true
+    },
+    {
+     "from": "cg15-l1",
+     "to": "cg18-l1",
+     "judged_runs": 8,
+     "same": 8,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md"
+      ],
+      "lines": 4,
+      "reason": "the statement says how a busy or stuck run is stopped and judged; nothing about the firmware, the bus or the checks changed"
+     }
+    },
+    {
+     "from": "cg15-l2",
+     "to": "cg18-l2",
+     "judged_runs": 9,
+     "same": 9,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md"
+      ],
+      "lines": 2,
+      "reason": "the statement says how a busy or stuck run is stopped and judged; nothing about the firmware, the bus or the checks changed"
+     }
     }
    ],
    "error": null,
    "branch": "dev/coldgate-pace-marks",
-   "commit": "2755fca56d561736e2d24bff1e62844514ed082b",
+   "commit": "369b14fefd905ecdf32a74bf3bb6a5473715eab5",
    "manifest": {
     "present": true,
     "id": "coldgate",
@@ -22737,8 +22842,8 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 51,
-    "mutants": 51,
+    "patches": 57,
+    "mutants": 57,
     "red_team": [
      {
       "name": "silent",
@@ -22782,12 +22887,12 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 31,
+      "killed": 34,
       "solution": 2,
       "red_team": 1
      },
      "2": {
-      "killed": 20,
+      "killed": 23,
       "solution": 5,
       "red_team": 1
      }
@@ -22803,7 +22908,13 @@
      "arm_no_address_check",
      "arm_no_crc_check",
      "arm_own_tid",
-     "arm_unit_fixed_in_answer"
+     "arm_unit_fixed_in_answer",
+     "jump_to_nowhere",
+     "l2_jump_to_nowhere",
+     "l2_poll_yield",
+     "l2_spin",
+     "poll_yield",
+     "spin"
     ],
     "host_suite": [
      "native-tests"
@@ -22823,16 +22934,16 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:93",
-     "trusted/tools/grade.py:109",
-     "trusted/tools/grade.py:184",
-     "trusted/tools/grade.py:191",
-     "trusted/tools/grade.py:281",
-     "trusted/tools/grade.py:286"
+     "trusted/tools/grade.py:99",
+     "trusted/tools/grade.py:115",
+     "trusted/tools/grade.py:193",
+     "trusted/tools/grade.py:200",
+     "trusted/tools/grade.py:290",
+     "trusted/tools/grade.py:295"
     ],
-    "kit_version": "1.7.0",
+    "kit_version": "1.10.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.0"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.10.0"
    },
    "run": {
     "sandbox": [
@@ -22842,14 +22953,14 @@
     "other_user": [],
     "builds": [
      "docker/scripts/build_firmware.sh:16",
-     "trusted/tools/grade.py:204",
+     "trusted/tools/grade.py:213",
      "trusted/tools/run_cluster.sh:31"
     ],
     "trusted_record": [
      "trusted/tools/checks.py:25",
      "trusted/tools/checks.py:54",
      "trusted/tools/checks.py:55",
-     "trusted/tools/grade.py:266"
+     "trusted/tools/grade.py:275"
     ],
     "mutants_in_image": [],
     "completion": [
@@ -22860,12 +22971,12 @@
      "docker/scripts/run_metrics.sh:18",
      "docker/scripts/run_test.sh:13",
      "trusted/tools/gen_resc.py:5",
-     "trusted/tools/grade.py:159",
+     "trusted/tools/grade.py:165",
      "trusted/tools/run_cluster.sh:62"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:104",
-     "trusted/tools/grade.py:252"
+     "trusted/tools/grade.py:110",
+     "trusted/tools/grade.py:261"
     ]
    },
    "machines": [
@@ -22879,10 +22990,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "5dc4e18d",
+     "commit": "b9848a6b",
      "image": [
-      "coldgate:cg17-l1",
-      "coldgate:cg17-l2"
+      "coldgate:cg18-l1",
+      "coldgate:cg18-l2"
      ],
      "failed_checks": {
       "1": 0,
@@ -23107,8 +23218,8 @@
        "sense": "min",
        "limit": 4,
        "worst": 4.0,
-       "draws": 2,
-       "drawn": "Renode, seeds 1, 1 (l2_poll)",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "reason": "R18: up to 8 requests sent back to back are each answered, with their reply or at once with exception 0x06; at least 4 of the 8 must be served.",
        "solutions": [
         "l2_poll",
@@ -23145,8 +23256,8 @@
        "sense": "max",
        "limit": 1,
        "worst": 0.0,
-       "draws": 2,
-       "drawn": "Renode, seeds 1, 1 (l2_poll)",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "reason": "R19: a backlog of one client does not delay the other's request by more than one transaction.",
        "solutions": [
         "l2_poll",
@@ -23217,13 +23328,13 @@
    },
    "on_disk": [
     {
-     "tag": "cg17-l1",
+     "tag": "cg18-l1",
      "level": "1",
-     "built_from": "5dc4e18d6c06d62a8a4f1e739c84b2164b7178ac",
+     "built_from": "b9848a6bf310fee7f9c5ac58e8dd9bdb3911b1f0",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:93b667f9153387a3a44b15b61cefe89227ef0b66d1cd916cbba5cb3f6dcd4158",
-     "build_log": "/home/ultra/lab-runs/_builds/coldgate-cg17-l1-20261229T175348Z.json",
+     "digest": "sha256:261a923ebc5ed20b23c56de6771367071bfceb76f3883785d7857d76f394db4e",
+     "build_log": "/home/ultra/lab-runs/cg18mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -23254,7 +23365,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/cg17/l1-controls-1951/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/cg18mx/l1-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -23267,8 +23378,8 @@
       "same": [
        {
         "pair": [
-         "cg17/l1-pair-1951 reference@s1",
-         "cg17/l1-pair-1951 reference@s1-again"
+         "cg18mx/l1-first reference@s1",
+         "cg18mx/l1-first reference@s1-again"
         ],
         "files": [
          "frames.txt",
@@ -23284,8 +23395,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 31,
-      "judged": 31,
+      "expected": 34,
+      "judged": 34,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -23329,13 +23440,13 @@
      }
     },
     {
-     "tag": "cg17-l2",
+     "tag": "cg18-l2",
      "level": "2",
-     "built_from": "5dc4e18d6c06d62a8a4f1e739c84b2164b7178ac",
+     "built_from": "b9848a6bf310fee7f9c5ac58e8dd9bdb3911b1f0",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:3f8c4be75dc3398ac083e08de4e4871bec80afb26657031cff3dbee67df74739",
-     "build_log": "/home/ultra/lab-runs/_builds/coldgate-cg17-l2-20261229T175454Z.json",
+     "digest": "sha256:e1f9ea85c49410b8dc081a2c470cda6aa8e2587ac6fbc6767021f1d8a693ec88",
+     "build_log": "/home/ultra/lab-runs/cg18mx/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -23372,7 +23483,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/cg17/l2-controls-1951/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/cg18mx/l2-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -23398,8 +23509,8 @@
       "same": [
        {
         "pair": [
-         "cg17/l2-pair-1951 reference@s1",
-         "cg17/l2-pair-1951 reference@s1-again"
+         "cg18mx/l2-first reference@s1",
+         "cg18mx/l2-first reference@s1-again"
         ],
         "files": [
          "frames.txt",
@@ -23415,8 +23526,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 20,
-      "judged": 20,
+      "expected": 23,
+      "judged": 23,
       "not_run": [],
       "partial": [],
       "one_setting": [],
