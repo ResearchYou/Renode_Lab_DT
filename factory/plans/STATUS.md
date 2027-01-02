@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-02 02:50
+Last update: 2027-01-02 02:45
 
 ## Clock
 
@@ -25,7 +25,6 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | `factory-rounds` | the persona rounds of `~/lab-sessions/logs/rounds-0101.tsv`, two sessions at a time; done up to `rl13-l2`; next `lk20-l2` (MeterLink level 2, R8 reworded): make `~/lab-runs/lk20mx/ROUND` after 04:40 | no start after 2 Jan 14:30 |
 | `yk24` rounds | `yk24-l2/-l3/-l4` start with the flag `~/lab-runs/yk24mx/ROUND`: make it after 04:40, when the matrix is clean and the surfaces are extracted | - |
 | `factory-carry-cg18` | the 17 judged runs of ColdGate's rounds replayed on `cg18` (out `~/lab-runs/carry/coldgate-cg18-l1`, `-l2`); then `reggate` | 03:40 |
-| `pp02` | DeepSeek on `w377`: the reference with one lesson replaced by what the statement prints; GridSync 2, AquaLine 2, UnderDeck 3 first; the next worker goes on from its report | 02:55 |
 
 Briefs `~/lab-reports/20261226/briefs/` (next number `w386`; waiting, in this order: `w368` (HALO), `w382` (GhostTag: a run of 36 s instead of 283, labkit 1.15.0), `w375` (HelioCharge), `w385` (printed plan, second part: pairs, the lesson's code gone), `w384` (UnderDeck `ud23`, head `1b9b36a0`), `w376` (StreamGate), `w383` (what a simulated second costs, a planned experiment), `w366`, `w367`, `w380` (StackWatch), `w381` (QuietTick)), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.1 GB available. Two test suites at most (`pt-wait.sh`), no builds here. No `find /` and nothing under `/mnt/cephfs` (it hangs). **No search
