@@ -34,3 +34,6 @@ The round of `ss10-l2` (1 January 2027): six of six passed, one at the first jud
 13. The report says so when a home began with its switch already closed.
 14. Four of six ask for a check that compiles `slidestage.c` without a run. In the IDE a run with a compile error ends within the build; say
     so in "How to run".
+15. The processor's instruction count starts again at zero at a reset, and the `LOAD` lines of `StagePlant.cs` carry it as it is: a program that never
+   sleeps and resets itself once shortly before the last `LOAD` line passes the check of the processor's idle time. TurnKeeper's
+   `BusPeer.Load()` adds up and counts an interval with a reset in it as busy from end to end; do the same, with a row (`reset_hides_loop`).
