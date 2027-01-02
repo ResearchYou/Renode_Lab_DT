@@ -127,22 +127,22 @@ scenarios:
         image: renode-lab/underdeck:ud20-l3
   GridSync:
     worktree: ~/lab-wt/gridsync-scn
-    commit: 6f5286bcad830c7fcb01883e42e79fee25a6d86b
+    commit: 76e7b9e16d9a9378db795f8a4c0f77f831f93872
     generator: 'python3 tests/mutations/pack.py {level} {out}'
-    note: 'levels 1-2, one pack a level'
+    note: 'labkit 1.13.0: 60 % busy stop, late loops and endless resets end as the firmware''s failure, a reset starts the program again, budgets 130 and 240 s; every wrong solution as EXPECTED says, margins unchanged'
     levels:
       1:
-        pack: ~/lab-runs/gs08/pack/l1
+        pack: ~/lab-runs/gs10mxp/pack/l1
         rows: ['ROWS.tsv']
         given: []
         expected: ['tests/mutations/EXPECTED']
-        image: renode-lab/gridsync:gs08-l1
+        image: renode-lab/gridsync:gs10-l1
       2:
-        pack: ~/lab-runs/gs08/pack/l2
+        pack: ~/lab-runs/gs10mxp/pack/l2
         rows: ['ROWS.tsv']
         given: []
         expected: ['tests/mutations/EXPECTED']
-        image: renode-lab/gridsync:gs08-l2
+        image: renode-lab/gridsync:gs10-l2
   QuakeNet:
     worktree: ~/lab-audit/quakenet
     commit: c908954932ba85618474f3f13516760aef73e756
