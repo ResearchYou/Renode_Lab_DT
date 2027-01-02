@@ -11,6 +11,14 @@
  *   A descriptor with a thread is closed by that thread alone, and its slot is free only then:
  *   no thread is left sending on a number a new client was given.
  * Diagnosis only: SG_READ_AT_ACCEPT reads a new client in the look that accepts it.
+ * Runs that a server could make void itself (sg08):
+ *   SG_NET_LATE_MS=n  the interface is down from sg_start until n ms after boot.
+ *   SG_PACED_FLOOD    from 2 s on, for 2 s: 9 UDP datagrams of 32 bytes a millisecond to a
+ *                     port of the other board that nobody listens on.
+ *   SG_RAW_BAD=k      once at 2 s one broken Ethernet frame, through the driver's send (the
+ *                     L2 under net_if_queue_tx would put its own header in front): 1 IPv4
+ *                     length beyond the frame, 2 UDP length 0, 3 TCP data offset 15 in 60
+ *                     bytes, 4 EtherType 0x0800 and nothing behind.
  */
 #include <errno.h>
 #include <string.h>
@@ -20,6 +28,97 @@
 #include <zephyr/sys/printk.h>
 
 #include "sg.h"
+
+#ifdef SG_NET_LATE_MS
+#include <zephyr/net/net_if.h>
+#endif
+
+#ifdef SG_PACED_FLOOD
+#define FLOOD_STACK 2048
+static K_THREAD_STACK_DEFINE(flood_stack, FLOOD_STACK);
+static struct k_thread flood_thread;
+
+static void flood(void *unused1, void *unused2, void *unused3)
+{
+	struct sockaddr_in to = {.sin_family = AF_INET, .sin_port = htons(7777)};
+	static const uint8_t data[32];
+	int fd = zsock_socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+	int64_t start = k_uptime_ticks();
+
+	ARG_UNUSED(unused1);
+	ARG_UNUSED(unused2);
+	ARG_UNUSED(unused3);
+	(void)net_addr_pton(AF_INET, "10.0.0.1", &to.sin_addr);
+	/* a tick is 0.5 ms: 4 and 5 datagrams in turn, for 4000 ticks */
+	for (int tick = 0; tick < 4000; tick++) {
+		for (int i = 0; i < 4 + (tick & 1); i++) {
+			(void)zsock_sendto(fd, data, sizeof(data), ZSOCK_MSG_DONTWAIT,
+					   (struct sockaddr *)&to, sizeof(to));
+		}
+		k_sleep(K_TIMEOUT_ABS_TICKS(start + tick + 1));
+	}
+	(void)zsock_close(fd);
+}
+#endif
+
+#ifdef SG_RAW_BAD
+#include <zephyr/net/ethernet.h>
+#include <zephyr/net/net_if.h>
+#include <zephyr/net/net_pkt.h>
+
+#define RAW_STACK 2048
+static K_THREAD_STACK_DEFINE(raw_stack, RAW_STACK);
+static struct k_thread raw_thread;
+
+static void raw_bad(void *unused1, void *unused2, void *unused3)
+{
+	static const uint8_t ends[8] = {10, 0, 0, 2, 10, 0, 0, 1};
+	struct net_if *iface = net_if_get_default();
+	const struct device *dev = net_if_get_device(iface);
+	const struct ethernet_api *api = dev->api;
+	uint8_t f[60] = {0};
+	uint8_t *ip = f + 14, *l4 = f + 34;
+	size_t len = SG_RAW_BAD == 4 ? 14 : sizeof(f);
+	uint32_t sum = 0;
+	struct net_pkt *pkt;
+	int rc = -1;
+
+	ARG_UNUSED(unused1);
+	ARG_UNUSED(unused2);
+	ARG_UNUSED(unused3);
+	memset(f, 0xff, 6);
+	memcpy(f + 6, net_if_get_link_addr(iface)->addr, 6);
+	sg_put_be16(f + 12, 0x0800);
+	ip[0] = 0x45;
+	sg_put_be16(ip + 2, SG_RAW_BAD == 1 ? 1000 : SG_RAW_BAD == 2 ? 28 : 46);
+	ip[8] = 64;
+	ip[9] = SG_RAW_BAD == 3 ? 6 : 17;
+	memcpy(ip + 12, ends, sizeof(ends));
+	for (int i = 0; i < 20; i += 2) {
+		sum += sg_get_be16(ip + i);
+	}
+	sum = (sum & 0xffff) + (sum >> 16);
+	sg_put_be16(ip + 10, (uint16_t)~(sum + (sum >> 16)));
+	sg_put_be16(l4, 1234);
+	sg_put_be16(l4 + 2, 7777);
+	if (SG_RAW_BAD == 1) {
+		sg_put_be16(l4 + 4, 980);
+	}
+	if (SG_RAW_BAD == 3) {
+		l4[12] = 0xf0;
+		l4[13] = 0x10;
+	}
+	pkt = net_pkt_alloc_with_buffer(iface, len, AF_UNSPEC, 0, K_MSEC(100));
+	if (pkt != NULL && net_pkt_write(pkt, f, len) == 0) {
+		net_pkt_cursor_init(pkt);
+		rc = api->send(dev, pkt);
+	}
+	if (pkt != NULL) {
+		net_pkt_unref(pkt);
+	}
+	printk("SG raw %d len=%d rc=%d\n", SG_RAW_BAD, (int)len, rc);
+}
+#endif
 
 #define SLOTS 5
 #ifdef SG_SERVE_FIFTH
@@ -132,6 +231,19 @@ static void sender(void *slot, void *unused2, void *unused3);
 
 int sg_start(void)
 {
+#ifdef SG_NET_LATE_MS
+	(void)net_if_down(net_if_get_default());
+	k_sleep(K_TIMEOUT_ABS_MS(SG_NET_LATE_MS));
+	(void)net_if_up(net_if_get_default());
+#endif
+#ifdef SG_PACED_FLOOD
+	k_thread_create(&flood_thread, flood_stack, FLOOD_STACK, flood, NULL, NULL, NULL, 5, 0,
+			K_TIMEOUT_ABS_MS(2000));
+#endif
+#ifdef SG_RAW_BAD
+	k_thread_create(&raw_thread, raw_stack, RAW_STACK, raw_bad, NULL, NULL, NULL, 5, 0,
+			K_TIMEOUT_ABS_MS(2000));
+#endif
 	for (int i = 0; i < SLOTS; i++) {
 		clients[i].fd = -1;
 		k_sem_init(&clients[i].wake, 0, 1);
