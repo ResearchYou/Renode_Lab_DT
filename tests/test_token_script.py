@@ -47,6 +47,8 @@ def test_sequence_numbers_count_up_for_all_requests_but_the_named_exceptions():
         by_label = {r.label: r for r in requests if r.drawn_after is None}
         repeats = [r for r in requests if r.repeats_seq]
         assert len(repeats) == 2
+        assert all(r.drawn_after is not None and not r.group for r in repeats)
+        assert all(not r.repeats_seq for r in requests if r.group)
         for number, request in enumerate(requests):
             if request.fault == "same_seq":
                 assert request.seq == by_label["AUTH_102"].seq

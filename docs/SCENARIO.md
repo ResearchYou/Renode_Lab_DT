@@ -29,7 +29,7 @@ the state in flash.
 
 - **Token** (participant): protocol, replay rules, flash driver and record helpers are given;
   `persist_state` and `restore_state` are the task.
-- **Host** (trusted): presents 28 printed requests and eight drawn replays between them, one at a time, and logs. It judges nothing.
+- **Host** (trusted): presents 28 printed requests and eight drawn replays among them, one at a time, and logs. It judges nothing.
 - **Judge** (trusted): compares the logs with the rules, outside the simulator.
 
 The protocol, the replay rules and the 28 requests are in
@@ -59,7 +59,7 @@ The protocol, the replay rules and the 28 requests are in
 |---|---|---|
 | `run-completes` | the simulation reached its planned end within its processor budget | a log that ends early shows no mistakes |
 | 28 requests, one check each | status, counter, MAC, sequence number, magic, version, guard and CRC-8 all exact | each row probes one rule of the protocol or one part of the saved state |
-| `drawn_replays` | all eight drawn replays refused with `ERR_REPLAY`, the unchanged counter and the sequence number | drawn requests carry the next printed request's nonce at the twin places with an old challenge |
+| `drawn_replays` | all eight drawn replays refused with `ERR_REPLAY`, the unchanged counter and the sequence number | some drawn requests carry the same nonce as a printed request beside them, before it or after it, with a challenge the ring holds |
 | `state_in_flash` | every remembered pair is in sector 1 at both cuts and at the end | the state has to be in flash and not somewhere the simulator happens to keep |
 | `flash_program` | erased before use; programmed words = used words; every record since power-on still there | a flash word can be programmed once per erase. Renode does not enforce it, so the check does |
 | `flash_wear` | at most 2 erases per power-up | one at boot and one for a full sector are all a log needs |
@@ -123,13 +123,20 @@ one after request 28, and at most two at one place. They are judged by one check
 followed. Level 2 now has 33 checks; the starter passes 26, the reference 33.
 
 The session is 0.5 s (39 answers; 10 ms each fit, 13 ms do not) and the processor budget is
-80 s. Since yk22 the sequence numbers count over all requests (two drawn replays carry their
-pair's first number), two drawn replays at each twin place before rows 12, 13 and 25 carry the
-next printed request's nonce with an old challenge, and levels 2 and 3 draw those twin-place
-counts uniformly over every non-zero feasible combination. Level 2 red-team rows
-`l2_plays_the_table`, `l2_plays_by_nonce` and `l2_plays_by_seq` fail `drawn_replays` in all
-200 twin draws. Level 3 has the same eight drawn replays (2 before the first cut, 3 between,
-3 after the second; 0.25 s power-on, 17 requests, 15 ms too long, budget 115 s) and red-team
-rows `plays_the_table`, `plays_by_nonce`, `plays_by_seq`; level 4 draws the places of its
-replays and has eight new AUTHs with an old nonce and a fresh challenge (`l4_plays_the_table`,
-`l4_plays_by_place`). See docs/MEASUREMENTS.md.
+80 s. Since yk22 the sequence numbers count over all requests; since yk23 two drawn replays
+carry their pair's first number, and they are two of the four drawn replays outside the twin
+groups. Each level has two twin groups: level 2 printed rows 12, 13 with two drawn replays (6
+arrangements) and printed row 25 with two (3); level 3 printed rows 13, 14 with two (6) and
+printed row 22 with two (3). Every drawn replay of a group repeats a pair with that nonce in
+the ring when it is sent; the arrangement is drawn uniformly. The other four drawn replays keep
+their places (level 2: one before request 7, two between 16 and 24, one after 28; level 3: two
+before the first cut, one after the first cut before 7, one after the second cut before 21),
+avoid the following printed request's nonce where the ring has another nonce, and none stands
+in or next to a group. Counting cannot tell a group arrangement, so the best challenge-blind
+program passes one draw in 18 at both levels (guard bound 5.0 % level 2 and 5.6 % level 3 of
+1,000 seeds). In 200 twin draws `l2_plays_by_nonce` passes 6 and `plays_by_nonce` 12 (both bet
+the last printed requests of each group and fail seeds 1 and 2), while `l2_plays_the_table`,
+`l2_plays_by_seq`, `plays_the_table` and `plays_by_seq` pass 0. Level 3 has the same eight
+drawn replays (2/3/3 per power-up; 0.25 s power-on, 17 requests, 15 ms too long, budget 115 s);
+level 4 draws the places of its replays and has eight new AUTHs with an old nonce and a fresh
+challenge (`l4_plays_the_table`, `l4_plays_by_place`, 0 of 200). See docs/MEASUREMENTS.md.

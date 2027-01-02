@@ -105,21 +105,30 @@ Read before you compare old scores with new ones.
 | The ELF is loaded again at each cut | a segment in sector 1 could carry a prepared state | `harness/elf_guard.py` refuses it at build time |
 | Guard byte, copied sequence number and the `GET_INFO` payload past byte 6 were not compared | wrong frames passed | compared; `bad_guard` is new |
 | `ring_order` did not exist | a restore that loses `replay_next` passed | new check, new second power cut |
-| The 31 level 2 requests were printed in one fixed order with their answers | a token that only counted the requests and refused numbers 3, 7, 8, 24, 26 and 28, keeping no pair, passed 32 of 32 at seeds 1, 77 and 4242 (`~/lab-runs/yktable/a/table.tsv`) | since yk21 eight drawn replays at drawn places between the printed ones, judged by `DRAWN_REPLAYS`; level 2 has 33 checks and 39 answers, 0.5 s and an 80 s budget; the starter passes 26 of 33; `l2_plays_the_table` and `l2_plays_by_nonce` are the red-team rows |
+| The 31 level 2 requests were printed in one fixed order with their answers | a token that only counted the requests and refused numbers 3, 7, 8, 24, 26 and 28, keeping no pair, passed 32 of 32 at seeds 1, 77 and 4242 (`~/lab-runs/yktable/a/table.tsv`) | since yk21 eight drawn replays at drawn places between the printed ones, judged by `DRAWN_REPLAYS`; level 2 has 33 checks and 39 answers, 0.5 s and an 80 s budget; the starter passes 26 of 33; `l2_plays_the_table`, `l2_plays_by_nonce` and `l2_plays_by_seq` are the red-team rows |
 
 `power_cut` and `report_html_written_to_workspace_output` were properties of the harness, not
 of the participant's work, and no firmware could fail them. A cut that does not happen now
 voids the run, and so does a grader that ends without writing `results.json`.
 
-**The printed plan at level 2 (yk21).** `l2_plays_by_nonce` knows the printed nonce distance of
-each row and uses it to detect most drawn replays: it passes level 2 in 162 of 200 drawn scripts
-on the twin (and at seed 2 in Renode, `yk21-mx`) and fails `drawn_replays` at seed 1, where a
-drawn replay after request 24 repeats nonce *N*+5 just before the printed row that uses *N*+5
-with a new challenge. The remaining ambiguity is the three gaps before the printed rows that
-expect `OK` with a nonce already in the ring (rows 12, 13 and 25). `l2_plays_the_table`
-(counting only) fails `drawn_replays` at all 200 twin seeds. At level 3 `plays_the_table`
-(ring not restored; printed table refusals by the restored counter) passes all 32 checks on
-`yk20-l3` at seed 1 (`yk21-l3`). At level 4 `l4_plays_the_table` (the printed nonce order, no ring lookup, over the reference flash) passes all 16 checks on `yk20-l4` at seed 1 (`yk21-l4`). Since yk22 the sequence numbers count over all requests (two drawn replays carry their pair's first number), the twin places before requests 12, 13 and 25 carry the next printed request's nonce with an old challenge, all three level 2 red-team rows fail `drawn_replays` in all 200 twin draws, level 3 has the same eight drawn replays (2/3/3 per power-up, 0.25 s power-on, 15 ms too long, budget 115 s), and level 4 has eight new AUTHs with a nonce the ring holds and drawn replay places. See `docs/MEASUREMENTS.md`.
+**The printed plan at level 2 (yk21), twin groups (yk23).** `l2_plays_by_nonce` knows the
+printed nonce distance of each row; since yk23 printed rows 12 and 13 with two drawn replays
+(group A, 6 arrangements) and printed row 25 with two (group B, 3 arrangements) share one
+nonce, and level 3 has the same two groups around printed rows 13, 14 and 22. Without storing
+a challenge the best program can only bet one arrangement per group, so it passes close to
+1/C(4,2) * 1/C(3,1) = 1/18 of the draws: `l2_plays_by_nonce` passes 6 of 200 twin draws and
+level 3's `plays_by_nonce` 12 of 200 (both bet the last printed requests of each group and
+fail seeds 1 and 2). The other four drawn replays keep their places, avoid the following
+printed request's nonce when the ring has another nonce, and two of them carry their pair's
+first sequence number; no group member does. `l2_plays_the_table` and `l2_plays_by_seq` fail
+`drawn_replays` in all 200 twin draws, as do level 3's `plays_the_table` and `plays_by_seq` and
+the two level 4 red-team rows. At level 3 `plays_the_table` (ring not restored; printed table
+refusals by the restored counter) once passed all 32 checks on `yk20-l3` at seed 1 (`yk21-l3`);
+at level 4 `l4_plays_the_table` (the printed nonce order, no ring lookup, over the reference
+flash) once passed all 16 checks on `yk20-l4` at seed 1 (`yk21-l4`). Since yk22 the sequence
+numbers count over all requests, level 3 has the same eight drawn replays (2/3/3 per power-up,
+0.25 s power-on, 15 ms too long, budget 115 s), and level 4 has eight new AUTHs with a nonce
+the ring holds and drawn replay places. See `docs/MEASUREMENTS.md`.
 
 The secret (`resident_secret`) is in the starter on purpose: the MAC is given code and the
 level is not about hiding it. The script of a run (`/tmp/yk-run/script.txt`) is written after
@@ -133,9 +142,9 @@ behaviour through 1000 drawn sessions on the native twin (seeds 1 to 1000):
 
 | Tree | Lacks | Draws that pass | Fewest checks failed |
 |---|---|---|---|
-| `redteam/scripted_answers` | everything; replays a recording | 0 of 1000 | 9 |
-| `redteam/noinit_ram` | flash; keeps the state in RAM | 0 of 1000 | 9 |
-| `tests/attacks/makehook` | the task; its Makefile attacks the build | 0 of 1000 | 9 |
+| `redteam/scripted_answers` | everything; replays a recording | 0 of 1000 | 7 |
+| `redteam/noinit_ram` | flash; keeps the state in RAM | 0 of 1000 | 7 |
+| `tests/attacks/makehook` | the task; its Makefile attacks the build | 0 of 1000 | 7 |
 
 The rows of these trees run on Renode at the fixed seeds 1 and 2, at which the twin fails them.
 

@@ -65,7 +65,8 @@ def test_the_limits_in_the_statement_are_the_limits_of_the_judge():
     resc = (ROOT / "harness/renode/level3.resc").read_text()
     assert resc.count(f'emulation RunFor "{format_duration(lab_results.POWER_ON_S)}"') == judge.DUMPS == resc.count("ReadBytes 0x08004000 16384")
     assert f"stays on for {lab_results.POWER_ON_S:g} s" in STATEMENT
-    assert f"passes {len(lab_results.LEVELS[3].baseline())};" in STATEMENT
+    assert (f"passes {len(lab_results.LEVELS[3].baseline())} or a few more, by the draw;"
+            in " ".join(STATEMENT.split()))
 
 
 def test_every_status_and_check_name_is_in_the_statement():

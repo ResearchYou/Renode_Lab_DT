@@ -7,15 +7,17 @@ The low nonce comes when the ring holds 7 pairs, the largest number that is not 
 Between the 31 printed requests the host sends eight drawn replays. Each is an AUTH with
 touch, a right CRC-8 and guard, and the pair (nonce, challenge) of one of the pairs in the
 ring at that moment; its right answer is ERR_REPLAY. They change neither ring nor counter.
-Their places are drawn anew for every run, with at least one before request 7, at least two
-between requests 16 and 24, and at least one after request 28; two may follow each other and
-none comes before the first accepted pair (request 2).
+Two groups are twin groups: printed rows 12 and 13 with two drawn replays (six arrangements)
+and printed row 25 with two (three arrangements), all with the same nonce, in an order drawn
+uniformly from all arrangements. The other four have drawn places: one before request 7, two
+between requests 16 and 24, one after request 28 and before request 31, at most two in one
+gap and none in or next to a group. Two of these four carry their pair's first sequence
+number.
 """
 
 from __future__ import annotations
 
 import random
-from collections import Counter
 from pathlib import Path
 
 import token_script as ts
@@ -65,69 +67,34 @@ EARLY = tuple(range(2, 7))                   # before request 7
 MIDDLE = tuple(range(17, 24))                # between requests 16 and 24
 LATE = tuple(range(29, len(ROWS)))           # after request 28, before requests 30 and 31
 MAX_PER_GAP = 2                              # two may follow each other
-# Twin places: gaps right before the printed requests 12, 13 and 25, which are accepted
-# although their nonce is already in the ring.
-TWIN_GAPS = (11, 12, 24)
-NON_TWIN = tuple(gap for gap in GAPS if gap not in TWIN_GAPS)
+# Twin groups: printed rows 12 and 13 (group A, 6 arrangements) and printed row 25
+# (group B, 3 arrangements), each with two drawn replays. The printed rows named here must
+# have nonce distance 3 (checked in build).
+GROUP_A = (12, 13)
+GROUP_B = (25,)
+GROUP_GAPS = (11, 12, 13, 24, 25)
 
 
 def drawn_label(after: int) -> str:
     return ts.drawn_label(after)
 
 
-def _places(rng: random.Random) -> list[int]:
-    """Eight gap positions, twin places included, with the corner rules of yk21.
-
-    The count at each twin place is 0, 1 or 2, drawn uniformly over every combination that
-    leaves room for the four corner draws (one before 7, two between 16 and 24, one after 28).
-    """
-    combos = [(a, b, c) for a in range(3) for b in range(3) for c in range(3)
-              if (a, b, c) != (0, 0, 0) and a + b + c <= 4]
-    counts: Counter = Counter(dict(zip(TWIN_GAPS, rng.choice(combos))))
-    left = DRAWN_REPLAYS - sum(counts.values())
-    # The corner rules of yk21: at least one early, two in the middle, one late.
-    counts[rng.choice(EARLY)] += 1
-    for _ in range(2):
-        counts[rng.choice(MIDDLE)] += 1
-    counts[rng.choice(LATE)] += 1
-    left -= 4
-    pool = [gap for gap in NON_TWIN for _ in range(MAX_PER_GAP - counts[gap])]
-    for gap in rng.sample(pool, left):
-        counts[gap] += 1
-    return sorted(counts.elements())
-
-
-def twin_counts(requests: list[ts.Request]) -> tuple[int, int, int]:
-    """(count before 12, before 13, before 25) of the drawn replays."""
-    counts = Counter(r.drawn_after for r in requests if r.drawn_after is not None)
-    return tuple(counts[gap] for gap in TWIN_GAPS)
-
-
 def build(seed: int) -> list[ts.Request]:
+    assert ROWS[11][2] == 3 and ROWS[12][2] == 3, "level 2 printed rows 12 and 13"
     # The printed rows keep the same drawn base nonce and challenges as on yk20/yk21; their
     # sequence numbers are those of the whole script now.
     printed, first_seq = ts.printed_requests(seed, ROWS, cut_after=())
     rng = random.Random(f"yubikey-drawn-{seed}")
-    places = _places(rng)
-    at_gap = Counter(places)
-    requests: list[ts.Request] = []
-    for number, request in enumerate(printed, 1):
-        requests.append(request)
-        if not at_gap[number]:
-            continue
-        ring = ts.ring_after(printed, number)
-        following = printed[number] if number < len(printed) else None
-        for _ in range(at_gap[number]):
-            if number in TWIN_GAPS:
-                candidates = [r for r in ring if r.nonce == following.nonce]
-                source = rng.choice(candidates)
-            else:
-                source = rng.choice(ring)
-            requests.append(ts.Request(
-                drawn_label(number), 0, CMD_AUTH, source.nonce, source.challenge, True,
-                "ERR_REPLAY", "", False, drawn_after=number, twin=number in TWIN_GAPS,
-                source=source.label))
-    return ts.number_requests(requests, first_seq, rng)
+    plan: dict[int, list[tuple[str, str, int]]] = {}
+    ts.add_group(plan, GROUP_A, "A", rng, printed)
+    ts.add_group(plan, GROUP_B, "B", rng, printed)
+    # The other four drawn replays: one before request 7, two between requests 16 and 24,
+    # one after request 28 and before request 31; at most two in one gap.
+    ts.add_other(plan, rng.choice(EARLY))
+    for _ in range(2):
+        ts.add_other(plan, rng.choice(MIDDLE))
+    ts.add_other(plan, rng.choice(LATE))
+    return ts.assemble(printed, first_seq, rng, plan)
 
 
 def write_run(seed: int, out: Path) -> None:

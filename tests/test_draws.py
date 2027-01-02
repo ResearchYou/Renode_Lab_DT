@@ -27,6 +27,8 @@ def _check_sequences(requests: list[ts.Request]) -> None:
     repeats = [r for r in requests if r.repeats_seq]
     assert len(repeats) == 2
     assert len({id(r) for r in repeats}) == 2
+    assert all(r.drawn_after is not None and not r.group for r in repeats)
+    assert all(not r.repeats_seq for r in requests if r.group)
     for number, request in enumerate(requests):
         if request.fault == "same_seq":
             assert request.label == "REPLAY_SAME_SEQ"
@@ -38,7 +40,42 @@ def _check_sequences(requests: list[ts.Request]) -> None:
             assert request.seq == (first + number) & 0xFF, request.label
 
 
-def _check_drawn_in_ring(requests: list[ts.Request], following_printed: bool) -> None:
+def test_sequence_numbers_guard_1000_seeds():
+    """Guard c: sequence numbers count up; the two old ones are other-four drawn replays."""
+    for module in (ts2, ts):
+        for seed in range(1000):
+            _check_sequences(module.build(seed))
+
+
+LEVEL_SPECS = {
+    2: {
+        "module": ts2,
+        "printed": 31,
+        "requests": 39,
+        "groups": {"A": ((12, 13), (11, 12, 13), 6),
+                   "B": ((25,), (24, 25), 3)},
+        "group_gaps": (11, 12, 13, 24, 25),
+        "other": (tuple(range(2, 7)), tuple(range(17, 24)), (29, 30)),
+    },
+    3: {
+        "module": ts,
+        "printed": 28,
+        "requests": 36,
+        "groups": {"A": ((13, 14), (12, 13, 14), 6),
+                   "B": ((22,), (21, 22), 3)},
+        "group_gaps": (12, 13, 14, 21, 22),
+        "other": (tuple(range(2, 6)), None, (6, 20)),
+    },
+}
+
+
+def _ring_sources(requests: list[ts.Request], level: int):
+    """Walk the script keeping the ring the test itself keeps, checking every drawn replay."""
+    spec = LEVEL_SPECS[level]
+    printed_labels = list(spec["module"].LABELS)
+    printed = [r for r in requests if r.drawn_after is None]
+    assert [r.label for r in printed] == printed_labels
+    assert len(printed) == spec["printed"] and len(requests) == spec["requests"]
     ring: list[ts.Request] = []
     printed_seen = 0
     drawn: list[ts.Request] = []
@@ -56,94 +93,109 @@ def _check_drawn_in_ring(requests: list[ts.Request], following_printed: bool) ->
         assert frame[62] == ts.crc8(frame[:62]) and frame[63] == 0x7E
         assert any(r.nonce == request.nonce and r.challenge == request.challenge for r in ring)
         assert request.source in {r.label for r in ring}
-        if request.twin:
-            assert following_printed
-            following = next(r for r in requests if r.drawn_after is None
-                             and r.label == [row[0] for row in (ts2.ROWS if following_printed == 2 else ts.ROWS)][printed_seen])
-            assert request.nonce == following.nonce
-            assert request.challenge != following.challenge
-        else:
-            assert request.challenge == next(r.challenge for r in ring if r.label == request.source)
+        assert request.challenge == next(r.challenge for r in ring if r.label == request.source)
+        if not request.group:
+            following = printed[request.drawn_after]
+            nonces = {r.nonce for r in ring}
+            if following.nonce in nonces and len(nonces - {following.nonce}) > 0:
+                assert request.nonce != following.nonce, (level, request.drawn_after)
+            assert request.drawn_after not in spec["group_gaps"]
     assert len(drawn) == ts.DRAWN_REPLAYS
+    return printed, drawn
 
 
-def test_level2_guard_1000_seeds():
-    """Every drawn replay is a pair in a ring this test keeps; eight; corners; twin places."""
-    combos = Counter()
-    places = set()
-    adjacent = False
-    for seed in range(1000):
-        requests = ts2.build(seed)
-        printed = [r for r in requests if r.drawn_after is None]
-        assert [r.label for r in printed] == list(ts2.LABELS)
-        assert len(printed) == 31 and len(requests) == 39
-        _check_sequences(requests)
-        _check_drawn_in_ring(requests, 2)
-        drawn = [r for r in requests if r.drawn_after is not None]
-        gaps = [r.drawn_after for r in drawn]
-        assert len(gaps) == 8
-        assert all(gap >= 2 for gap in gaps)
-        assert any(gap < 7 for gap in gaps)
-        assert sum(16 < gap < 24 for gap in gaps) >= 2
-        assert any(gap > 28 for gap in gaps)
-        assert max(Counter(gaps).values()) <= 2
-        twin_draws = [r for r in drawn if r.drawn_after in ts2.TWIN_GAPS]
-        assert all(r.twin for r in twin_draws)
-        assert all(r.drawn_after not in ts2.TWIN_GAPS for r in drawn if not r.twin)
-        combos[ts2.twin_counts(requests)] += 1
-        places.add(tuple(sorted(gaps)))
-        adjacent = adjacent or any(
-            a.drawn_after is not None and b.drawn_after == a.drawn_after
-            for a, b in zip(requests, requests[1:]))
-    assert len(places) > 1 and adjacent
-    feasible = {(a, b, c) for a in range(3) for b in range(3) for c in range(3)
-                if (a, b, c) != (0, 0, 0) and a + b + c <= 4}
-    assert set(combos) == feasible
-    assert max(combos.values()) <= 80        # at most 8 % of 1000 draws
+def test_twin_groups_guard_1000_seeds():
+    """Guard a: each group has its printed rows in order and two drawn replays in the test's
+    ring, all C(4,2)=6 and C(3,1)=3 arrangements occur near their share; the other four
+    keep their places and nonces."""
+    for level, spec in LEVEL_SPECS.items():
+        module = spec["module"]
+        arrangements = {name: Counter() for name in spec["groups"]}
+        other_gap_counts = Counter()
+        for seed in range(1000):
+            requests = module.build(seed)
+            printed, drawn = _ring_sources(requests, level)
+            assert len([r for r in drawn if r.group]) == 4
+            assert len([r for r in drawn if not r.group]) == 4
+            for name, (printed_numbers, gaps, choices) in spec["groups"].items():
+                labels = [printed[number - 1].label for number in printed_numbers]
+                printed_group = [r for r in requests if r.label in labels]
+                assert [r.label for r in printed_group] == labels
+                group_drawn = [r for r in drawn if r.group == name]
+                assert len(group_drawn) == 2
+                members = [r for r in requests if r.group == name or r.label in labels]
+                positions = [i for i, r in enumerate(requests)
+                             if r.group == name or r.label in labels]
+                assert positions == list(range(min(positions), max(positions) + 1))
+                assert len(members) == len(printed_numbers) + 2
+                assert len({r.nonce for r in members}) == 1
+                counts = Counter(r.drawn_after for r in group_drawn)
+                arrangement = tuple(counts[gap] for gap in gaps)
+                assert sum(arrangement) == 2
+                assert all(0 <= n <= 2 for n in arrangement)
+                arrangements[name][arrangement] += 1
+            others = [r for r in drawn if not r.group]
+            gaps = Counter(r.drawn_after for r in others)
+            other_gap_counts.update(gaps)
+            assert max(gaps.values()) <= 2
+            if level == 2:
+                assert sum(gaps[g] for g in spec["other"][0]) == 1
+                assert sum(gaps[g] for g in spec["other"][1]) == 2
+                assert sum(gaps[g] for g in spec["other"][2]) == 1
+                assert set(gaps) <= set(spec["other"][0]) | set(spec["other"][1]) | set(spec["other"][2])
+            else:
+                assert sum(gaps[g] for g in spec["other"][0]) == 2
+                assert gaps[6] == 1 and gaps[20] == 1
+                assert set(gaps) <= set(spec["other"][0]) | {6, 20}
+        for name, (_, gaps, choices) in spec["groups"].items():
+            assert set(arrangements[name]) == set(_compositions(2, len(gaps)))
+            for arrangement, count in arrangements[name].items():
+                expected = 1.0 / choices
+                assert abs(count / 1000 - expected) <= 0.045, (level, name, arrangement, count)
 
 
-def test_level3_guard_1000_seeds():
-    """Same eight drawn replays in the ring; 2/3/3 per power-up; after each cut before the next accepted."""
-    combos = Counter()
-    for seed in range(1000):
-        requests = ts.build(seed)
-        printed = [r for r in requests if r.drawn_after is None]
-        assert [r.label for r in printed] == list(ts.LABELS)
-        assert len(printed) == 28 and len(requests) == 36
-        assert [r.label for r in printed if r.cut_after] == ["AUTH_103", "AUTH_109"]
-        _check_sequences(requests)
-        _check_drawn_in_ring(requests, 3)
-        cut_rows = [i for i, r in enumerate(requests) if r.cut_after]
-        before = [r for r in requests[:cut_rows[0] + 1] if r.drawn_after is not None]
-        middle = [r for r in requests[cut_rows[0] + 1:cut_rows[1] + 1] if r.drawn_after is not None]
-        after = [r for r in requests[cut_rows[1] + 1:] if r.drawn_after is not None]
-        assert (len(before), len(middle), len(after)) == (2, 3, 3)
-        # After each cut at least one drawn stands before the first printed request accepted
-        # there, with a pair accepted before that cut.
-        printed_numbers = {r.label: n for n, r in enumerate(printed, 1)}
-        for cut_row in cut_rows:
-            first_ok = next(i for i in range(cut_row + 1, len(requests))
-                            if requests[i].drawn_after is None and requests[i].expected == "OK")
-            chosen = [r for r in requests[cut_row + 1:first_ok] if r.drawn_after is not None]
-            cut_label = requests[cut_row].label
-            assert any(printed_numbers[r.source] <= printed_numbers[cut_label]
-                       for r in chosen), (seed, cut_row)
-        twin_draws = [r for r in requests if r.drawn_after in ts.TWIN_GAPS]
-        assert all(r.twin for r in twin_draws)
-        assert all(r.drawn_after not in ts.TWIN_GAPS for r in requests
-                   if r.drawn_after is not None and not r.twin)
-        combos[ts.twin_counts(requests)] += 1
-    feasible = {(a, b, c) for a in range(3) for b in range(3) for c in range(3)
-                if (a, b, c) != (0, 0, 0) and a + b <= 2}
-    assert set(combos) == feasible
-    assert max(combos.values()) <= 80
+def _compositions(total: int, parts: int) -> list[tuple[int, ...]]:
+    if parts == 1:
+        return [(total,)]
+    return [(first, *rest)
+            for first in range(total + 1)
+            for rest in _compositions(total - first, parts - 1)]
 
 
-def test_the_most_frequent_twin_combination_is_at_most_8_percent():
-    """Point 8: a program that guesses the twin combination passes at most 8 % of draws."""
-    for module in (ts2, ts):
-        counts = Counter(module.twin_counts(module.build(seed)) for seed in range(1, 1001))
-        assert max(counts.values()) <= 80, (module.__name__, max(counts.values()))
+def _blind_program_passes(requests: list[ts.Request], level: int) -> bool:
+    """The best program that sees no challenge: knows the table, the numbers and the sequence
+    numbers. A drawn replay with an old sequence number is seen through and refused. A group
+    is guessed with a fixed arrangement: the last printed count requests are taken as the
+    printed ones. It passes when every group arrangement is that one."""
+    spec = LEVEL_SPECS[level]
+    first = requests[0].seq
+    for name, (printed_numbers, gaps, _) in spec["groups"].items():
+        labels = {spec["module"].LABELS[number - 1] for number in printed_numbers}
+        members = [r for r in requests if r.group == name or r.label in labels]
+        unrevealed = []
+        for request in members:
+            index = requests.index(request)
+            old_seq = (request.drawn_after is not None and
+                       request.seq != (first + index) & 0xFF)
+            if old_seq:
+                assert request.drawn_after is not None
+            else:
+                unrevealed.append(request)
+        p = len(printed_numbers)
+        guess = unrevealed[-p:]
+        actual = [r for r in members if r.drawn_after is None]
+        if guess != actual:
+            return False
+    return True
+
+
+def test_best_challenge_blind_program_passes_at_most_7_percent():
+    """Guard b: the best challenge-blind program passes at most 7 % of 1,000 draws; the true
+    value is 1/C(4,2) * 1/C(3,1) = 1/18 = 5.6 %."""
+    for level, spec in LEVEL_SPECS.items():
+        passes = sum(_blind_program_passes(spec["module"].build(seed), level)
+                     for seed in range(1000))
+        assert passes <= 70, (level, passes)
 
 
 def test_level4_guard_1000_seeds_with_a_ring_kept_by_the_test():
@@ -260,7 +312,13 @@ def _failures(tree: str, seeds: range, level: int) -> dict[int, set[str]]:
 def test_every_red_team_row_fails_all_200_draws(tree, level):
     found = _failures(tree, range(1, 201), level)
     passes = [seed for seed, failed in found.items() if not failed]
-    assert not passes, (tree, len(passes), passes[:5])
+    if tree in ("l2_plays_by_nonce", "plays_by_nonce"):
+        # The program bets the LAST printed_count requests of each group are the printed
+        # ones, so it passes when both groups happen to match: near 1 of 18 draws.
+        assert 4 <= len(passes) <= 22, (tree, len(passes), passes[:10])
+        assert 1 not in passes and 2 not in passes, (tree, passes[:10])
+    else:
+        assert not passes, (tree, len(passes), passes[:5])
 
 
 def test_plays_the_table_of_levels_3_and_4_fails_on_the_twin(tmp_path):

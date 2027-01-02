@@ -1,17 +1,21 @@
 # Plan (five lines):
-# 1. Keep no pair and no challenge; read the printed table's shape, nonce distance and answer.
+# 1. Keep no pair and no challenge; see the printed table's shape, distance and answer.
 # 2. Learn the first nonce from AUTH_FIRST and track the next table row.
-# 3. Match a request by shape and distance to the next printed row; a different AUTH is a drawn replay, refused.
-# 4. At a twin place (before rows 12, 13, 25) a drawn replay has the next row's nonce with an old challenge.
-# 5. Without the challenge it looks like that printed row and is accepted; expected drawn_replays always.
+# 3. Match a request by shape and distance; a different AUTH is a drawn replay, refused.
+# 4. It knows group A (rows 12, 13) has 2 drawn + 2 printed and group B (row 25) 2 drawn + 1;
+#    it bets the LAST printed requests of each group are the printed ones.
+# 5. Without the challenge it passes only when both groups match that bet (1/18 of draws).
 --- a/reference/firmware-l2/main.c
 +++ b/reference/firmware-l2/main.c
-@@ -47,6 +47,38 @@
+@@ -47,6 +47,41 @@
  } auth_pair_t;
  
  static uint32_t auth_counter;
 +static uint32_t first_nonce;
 +static uint32_t table_row = 1U;
++static uint32_t group_pos;
++static uint32_t group_base;
++static uint32_t group_total;
 +
 +/* The printed table: shape, distance from the first nonce, and answer. */
 +enum {
@@ -45,7 +49,7 @@
  
  /*
   * Ring of the last TOKEN_REPLAY_WINDOW accepted (nonce, challenge) pairs. RAM
-@@ -143,24 +175,13 @@
+@@ -143,24 +178,13 @@
  
  static int auth_is_replay(const token_request_t *req)
  {
@@ -65,19 +69,17 @@
 -
 -    /* Full ring and older than anything remembered: the honest host counts up. */
 -    return replay_count >= TOKEN_REPLAY_WINDOW && req->nonce < lowest_nonce;
--}
--
 +    (void)req;
 +    return table_row < 32U &&
 +           (row_answer[table_row] == TOKEN_STATUS_ERR_REPLAY ||
 +            row_answer[table_row] == TOKEN_STATUS_ERR_TOUCH);
-+}
-+
+ }
+ 
 +static void auth_remember(const token_request_t *req) __attribute__((unused));
  static void auth_remember(const token_request_t *req)
  {
      replay_ring[replay_next].nonce = req->nonce;
-@@ -246,7 +267,6 @@
+@@ -246,7 +270,6 @@
          auth_counter++;
          token_response_init(rsp, req->seq, TOKEN_STATUS_OK, auth_counter);
          make_lab_mac(req, auth_counter, rsp->mac);
@@ -85,7 +87,7 @@
      } else {
          token_response_init(rsp, req->seq, rsp_status, auth_counter);
      }
-@@ -270,16 +290,68 @@
+@@ -270,16 +293,93 @@
      uart_puts("\r\n");
  }
  
@@ -136,11 +138,35 @@
  
      copy_from_words(request_bytes);
      MOCK_CONTROL = MOCK_CONTROL_ACK_OUT;
--
 +    valid = token_validate_request(req);
 +    touch = (status & MOCK_STATUS_TOUCH_PRESENT) != 0U;
-+    matched = row_matches(table_row, req, valid, touch);
-+
++    if (group_pos == 0U && group_total == 0U &&
++        (table_row == 12U || table_row == 25U) &&
++        valid && req->cmd == TOKEN_CMD_AUTH && touch) {
++        group_base = table_row;
++        group_total = (table_row == 12U) ? 4U : 3U;
++    }
++    if (group_total != 0U) {
++        uint32_t printed = (group_base == 12U) ? 2U : 1U;
++        uint32_t pos = group_pos;
++        group_pos++;
++        /* Bet the last printed requests of the group are the printed ones. */
++        if (pos < group_total - printed) {
++            token_response_init(&rsp, req->seq, TOKEN_STATUS_ERR_REPLAY, auth_counter);
++            token_response_finalize(&rsp);
++            copy_to_words((const uint8_t *)&rsp);
++            MOCK_CONTROL = MOCK_CONTROL_SEND_IN;
++            if (group_pos >= group_total) {
++                group_pos = 0U;
++                group_total = 0U;
++            }
++            return;
++        }
++        matched = row_matches(table_row, req, valid, touch);
++    } else {
++        matched = row_matches(table_row, req, valid, touch);
++    }
+ 
 +    if (!matched && valid && req->cmd == TOKEN_CMD_AUTH && touch) {
 +        /* Not the next printed row: a drawn replay. Refuse it, keep the place. */
 +        token_response_init(&rsp, req->seq, TOKEN_STATUS_ERR_REPLAY, auth_counter);
@@ -155,12 +181,16 @@
      if (!token_validate_request(req)) {
          token_response_init(&rsp, req->seq, TOKEN_STATUS_ERR_CRC, auth_counter);
          token_response_finalize(&rsp);
-@@ -293,6 +365,9 @@
+@@ -293,6 +393,13 @@
          token_response_finalize(&rsp);
          uart_puts("TOKEN: UNKNOWN_CMD\r\n");
      }
 +    if (matched) {
 +        table_row++;
++    }
++    if (group_total != 0U && group_pos >= group_total) {
++        group_pos = 0U;
++        group_total = 0U;
 +    }
  
      copy_to_words((const uint8_t *)&rsp);

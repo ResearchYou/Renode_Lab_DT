@@ -44,7 +44,7 @@ prediction; only a run in Renode kills a mutant.
 | `waits_15ms` | too slow by one request; `accepted/waits_10ms.patch` must pass |
 | `arm_no_restore`, `arm_in_place`, `arm_replay_open` | right in any host build, wrong with `__arm__` defined |
 | `plays_the_table` | red-team (yk22): ring NOT restored at boot, refusals from the printed table with the place found from the restored counter; fails `drawn_replays` in all 200 twin draws |
-| `plays_by_nonce` | red-team (yk22): level 3's nonce table with the place restored from the counter, no challenge compared, ring not restored; fails `drawn_replays` in all 200 twin draws |
+| `plays_by_nonce` | red-team (yk22/yk23): level 3's nonce table with the place restored from the counter, no challenge compared, ring not restored; bets the last printed requests of each group and passes 12 of 200 twin draws |
 | `plays_by_seq` | red-team (yk22): counts the printed table and takes a request whose sequence number is not the next one for a drawn replay; fails `drawn_replays` in all 200 twin draws |
 
 ## The ARM-only mutants
@@ -102,8 +102,11 @@ The `l2_*` patches change `reference/firmware-l2/main.c`; `EXPECTED_L2` has thei
 are `l2_ring_7`, `l2_ring_9`, `l2_stale_at_seven`, `l2_stale_includes_lowest` and `l2_stale_one_late`.
 
 Since yk21 the level 2 script sends eight drawn replays at drawn places (`token_script2.py`),
-judged by `DRAWN_REPLAYS`. Since yk22 sequence numbers count over all requests (two drawn
-replays carry their pair's first number), the twin places before requests 12, 13 and 25 carry
-the next printed request's nonce with an old challenge, and three red-team rows play the
-table without keeping a pair: `l2_plays_the_table`, `l2_plays_by_nonce` and `l2_plays_by_seq`
-each fail `drawn_replays` in all 200 twin draws.
+judged by `DRAWN_REPLAYS`. Since yk22 sequence numbers count over all requests; since yk23
+two drawn replays carry their pair's first number, and they are two of the other four drawn
+replays. The twin places became two twin groups: printed rows 12 and 13 with two drawn replays
+(6 arrangements) and printed row 25 with two (3), all with the same nonce, and the order is
+drawn uniformly. Three red-team rows play the table without keeping a pair:
+`l2_plays_the_table` and `l2_plays_by_seq` fail `drawn_replays` in all 200 twin draws;
+`l2_plays_by_nonce` knows the groups, bets the last printed requests are the printed ones and
+passes 6 of 200.

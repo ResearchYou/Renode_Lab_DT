@@ -125,8 +125,8 @@ Between the requests of the table the host sends eight more. Each is the repeat 
 your token still remembers at that moment, at a place that differs from run to run; refuse
 them with `ERR_REPLAY`. They change neither the counter nor the ring, and a drawn one is
 written "a drawn replay after request 12" for the printed request it followed. Some of them
-carry the nonce of the printed request that comes next. So the number of a request tells your
-token nothing.
+carry the same nonce as a printed request beside them, before it or after it, with a challenge
+your ring holds. So the number of a request tells your token nothing.
 
 | # | Name | What it is | Right answer |
 |---|---|---|---|

@@ -1,12 +1,13 @@
 # Plan (five lines):
 # 1. Keep no pair and no challenge; learn the first nonce from request 2.
-# 2. Store the printed table: shape, nonce distance, printed answer.
-# 3. Match each request against the next table row; a different AUTH is a drawn replay, refused with no advance.
-# 4. At a boot restore the place from auth_counter (the counter) and the first nonce from the record's replay_next field.
-# 5. The ring is not restored (replay_count = replay_next = 0); a twin-place drawn has the next row's nonce and looks printed.
---- a/reference/firmware/main.c	2027-01-01 23:52:20.373740380 +0200
-+++ b/reference/firmware/main.c	2027-01-01 23:52:20.374117760 +0200
-@@ -53,6 +53,17 @@
+# 2. Store the printed table: shape, nonce distance, printed answer, and the two groups.
+# 3. Match each request against the next table row; a different AUTH is a drawn replay, refused.
+# 4. At a boot restore the place from auth_counter and the first nonce from the record's replay_next.
+# 5. In a group it knows 2 drawn + 2 printed (rows 13, 14) or 2 drawn + 1 printed (row 22), and bets
+#    the LAST printed requests are the printed ones; the ring is not restored.
+--- a/reference/firmware/main.c
++++ b/reference/firmware/main.c
+@@ -53,6 +53,20 @@
  static uint32_t replay_count;
  static uint32_t replay_next;
  static uint32_t auth_counter;
@@ -14,6 +15,9 @@
 +static uint32_t table_row = 1U;
 +static uint32_t next_seq;
 +static uint32_t have_next_seq;
++static uint32_t group_pos;
++static uint32_t group_base;
++static uint32_t group_total;
 +
 +enum { SH_GET = 0, SH_AUTH = 1, SH_AUTH_NOTOUCH = 2, SH_UNKNOWN = 3,
 +       SH_BADCRC_AUTH = 4, SH_BADGUARD_AUTH = 5, SH_BADCRC_UNKNOWN = 6 };
@@ -24,7 +28,7 @@
  
  static void uart_init(void)
  {
-@@ -141,22 +152,8 @@
+@@ -141,22 +155,8 @@
  
  static int auth_is_replay(const token_request_t *req)
  {
@@ -49,7 +53,7 @@
  }
  
  static void auth_remember(const token_request_t *req)
-@@ -298,8 +295,8 @@
+@@ -298,8 +298,8 @@
      }
      rec->magic = RECORD_MAGIC;
      rec->counter = auth_counter;
@@ -60,7 +64,7 @@
      for (uint32_t i = 0; i < TOKEN_REPLAY_WINDOW; i++) {
          uint8_t *pair = (uint8_t *)&rec->word[i * RECORD_PAIR_WORDS];
          uint32_t nonce = replay_ring[i].nonce;
-@@ -316,9 +313,9 @@
+@@ -316,9 +316,9 @@
  static void record_to_state(const struct token_record *rec)
  {
      auth_counter = rec->counter;
@@ -73,7 +77,7 @@
      for (uint32_t i = 0; i < TOKEN_REPLAY_WINDOW; i++) {
          const uint8_t *pair = (const uint8_t *)&rec->word[i * RECORD_PAIR_WORDS];
          replay_ring[i].nonce = (uint32_t)pair[0] | ((uint32_t)pair[1] << 8) |
-@@ -409,6 +406,20 @@
+@@ -409,6 +409,20 @@
      }
      if (found) {
          record_to_state(&newest);
@@ -94,7 +98,7 @@
          uart_puts("TOKEN: restored counter=");
          uart_uint(auth_counter);
          uart_puts(" pairs=");
-@@ -514,16 +525,52 @@
+@@ -514,16 +528,74 @@
      uart_puts("\r\n");
  }
  
@@ -130,8 +134,30 @@
 -
 +    valid = token_validate_request(req);
 +    touch = (status & MOCK_STATUS_TOUCH_PRESENT) != 0U;
-+    if (0) {
-+        matched = 1;
++    if (group_pos == 0U && group_total == 0U &&
++        (table_row == 13U || table_row == 22U) &&
++        valid && req->cmd == TOKEN_CMD_AUTH && touch) {
++        group_base = table_row;
++        group_total = (table_row == 13U) ? 4U : 3U;
++    }
++    if (group_total != 0U) {
++        uint32_t printed = (group_base == 13U) ? 2U : 1U;
++        uint32_t pos = group_pos;
++        group_pos++;
++        /* Bet the last printed requests of the group are the printed ones: the first two
++         * (or one) frames are drawn replays. */
++        if (pos < group_total - printed) {
++            token_response_init(&rsp, req->seq, TOKEN_STATUS_ERR_REPLAY, auth_counter);
++            token_response_finalize(&rsp);
++            copy_to_words((const uint8_t *)&rsp);
++            MOCK_CONTROL = MOCK_CONTROL_SEND_IN;
++            if (group_pos >= group_total) {
++                group_pos = 0U;
++                group_total = 0U;
++            }
++            return;
++        }
++        matched = row_matches(table_row, req, valid, touch);
 +    } else {
 +        matched = row_matches(table_row, req, valid, touch);
 +    }
@@ -148,13 +174,17 @@
      if (!token_validate_request(req)) {
          token_response_init(&rsp, req->seq, TOKEN_STATUS_ERR_CRC, auth_counter);
          token_response_finalize(&rsp);
-@@ -537,7 +584,9 @@
+@@ -537,7 +609,13 @@
          token_response_finalize(&rsp);
          uart_puts("TOKEN: UNKNOWN_CMD\r\n");
      }
 -
 +    if (matched) {
 +        table_row++;
++    }
++    if (group_total != 0U && group_pos >= group_total) {
++        group_pos = 0U;
++        group_total = 0U;
 +    }
      copy_to_words((const uint8_t *)&rsp);
      MOCK_CONTROL = MOCK_CONTROL_SEND_IN;

@@ -1,9 +1,10 @@
 # Hint ladder: stm32f4/yubikey-challenge-response, level 3 (survive a power cut)
 
 ## Hint 1: where to start
-Run the untouched firmware once. 24 checks pass and nine fail: five requests after the power
-cuts (the token forgot its counter and its replay ring when the RAM was lost), the three flash
-checks, and `drawn_replays`, the eight drawn replays (some after a power cut). Everything you write is the two TODO functions persist_state and restore_state in
+Run the untouched firmware once. 24 or a few more checks pass, by the draw (24 to 26), and
+the rest fail: some requests after the power cuts (the token forgot its counter and its replay
+ring when the RAM was lost), the three flash checks, and `drawn_replays`, the eight drawn
+replays (some after a power cut). Everything you write is the two TODO functions persist_state and restore_state in
 firmware/main.c. Read "The task" in problem.md first.
 
 ## Hint 2: what has to survive
@@ -43,8 +44,9 @@ to do.
 
 ## Hint 7: the replay rules stay
 The pair identity, the 8-slot ring, the stale rule with `<` and the check order still apply
-after the cut, unchanged; a drawn replay that carries the next printed request's nonce with an
-old challenge is a replay because its pair is in the ring. They are already in the starter. Only persistence is new.
+after the cut, unchanged; a drawn replay that carries the same nonce as a printed request beside
+it, before it or after it, with a challenge the ring holds, is a replay because its pair is in
+the ring. They are already in the starter. Only persistence is new.
 
 ## Hint 8: leave the linker alone
 Do not touch linker.ld: `.bss` is already placed `> RAM AT > RAM`, so loading the image again

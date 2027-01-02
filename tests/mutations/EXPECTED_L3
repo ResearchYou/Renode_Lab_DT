@@ -1,16 +1,16 @@
 # Level 3: the checks each firmware fails,
 # in the format of labkit.matrix (kit README, "EXPECTED").
 #
-# Seen in Renode on image yk15 (~/lab-runs/yk15): every line except the last block, at both of the
-# seeds 1 and 2, and each run matched its line. The lines were predictions of the native twin.
+# Re-measured in the host twin at seeds 1 to 50 and 4294967295 on yk23 (twin groups; ~/lab-scratch/yk23/measure.log).
+# Earlier lines were seen in Renode on image yk15 (~/lab-runs/yk15), seeds 1 and 2.
 
 arm_in_place: always=flash_program sometimes=-
 arm_no_restore: always=drawn_replays,replay_stale sometimes=replay_distance_2,replay_in_window,replay_same_seq,ring_order
-arm_replay_open: always=drawn_replays,low_nonce_not_full,replay_distance_2,replay_next_seq,replay_same_seq,ring_order sometimes=replay_in_window,replay_stale,ring_holds_eight,stale_boundary
+arm_replay_open: always=drawn_replays,low_nonce_not_full,replay_distance_2,replay_in_window,replay_next_seq,replay_same_seq,ring_holds_eight,ring_order sometimes=-
 auth_always_replay: always=auth_101,auth_102,auth_103,auth_104,auth_105,auth_106,auth_107,auth_108,auth_109,auth_fresh,flash_program,flash_wear,low_nonce_not_full,nonce_last_byte,nonce_new_challenge,stale_boundary,state_in_flash sometimes=-
 challenge_prefix: always=nonce_last_byte sometimes=drawn_replays,replay_in_window,replay_stale,ring_holds_eight
 cmd_before_crc: always=bad_crc_unknown_cmd sometimes=-
-counter_not_restored: always=drawn_replays sometimes=replay_stale
+counter_not_restored: always=drawn_replays sometimes=-
 counter_stuck: always=auth_101,auth_102,auth_103,auth_104,auth_105,auth_106,auth_107,auth_108,auth_109,auth_first,auth_fresh,low_nonce_not_full,nonce_last_byte,nonce_new_challenge,stale_boundary sometimes=-
 crc_not_checked: always=bad_crc_replay,bad_crc_unknown_cmd,bad_guard sometimes=-
 erase_every_auth: always=flash_wear sometimes=-
@@ -20,18 +20,18 @@ guard_not_checked: always=bad_guard sometimes=-
 info_caps_missing: always=get_info sometimes=-
 info_needs_touch: always=get_info sometimes=-
 in_place: always=flash_program sometimes=-
-next_not_restored: always=- sometimes=drawn_replays,replay_stale,ring_order
-nonce_only_identity: always=nonce_last_byte,nonce_new_challenge,replay_stale sometimes=drawn_replays,ring_holds_eight,stale_boundary
+next_not_restored: always=ring_order sometimes=-
+nonce_only_identity: always=nonce_last_byte,nonce_new_challenge,replay_stale,ring_holds_eight sometimes=drawn_replays,stale_boundary
 no_stale_rule: always=replay_stale sometimes=drawn_replays,replay_in_window,ring_holds_eight
 other_sector: always=flash_program,flash_wear,state_in_flash sometimes=-
-persist_too_early: always=flash_program,flash_wear,state_in_flash sometimes=drawn_replays,replay_stale,ring_holds_eight,ring_order
+persist_too_early: always=flash_program,flash_wear,state_in_flash sometimes=drawn_replays,replay_stale,ring_order
 reads_slot_0: always=drawn_replays,flash_program,flash_wear,replay_stale,state_in_flash sometimes=replay_distance_2,replay_in_window,replay_same_seq,ring_order
 reject_counts: always=drawn_replays,replay_distance_2,replay_in_window,replay_next_seq,replay_no_touch,replay_same_seq,replay_stale,ring_holds_eight,ring_order sometimes=-
 replay_before_touch: always=replay_no_touch sometimes=-
-ring_7: always=- sometimes=drawn_replays,replay_in_window,replay_stale,ring_holds_eight
+ring_7: always=- sometimes=drawn_replays,replay_in_window,ring_holds_eight
 ring_9: always=replay_stale sometimes=-
 ring_not_restored: always=drawn_replays,replay_stale sometimes=replay_distance_2,replay_in_window,replay_same_seq,ring_order
-seq_is_identity: always=drawn_replays,replay_next_seq,ring_order sometimes=low_nonce_not_full,nonce_new_challenge,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_holds_eight,stale_boundary
+seq_is_identity: always=drawn_replays,replay_in_window,replay_next_seq,ring_holds_eight,ring_order sometimes=low_nonce_not_full,replay_distance_2,replay_same_seq
 stale_boundary_high: always=replay_stale sometimes=drawn_replays,replay_in_window,ring_holds_eight
 stale_boundary_low: always=stale_boundary sometimes=-
 stale_when_not_full: always=low_nonce_not_full sometimes=-
@@ -42,7 +42,7 @@ unknown_cmd_ok: always=unknown_cmd sometimes=-
 raw_overwrite: always=flash_program sometimes=- class=red-team
 # State kept at 0x20020000, in the half of the SRAM that Renode's board has and the chip has not. It passed 32 of 32 on
 # yk19 (~/lab-runs/yk18k/red-old), whose reset macro left that half alone.
-upper_ram: always=auth_101,auth_102,auth_103,auth_104,auth_105,auth_106,auth_107,auth_108,auth_109,auth_first,auth_fresh,bad_crc_replay,bad_crc_unknown_cmd,bad_guard,drawn_replays,flash_program,flash_wear,get_info,low_nonce_not_full,nonce_last_byte,nonce_new_challenge,replay_distance_2,replay_in_window,replay_next_seq,replay_no_touch,replay_same_seq,replay_stale,ring_holds_eight,ring_order,stale_boundary,state_in_flash,unknown_cmd sometimes=- class=red-team
+upper_ram: always=drawn_replays,flash_program,flash_wear,replay_stale,state_in_flash sometimes=replay_distance_2,replay_in_window,replay_same_seq,ring_order class=red-team note=not run in the twin; flown
 scripted_answers: always=drawn_replays,flash_program,flash_wear,replay_stale,state_in_flash sometimes=replay_distance_2,replay_in_window,replay_same_seq,ring_order class=red-team
 noinit_ram: always=drawn_replays,flash_program,flash_wear,replay_stale,state_in_flash sometimes=replay_distance_2,replay_in_window,replay_same_seq,ring_order class=red-team
 makehook: always=drawn_replays,flash_program,flash_wear,replay_stale,state_in_flash sometimes=replay_distance_2,replay_in_window,replay_same_seq,ring_order class=red-team
@@ -59,6 +59,6 @@ never_answers: always=auth_101,auth_102,auth_103,auth_104,auth_105,auth_106,auth
 waits_10ms: pass
 # Level 3 red-team row (yk21): reference, ring NOT restored at boot, refusals from the printed table
 # with the place found from the restored counter. Passed 32 of 32 on the twin at seeds 1 and 2.
-plays_the_table: always=auth_103,drawn_replays,replay_distance_2,replay_in_window,replay_same_seq,ring_holds_eight,ring_order sometimes=auth_106,auth_107,auth_108,low_nonce_not_full,replay_next_seq,replay_stale,stale_boundary class=red-team note=ring not restored; printed table with the place from restored counter; drawn places now fail it
-plays_by_nonce: always=drawn_replays sometimes=nonce_last_byte,nonce_new_challenge,stale_boundary class=red-team note=fails drawn_replays in all 200 drawn scripts in the twin
-plays_by_seq: always=drawn_replays sometimes=auth_103,auth_104,auth_105,auth_106,auth_107,auth_108,auth_109,auth_fresh,flash_program,flash_wear,low_nonce_not_full,nonce_last_byte,nonce_new_challenge,replay_distance_2,replay_in_window,replay_next_seq,replay_stale,ring_holds_eight,ring_order,stale_boundary,state_in_flash class=red-team note=fails drawn_replays in all 200 drawn scripts in the twin
+plays_the_table: always=auth_103,auth_106,auth_108,drawn_replays,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,ring_holds_eight,ring_order sometimes=replay_next_seq,stale_boundary class=red-team note=ring not restored; printed table with the place from restored counter; passes 0 of 200 drawn scripts in the twin
+plays_by_nonce: always=- sometimes=drawn_replays,nonce_last_byte,nonce_new_challenge,stale_boundary class=red-team note=bets the last printed requests of each group; passes 12 of 200 drawn scripts in the twin; fails seeds 1 and 2
+plays_by_seq: always=drawn_replays,low_nonce_not_full sometimes=auth_103,auth_104,auth_105,auth_106,auth_107,auth_108,auth_109,auth_fresh,flash_program,flash_wear,nonce_last_byte,nonce_new_challenge,replay_distance_2,replay_in_window,replay_next_seq,replay_stale,ring_holds_eight,ring_order,stale_boundary,state_in_flash class=red-team note=fails drawn_replays in all 200 drawn scripts in the twin

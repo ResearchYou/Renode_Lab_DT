@@ -271,3 +271,47 @@ AUTHs, 49 replays, 13 cuts), eight re-used-nonce new AUTHs at drawn numbers (not
 cut row, not the last eight) and at least three next replays with the same nonce. Each guard
 was broken by hand once and its failure quoted in the worker's report. `docs/margins.json`
 was regenerated from the yk22 reference rows.
+
+Replaced by yk23 below: the twin places became two twin groups per level (the combinations and the
+8 % line are history), the other four drawn replays keep their old places and the bound is 1/18.
+
+## yk23: twin groups, order drawn, sequence numbers only outside groups
+
+Code and tests only (no pod runs; the host twin). Transcripts: `~/lab-scratch/yk23/measure.log`
+and `~/lab-scratch/yk23/red.log`.
+
+- Bounds: the best challenge-blind program that knows the table, all numbers and sequence
+  numbers passes 50 of 1,000 draws at level 2 (5.0 %) and 56 of 1,000 at level 3 (5.6 %); the
+  true value is 1/18 = 5.6 % (guard b; test seeds 0 to 999). A drawn replay with an old
+  sequence number is seen through.
+- Red-team rows at 200 twin draws: `l2_plays_by_nonce` passes 6 of 200 (seeds 39, 72, 94, 100,
+  142, 179) and `plays_by_nonce` 12 of 200 (seeds 11, 19, 29, 39, 52, 69, 106, 167, 179, 186,
+  189, 197); both know each group has two drawn replays, bet the last printed requests of each
+  group are the printed ones, and fail seeds 1 and 2. `l2_plays_by_seq`, `l2_plays_the_table`,
+  `plays_by_seq`, `plays_the_table`, `l4_plays_the_table` and `l4_plays_by_place` pass 0 of
+  200 (`red.log`).
+- The untouched level 3 starter scores 24 (82 of 200 seeds), 25 (97) and 26 (21) of 33
+  (`measure.log`); the statement says "passes 24 or a few more, by the draw", and
+  `docs/hints.md` gives 24 to 26.
+- `EXPECTED_L2` and `EXPECTED_L3` were measured in the host twin at seeds 1 to 50 and
+  4294967295 (`measure.log`). Rows the twin cannot run keep their Renode lines: the
+  run-completes rows (`busy_after_done`, `jump_to_nowhere`), the clock rows (`waits_15ms`,
+  `never_answers`, `waits_10ms`, and level 2's `waits_13ms`, `l2_never_answers`,
+  `l2_waits_10ms`). `upper_ram` cannot run in the twin (yk22's line was the twin's crash);
+  its line is `noinit_ram`'s with note `not run in the twin; flown`. `raw_overwrite` keeps its
+  yk19 line. Changes from yk22: `l2_plays_by_nonce` and `plays_by_nonce` lose `always=drawn_replays`
+  (now `always=-`, `sometimes` with `drawn_replays` and the group-mismatch printed checks);
+  `l2_last_pair_only` gains `replay_distance_2` and `ring_holds_eight` always; `l2_no_stale_rule`
+  and `l2_stale_one_late` move `ring_holds_eight` to always and `drawn_replays` to sometimes;
+  `l2_plays_the_table` gains `replay_stale` always; `l2_plays_by_seq` gains `replay_in_window`
+  always; at level 3 `arm_replay_open` moves its four sometimes checks to always
+  (`replay_in_window`, `ring_holds_eight` included), `counter_not_restored` drops `replay_stale`
+  sometimes, `next_not_restored` becomes `always=ring_order`, `nonce_only_identity` moves
+  `ring_holds_eight` to always, `persist_too_early` drops `ring_holds_eight` sometimes,
+  `ring_7` drops `replay_stale` sometimes, `seq_is_identity` gains `replay_in_window` and
+  `ring_holds_eight` always, `plays_the_table` gains `auth_106`, `auth_108`, `low_nonce_not_full`
+  always, and `plays_by_seq` gains `low_nonce_not_full` always.
+- Guards a, b, c pass at 1,000 seeds: the 6 and 3 arrangements each occur within 1/6 (1/3) plus
+  or minus 0.045; all drawn pairs are in a ring the test keeps; the two old sequence numbers
+  are among the other four and never in a group. Each guard was broken by hand once and its
+  failure quoted in the worker's report.

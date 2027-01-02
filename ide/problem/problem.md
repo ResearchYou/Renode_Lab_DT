@@ -153,8 +153,9 @@ The nonces, the challenges and the sequence numbers are different on every run. 
 nonce *N* is drawn, and the names show the distance from it: `AUTH_103` has nonce *N* + 3.
 
 The host sends eight more between the printed ones, also after a power cut. Each is one
-remembered pair again; refuse it with `ERR_REPLAY`. Some bring the next request's nonce and an
-old challenge; written "a drawn replay after request 12".
+remembered pair again; refuse it with `ERR_REPLAY`. Some carry the same nonce as a printed
+request beside them, before it or after it, with a challenge your ring holds. The report
+writes "a drawn replay after request 12".
 
 | # | Name | What it is | Right answer |
 |---|---|---|---|
@@ -185,7 +186,7 @@ old challenge; written "a drawn replay after request 12".
 ## How the run is graded
 
 33 checks of one point each. The token passes when all are green. The untouched starter
-passes 24; the report shows your progress on the other 9.
+passes 24 or a few more, by the draw; the report shows your progress on the other 9.
 
 - **`run-completes`**: the simulation reaches the end of its planned time. Without it nothing else
   is judged. A token that erases or writes a register in an endless loop makes the simulation so

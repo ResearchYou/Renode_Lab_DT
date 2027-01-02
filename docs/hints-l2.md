@@ -9,9 +9,9 @@ in handle_auth.
 ## Hint 2: what makes two requests the same
 The nonce and all 32 challenge bytes, nothing else. The starter also compares the sequence
 number; an attacker can choose a new one. `same_challenge` compares two challenges. The drawn
-replays repeat a pair that is in the ring when they arrive; some carry the nonce of the next
-printed request with an old challenge, so counting the requests or comparing the nonce alone
-cannot recognise them.
+replays repeat a pair that is in the ring when they arrive; some carry the same nonce as a
+printed request beside them, before it or after it, with a challenge the ring holds, so counting
+the requests or comparing the nonce alone cannot recognise them.
 
 ## Hint 3: a ring of eight
 Keep an array of `TOKEN_REPLAY_WINDOW` pairs, the number of pairs in it (0 to 8) and the place the
