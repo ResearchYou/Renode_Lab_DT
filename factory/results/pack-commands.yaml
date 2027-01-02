@@ -39,28 +39,28 @@ scenarios:
         image: renode-lab/vangate:vg12-l3
   GhostTag:
     worktree: ~/lab-audit/ghosttag
-    commit: 6bff4cc439d0c0ed3df8ddcd85d2cd7abdddcd01
+    commit: c915b40f3dbdacb3559db439e47652b50c6dac33
     generator: 'LEVEL={level} sh tests/mutations/run_mutations.sh pack {out}'
-    note: 'levels 1-3, one pack a level; the comparison is LEVEL=n sh tests/mutations/run_mutations.sh compare ~/lab-runs/gt28mx (two EXPECTED files)'
+    note: 'levels 1-3, one pack a level; the comparison is LEVEL=n sh tests/mutations/run_mutations.sh compare ~/lab-runs/gt29mx (two EXPECTED files)'
     levels:
       1:
-        pack: ~/lab-runs/gt28/packb/l1
+        pack: ~/lab-runs/gt29mxp/pack/l1
         rows: ['ROWS.tsv']
         given: []
         expected: ['tests/mutations/EXPECTED', 'tests/equivalent/mutations/EXPECTED']
-        image: renode-lab/ghosttag:gt28-l1
+        image: renode-lab/ghosttag:gt29-l1
       2:
-        pack: ~/lab-runs/gt28/packb/l2
+        pack: ~/lab-runs/gt29mxp/pack/l2
         rows: ['ROWS.tsv']
         given: []
         expected: ['tests/mutations/EXPECTED', 'tests/equivalent/mutations/EXPECTED']
-        image: renode-lab/ghosttag:gt28-l2
+        image: renode-lab/ghosttag:gt29-l2
       3:
-        pack: ~/lab-runs/gt28/packb/l3
+        pack: ~/lab-runs/gt29mxp/pack/l3
         rows: ['ROWS.tsv']
         given: []
         expected: ['tests/mutations/EXPECTED', 'tests/equivalent/mutations/EXPECTED']
-        image: renode-lab/ghosttag:gt28-l3
+        image: renode-lab/ghosttag:gt29-l3
   PressGuard:
     worktree: ~/lab-audit/pressguard
     commit: 5459681a937004305491ca6493163876045b56bf

@@ -1,12 +1,12 @@
 scenario,subject,chips,machines,difficulty,level,image,commit,checks,starter_passes,typed_lines,wrong,wrong_judged,by_run,by_host,excused,red_team,right,reference_runs,margin,margin_check,equal_pairs,pairs,round,sessions,passed,first_run,minutes,sus
 AquaLine,Modbus RTU water treatment plant,STM32F4,6,2,1,aql29-l1,0fa687ce,30,18,131,81,81,76,2,3,6,1,4,25,response-timeout,1,1,aql29-l1,6,6,6,34.4,73.8
 AquaLine,Modbus RTU water treatment plant,STM32F4,6,2,2,aql29-l2,0fa687ce,30,19,250,77,77,72,2,3,3,8,4,25,response-timeout,1,1,aql29-l2,6,6,6,46.6,74.2
-VoltChain,battery management over a daisy chain,STM32F4,6,4,1,bms17-l1,fd08f3f5,18,10,136,59,59,59,0,0,5,6,9,30,contactor-under-load,1,1,bms16-l1,6,6,4,34.9,72.5
-VoltChain,battery management over a daisy chain,STM32F4,6,4,2,bms17-l2,fd08f3f5,18,3,171,59,59,59,0,0,5,6,9,30,contactor-under-load,1,1,bms16-l2,6,6,0,59.6,61.7
-VoltChain,battery management over a daisy chain,STM32F4,6,4,3,bms17-l3,fd08f3f5,18,5,232,59,59,59,0,0,5,6,9,30,contactor-under-load,1,1,bms16-l3,6,6,2,83.2,59.6
-GhostTag,offline BLE rescue-tag protocol,nRF52840,11,5,1,gt28-l1,6bff4cc4,11,3,84,9,9,9,0,0,0,0,7,74,run-completes,1,1,gt28-l1,6,6,6,41.8,73.8
-GhostTag,offline BLE rescue-tag protocol,nRF52840,11,5,2,gt28-l2,6bff4cc4,11,2,217,46,46,35,10,1,0,0,7,63,run-completes,1,1,gt28-l2,6,6,6,70.4,71.2
-GhostTag,offline BLE rescue-tag protocol,nRF52840,11,5,3,gt28-l3,6bff4cc4,11,2,239,46,46,35,10,1,0,0,7,62,run-completes,1,1,gt28-l3,6,6,6,73.9,62.9
+VoltChain,battery management over a daisy chain,STM32F4,6,4,1,bms18-l1,e6933aa7,18,10,136,63,63,63,0,0,5,6,9,30,contactor-under-load,1,1,,,,,,
+VoltChain,battery management over a daisy chain,STM32F4,6,4,2,bms18-l2,e6933aa7,18,3,171,63,63,63,0,0,5,6,9,30,contactor-under-load,1,1,,,,,,
+VoltChain,battery management over a daisy chain,STM32F4,6,4,3,bms18-l3,e6933aa7,18,5,232,63,63,63,0,0,5,6,9,30,contactor-under-load,1,1,,,,,,
+GhostTag,offline BLE rescue-tag protocol,nRF52840,11,5,1,gt29-l1,c915b40f,11,3,84,13,13,13,0,0,0,0,7,68,run-completes,1,1,,,,,,
+GhostTag,offline BLE rescue-tag protocol,nRF52840,11,5,2,gt29-l2,c915b40f,11,2,217,35,35,34,0,1,15,0,7,63,run-completes,1,1,,,,,,
+GhostTag,offline BLE rescue-tag protocol,nRF52840,11,5,3,gt29-l3,c915b40f,11,2,239,35,35,34,0,1,15,0,7,64,run-completes,1,1,,,,,,
 HALO,real-time clinic,STM32F4,2,4,1,hc25-l1,1fddf450,12,10,114,49,49,38,0,11,2,2,3,25,science,1,1,hc24-l1,6,6,0,13.3,65.4
 HALO,real-time clinic,STM32F4,2,4,2,hc25-l2,1fddf450,12,6,114,49,49,48,0,1,2,2,3,25,science,1,1,hc24-l2,6,6,0,29.1,65.0
 PressGuard,two-channel safety controller for a hydraulic press,STM32F4,5,4,1,ps20-l1,37be7c9e,17,4,154,22,22,19,3,0,8,1,4,,,1,1,ps20-l1,6,3,5,63.3,63.3

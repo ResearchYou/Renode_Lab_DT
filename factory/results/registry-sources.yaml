@@ -36,7 +36,7 @@ scenarios:
     personas: ghosttag
     image: ghosttag
     replay:    {past_red_suite: GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1}
-    record:    {worktree: ~/lab-audit/ghosttag, ref: 4a617e9d, images: {1: gt28-l1, 2: gt28-l2, 3: gt28-l3}}   # gt26 (7571d48e) until 1 Jan 06:07
+    record:    {worktree: ~/lab-audit/ghosttag, ref: b27af7a1, images: {1: gt29-l1, 2: gt29-l2, 3: gt29-l3}}   # gt28 (4a617e9d) until 2 Jan 10:17
   halo:
     title: HALO
     personas: halo

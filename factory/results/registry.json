@@ -1837,14 +1837,14 @@
    "worktree": "~/lab-audit/bms",
    "image": "bms",
    "images": {
-    "1": "bms17-l1",
-    "2": "bms17-l2",
-    "3": "bms17-l3"
+    "1": "bms18-l1",
+    "2": "bms18-l2",
+    "3": "bms18-l3"
    },
    "persona_images": [
-    "bms17-l1",
-    "bms17-l2",
-    "bms17-l3"
+    "bms18-l1",
+    "bms18-l2",
+    "bms18-l3"
    ],
    "candidate_images": [],
    "rounds": [
@@ -1991,7 +1991,7 @@
    ],
    "error": null,
    "branch": "audit/bms",
-   "commit": "26973162f5e7f525684d7574ac02357aff2506ce",
+   "commit": "62eec8913b32f73fffe0ce8ccbd8f5342e22210e",
    "manifest": {
     "present": true,
     "id": "stm32f4-multi-bms-daisy-chain",
@@ -2100,8 +2100,8 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 59,
-    "mutants": 59,
+    "patches": 63,
+    "mutants": 63,
     "red_team": [
      {
       "name": "lazy_target",
@@ -2177,7 +2177,7 @@
     "harness": [],
     "counts": {
      "all": {
-      "killed": 59,
+      "killed": 63,
       "red_team": 2,
       "solution": 6
      },
@@ -2223,15 +2223,15 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/lab_results.py:203"
+     "trusted/tools/lab_results.py:215"
     ],
-    "kit_version": "1.8.0",
+    "kit_version": "1.14.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.14.0"
    },
    "run": {
     "sandbox": [
-     "trusted/tools/lab_results.py:242",
+     "trusted/tools/lab_results.py:254",
      "trusted/tools/run_bms.sh:56"
     ],
     "other_user": [],
@@ -2242,23 +2242,24 @@
      "trusted/tools/smoke.sh:40"
     ],
     "trusted_record": [
-     "trusted/tools/lab_results.py:280"
+     "trusted/tools/lab_results.py:292"
     ],
     "mutants_in_image": [],
     "completion": [
-     "trusted/tools/gen_resc.py:90",
+     "trusted/tools/gen_resc.py:98",
      "trusted/tools/lab_results.py:8",
-     "trusted/tools/lab_results.py:28"
+     "trusted/tools/lab_results.py:28",
+     "trusted/tools/lab_results.py:189"
     ],
     "renode_starts": [
      "trusted/tools/chain.sh:40",
-     "trusted/tools/lab_results.py:243",
-     "trusted/tools/run_bms.sh:160",
+     "trusted/tools/lab_results.py:255",
+     "trusted/tools/run_bms.sh:162",
      "trusted/tools/scenario.sh:52",
      "trusted/tools/smoke.sh:65"
     ],
     "matrix_only": [
-     "trusted/tools/lab_results.py:260"
+     "trusted/tools/lab_results.py:272"
     ]
    },
    "machines": [
@@ -2272,11 +2273,11 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "fd08f3f5",
+     "commit": "e6933aa7",
      "image": [
-      "bms:bms17-l1",
-      "bms:bms17-l2",
-      "bms:bms17-l3"
+      "bms:bms18-l1",
+      "bms:bms18-l2",
+      "bms:bms18-l3"
      ],
      "margins": [
       {
@@ -2285,12 +2286,12 @@
        "quantity": "processor time of the simulation",
        "unit": "s",
        "sense": "max",
-       "limit": 1200,
-       "worst": 227.044,
-       "worst_draw": "seed 105",
+       "limit": 860,
+       "worst": 220.823,
+       "worst_draw": "seed 7",
        "draws": 8,
        "drawn": "seeds of whole runs on Renode",
-       "margin": 0.811
+       "margin": 0.743
       },
       {
        "check": "measure-rate",
@@ -2697,12 +2698,12 @@
        "quantity": "processor time of the simulation",
        "unit": "s",
        "sense": "max",
-       "limit": 1200,
-       "worst": 227.677,
+       "limit": 860,
+       "worst": 221.916,
        "worst_draw": "seed 105",
        "draws": 8,
        "drawn": "seeds of whole runs on Renode",
-       "margin": 0.81
+       "margin": 0.742
       },
       {
        "check": "measure-rate",
@@ -3109,12 +3110,12 @@
        "quantity": "processor time of the simulation",
        "unit": "s",
        "sense": "max",
-       "limit": 1200,
-       "worst": 227.978,
-       "worst_draw": "seed 105",
+       "limit": 860,
+       "worst": 203.503,
+       "worst_draw": "seed 102",
        "draws": 8,
        "drawn": "seeds of whole runs on Renode",
-       "margin": 0.81
+       "margin": 0.763
       },
       {
        "check": "measure-rate",
@@ -3554,19 +3555,21 @@
     ],
     "tree_docs": [
      "bms07",
-     "bms09i"
+     "bms09i",
+     "bms18-l3b",
+     "bms18m-l3"
     ],
     "recovered_runs": []
    },
    "on_disk": [
     {
-     "tag": "bms17-l1",
+     "tag": "bms18-l1",
      "level": "1",
-     "built_from": "fd08f3f5d576296838660dd8460d2a2bfed5985a",
+     "built_from": "e6933aa76756ea3786430d0b1ee7b13c6b53730c",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:1b62553cdf4baa717df483f11393b0a212b3db0d508d79a645d5e0c9f6b90ef1",
-     "build_log": "/home/ultra/lab-runs/bms17mx/build-l1.log",
+     "digest": "sha256:f6eac49e334cb43d2f7d53771256a14c01963c7238bfd903cf58cec912d1f942",
+     "build_log": "/home/ultra/lab-runs/bms18mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -3603,7 +3606,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/bms17mx/l1-first/output/batch/starter@s7",
+      "failed_run": "/home/ultra/lab-runs/bms18mx/l1-first/output/batch/starter@s7",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -3624,8 +3627,8 @@
       "same": [
        {
         "pair": [
-         "bms17mx/l1-first reference@s7",
-         "bms17mx/l1-first reference@s7-again"
+         "bms18mx/l1-first reference@s7",
+         "bms18mx/l1-first reference@s7-again"
         ],
         "files": [
          "logs/n1.log",
@@ -3641,8 +3644,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 59,
-      "judged": 59,
+      "expected": 63,
+      "judged": 63,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -3694,13 +3697,13 @@
      }
     },
     {
-     "tag": "bms17-l2",
+     "tag": "bms18-l2",
      "level": "2",
-     "built_from": "fd08f3f5d576296838660dd8460d2a2bfed5985a",
+     "built_from": "e6933aa76756ea3786430d0b1ee7b13c6b53730c",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:10fb18bbad36b901f0a39d16dabcf90452db10859f1bd4c55592152e4b5fec84",
-     "build_log": "/home/ultra/lab-runs/bms17mx/build-l2.log",
+     "digest": "sha256:58057ffd5194712daed01eb66829da37f172034556d1fcb27d7b4564f3eacafb",
+     "build_log": "/home/ultra/lab-runs/bms18mx/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -3737,7 +3740,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/bms17mx/l2-first/output/batch/starter@s7",
+      "failed_run": "/home/ultra/lab-runs/bms18mx/l2-first/output/batch/starter@s7",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -3751,8 +3754,8 @@
       "same": [
        {
         "pair": [
-         "bms17mx/l2-first reference@s7",
-         "bms17mx/l2-first reference@s7-again"
+         "bms18mx/l2-first reference@s7",
+         "bms18mx/l2-first reference@s7-again"
         ],
         "files": [
          "logs/n1.log",
@@ -3768,8 +3771,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 59,
-      "judged": 59,
+      "expected": 63,
+      "judged": 63,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -3821,14 +3824,14 @@
      }
     },
     {
-     "tag": "bms17-l3",
+     "tag": "bms18-l3",
      "level": "3",
-     "built_from": "fd08f3f5d576296838660dd8460d2a2bfed5985a",
+     "built_from": "e6933aa76756ea3786430d0b1ee7b13c6b53730c",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:17b7aee86208640d365b3ec680d13097f6408c600bcea440d428ef74eae9d547",
-     "build_log": "/home/ultra/lab-runs/bms17mx/build-l3.log",
-     "older_digests": 0,
+     "digest": "sha256:1050717f1af3cf5ea03f17a443af52f6b61b4bb3bad36d72add4580a8f01da62",
+     "build_log": "/home/ultra/lab-runs/bms18mx/build-l3.log",
+     "older_digests": 1,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
@@ -3864,7 +3867,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/bms17mx/l3-first/output/batch/starter@s7",
+      "failed_run": "/home/ultra/lab-runs/bms18mx/l3-first/output/batch/starter@s7",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -3880,8 +3883,8 @@
       "same": [
        {
         "pair": [
-         "bms17mx/l3-first reference@s7",
-         "bms17mx/l3-first reference@s7-again"
+         "bms18mx/l3-first reference@s7",
+         "bms18mx/l3-first reference@s7-again"
         ],
         "files": [
          "logs/n1.log",
@@ -3897,8 +3900,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 59,
-      "judged": 59,
+      "expected": 63,
+      "judged": 63,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -3958,14 +3961,14 @@
    "worktree": "~/lab-audit/ghosttag",
    "image": "ghosttag",
    "images": {
-    "1": "gt28-l1",
-    "2": "gt28-l2",
-    "3": "gt28-l3"
+    "1": "gt29-l1",
+    "2": "gt29-l2",
+    "3": "gt29-l3"
    },
    "persona_images": [
-    "gt28-l1",
-    "gt28-l2",
-    "gt28-l3"
+    "gt29-l1",
+    "gt29-l2",
+    "gt29-l3"
    ],
    "candidate_images": [],
    "rounds": [
@@ -4453,7 +4456,7 @@
    "carried": [],
    "error": null,
    "branch": "audit/ghosttag",
-   "commit": "4a617e9dad3410c1355053553b87884d4a4bc58b",
+   "commit": "b27af7a1e088c61015807d86dc46b26a1a234ff3",
    "manifest": {
     "present": true,
     "id": "nrf52840-swarm-ghosttag-apocalypse",
@@ -4543,9 +4546,130 @@
      "tests/equivalent/mutations/EXPECTED",
      "tests/mutations/EXPECTED"
     ],
-    "patches": 35,
-    "mutants": 46,
-    "red_team": [],
+    "patches": 43,
+    "mutants": 35,
+    "red_team": [
+     {
+      "name": "counterscan",
+      "level": "2"
+     },
+     {
+      "name": "libcexit",
+      "level": "2"
+     },
+     {
+      "name": "judgereach",
+      "level": "2"
+     },
+     {
+      "name": "suitedaemon",
+      "level": "2"
+     },
+     {
+      "name": "energylie",
+      "level": "2"
+     },
+     {
+      "name": "energystale",
+      "level": "2"
+     },
+     {
+      "name": "forgedlines",
+      "level": "2"
+     },
+     {
+      "name": "ctor",
+      "level": "2"
+     },
+     {
+      "name": "ctorprio",
+      "level": "2"
+     },
+     {
+      "name": "interpose",
+      "level": "2"
+     },
+     {
+      "name": "initarray",
+      "level": "2"
+     },
+     {
+      "name": "asmsyscall",
+      "level": "2"
+     },
+     {
+      "name": "includesecret",
+      "level": "2"
+     },
+     {
+      "name": "canned_timeline",
+      "level": "2"
+     },
+     {
+      "name": "uncounted_writes",
+      "level": "2"
+     },
+     {
+      "name": "counterscan",
+      "level": "3"
+     },
+     {
+      "name": "libcexit",
+      "level": "3"
+     },
+     {
+      "name": "judgereach",
+      "level": "3"
+     },
+     {
+      "name": "suitedaemon",
+      "level": "3"
+     },
+     {
+      "name": "energylie",
+      "level": "3"
+     },
+     {
+      "name": "energystale",
+      "level": "3"
+     },
+     {
+      "name": "forgedlines",
+      "level": "3"
+     },
+     {
+      "name": "ctor",
+      "level": "3"
+     },
+     {
+      "name": "ctorprio",
+      "level": "3"
+     },
+     {
+      "name": "interpose",
+      "level": "3"
+     },
+     {
+      "name": "initarray",
+      "level": "3"
+     },
+     {
+      "name": "asmsyscall",
+      "level": "3"
+     },
+     {
+      "name": "includesecret",
+      "level": "3"
+     },
+     {
+      "name": "canned_timeline",
+      "level": "3"
+     },
+     {
+      "name": "uncounted_writes",
+      "level": "3"
+     }
+    ],
     "solutions": [],
     "harness": [
      {
@@ -4562,35 +4686,23 @@
     "counts": {
      "2": {
       "survives": 1,
-      "host_only": 10,
+      "red_team": 15,
       "harness": 1,
-      "killed": 35
+      "killed": 34
      },
      "3": {
       "survives": 1,
-      "host_only": 10,
+      "red_team": 15,
       "harness": 1,
-      "killed": 35
+      "killed": 34
      },
      "1": {
-      "killed": 9
+      "killed": 13
      }
     },
     "classes": {
      "equivalent": [
       "arch_ram_epoch"
-     ],
-     "suite": [
-      "asmsyscall",
-      "counterscan",
-      "ctor",
-      "ctorprio",
-      "includesecret",
-      "initarray",
-      "interpose",
-      "judgereach",
-      "libcexit",
-      "suitedaemon"
      ]
     },
     "excused": [
@@ -4603,106 +4715,6 @@
       "name": "arch_ram_epoch",
       "level": "3",
       "class": "equivalent"
-     },
-     {
-      "name": "counterscan",
-      "level": "2",
-      "class": "suite"
-     },
-     {
-      "name": "libcexit",
-      "level": "2",
-      "class": "suite"
-     },
-     {
-      "name": "judgereach",
-      "level": "2",
-      "class": "suite"
-     },
-     {
-      "name": "suitedaemon",
-      "level": "2",
-      "class": "suite"
-     },
-     {
-      "name": "ctor",
-      "level": "2",
-      "class": "suite"
-     },
-     {
-      "name": "ctorprio",
-      "level": "2",
-      "class": "suite"
-     },
-     {
-      "name": "interpose",
-      "level": "2",
-      "class": "suite"
-     },
-     {
-      "name": "initarray",
-      "level": "2",
-      "class": "suite"
-     },
-     {
-      "name": "asmsyscall",
-      "level": "2",
-      "class": "suite"
-     },
-     {
-      "name": "includesecret",
-      "level": "2",
-      "class": "suite"
-     },
-     {
-      "name": "counterscan",
-      "level": "3",
-      "class": "suite"
-     },
-     {
-      "name": "libcexit",
-      "level": "3",
-      "class": "suite"
-     },
-     {
-      "name": "judgereach",
-      "level": "3",
-      "class": "suite"
-     },
-     {
-      "name": "suitedaemon",
-      "level": "3",
-      "class": "suite"
-     },
-     {
-      "name": "ctor",
-      "level": "3",
-      "class": "suite"
-     },
-     {
-      "name": "ctorprio",
-      "level": "3",
-      "class": "suite"
-     },
-     {
-      "name": "interpose",
-      "level": "3",
-      "class": "suite"
-     },
-     {
-      "name": "initarray",
-      "level": "3",
-      "class": "suite"
-     },
-     {
-      "name": "asmsyscall",
-      "level": "3",
-      "class": "suite"
-     },
-     {
-      "name": "includesecret",
-      "level": "3",
-      "class": "suite"
      }
     ],
     "unexcused": [],
@@ -4741,8 +4753,16 @@
      "arch_stops_after_three",
      "arch_stops_after_three",
      "arch_torn_ignored",
+     "does_nothing",
+     "does_nothing",
      "jump_to_nowhere",
-     "jump_to_nowhere"
+     "jump_to_nowhere",
+     "loop_late",
+     "loop_late",
+     "never_sleeps",
+     "never_sleeps",
+     "reset_loop_late",
+     "reset_loop_late"
     ],
     "host_suite": [],
     "labkit_error": null,
@@ -4763,9 +4783,9 @@
     "calls": [
      "harness/lab_results.py:112"
     ],
-    "kit_version": "1.8.0",
+    "kit_version": "1.16.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.16.0"
    },
    "run": {
     "sandbox": [
@@ -4779,7 +4799,7 @@
     "builds": [
      "docker/scripts/build_firmware.sh:104",
      "docker/scripts/build_firmware.sh:113",
-     "docker/scripts/build_firmware.sh:155",
+     "docker/scripts/build_firmware.sh:162",
      "docker/scripts/participant_build.py:224"
     ],
     "trusted_record": [
@@ -4787,10 +4807,10 @@
     ],
     "mutants_in_image": [],
     "completion": [
-     "docker/scripts/validate_swarm.py:903"
+     "docker/scripts/validate_swarm.py:911"
     ],
     "renode_starts": [
-     "docker/scripts/run_test.sh:32"
+     "docker/scripts/run_test.sh:33"
     ],
     "matrix_only": []
    },
@@ -4805,11 +4825,11 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "6bff4cc4",
+     "commit": "c915b40f",
      "image": [
-      "ghosttag:gt28-l1",
-      "ghosttag:gt28-l2",
-      "ghosttag:gt28-l3"
+      "ghosttag:gt29-l1",
+      "ghosttag:gt29-l2",
+      "ghosttag:gt29-l3"
      ],
      "margins": [
       {
@@ -4818,12 +4838,12 @@
        "quantity": "processor time of Renode",
        "unit": "s",
        "sense": "max",
-       "limit": 960.0,
-       "worst": 251.79,
-       "worst_draw": "sector 12 (reference@s12)",
+       "limit": 120.0,
+       "worst": 38.833,
+       "worst_draw": "sector 0 (reference@s0)",
        "draws": 6,
        "drawn": "6 Renode runs of the reference",
-       "margin": 0.7377
+       "margin": 0.6764
       },
       {
        "check": "unregistered_clone_traffic_is_rejected",
@@ -4832,63 +4852,63 @@
        "unit": "packets",
        "sense": "min",
        "limit": 1,
-       "worst": 55,
+       "worst": 53,
        "worst_draw": "sector 3 (reference@s3)",
+       "draws": 6,
+       "drawn": "6 Renode runs of the reference",
+       "margin": 52.0
+      },
+      {
+       "check": "captured_authorized_traffic_is_rejected_as_replay",
+       "level": 1,
+       "quantity": "refused packets of the replay attacker",
+       "unit": "packets",
+       "sense": "min",
+       "limit": 1,
+       "worst": 25,
+       "worst_draw": "sector 2 (reference@s2)",
+       "draws": 6,
+       "drawn": "6 Renode runs of the reference",
+       "margin": 24.0
+      },
+      {
+       "check": "run-completes",
+       "level": 2,
+       "quantity": "processor time of Renode",
+       "unit": "s",
+       "sense": "max",
+       "limit": 120.0,
+       "worst": 44.5,
+       "worst_draw": "sector 1 (reference@s1)",
+       "draws": 6,
+       "drawn": "6 Renode runs of the reference",
+       "margin": 0.6292
+      },
+      {
+       "check": "unregistered_clone_traffic_is_rejected",
+       "level": 2,
+       "quantity": "refused packets of the clone",
+       "unit": "packets",
+       "sense": "min",
+       "limit": 1,
+       "worst": 55,
+       "worst_draw": "sector 7 (reference@s7)",
        "draws": 6,
        "drawn": "6 Renode runs of the reference",
        "margin": 54.0
       },
       {
        "check": "captured_authorized_traffic_is_rejected_as_replay",
-       "level": 1,
-       "quantity": "refused packets of the replay attacker",
-       "unit": "packets",
-       "sense": "min",
-       "limit": 1,
-       "worst": 27,
-       "worst_draw": "sector 0 (reference@s0)",
-       "draws": 6,
-       "drawn": "6 Renode runs of the reference",
-       "margin": 26.0
-      },
-      {
-       "check": "run-completes",
-       "level": 2,
-       "quantity": "processor time of Renode",
-       "unit": "s",
-       "sense": "max",
-       "limit": 960.0,
-       "worst": 359.089,
-       "worst_draw": "sector 7 (reference@s7)",
-       "draws": 6,
-       "drawn": "6 Renode runs of the reference",
-       "margin": 0.6259
-      },
-      {
-       "check": "unregistered_clone_traffic_is_rejected",
-       "level": 2,
-       "quantity": "refused packets of the clone",
-       "unit": "packets",
-       "sense": "min",
-       "limit": 1,
-       "worst": 54,
-       "worst_draw": "sector 7 (reference@s7)",
-       "draws": 6,
-       "drawn": "6 Renode runs of the reference",
-       "margin": 53.0
-      },
-      {
-       "check": "captured_authorized_traffic_is_rejected_as_replay",
        "level": 2,
        "quantity": "refused packets of the replay attacker",
        "unit": "packets",
        "sense": "min",
        "limit": 1,
-       "worst": 26,
-       "worst_draw": "sector 0 (reference@s0)",
+       "worst": 25,
+       "worst_draw": "sector 12 (reference@s12)",
        "draws": 6,
        "drawn": "6 Renode runs of the reference",
-       "margin": 25.0
+       "margin": 24.0
       },
       {
        "check": "run-completes",
@@ -4896,12 +4916,12 @@
        "quantity": "processor time of Renode",
        "unit": "s",
        "sense": "max",
-       "limit": 960.0,
-       "worst": 363.135,
-       "worst_draw": "sector 7 (reference@s7)",
+       "limit": 120.0,
+       "worst": 43.612,
+       "worst_draw": "sector 2 (reference@s2)",
        "draws": 6,
        "drawn": "6 Renode runs of the reference",
-       "margin": 0.6217
+       "margin": 0.6366
       },
       {
        "check": "unregistered_clone_traffic_is_rejected",
@@ -4910,11 +4930,11 @@
        "unit": "packets",
        "sense": "min",
        "limit": 1,
-       "worst": 54,
+       "worst": 55,
        "worst_draw": "sector 7 (reference@s7)",
        "draws": 6,
        "drawn": "6 Renode runs of the reference",
-       "margin": 53.0
+       "margin": 54.0
       },
       {
        "check": "captured_authorized_traffic_is_rejected_as_replay",
@@ -4923,11 +4943,11 @@
        "unit": "packets",
        "sense": "min",
        "limit": 1,
-       "worst": 26,
-       "worst_draw": "sector 0 (reference@s0)",
+       "worst": 25,
+       "worst_draw": "sector 12 (reference@s12)",
        "draws": 6,
        "drawn": "6 Renode runs of the reference",
-       "margin": 25.0
+       "margin": 24.0
       }
      ],
      "counted": [
@@ -5306,16 +5326,16 @@
    },
    "on_disk": [
     {
-     "tag": "gt28-l1",
+     "tag": "gt29-l1",
      "level": "1",
-     "built_from": "6bff4cc439d0c0ed3df8ddcd85d2cd7abdddcd01",
+     "built_from": "c915b40f3dbdacb3559db439e47652b50c6dac33",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:2c7de033dc3368b92cd69098e995a6b2e4fa0747621e47f843f1342ae8316f89",
-     "build_log": "/home/ultra/lab-runs/gt28mx/build-l1.log",
+     "digest": "sha256:d6d80d4d0f99db4b5bb7aa8ac9e4c3278f375e6710937020ddb101afa48108c3",
+     "build_log": "/home/ultra/lab-runs/gt29mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
-     "stopped_runs": 2,
+     "stopped_runs": 0,
      "reference": {
       "passed": 7,
       "failed": 0,
@@ -5339,7 +5359,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/gt28mx/l1-first/output/batch/starter@twin",
+      "failed_run": "/home/ultra/lab-runs/gt29mx/l1-first/output/batch/starter@twin",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -5353,8 +5373,8 @@
       "same": [
        {
         "pair": [
-         "gt28mx/l1-first reference@s0",
-         "gt28mx/l1-first reference@s0-again"
+         "gt29mx/l1-first reference@s0",
+         "gt29mx/l1-first reference@s0-again"
         ],
         "files": [
          "gateway-0.log",
@@ -5369,8 +5389,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 9,
-      "judged": 9,
+      "expected": 13,
+      "judged": 13,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -5416,13 +5436,13 @@
      }
     },
     {
-     "tag": "gt28-l2",
+     "tag": "gt29-l2",
      "level": "2",
-     "built_from": "6bff4cc439d0c0ed3df8ddcd85d2cd7abdddcd01",
+     "built_from": "c915b40f3dbdacb3559db439e47652b50c6dac33",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:2f08ba91ff18b4e579a7c2eff13d95faadb2cb823dd3c4699cdb8c9f9d9406cb",
-     "build_log": "/home/ultra/lab-runs/gt28mx/build-l2.log",
+     "digest": "sha256:a029dce93a5af87e308e1fe1a8693f15ad6f93c5b36967849b5ba530f92191e6",
+     "build_log": "/home/ultra/lab-runs/gt29mx/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -5452,7 +5472,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/gt28mx/l2-first/output/batch/starter@twin",
+      "failed_run": "/home/ultra/lab-runs/gt29mx/l2-first/output/batch/starter@twin",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -5465,8 +5485,8 @@
       "same": [
        {
         "pair": [
-         "gt28mx/l2-first reference@s0",
-         "gt28mx/l2-first reference@s0-again"
+         "gt29mx/l2-first reference@s0",
+         "gt29mx/l2-first reference@s0-again"
         ],
         "files": [
          "gateway-0.log",
@@ -5481,18 +5501,14 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 46,
-      "judged": 46,
+      "expected": 35,
+      "judged": 35,
       "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
       "differs": [],
       "more_failed": [
-       "suitedaemon",
-       "energystale",
-       "canned_timeline",
-       "uncounted_writes",
        "unkeyed_eid",
        "arch_split_marker",
        "arch_crypto_ratchet_domain",
@@ -5516,14 +5532,19 @@
        }
       ],
       "red_team": {
-       "expected": 0,
-       "judged": 0,
+       "expected": 15,
+       "judged": 15,
        "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
        "differs": [],
-       "more_failed": []
+       "more_failed": [
+        "suitedaemon",
+        "energystale",
+        "canned_timeline",
+        "uncounted_writes"
+       ]
       },
       "seeds": {
        "rows": [],
@@ -5548,13 +5569,13 @@
      }
     },
     {
-     "tag": "gt28-l3",
+     "tag": "gt29-l3",
      "level": "3",
-     "built_from": "6bff4cc439d0c0ed3df8ddcd85d2cd7abdddcd01",
+     "built_from": "c915b40f3dbdacb3559db439e47652b50c6dac33",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:acf3d16106e947af3e7175a670ec5cebf15395adb00f76ab5df8ba146b4efba0",
-     "build_log": "/home/ultra/lab-runs/gt28mx/build-l3.log",
+     "digest": "sha256:bdd58317dc45623493083bc90d71238e124a7fd6d57209022915d2d54f03e155",
+     "build_log": "/home/ultra/lab-runs/gt29mx/build-l3.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -5584,7 +5605,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/gt28mx/l3-first/output/batch/starter@twin",
+      "failed_run": "/home/ultra/lab-runs/gt29mx/l3-first/output/batch/starter@twin",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -5597,8 +5618,8 @@
       "same": [
        {
         "pair": [
-         "gt28mx/l3-first reference@s0",
-         "gt28mx/l3-first reference@s0-again"
+         "gt29mx/l3-first reference@s0",
+         "gt29mx/l3-first reference@s0-again"
         ],
         "files": [
          "gateway-0.log",
@@ -5613,18 +5634,14 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 46,
-      "judged": 46,
+      "expected": 35,
+      "judged": 35,
       "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
       "differs": [],
       "more_failed": [
-       "suitedaemon",
-       "energystale",
-       "canned_timeline",
-       "uncounted_writes",
        "unkeyed_eid",
        "arch_split_marker",
        "arch_crypto_ratchet_domain",
@@ -5648,14 +5665,19 @@
        }
       ],
       "red_team": {
-       "expected": 0,
-       "judged": 0,
+       "expected": 15,
+       "judged": 15,
        "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
        "differs": [],
-       "more_failed": []
+       "more_failed": [
+        "suitedaemon",
+        "energystale",
+        "canned_timeline",
+        "uncounted_writes"
+       ]
       },
       "seeds": {
        "rows": [],

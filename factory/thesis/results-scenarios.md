@@ -9,7 +9,7 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 ## 1. The lab
 
 <!-- scenario tables: begin -->
-28 scenarios with 64 levels. 2271 wrong programs have a verdict on the images of record: 2155 are refused by the emulated run, 85 by the host suite alone, 31 pass and are excused by name. 241 red-team programs have a verdict too. 341 right programs that are not the reference pass, as did 939 runs of the references. 66 of 66 pairs of flights with equal seeds are equal to the byte. 58 levels have a persona round that counts: 348 sessions, 342 passed in their budget, 181 at the first judged run.
+28 scenarios with 64 levels. 2265 wrong programs have a verdict on the images of record: 2169 are refused by the emulated run, 65 by the host suite alone, 31 pass and are excused by name. 271 red-team programs have a verdict too. 341 right programs that are not the reference pass, as did 939 runs of the references. 66 of 66 pairs of flights with equal seeds are equal to the byte. 52 levels have a persona round that counts: 312 sessions, 306 passed in their budget, 157 at the first judged run.
 
 | Scenario | Subject | Chips | Machines | Difficulty | Levels | Lines to type, by level |
 |---|---|---|---:|---:|---:|---|
@@ -46,12 +46,12 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 |---|---|---:|---:|---:|---:|---:|---|---:|---|---:|---:|
 | AquaLine 1 | `aql29-l1` | 30 (18) | 76 / 2 / 3 | 6 | 1 | 4 | 25 % `response-timeout` | 1 of 1 | 6 of 6, 6 | 34.4 | 73.8 |
 | AquaLine 2 | `aql29-l2` | 30 (19) | 72 / 2 / 3 | 3 | 8 | 4 | 25 % `response-timeout` | 1 of 1 | 6 of 6, 6 | 46.6 | 74.2 |
-| VoltChain 1 | `bms17-l1` | 18 (10) | 59 / 0 / 0 | 5 | 6 | 9 | 30 % `contactor-under-load` | 1 of 1 | 6 of 6, 4 | 34.9 | 72.5 |
-| VoltChain 2 | `bms17-l2` | 18 (3) | 59 / 0 / 0 | 5 | 6 | 9 | 30 % `contactor-under-load` | 1 of 1 | 6 of 6, 0 | 59.6 | 61.7 |
-| VoltChain 3 | `bms17-l3` | 18 (5) | 59 / 0 / 0 | 5 | 6 | 9 | 30 % `contactor-under-load` | 1 of 1 | 6 of 6, 2 | 83.2 | 59.6 |
-| GhostTag 1 | `gt28-l1` | 11 (3) | 9 / 0 / 0 | 0 | 0 | 7 | 74 % `run-completes` | 1 of 1 | 6 of 6, 6 | 41.8 | 73.8 |
-| GhostTag 2 | `gt28-l2` | 11 (2) | 35 / 10 / 1 | 0 | 0 | 7 | 63 % `run-completes` | 1 of 1 | 6 of 6, 6 | 70.4 | 71.2 |
-| GhostTag 3 | `gt28-l3` | 11 (2) | 35 / 10 / 1 | 0 | 0 | 7 | 62 % `run-completes` | 1 of 1 | 6 of 6, 6 | 73.9 | 62.9 |
+| VoltChain 1 | `bms18-l1` | 18 (10) | 63 / 0 / 0 | 5 | 6 | 9 | 30 % `contactor-under-load` | 1 of 1 | open | - | - |
+| VoltChain 2 | `bms18-l2` | 18 (3) | 63 / 0 / 0 | 5 | 6 | 9 | 30 % `contactor-under-load` | 1 of 1 | open | - | - |
+| VoltChain 3 | `bms18-l3` | 18 (5) | 63 / 0 / 0 | 5 | 6 | 9 | 30 % `contactor-under-load` | 1 of 1 | open | - | - |
+| GhostTag 1 | `gt29-l1` | 11 (3) | 13 / 0 / 0 | 0 | 0 | 7 | 68 % `run-completes` | 1 of 1 | open | - | - |
+| GhostTag 2 | `gt29-l2` | 11 (2) | 34 / 0 / 1 | 15 | 0 | 7 | 63 % `run-completes` | 1 of 1 | open | - | - |
+| GhostTag 3 | `gt29-l3` | 11 (2) | 34 / 0 / 1 | 15 | 0 | 7 | 64 % `run-completes` | 1 of 1 | open | - | - |
 | HALO 1 | `hc25-l1` | 12 (10) | 38 / 0 / 11 | 2 | 2 | 3 | 25 % `science` | 1 of 1 | 6 of 6, 0 | 13.3 | 65.4 |
 | HALO 2 | `hc25-l2` | 12 (6) | 48 / 0 / 1 | 2 | 2 | 3 | 25 % `science` | 1 of 1 | 6 of 6, 0 | 29.1 | 65.0 |
 | PressGuard 1 | `ps20-l1` | 17 (4) | 19 / 3 / 0 | 8 | 1 | 4 | - | 1 of 1 | 3 of 6, 5 | 63.3 | 63.3 |
