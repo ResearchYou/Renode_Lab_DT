@@ -3,6 +3,8 @@
 #   run_cluster.sh "label:plan:row:wall_limit_s" ...
 # plan: a name in plans/ (l1s1, l2s1-x). row: "stub" (firmware/ as it is) or "smoke" with switches
 # joined by "+" after it, e.g. smoke+SG_MASK_IGNORED, smoke+SG_LOOK_US=40000+SG_CLIENTS_FIRST.
+# "ref1", "ref2", "start1", "start2": the three files of a reference or of a level's starter,
+# built with -Wextra and no -D.
 set -u
 WORK=${SG_WORK:-/work}
 OUT=/workspace/output
@@ -33,14 +35,21 @@ for spec in "$@"; do
     cp -r "$WORK/firmware" "$tree"
     flags=""
     IFS=+ read -ra parts <<< "$row"
-    [ "${parts[0]}" = smoke ] && cp "$WORK"/trusted/smoke/smoke/*.c "$tree/src/"
+    case "${parts[0]}" in
+      smoke) cp "$WORK"/trusted/smoke/smoke/*.c "$tree/src/" ;;
+      ref1) cp "$WORK"/reference/firmware-l1/src/* "$tree/src/"; flags="-Wextra" ;;
+      ref2) cp "$WORK"/reference/firmware-l2/src/* "$tree/src/"; flags="-Wextra" ;;
+      start1) flags="-Wextra" ;;
+      start2) cp "$WORK"/levels/2/firmware/src/* "$tree/src/"; flags="-Wextra" ;;
+    esac
     for d in "${parts[@]:1}"; do flags="$flags -D$d"; done
     if ! build "$dir" "$tree" "$flags"; then
       echo "BUILD_FAIL $key"
       grep -m20 -E 'error|Error' "$OUT/build_$key.log"
       continue
     fi
-    echo "BUILD_OK $key warnings=$(grep -c 'warning:' "$OUT/build_$key.log")"
+    echo "BUILD_OK $key warnings=$(grep -c 'warning:' "$OUT/build_$key.log")" \
+      "in the participant's files=$(grep -cE 'src/(sg_pure\.[ch]|server\.c):[0-9]+:[0-9]+: warning:' "$OUT/build_$key.log")"
     grep -m5 'warning:' "$OUT/build_$key.log"
   fi
   d="$OUT/$label"

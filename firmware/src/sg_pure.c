@@ -1,4 +1,8 @@
-/* Yours: the pure functions. They do nothing yet. */
+/* Yours: the pure functions. They do nothing yet. Missing:
+ * the CRC-32 of a datagram and the checks that make one a good record;
+ * the parser that finds a client's frames in TCP's byte stream;
+ * the repeat filter, and the bounded queue that gives up its oldest record.
+ */
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>

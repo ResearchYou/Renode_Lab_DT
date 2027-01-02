@@ -13,11 +13,12 @@ the participant's firmware, board P (10.0.0.1) is ours. Only the capture and P's
 | [`gen_resc.py`](../trusted/tools/gen_resc.py) | the run's script: reset macro, ten 100 us-quantum slices with pace marks counting `s` alone and busy limit 0.6, capture end and labkit end marker; paths relative to the staged `trusted/` harness |
 | [`judge.py`](../trusted/tools/judge.py) | new capture format only; sender decides directions, never the IP/MAC address in the frame; both logs to `gate.evaluate`'s entries; host model's verdict beside it; section 9's numbers; S offline (no IPv4 frame or ARP reply) substitutes the plan's sensor events when P logged the plan's SENSOR lines, so a dead network is FAIL of the run checks, not void |
 | [`grade.py`](../trusted/tools/grade.py) | one graded run, exit 0 pass, 1 fail, 3 void: G1 three files into `given/`, G2 Sandbox build and host suite, manifest check, seed draw, plan, `run_renode`, `completion.judge`, own FAIL rules, `checks`; G6 environment and G7 `results.json`/outputs (`frames.txt.gz` when over 5 MB) |
-| [`stage.sh`](../trusted/tools/stage.sh), [`run_cluster.sh`](../trusted/tools/run_cluster.sh) | a pod's tree; `given/` copy without the participant's three files and `tests/`; build and fly inside the pod |
+| [`stage.sh`](../trusted/tools/stage.sh), [`run_cluster.sh`](../trusted/tools/run_cluster.sh) | a pod's tree with `reference/` and `levels/`, plans by `level:seed` or `--level N --seeds A-B`; `given/` copy without the participant's three files and `tests/`; build and fly inside the pod (`smoke`, `stub`, `ref1`, `ref2`, `start1`, `start2`) |
 | [`model/gate.py`](../trusted/model/gate.py) | byte copy of the hub's host model |
-| [`smoke/`](../trusted/smoke/smoke) | a server for smoke runs, the accepted designs and wrong rows by `-D` switch (list at the top of `server.c`). Not the course reference. Its send time-out needs `CONFIG_NET_CONTEXT_SNDTIMEO=y`, which `firmware/prj.conf` sets |
+| [`smoke/`](../trusted/smoke/smoke) | a server for smoke runs, the accepted designs and wrong rows by `-D` switch (list at the top of `server.c`). Not the course reference. Its send time-out needs `CONFIG_NET_CONTEXT_SNDTIMEO=y`, which `firmware/prj.conf` sets. `SG_NET_LATE_MS`, `SG_PACED_FLOOD` and `SG_RAW_BAD` try to void their own run |
 | [`native/driver.c`](../trusted/native/driver.c), [`native/suite.py`](../trusted/native/suite.py) | the host suite's producer and its cases: the driver includes `design.c` (the participant's `sg_pure.c`, or a file of `tests/data/pure/` with its structs on top) and returns only raw values with guard bytes around every state struct; expected values come from `gate.py` and stay in `suite.py`; about 905 cases a draw, 11 rows at most |
 | [`tools/checks.py`](../trusted/tools/checks.py) | the check table in SPEC section 5's reading order and the thin `rows`/`record` wrapper around `judge.judge` |
+| [`../tests/typed_lines.py`](../tests/typed_lines.py), [`../tests/flown_margins.py`](../tests/flown_margins.py) | typed lines of a reference; margins of flown runs. Not staged: no run reads them ([REFERENCE.md](REFERENCE.md)) |
 | [`firmware/tests/`](../firmware/tests) | the participant's sample host suite: `run.sh [FILE.c]`, 24 known answers, the starter fails 12 of 24 |
 
 The participant's files are `firmware/src/{sg_pure.c,sg_pure.h,server.c}` (stubs); `include/sg.h` and `src/main.c` are
@@ -41,7 +42,9 @@ participant's `firmware/src/sg_pure.c` as the translation unit `design.c`; the s
 
 ```sh
 trusted/tools/stage.sh ~/lab-scratch/STAGE 1:1 2:1 2:1:12000000          # level:seed[:stall_us]
-lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.15.0 --firmware ~/lab-scratch/STAGE \
+# or: stage.sh DIR --level 1 --seeds 1-8; an upload holds about 700 KB, so make 40 seeds' plans in the pod
+# course references and starters instead of the smoke: 'r1:l1s1:ref1:200' 'r2:l2s1:ref2:200' 's1:l1s1:start1:200'
+lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.17.0 --firmware ~/lab-scratch/STAGE \
   --firmware-path /work --cpu 1 --mem 2Gi --collect /workspace/output --id ID --out OUT \
   --cmd "cd /work && bash trusted/tools/run_cluster.sh \
          'ref:l1s1:smoke:400' 'threads:l1s1:smoke+SG_THREADS+SG_SEND_TIMEO_MS=20:400' \
@@ -85,7 +88,8 @@ frames from `s` in any 100 ms; the sentence is `your board sent N frames in 100 
 window). The largest accepted-design burst in the flown sg04/sg05/sg06 logs is 83 frames/100 ms (`queue64-l2s2`;
 `queue64-l2s1` 77; L1 accepted maximum 13; level 2 references 34). 1000 is ten times 83, proposed for the statement.
 
-Two causes of void logs are laid to the firmware as well (added in review, unit tests only, not flown yet): S's network
+Two causes of void logs are laid to the firmware as well (the first flown in `sg08-p6`, the second with unit tests
+only, not flown yet): S's network
 first answers after P's start at 0.5 s (P's first datagrams and connects are then late or lost), and more than 200 frames
 from `s` in 100 ms beside a void log. Both fail `run-completes` with the numbers; `run.logs_void` keeps the judge's reason.
 
