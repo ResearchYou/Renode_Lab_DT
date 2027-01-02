@@ -68,7 +68,7 @@ values of the image, three levels at seeds 7 and 8, whose node logs are the same
 | cell 6 above 2.85 V | aged cell | 3.306 V | large; a flat 60 A limit ends below 2.8 V |
 | no module above 60 degC | pad rating | 51.9 degC (twin) | 81 % of the 10 degC derating band |
 | derating within 200 ms of 50 degC | two slots | -10 to 70 ms (twin) | 65 % |
-| Renode below 860 s of processor time | three times the dearest accepted design (285.909 s, bms17mx) up to the next 10 s | 227.978 s (run, reference dearest, bms17mx l3) | 73 %; dearest accepted 285.909 s (`f5_next_slot@s7`) |
+| Renode below 860 s of processor time | three times the dearest accepted design (285.909 s, bms17mx) up to the next 10 s | 221.916 s (run, reference dearest, bms18mx l2) | 74 %; dearest accepted 255.837 s (`precharge_polled_every_50ms@s7`) |
 | n0 busy share at a pace mark below 60 % | a firmware that never sleeps is stopped at the first mark (4.1 s) | 1.357 % at the last mark, 1.451 % largest slice (run, bms18-meas, reference@s7) | 98 % |
 | chain busy below 40 % | room for retries of every request | 7.8 % | 80 % |
 | SoC +-5 points in 90 % | the nominal charge is a few points off and only the rest finds it | 3.50 points (twin) | 30 % |

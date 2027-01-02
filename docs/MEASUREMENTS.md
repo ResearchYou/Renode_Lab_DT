@@ -111,5 +111,21 @@ eight seeds and once again). Every row of the three levels gives what `EXPECTED`
 margin is 30 % (true current in the 120 ms before an opening, 35.0 of 50 A, the same at every seed); the dearest reference used
 228 of the 1200 processor seconds.
 
-Not covered yet: the run has no pace marks and no busy limit, and no row never sleeps or resets itself without end. Such a
-firmware uses the whole budget of 1200 s and is judged by how far the trusted logs came. Next image.
+The run had no pace marks and no busy limit, and no row that never sleeps or resets itself without end: bms18 has them.
+
+## bms18 (labkit 1.14.0, commit e6933aa7), 2 January 2027
+
+`bms18mx`: 159 rows a level (63 mutants and 5 red-team designs at two seeds or more, 6 accepted solutions, the reference at
+eight seeds and once again). Every row of the three levels gives what `EXPECTED` says; 63 of 63 mutants fail a run check, none is
+void. The five trusted logs of all 27 reference runs are those of `bms17mx` byte for byte, so the ten slices, the marks and the
+reset macro change nothing that is judged, and every margin but the processor time stays what it was (smallest 30 %).
+
+| Row, seeds 7 and 8, levels 1 to 3 | Ends | Processor seconds |
+|---|---|---|
+| `never_sleeps`, `never_sleeps_yield` | at the first mark (4.2 s), busy 85.5 % of the time, limit 60 % | 32 to 39, 158 to 181 |
+| `loop_late`, from 21.3 s on | at 34.0 to 35.2 s of 41: 123 s for the first 20.6 s, then 737 s for the next 14.7 | 860, the budget |
+| `reset_loop_late`, from 27.3 s on | reaches the end and fails the six checks its silence breaks | 357 to 389 |
+| `early_end_flood` | at 11.3 s | 860, the budget |
+
+Dearest accepted design: 255.8 s (`precharge_polled_every_50ms` at level 2, `read_all_after_11ms` at level 1); the reference
+203 to 222 s. The budget of 860 s is 3.4 times that.
