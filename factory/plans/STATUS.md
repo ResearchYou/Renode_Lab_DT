@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-02 13:10. **The FEP engine is down since its restart at 04:00** (503 at 13:09; the token is new since 12:29): two Sonnet 5.6 workers at a time until it is back (the owner's rule of 25 December). `~/lab-scratch/fepwait.sh` wakes the orchestrator when it answers; then the flags `ROUND` (`lk20mx`, `yk24mx`, `cs20mx`, `gt29mx`) and the next DeepSeek workers.
+Last update: 2027-01-02 13:16. **The FEP engine is down since its restart at 04:00** (503 at 13:14; the token is new since 12:29): two Sonnet 5.6 workers at a time until it is back (the owner's rule of 25 December). `~/lab-scratch/fepwait.sh` wakes the orchestrator when it answers; then the flags `ROUND` (`lk20mx`, `yk24mx`, `cs20mx`, `gt29mx`) and the next DeepSeek workers.
 
 ## Clock
 
@@ -27,7 +27,7 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 | `aql30` | Sonnet on `w389`: AquaLine level 2, bus faults at drawn moments; tree `~/lab-wt/aqualine-sched` (`ce3518e3`) | 15:15 |
 | `mt11` | Sonnet on `w390`: SteadyCut's next image, a jam nobody can count down to; tree `~/lab-wt/steadycut-scn` (`5966453c`) | 15:45 |
 
-Briefs `~/lab-reports/20261226/briefs/` (next number `w397`; waiting, in this order: `w394` (StreamGate `sg09`: images, budget, late rows), `w387` (HALO `hc27`, head `5dc84a0a`), `w391` (CarpatSat `cs21`, head `0d06da25`), `w395` (UnderDeck `ud24`: a hover throttle no constant can guess), `w396` (GridSync `gs11`: no fault by the clock, kit 1.17.0; head `f9112ad2`, 102 tests), `w388` (HelioCharge `hq07`, head `8203195a`; then `w393`, its references in C), `w392` (`pp04`: the printed plan, every other level), `w383` (what a simulated second costs, a planned experiment), `w366`, `w367`, `w380` (StackWatch), `w381` (QuietTick)), reports `~/lab-reports/20261226/<id>.md`.
+Briefs `~/lab-reports/20261226/briefs/` (next number `w398`; waiting, in this order: `w394` (StreamGate `sg09`: images, budget, late rows), `w387` (HALO `hc27`, head `5dc84a0a`), `w391` (CarpatSat `cs21`, head `0d06da25`), `w395` (UnderDeck `ud24`: a hover throttle no constant can guess), `w396` (GridSync `gs11`: no fault by the clock, kit 1.17.0; head `f9112ad2`, 102 tests), `w397` (labkit 1.18.0: a timed action without stopping the clock, a loop from the second slice on; fresh checkout of the hub), `w388` (HelioCharge `hq07`, head `8203195a`; then `w393`, its references in C), `w392` (`pp04`: the printed plan, every other level), `w383` (what a simulated second costs, a planned experiment), `w366`, `w367`, `w380` (StackWatch), `w381` (QuietTick)), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.1 GB available. Two test suites at most (`pt-wait.sh`), no builds here. No `find /` and nothing under `/mnt/cephfs` (it hangs). **No search
 over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit is the namespace's memory (22 GiB).
 
