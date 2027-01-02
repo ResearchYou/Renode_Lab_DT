@@ -101,7 +101,9 @@ BUILD_FILES = ("build_firmware.sh", "participant_build.py", "participant_steps.s
                "inspect_object.sh", "preprocess_tag_source.py")
 
 
-def run_build_script(firmware: Path, work: Path, output: Path | None = None) -> subprocess.CompletedProcess[str]:
+def run_build_script(
+    firmware: Path, work: Path, output: Path | None = None, *, support: Path = ROOT / "support", **env: str
+) -> subprocess.CompletedProcess[str]:
     """build_firmware.sh without root (nothing is hidden then) and with a stand-in for Zephyr."""
     fake = work / "bin"
     fake.mkdir(parents=True)
@@ -116,7 +118,7 @@ def run_build_script(firmware: Path, work: Path, output: Path | None = None) -> 
     script.mkdir()
     for name in BUILD_FILES:
         text = (ROOT / "docker/scripts" / name).read_text(encoding="utf-8")
-        (script / name).write_text(text.replace("/workspace/support", str(ROOT / "support")))
+        (script / name).write_text(text.replace("/workspace/support", str(support)))
     return subprocess.run(
         ["bash", str(script / "build_firmware.sh")],
         check=False, capture_output=True, text=True,
@@ -127,7 +129,7 @@ def run_build_script(firmware: Path, work: Path, output: Path | None = None) -> 
             "BUILD_DIR": str(work / "build"),
             "OUTPUT_DIR": str(output or work / "output"),
             "ZEPHYR_SDK_INSTALL_DIR": str(sdk),
-        },
+        } | env,
     )
 
 
@@ -141,3 +143,28 @@ def test_build_script_runs_judge_and_child(firmware: Path, status: str, tmp_path
     assert "[suite] Suite summary by area:" in log.splitlines()
     assert done.returncode == int(status)
     assert (output / "firmware-built.txt").is_file() is (status == "0")
+
+
+@pytest.mark.parametrize(("sector", "built"), [("0", False), ("1", True)], ids=["default sector", "another"])
+def test_the_gateway_of_the_image_serves_the_default_sector_only(sector: str, built: bool, tmp_path: Path) -> None:
+    """The gateway's sector and fleet are compiled into it: the image's copy fits only the default."""
+    support = tmp_path / "support"
+    shutil.copytree(ROOT / "support", support)
+    (support / "gateway-prebuilt").mkdir()
+    (support / "gateway-prebuilt/zephyr.elf").write_bytes(b"\x7fELF prebuilt")
+    work = tmp_path / "work"
+    text = (ROOT / "docker/scripts/build_firmware.sh").read_text(encoding="utf-8")
+    assert text.count("/workspace/support") == 2
+    done = run_build_script(REFERENCE, work, support=support, SECTOR_INDEX=sector)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert ("=== Building trusted observer gateway firmware ===" in done.stdout) is built
+    assert ((work / "build/gateway/zephyr/zephyr.elf").read_bytes() == b"\x7fELF prebuilt") is not built
+
+
+def test_the_dockerfile_builds_the_gateway_as_a_run_would() -> None:
+    dockerfile = (ROOT / "docker/Dockerfile").read_text(encoding="utf-8").replace("\\\n", " ")
+    script = (ROOT / "docker/scripts/build_firmware.sh").read_text(encoding="utf-8")
+    step = next(line for line in dockerfile.splitlines() if line.startswith("RUN west build"))
+    assert "-d /workspace/build/gateway" in step and "/workspace/support/gateway-prebuilt/zephyr.elf" in step
+    assert "-DGHOST_TAG_COUNT=6 -DGHOST_TAG_ID_BASE=0 -DGHOST_SECTOR=0" in " ".join(step.split())
+    assert "TAG_COUNT == 6 && SECTOR_INDEX == 0" in script

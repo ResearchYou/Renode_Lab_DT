@@ -10,6 +10,10 @@
 # halfword and word of the range gets one; all call the same function.
 import os
 
+import clr
+import System
+from System.Reflection import BindingFlags
+
 from Antmicro.Renode.Core import EmulationManager
 from Antmicro.Renode.Peripherals.Bus import Access, BusHookDelegate, SysbusAccessWidth
 
@@ -48,9 +52,19 @@ def mc_journal_watch(name):
             journal_byte(int(address) - JOURNAL + index, (int(value) >> (8 * index)) & 0xFF)
 
     hook = BusHookDelegate(written)
-    for width in (SysbusAccessWidth.Byte, SysbusAccessWidth.Word, SysbusAccessWidth.DoubleWord):
-        for address in range(JOURNAL, JOURNAL_END, int(width)):
-            bus.AddWatchpointHook(address, width, Access.Write, hook)
+    # Renode walks through every address it already watches each time one is added: 14336 of them
+    # took 43 processor seconds at the start and 58 after the reset (gt28). So one address of each page
+    # of the processor model (1 KiB) is added with its three widths, which takes the pages off the fast
+    # path, and the list of handlers it got is entered for every other address in Renode's own table.
+    field = clr.GetClrType(type(bus)).GetField("hooksOnWrite", BindingFlags.NonPublic | BindingFlags.Instance)
+    if field is None:  # a Renode that renamed its table: arm nothing, so the count is zero and the run void
+        raise RuntimeError("journal_watch: the system bus has no field hooksOnWrite; this Renode is not the one this script was written for")
+    for page in range(JOURNAL, JOURNAL_END, 1024):
+        for width in (SysbusAccessWidth.Byte, SysbusAccessWidth.Word, SysbusAccessWidth.DoubleWord):
+            bus.AddWatchpointHook(page, width, Access.Write, hook)
+    table = field.GetValue(bus)
+    for address in range(JOURNAL, JOURNAL_END):
+        table[System.UInt64(address)] = table[System.UInt64(address - address % 1024)]
 
 
 def mc_journal_note(name):

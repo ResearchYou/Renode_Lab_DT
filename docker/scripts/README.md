@@ -50,7 +50,16 @@ builds, then `participant_build.py` everything that touches the participant's fi
 
 Every process of that uid is killed, and checked dead, after each step. Only a regular file
 with ELF magic is taken out. `support/`, `scripts/`, `harness/` and the build directory
-are root's with mode 0700. `tests/attacks/includesecret/` is the starter plus
+are root's with mode 0700.
+
+The observer gateway of the usual run (6 tags, sector 0) is built once, by the Dockerfile, into
+`support/gateway-prebuilt/` and `build_firmware.sh` copies it. Its source compiles in the tag
+count, the first identity and the sector, so any other run builds it as before.
+
+`run_test.sh` writes the validator's and reports' lines to `result.log` first and prints: one line
+naming the failed checks, those lines, the gateways' lines under `Gateway evidence`, the verdict.
+
+`tests/attacks/includesecret/` is the starter plus
 `#include "/etc/shadow"`: the host compile stops with `Permission denied`.
 `tests/attacks/forgedlines/` is the reference plus forged `GHOST_STATE_READY` and
 `GHOST_ENERGY` lines printed from `ghost_state_boot`.

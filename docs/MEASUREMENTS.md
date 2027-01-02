@@ -1,6 +1,6 @@
 # Measurements
 
-The numbers below are from images up to gt20 and its blank-flash stimulus. The used
+The numbers below, except the gt29 section at the end, are from images up to gt20 and its blank-flash stimulus. The used
 journals (`FIELD_HISTORY=1`), the inspection of the ARM object and the separate suite
 judge have not been measured in an image yet.
 
@@ -58,3 +58,30 @@ tag firmware for `nrf52840dk/nrf52840` with `west build -p always`
 - Renode-only wall time separate from the container command: not measured
   (gt16-ref, gt16-starter); `metrics.json` has only whole-command and full-job
   times.
+
+## gt29: the run at a 100 us quantum (2 January 2027)
+
+Pods of one processor, 2 GiB, image of `gt28` with this change's scripts laid over it. Sector 0,
+6 tags, 8 s. Runs under `~/lab-runs/gt29/`; they are not graded evidence.
+
+| Row | Level | Processor seconds | Seconds of the whole Run | Result |
+|---|---|---|---|---|
+| reference | 1 (gt29b) | 35.3 | 82 | pass |
+| reference | 2 (gt29d) | 38.2 | 85 | pass |
+| reference, twice | 3 (gt29a) | 36.2, 36.2 | 83, 83 | pass, same logs |
+| `arch_ram_epoch` | 2, 3 (gt29d, gt29a) | 38.2, 38.0 | 86, 86 | pass |
+| `does_nothing` | 1, 2, 3 | 32.2, 33.8, 32.7 | 78 to 82 | the checks in EXPECTED |
+
+The largest share of a participant processor at any pace mark was 0.83 % (reference and
+`arch_ram_epoch`), against a limit of 60 %. Level 3 at sectors 0 to 12 (gtq3, no pace marks): 13
+of 13 pass in 30 to 36 processor seconds, 37 epochs each, `valid=` within 7 of about 170.
+
+The quantum at sector 0, level 3, against 10 us: gateway clocks move by about 1 ms, gateway 0
+counts 167 valid packets for 168, 58 refused clones for 61 and 27 replays for 26; no epoch more or
+less. The pace marks also move packets: the run in 9 slices differs from the same run in two
+(gt29c `noslice`, byte for byte gtq2 `w100`) by about one packet a gateway, in all whole quanta.
+The tag's log and the journal counts (0, 40, 40, 4176) are those of `gt28` at every quantum.
+
+Builds inside a Run: the gateway's firmware took 44 to 49 s (gt29a to gt29d) and is now built with
+the image; the participant's host suite, tag build and the comparison of the trusted files take
+44 s together, Renode and the validator 37 s.

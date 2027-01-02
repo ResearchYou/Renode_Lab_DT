@@ -27,8 +27,10 @@ ROWS = [
 LEVEL1 = matrix.read_rows(ROOT, "1")
 # A tag that never sleeps does not end in the host twin; the other two are only seen by
 # Renode's watchpoints (tests/test_journal_writes.py).
-# The host twin has no CPU abort: the jump stops the tag process there, not the run.
-NOT_IN_TWIN = {"arch_polls_timer", "jump_to_nowhere", "uncounted_writes", "arch_commit_first"}
+# The host twin has no CPU abort: the jump stops the tag process there, not the run.  It has no
+# processor either: a loop or a reset loop (all under __arm__) is nothing to it.
+NOT_IN_TWIN = {"arch_polls_timer", "jump_to_nowhere", "uncounted_writes", "arch_commit_first",
+               "loop_late", "reset_loop_late", "never_sleeps"}
 TWIN_ROWS = [(level, label, row) for level, rows in (("3", ROWS), ("1", LEVEL1)) for row in rows
              if row.name not in NOT_IN_TWIN for label in matrix.settings(row)]
 
@@ -218,3 +220,29 @@ def test_power_cut_overwrites_the_ram_before_the_next_boot(keep: str, tmp_path: 
     assert lines.count("machine Reset") == 1
     assert (lines[lines.index("machine Reset") + 1] == fill) is (keep == "0")
     assert (tmp_path / "ghosttag-ram-fill.bin").read_bytes() == b"\xa5" * 0x40000
+
+
+def test_the_run_is_cut_into_whole_quanta_with_marks_on_the_participants_machines(tmp_path: Path) -> None:
+    script = tmp_path / "ghosttag.resc"
+    subprocess.run(
+        [sys.executable, str(SCRIPTS / "generate_swarm_resc.py")], check=True, capture_output=True,
+        env=os.environ | {"RESC_OUTPUT": str(script)},
+    )
+    lines = script.read_text().splitlines()
+    assert 'emulation SetGlobalQuantum "0.0001"' in lines
+    slices = [float(line.split(":")[-1].strip('"')) for line in lines if line.startswith("emulation RunFor")]
+    assert slices == [0.75] * 4 + [1.0] * 5 and sum(slices[:4]) == 3.0
+    assert all(round(part * 1_000_000) % 100 == 0 for part in slices)
+    marks = [line for line in lines if line.startswith('python "') and "LABKIT-AT" in line]
+    assert len(marks) == 8
+    counted = [set(re.findall(r"x\.ToString\(\)=='([^']+)'", line)) for line in marks]
+    ours = {f"tag-{n}" for n in range(1, 7)} | {"rogue-0"}
+    assert counted == [ours] * 4 + [ours | {"replay-0"}] * 4
+    # The mark right after the cut's reset is where tag 1's count is seen to fall.
+    at = [i for i, line in enumerate(lines) if line in marks]
+    assert lines.index("machine Reset") < at[3] < lines.index('mach create "replay-0"')
+    # Every participant machine, and no gateway, starts from flash again after a reset of its own.
+    blocks = "\n".join(lines).split("mach create ")[1:]
+    for block in blocks:
+        body = block.split("mach clear")[0]
+        assert ('macro reset "sysbus.cpu VectorTableOffset 0x00000000"' in body) is ("gateway" not in body.split("\n")[0])

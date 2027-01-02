@@ -172,14 +172,14 @@ class Twin:
             elif match := re.fullmatch(r"sysbus.uart0 CreateFileBackend @/workspace/output/(\S+) true", line):
                 current.uart = self.output / match.group(1)
                 current.uart.write_text("")
-            elif match := re.fullmatch(r'emulation RunFor "00:00:(\d+)"', line):
-                self.now += int(match.group(1)) * 1000
+            elif match := re.fullmatch(r'emulation RunFor "00:00:(\d+(?:\.\d+)?)"', line):
+                self.now += round(float(match.group(1)) * 1000)
             elif line == "machine Reset":
                 self.catch_up(current)
                 current.boot_ms = current.ran_to = self.now
             elif match := re.fullmatch(r'echo "(.+)"', line):
                 self.log.append(match.group(1))
-            elif line.startswith('python "') and "LABKIT-END" in line:
+            elif line.startswith('python "') and ("LABKIT-END" in line or "LABKIT-AT" in line):
                 pass  # labkit's note in the proof file; the echo after it says the same
             elif match := re.fullmatch(r"sysbus ReadBytes 0x000FD000 8192", line):
                 self.catch_up(current)
@@ -192,7 +192,7 @@ class Twin:
             elif line and not re.match(
                 r"(:name:|using |emulation (SetSeed|CreateBLEMedium|SetGlobalQuantum|SetGlobalSerialExecution)|"
                 r"ghostAir SetRange|machine LoadPlatform|connector |mach clear|quit$|"
-                r"include @/workspace/scripts/journal_writes.py$|journal_(watch|note) )", line
+                r"include @/workspace/scripts/journal_writes.py$|journal_(watch|note) |macro reset )", line
             ):
                 raise ValueError(f"host twin does not know this script line: {line}")
 

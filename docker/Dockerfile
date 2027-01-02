@@ -90,7 +90,7 @@ ENV GHOSTTAG_LEVEL=${GHOSTTAG_LEVEL}
 ENV PYTHONPATH=/opt/labkit
 
 # labkit (results.json + report.html) comes from the shared base image.
-COPY --from=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0 /opt/labkit /opt/labkit
+COPY --from=10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.16.0 /opt/labkit /opt/labkit
 
 LABEL org.opencontainers.image.title="GhostTag Apocalypse participant runtime" \
       org.opencontainers.image.revision="${VCS_REF}"
@@ -134,6 +134,16 @@ COPY support/ /workspace/support/
 COPY --chmod=0444 firmware/tests/test_protocol.c /workspace/support/check/test_protocol.c
 COPY --from=gateway-protocol-builder /tmp/gateway-protocol/ghost_protocol.o \
     /workspace/support/gateway/ghost_protocol.o
+# The gateway's firmware holds no participant code, and it is the same for every run of the default
+# sector and fleet (6 tags, sector 0): built here once, with the build directory a run uses, and kept
+# in the trusted tree that the participant's user cannot read.  A run of another sector or fleet
+# size builds its own (build_firmware.sh).
+RUN west build -p always -b nrf52840dk/nrf52840 -d /workspace/build/gateway \
+        /workspace/support/gateway -- \
+        -DGHOST_TAG_COUNT=6 -DGHOST_TAG_ID_BASE=0 -DGHOST_SECTOR=0 \
+    && install -D -m 0644 /workspace/build/gateway/zephyr/zephyr.elf \
+        /workspace/support/gateway-prebuilt/zephyr.elf \
+    && rm -rf /workspace/build/gateway
 
 # The trusted trees are root-owned. The participant's file is compiled and run as the uid
 # of the participant's side (docker/scripts/participant_build.py), which must not read the

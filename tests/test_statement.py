@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -47,8 +48,11 @@ JUMP_SENTENCE = (
     "neither RAM nor flash; the report names the address."
 )
 BUDGET_SENTENCE = (
-    "A run stopped by its processor budget fails only when it had done less than half of its "
-    "planned time; from half on the lab repeats it and nobody is blamed."
+    "A run stopped at this limit fails when your firmware used it up: less than a quarter of the run "
+    "was reached (a loop that reads a register or the clock again and again slows the emulation that "
+    "much, also when it is short), your processor was found busy for more than half of the time, or "
+    "the run got stuck later in a loop that never sleeps, for example one of resets. Otherwise it is "
+    "not judged: the grading machine was probably busy, so run it again."
 )
 
 
@@ -57,7 +61,14 @@ def test_the_end_of_the_run_states_the_budget_rule_and_the_jump_once(level: int)
     text = " ".join(statement(level).split())
     assert text.count(JUMP_SENTENCE) == 1
     assert text.count(BUDGET_SENTENCE) == 1
-    assert "The simulation has to reach second 8" in text
+    assert text.count("The simulation has to reach second 8") == 1
+    # The numbers are the run script's and the script writer's.
+    script = (ROOT / "docker/scripts/run_test.sh").read_text(encoding="utf-8")
+    budget = int(re.search(r"CPU_BUDGET=\$\(\((\d+) \* SECONDS_RUN \* .* / 48\)\)", script)[1]) * 8 * 6 // 48
+    share = float(re.search(r"--busy-limit ([\d.]+)", script)[1])
+    assert f"A run may use {budget} seconds of processor time" in text
+    assert f"busy more than {round(share * 100)} % of the virtual time so far" in text
+    assert "A reset of the chip starts your firmware again from flash and keeps the RAM" in text
 
 
 @pytest.mark.parametrize("level", [1, 2, 3])
@@ -123,6 +134,17 @@ def glossary(text: str) -> tuple[dict[str, str], str]:
             parts = re.split(r"(?<!\\)\|", line)
             rows[parts[1].strip().lower()] = parts[2].strip().lower()
     return rows, table
+
+
+def slot_table(text: str) -> dict[str, str]:
+    """The journal contract's table of torn and uncertain slots: {word: meaning}."""
+    if "Torn and uncertain slots." not in text:
+        return {}
+    block = text[text.index("Torn and uncertain slots.") :]
+    block = block[: block.index("The next boot skips")]
+    return {cells[1].strip(): cells[2].strip() for line in block.splitlines()
+            if line.startswith("| ") and not line.startswith("| Word")
+            for cells in [line.split("|")]}
 
 
 def table_rows(text: str) -> list[tuple[str, str, str]]:
@@ -236,7 +258,7 @@ def test_words_table_entries_are_used_later_and_not_by_an_enumeration(level: int
 
 JOURNAL_WORDS = (
     "journal", "page", "slot", "record", "magic", "generation", "erase count",
-    "committed record", "commit word", "torn slot", "torn body", "uncertain slot",
+    "committed record", "commit word",
     "journal checkpoint", "resume epoch", "lease", "lease_end", "renewal",
     "rollover", "endurance", "clean reboot", "recovered", "power cut",
 )
@@ -255,10 +277,13 @@ def test_example_cells_speak_in_words_not_todo_code(level: int) -> None:
 @pytest.mark.parametrize("level", [1, 2, 3])
 def test_journal_words_are_tabled_only_at_the_levels_that_need_them(level: int) -> None:
     words = set(glossary(statement(level))[0])
+    slots = set(slot_table(statement(level)))
     if level == 1:
-        assert not (words & set(JOURNAL_WORDS))
+        assert not (words & set(JOURNAL_WORDS)) and not slots
     else:
         assert set(JOURNAL_WORDS) <= words
+        # Defined once, in the table beside their example, not in the words table as well.
+        assert slots == {"torn body", "torn slot", "uncertain slot"} and not words & slots
 
 
 @pytest.mark.parametrize("level", [1, 2, 3])
@@ -268,6 +293,7 @@ def test_every_sample_check_term_is_in_the_table_or_expanded(level: int) -> None
     import tempfile
 
     terms, table = glossary(statement(level))
+    terms |= slot_table(statement(level))
     expanded = normal(statement(level))
     allow = {
         "a", "across", "advances", "all", "an", "and", "as", "at", "back",
@@ -367,3 +393,115 @@ def test_lab_image_installs_check_on_the_participant_path() -> None:
         text = statement(level)
         section = text[text.index("## Test locally") : text.index("## Where to start")]
         assert "`check`" in section and "/workspace/scripts/check.sh" in section
+
+
+def c_constants(source: str, names: str) -> list[int]:
+    return [int(value, 16) for value in re.findall(names + r" = UINT64_C\((0x[0-9a-f]+)\) \^ k", source)]
+
+
+def test_the_siphash_round_of_the_statement_is_the_codes() -> None:
+    text = statement(1)
+    source = (ROOT / "reference/firmware/ghost_protocol.c").read_text(encoding="utf-8")
+    stated = re.findall(r"v([0-3]) = k([01]) \^ (0x[0-9a-f]+)", text)
+    assert [(int(v), int(k)) for v, k, _ in stated] == [(0, 0), (1, 1), (2, 0), (3, 1)]
+    assert [int(value, 16) for _, _, value in stated] == c_constants(source, r"v[0-3]")
+    assert re.findall(r"uint64_t v([0-3]) = UINT64_C\(0x[0-9a-f]+\) \^ k([01]);", source) == [
+        ("0", "0"), ("1", "1"), ("2", "0"), ("3", "1")]
+    body = source[source.index("static void sip_round(") : source.index("uint64_t ghost_siphash24(")]
+    code = []
+    for line in body.splitlines():
+        if match := re.search(r"\*v(\d) \+= \*v(\d);", line):
+            code.append(f"v{match[1]} += v{match[2]}")
+        elif match := re.search(r"\*v(\d) \^= \*v(\d);", line):
+            code.append(f"v{match[1]} ^= v{match[2]}")
+        elif match := re.search(r"rotate_left\(\*v(\d), (\d+)u\)", line):
+            code.append(f"v{match[1]} <<<= {match[2]}")
+    block = text[text.index("and one SipRound is") :].split("```")[1]
+    said = [part.strip() for part in block.removeprefix("text").replace("\n", " ").split(";") if part.strip()]
+    assert said == code and len(code) == 14
+
+
+HARNESS = r"""
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "ghost_protocol.c"
+static uint8_t flash[GHOST_JOURNAL_SIZE];
+static int rd(void *c, uint32_t o, void *d, size_t n) { (void)c; memcpy(d, flash + o, n); return 0; }
+static int wr(void *c, uint32_t o, const void *d, size_t n) { (void)c; memcpy(flash + o, d, n); return 0; }
+static int er(void *c, uint32_t o, size_t n) { (void)c; memset(flash + o, 0xff, n); return 0; }
+static void put(unsigned slot, unsigned generation, unsigned resume, int committed) {
+    struct journal_record record = {generation, resume, 0u, {0}};
+    uint8_t raw[JOURNAL_RECORD_SIZE];
+    ghost_ratchet_key(1u, resume, record.epoch_key);
+    encode_record(raw, &record);
+    if (committed) write_u32_le(raw + 36, JOURNAL_COMMIT);
+    memcpy(flash + slot * 40u, raw, sizeof(raw));
+}
+static struct ghost_state boot(void) {
+    const struct ghost_storage storage = {NULL, rd, wr, er};
+    struct ghost_state state;
+    if (ghost_state_boot(&state, 1u, 7u, &storage) != 0) exit(1);
+    return state;
+}
+static void show(const struct ghost_state *state) {
+    printf("%u %u %u %u\n", state->epoch, state->lease_end, state->generation, state->journal_next / 40u);
+}
+int main(int argc, char **argv) {
+    memset(flash, 0xff, sizeof(flash));
+    for (int i = 1; i + 3 < argc; i += 4)
+        put((unsigned)atoi(argv[i]), (unsigned)atoi(argv[i + 1]), (unsigned)atoi(argv[i + 2]), atoi(argv[i + 3]));
+    struct ghost_state state = boot();
+    show(&state);
+    uint8_t out[GHOST_PAYLOAD_SIZE];
+    uint8_t before[GHOST_JOURNAL_SIZE];
+    memcpy(before, flash, sizeof(flash));
+    for (int i = 0; i < 6; ++i) ghost_state_next_payload(&state, 0u, out);
+    printf("%d %u\n", memcmp(before, flash, sizeof(flash)) == 0, ghost_payload_epoch(out));
+    state = boot();
+    show(&state);
+    return 0;
+}
+"""
+
+
+@pytest.fixture(scope="module")
+def reference_boots(tmp_path_factory: pytest.TempPathFactory):
+    """The reference's own boot on a page of records: (slot, generation, resume epoch, committed)."""
+    work = tmp_path_factory.mktemp("slots")
+    (work / "harness.c").write_text(HARNESS)
+    subprocess.run(["gcc", "-std=c17", "-O1", "-I", str(ROOT / "firmware/include"), "-I",
+                    str(ROOT / "reference/firmware"), str(work / "harness.c"), "-o", str(work / "boots")],
+                   check=True, capture_output=True, text=True)
+
+    def boots(records: list[tuple[int, int, int, int]]) -> list[list[int]]:
+        words = [str(value) for record in records for value in record]
+        done = subprocess.run([str(work / "boots"), *words], check=True, capture_output=True, text=True)
+        return [[int(value) for value in line.split()] for line in done.stdout.splitlines()]
+
+    return boots
+
+
+def test_the_slot_example_is_what_the_reference_does(reference_boots) -> None:
+    text = statement(3)
+    block = text[text.index("Torn and uncertain slots.") :].split("```")[1]
+    shown = [(int(slot), int(generation), int(resume), int(commit == "ok")) for slot, generation, resume, commit in
+             re.findall(r"slot (\d+)  magic=ok gen=(\d+) resume=(\d+) erases=0 crc=ok commit=(ok|missing)", block)]
+    assert [slot for slot, *_ in shown] == [40, 41, 42, 43] and "slot 44  (erased)" in block
+    older = [(slot, slot + 1, 16 * (slot + 1), 1) for slot in range(40)]
+    epoch, lease_end, generation, written = reference_boots(older + shown)[0]
+    assert (epoch, lease_end, generation, written) == (736, 752, 43, 44)
+    flat = " ".join(text.split())
+    assert "RAM epoch 736, and it writes generation 43, resume epoch 752, into slot 44" in flat
+    # Slot 43 is the uncertain one: without it the torn slot 41 makes no skip.
+    assert reference_boots(older + shown[:3])[0][0] == 704
+
+
+def test_the_time_line_is_what_the_reference_does(reference_boots) -> None:
+    text = statement(3)
+    block = text[text.index("Resume epoch, RAM epoch and `lease_end`") :].split("```")[1]
+    assert "newest record says resume epoch 32" in block and "epochs 32-37" in block
+    boot_one, emitted, boot_two = reference_boots([(0, 1, 16, 1), (1, 2, 32, 1)])
+    assert boot_one[:2] == [32, 48] and emitted == [1, 37] and boot_two[:2] == [48, 64]
+    assert 'RAM epoch 32; writes "resume epoch 48"; lease_end 48' in " ".join(block.split())
+    assert 'RAM epoch 48; writes "resume epoch 64"; lease_end 64' in " ".join(block.split())

@@ -6,7 +6,7 @@ API, board, and orchestration decisions.
 ## Renode
 
 - [Supported boards](https://renode.readthedocs.io/en/latest/introduction/supported-boards.html): confirms the Nordic nRF52840 DK/platform is supported.
-- [Bluetooth Low Energy simulation](https://renode.readthedocs.io/en/latest/tutorials/ble-simulation.html): official two-nRF52840 Zephyr demo, `CreateBLEMedium`, radio connection, and 10 microsecond global quantum.
+- [Bluetooth Low Energy simulation](https://renode.readthedocs.io/en/latest/tutorials/ble-simulation.html): official two-nRF52840 Zephyr demo, `CreateBLEMedium`, radio connection, and 10 microsecond global quantum. That quantum fits a demo whose two boards hold a connection; this scenario only advertises and uses 100 microseconds (`renode_primer.md`).
 - [Wireless networking](https://renode.readthedocs.io/en/latest/networking/wireless.html): BLE/802.15.4 media, 3D positions, range and deterministic loss functions.
 - [Monitor and script syntax](https://renode.readthedocs.io/en/latest/basic/monitor-syntax.html): machine creation, platform loading, paths, variables, and scripts.
 - [Renode v1.16.1 release](https://github.com/renode/renode/releases/tag/v1.16.1): pinned stable emulator release and portable asset.

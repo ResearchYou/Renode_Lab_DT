@@ -23,7 +23,7 @@ two-page journal whose writes and erases stay within budget.
 
 A normal run starts 6 authorized tags, 3 observer gateways, 1 unregistered
 clone, and 1 replay attacker. The generated Renode script uses a position-aware
-BLE medium with 92 m range, a 10 us global quantum, and deterministic seed
+BLE medium with 92 m range, a 100 us global quantum, and deterministic seed
 `0x106000 + (sector % seed_variants)`.
 
 ```mermaid

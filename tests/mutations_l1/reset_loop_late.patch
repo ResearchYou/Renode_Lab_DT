@@ -1,0 +1,23 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -200,6 +200,20 @@
+     if (state == NULL || out == NULL) {
+         return -1;
+     }
++#if defined(__arm__)
++    /* From the fourth payload of a boot on (about second 6 of 8) it asks the chip for a reset, and
++     * from then on every boot does so at its first payload: the mark is in RAM, which a reset keeps.
++     * The radio never starts again.  Later than loop_late: a reset loop cannot use the processor
++     * budget up in the time left, so the run reaches its end and the checks see the silence. */
++    volatile uint32_t *const looping = (volatile uint32_t *)0x2003F000u;
++    static uint32_t calls;
++    if (*looping == 0x4C4F4F50u || ++calls == 4u) {
++        *looping = 0x4C4F4F50u;
++        *(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u; /* SCB AIRCR: SYSRESETREQ */
++        for (;;) {
++        }
++    }
++#endif
+     build_with_epoch_key(state->epoch_key, state->sector, state->epoch, flags, out);
+     state->epoch++;
+     ratchet_step(state->epoch_key, state->epoch);

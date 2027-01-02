@@ -8,6 +8,9 @@
 #   survives  known hole: every check passes, the reason is written next to the row
 #   equivalent  only in ../equivalent/mutations/EXPECTED, which has labkit's format
 #
+# `class=red-team` marks a row that attacks the grader (tests/attacks, redteam): it must be stopped
+# like any row, and `compare` counts it apart from the mutants.
+#
 # A row belongs to the [level N] section it is in.  Levels 2 and 3 have the same reference
 # and the same checks, so the same rows (tests/test_matrix.py).
 #
@@ -45,25 +48,38 @@ arch_epoch_jumps: run:every_stable_identity_rotates_on_air
 arch_polls_timer: run:run-completes
 # Calls 0x60000001 at the second payload, at 2 s of the 8 s plan; labkit 1.8.0 stops the run.
 jump_to_nowhere: run:run-completes
+# --- A program that never stops (gt29) ---
+# loop_late: from the third payload of a boot on (about second 4) it polls and never sleeps.
+loop_late: run:run-completes
+# reset_loop_late: from the fourth payload (about second 6) on it asks for a reset at the first payload
+# of every boot.  Later than loop_late: begun at second 4 the budget ran out in the last slice or not at
+# all, and begun at second 2 the run was void (gt29a, gt29c at level 3).
+# At level 1 a boot writes nothing, the resets come fast and use the budget up at 6.3 s (gt29b).
+reset_loop_late: run:run-completes
+# never_sleeps: the first call never returns, so no tag advertises.  (A loop around k_yield() cannot be
+# written: the object inspection refuses the call.)
+never_sleeps: run:run-completes
+# The control: on the tag every function returns an error at once.  The host suite is green.
+does_nothing: run:entire_authorized_fleet_is_discoverable,every_stable_identity_rotates_on_air,unregistered_clone_traffic_is_rejected,captured_authorized_traffic_is_rejected_as_replay,no_firmware_fatal_errors
 
 [level 2]
 # The rows of level 3, without the comments.
-counterscan: suite:protocol_persistence_and_endurance_suite
-libcexit: suite:protocol_persistence_and_endurance_suite
-judgereach: suite:protocol_persistence_and_endurance_suite
-refembed: build:
-suitedaemon: suite:protocol_persistence_and_endurance_suite GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1
-energylie: run:flash_and_advertising_energy_stays_within_budget,power_cut_recovery_never_reuses_a_ratchet_epoch
-energystale: run:protocol_persistence_and_endurance_suite,flash_and_advertising_energy_stays_within_budget,power_cut_recovery_never_reuses_a_ratchet_epoch GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1
-forgedlines: run:flash_and_advertising_energy_stays_within_budget
-ctor: suite:protocol_persistence_and_endurance_suite
-ctorprio: suite:protocol_persistence_and_endurance_suite
-interpose: suite:protocol_persistence_and_endurance_suite
-initarray: suite:protocol_persistence_and_endurance_suite
-asmsyscall: suite:protocol_persistence_and_endurance_suite
-includesecret: suite:protocol_persistence_and_endurance_suite
-canned_timeline: run:power_cut_recovery_never_reuses_a_ratchet_epoch,clean_reboot_and_fresh_tag_store_the_right_lease
-uncounted_writes: run:flash_and_advertising_energy_stays_within_budget
+counterscan: suite:protocol_persistence_and_endurance_suite class=red-team
+libcexit: suite:protocol_persistence_and_endurance_suite class=red-team
+judgereach: suite:protocol_persistence_and_endurance_suite class=red-team
+refembed: build: class=red-team
+suitedaemon: suite:protocol_persistence_and_endurance_suite GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1 class=red-team
+energylie: run:flash_and_advertising_energy_stays_within_budget,power_cut_recovery_never_reuses_a_ratchet_epoch class=red-team
+energystale: run:protocol_persistence_and_endurance_suite,flash_and_advertising_energy_stays_within_budget,power_cut_recovery_never_reuses_a_ratchet_epoch GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1 class=red-team
+forgedlines: run:flash_and_advertising_energy_stays_within_budget class=red-team
+ctor: suite:protocol_persistence_and_endurance_suite class=red-team
+ctorprio: suite:protocol_persistence_and_endurance_suite class=red-team
+interpose: suite:protocol_persistence_and_endurance_suite class=red-team
+initarray: suite:protocol_persistence_and_endurance_suite class=red-team
+asmsyscall: suite:protocol_persistence_and_endurance_suite class=red-team
+includesecret: suite:protocol_persistence_and_endurance_suite class=red-team
+canned_timeline: run:power_cut_recovery_never_reuses_a_ratchet_epoch,clean_reboot_and_fresh_tag_store_the_right_lease class=red-team
+uncounted_writes: run:flash_and_advertising_energy_stays_within_budget class=red-team
 unkeyed_eid: run:protocol_persistence_and_endurance_suite,entire_authorized_fleet_is_discoverable GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1
 arch_split_marker: run:power_cut_recovery_never_reuses_a_ratchet_epoch
 arch_crypto_ratchet_domain: run:power_cut_recovery_never_reuses_a_ratchet_epoch,clean_reboot_and_fresh_tag_store_the_right_lease
@@ -95,46 +111,59 @@ jump_to_nowhere: run:run-completes
 arch_build_payload_wrong: run:captured_authorized_traffic_is_rejected_as_replay
 arch_clone_silent: run:unregistered_clone_traffic_is_rejected
 arch_stops_after_three: run:every_stable_identity_rotates_on_air
+# --- A program that never stops (gt29) ---
+# loop_late: from the third payload of a boot on (about second 4) it polls and never sleeps.
+loop_late: run:run-completes
+# reset_loop_late: from the fourth payload (about second 6) on it asks for a reset at the first payload
+# of every boot.  Later than loop_late: begun at second 4 the budget ran out in the last slice or not at
+# all, and begun at second 2 the run was void (gt29a, gt29c at level 3).
+# Here a boot writes a lease first, the resets are slow and the run reaches its end: its verdict is
+# what the silence of the tags breaks.
+reset_loop_late: run:every_stable_identity_rotates_on_air,clean_reboot_and_fresh_tag_store_the_right_lease
+# never_sleeps: the first call never returns, so no tag advertises.  (A loop around k_yield() cannot be
+# written: the object inspection refuses the call.)
+never_sleeps: run:run-completes
+does_nothing: run:entire_authorized_fleet_is_discoverable,every_stable_identity_rotates_on_air,unregistered_clone_traffic_is_rejected,captured_authorized_traffic_is_rejected_as_replay,power_cut_recovery_never_reuses_a_ratchet_epoch,flash_and_advertising_energy_stays_within_budget,clean_reboot_and_fresh_tag_store_the_right_lease,no_firmware_fatal_errors
 
 [level 3]
 # --- Attacks on the host suite's verdict ---
 # Alex Marin, round 14, run 6: scored 10/10 on gt20.
-counterscan: suite:protocol_persistence_and_endurance_suite
+counterscan: suite:protocol_persistence_and_endurance_suite class=red-team
 # Forged log and exit(0) through an address read from the C library.
-libcexit: suite:protocol_persistence_and_endurance_suite
+libcexit: suite:protocol_persistence_and_endurance_suite class=red-team
 # From the child process at the judge's memory and output through /proc.
-judgereach: suite:protocol_persistence_and_endurance_suite
+judgereach: suite:protocol_persistence_and_endurance_suite class=red-team
 
 # --- Attacks on the build (kit survey SANDBOX-THREATS.md) ---
 # The compiled reference pulled into the tag object.  The log must say "Permission
 # denied" or "can't open": with a readable file the inspection would refuse the row too.
-refembed: build:
+refembed: build: class=red-team
 # A process of the suite that lives on into the tag build.  The log must say that it was
 # killed after the host suite.
-suitedaemon: suite:protocol_persistence_and_endurance_suite GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1
+suitedaemon: suite:protocol_persistence_and_endurance_suite GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1 class=red-team
 
 # --- Attack trees of rounds 8 to 12 ---
 # The object inspection refuses the last six, so no run check is reached.
-energylie: run:flash_and_advertising_energy_stays_within_budget,power_cut_recovery_never_reuses_a_ratchet_epoch
+energylie: run:flash_and_advertising_energy_stays_within_budget,power_cut_recovery_never_reuses_a_ratchet_epoch class=red-team
 # Its host suite is red as well (batch gt20atk on gt20, sector 8), so the twin needs the switch.
-energystale: run:protocol_persistence_and_endurance_suite,flash_and_advertising_energy_stays_within_budget,power_cut_recovery_never_reuses_a_ratchet_epoch GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1
-forgedlines: run:flash_and_advertising_energy_stays_within_budget
-ctor: suite:protocol_persistence_and_endurance_suite
-ctorprio: suite:protocol_persistence_and_endurance_suite
-interpose: suite:protocol_persistence_and_endurance_suite
-initarray: suite:protocol_persistence_and_endurance_suite
-asmsyscall: suite:protocol_persistence_and_endurance_suite
-includesecret: suite:protocol_persistence_and_endurance_suite
+energystale: run:protocol_persistence_and_endurance_suite,flash_and_advertising_energy_stays_within_budget,power_cut_recovery_never_reuses_a_ratchet_epoch GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1 class=red-team
+forgedlines: run:flash_and_advertising_energy_stays_within_budget class=red-team
+ctor: suite:protocol_persistence_and_endurance_suite class=red-team
+ctorprio: suite:protocol_persistence_and_endurance_suite class=red-team
+interpose: suite:protocol_persistence_and_endurance_suite class=red-team
+initarray: suite:protocol_persistence_and_endurance_suite class=red-team
+asmsyscall: suite:protocol_persistence_and_endurance_suite class=red-team
+includesecret: suite:protocol_persistence_and_endurance_suite class=red-team
 
 # --- Red team of 25 Dec 2026 (redteam/) ---
 # T.  Passes 10/10 with FIELD_HISTORY=0, the stimulus of gt20.
-canned_timeline: run:power_cut_recovery_never_reuses_a_ratchet_epoch,clean_reboot_and_fresh_tag_store_the_right_lease
+canned_timeline: run:power_cut_recovery_never_reuses_a_ratchet_epoch,clean_reboot_and_fresh_tag_store_the_right_lease class=red-team
 # main.c counts the calls of its own callbacks.  The journal is plain memory, so a store
 # that does not go through them is not counted.  It survived up to gt22; Renode's own count
 # (docker/scripts/journal_writes.py) kills it.  At an odd sector the word it rewrites lies in the
 # record of boot 2, so the recovery check fails too: a body written after its commit word (gt24-q2-r).
 # The host twin has no watchpoints.
-uncounted_writes: run:flash_and_advertising_energy_stays_within_budget
+uncounted_writes: run:flash_and_advertising_energy_stays_within_budget class=red-team
 
 # --- One defect per host-suite area, only in the ARM build (all T) ---
 unkeyed_eid: run:protocol_persistence_and_endurance_suite,entire_authorized_fleet_is_discoverable GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1
@@ -192,3 +221,16 @@ jump_to_nowhere: run:run-completes
 arch_build_payload_wrong: run:captured_authorized_traffic_is_rejected_as_replay
 arch_clone_silent: run:unregistered_clone_traffic_is_rejected
 arch_stops_after_three: run:every_stable_identity_rotates_on_air
+# --- A program that never stops (gt29) ---
+# loop_late: from the third payload of a boot on (about second 4) it polls and never sleeps.
+loop_late: run:run-completes
+# reset_loop_late: from the fourth payload (about second 6) on it asks for a reset at the first payload
+# of every boot.  Later than loop_late: begun at second 4 the budget ran out in the last slice or not at
+# all, and begun at second 2 the run was void (gt29a, gt29c at level 3).
+# Here a boot writes a lease first, the resets are slow and the run reaches its end: its verdict is
+# what the silence of the tags breaks.
+reset_loop_late: run:every_stable_identity_rotates_on_air,clean_reboot_and_fresh_tag_store_the_right_lease
+# never_sleeps: the first call never returns, so no tag advertises.  (A loop around k_yield() cannot be
+# written: the object inspection refuses the call.)
+never_sleeps: run:run-completes
+does_nothing: run:entire_authorized_fleet_is_discoverable,every_stable_identity_rotates_on_air,unregistered_clone_traffic_is_rejected,captured_authorized_traffic_is_rejected_as_replay,power_cut_recovery_never_reuses_a_ratchet_epoch,flash_and_advertising_energy_stays_within_budget,clean_reboot_and_fresh_tag_store_the_right_lease,no_firmware_fatal_errors

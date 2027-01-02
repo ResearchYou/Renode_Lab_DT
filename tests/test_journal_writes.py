@@ -8,6 +8,7 @@ from __future__ import annotations
 import ast
 import json
 import os
+import re
 import subprocess
 import sys
 from collections.abc import Callable
@@ -33,7 +34,10 @@ def script(tmp_path: Path, switch: str | None) -> list[str]:
 
 
 def test_switch_changes_only_its_own_lines(tmp_path: Path) -> None:
-    off, on = script(tmp_path, "0"), script(tmp_path, None)
+    def own_words(lines: list[str]) -> list[str]:  # every script has a random word of its own in its marks
+        return [re.sub(r"LABKIT-(AT|END) [0-9a-f]{16}", r"LABKIT-\1 WORD", line) for line in lines]
+
+    off, on = own_words(script(tmp_path, "0")), own_words(script(tmp_path, None))
     added = [line for line in on if "journal_" in line and "journal-" not in line]
     assert added == ["include @/workspace/scripts/journal_writes.py", 'journal_watch "tag-1"',
                      *(f'journal_note "{name}"' for name in ("START", "CUT", "RESET")),
@@ -43,7 +47,7 @@ def test_switch_changes_only_its_own_lines(tmp_path: Path) -> None:
     assert on.index("machine Reset") < again < on.index('journal_note "END"')
     assert not [line for line in on[on.index("machine Reset"):again] if "RunFor" in line]
     assert not [line for line in off if line in added]
-    assert [line for line in on if line not in added][:-3] == off[:-3]  # the end marker is random
+    assert [line for line in on if line not in added] == off
     # The torn page and the cut lie between two notes, so Renode's own write is in no boot.
     order = [on.index(line) for line in ('journal_note "CUT"', 'journal_note "RESET"', "machine Reset")]
     torn = next(i for i, line in enumerate(on) if "ghosttag-torn-page.bin" in line)
@@ -109,17 +113,26 @@ def test_a_body_written_after_its_commit_word_fails_recovery(late: dict[str, int
     assert detail.startswith(f"boot {boot} wrote 36 bytes of a record after its commit word")
 
 
-@pytest.fixture
-def renode(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[[int, int, int], None]:
-    """journal_writes.py with a bus that calls the watchpoints of an access, as Renode does."""
-    hooks: dict[tuple[int, int], list] = {}
+def bus_double(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, *, table_field: str) -> tuple[dict, dict]:
+    """journal_writes.py with a system bus that keeps its handlers as Renode 1.16.1 does, in a
+    table ``hooksOnWrite`` from address to list, and calls those of an access's own width."""
+    table: dict[int, list] = {}
 
     class Bus:
         def AddWatchpointHook(self, address, width, access, hook):
-            hooks.setdefault((address, width), []).append(hook)
+            table.setdefault(address, []).append((width, hook))
 
-    machine = SimpleNamespace(SystemBus=Bus())
+    bus = Bus()
+
+    class Type:
+        def GetField(self, name, flags):
+            return SimpleNamespace(GetValue=lambda target: table) if name == table_field else None
+
+    machine = SimpleNamespace(SystemBus=bus)
     parts = {
+        "clr": {"GetClrType": lambda kind: Type()},
+        "System": {"UInt64": int},
+        "System.Reflection": {"BindingFlags": SimpleNamespace(NonPublic=1, Instance=2)},
         "Antmicro.Renode.Core": {"EmulationManager": SimpleNamespace(
             Instance=SimpleNamespace(CurrentEmulation={"tag-1": machine}))},
         "Antmicro.Renode.Peripherals.Bus": {
@@ -129,21 +142,48 @@ def renode(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[[int, in
     for name, content in parts.items():
         pieces = name.split(".")
         for end in range(1, len(pieces)):
-            monkeypatch.setitem(sys.modules, ".".join(pieces[:end]), ModuleType(".".join(pieces[:end])))
+            if ".".join(pieces[:end]) not in parts:
+                monkeypatch.setitem(sys.modules, ".".join(pieces[:end]), ModuleType(".".join(pieces[:end])))
         module = ModuleType(name)
         vars(module).update(content)
         monkeypatch.setitem(sys.modules, name, module)
     monkeypatch.setenv("OUTPUT_DIR", str(tmp_path))
     space: dict = {}
     exec((SCRIPTS / "journal_writes.py").read_text(), space)
+    return space, table
+
+
+@pytest.fixture
+def renode(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[[int, int, int], None]:
+    space, table = bus_double(monkeypatch, tmp_path, table_field="hooksOnWrite")
 
     def write(address: int, width: int, value: int) -> None:
-        for hook in hooks.get((address, width), []):
-            hook(None, address, width, value)
+        for wanted, hook in table.get(address, []):
+            if wanted == width:
+                hook(None, address, width, value)
 
     write.watch, write.note = space["mc_journal_watch"], space["mc_journal_note"]
     write.notes = lambda: (tmp_path / "journal-writes.txt").read_text().splitlines()
     return write
+
+
+def test_a_renamed_handler_table_stops_the_script_and_arms_nothing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Counting nothing silently would pass no run (the validator voids a short count), but the
+    script says what is wrong."""
+    space, table = bus_double(monkeypatch, tmp_path, table_field="writeHooks")
+    with pytest.raises(RuntimeError, match="no field hooksOnWrite"):
+        space["mc_journal_watch"]("tag-1")
+    assert table == {}
+
+
+def test_every_address_of_the_journal_gets_the_handlers_of_its_page(renode) -> None:
+    renode.watch("tag-1")
+    for address in (0xFD000 + 1, 0xFD3FF, 0xFD400 + 7, 0xFEFFC):
+        renode(address, 1, 0x11)
+    renode.note("ONCE")
+    assert renode.notes() == ["ONCE bytes=4 disorder=0"]
 
 
 def test_bookkeeping_of_the_watchpoints(renode) -> None:

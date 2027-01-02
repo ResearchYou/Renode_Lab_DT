@@ -18,7 +18,7 @@ from ghosttag_journal import (
 from ghosttag_secrets import seed_for_tag
 
 sys.path.append(os.environ.get("LABKIT_DIR", "/opt/labkit"))
-from labkit.resc import end_marker  # noqa: E402
+from labkit.resc import end_marker, mark_token, pace_mark, paced_run  # noqa: E402
 
 
 CONFIG_BASE = 0x000FF000
@@ -29,6 +29,13 @@ ROLE_REPLAY = 0x52504C59
 RAM_BASE = 0x20000000  # nRF52840: 256 KiB
 RAM_SIZE = 0x40000
 POWER_CUT_SECOND = 3
+# 100 us, as in the other scenarios (docs/renode_primer.md).  Every slice of the run is a whole
+# number of quanta, and the pace marks between them count the participant machines' instructions.
+QUANTUM_S = 0.0001
+SLICES_BEFORE_CUT = 4  # 0.75 s each
+SLICES_AFTER_CUT = 5  # 1 s each
+# A reset the firmware asks for, or a watchdog, starts again from the vector table in flash.
+RESET_MACRO = 'macro reset "sysbus.cpu VectorTableOffset 0x00000000"'
 
 
 def env_int(name: str, default: int, minimum: int, maximum: int) -> int:
@@ -72,6 +79,8 @@ def machine(
         "connector Connect radio ghostAir",
         f"ghostAir SetPosition radio {x:.2f} {y:.2f} {z:.2f}",
     ]
+    if not elf.endswith("/gateway/zephyr/zephyr.elf"):  # the participant's machines
+        lines.append(RESET_MACRO)
     if uart_path:
         lines.append(f"sysbus.uart0 CreateFileBackend @{uart_path} true")
     lines.extend(["mach clear", ""])
@@ -153,7 +162,7 @@ def main() -> None:
         f"emulation SetSeed {0x106000 + (sector % seed_variants)}",
         'emulation CreateBLEMedium "ghostAir"',
         "ghostAir SetRangeWirelessFunction 92",
-        'emulation SetGlobalQuantum "0.00001"',
+        'emulation SetGlobalQuantum "0.0001"',
         # One machine after the other in each quantum. Without it they run on host threads,
         # and the order of two radio packets inside a quantum differs from run to run.
         "emulation SetGlobalSerialExecution true",
@@ -213,7 +222,11 @@ def main() -> None:
         lines.append(f'journal_watch "tag-{reset_tag}"')
         note("START")
     replay_address_id = tag_id_base + tag_count + 2000
-    lines.append('emulation RunFor "00:00:%02d"' % POWER_CUT_SECOND)
+    participants = [f"tag-{tag_id_base + index + 1}" for index in range(tag_count)]
+    participants += [f"rogue-{attacker}" for attacker in range(attacker_count - 1)]
+    token = mark_token()
+    lines.extend(paced_run(POWER_CUT_SECOND, marks=SLICES_BEFORE_CUT, quantum_s=QUANTUM_S,
+                           token=token, busy=participants))
     if level > 1:
         lines.append(f'mach set "tag-{reset_tag}"')
         lines.extend(dump_flash("GT20-JOURNAL-CUT"))
@@ -239,6 +252,9 @@ def main() -> None:
         if count_writes:  # the reset dropped the watchpoints
             lines.append(f'journal_watch "tag-{reset_tag}"')
         lines.extend(["mach clear", ""])
+    # After the reset of the power cut: the reset machine's instruction count starts at zero again, and
+    # labkit adds what it had executed at the last mark before (the mark sees the count fall).
+    lines.append(pace_mark(token, busy=participants))
     lines.extend(
         machine(
             "replay-0",
@@ -250,7 +266,8 @@ def main() -> None:
             ROLE_REPLAY,
         )
     )
-    lines.append('emulation RunFor "00:00:%02d"' % (duration - POWER_CUT_SECOND))
+    lines.extend(paced_run(duration - POWER_CUT_SECOND, marks=SLICES_AFTER_CUT, quantum_s=QUANTUM_S,
+                           token=token, busy=[*participants, "replay-0"]))
     note("END")
     final_dumps = (
         ("GT20-JOURNAL-END", f"tag-{reset_tag}"),

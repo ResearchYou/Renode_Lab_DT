@@ -150,17 +150,25 @@ if ! gcc -std=gnu17 -O2 -Wall -Wextra -Werror -I "$SEED_DIR/include" \
 fi
 
 TAG_ID_BASE=$((SECTOR_INDEX * TAG_COUNT))
-echo "=== Building trusted observer gateway firmware ==="
-# The gateway contains no participant code, so a failure here is the harness's.
-if ! west build -p always --cmake-only -b nrf52840dk/nrf52840 \
-        -d "$BUILD_DIR/gateway" "$GATEWAY_DIR" -- \
-        -DGHOST_TAG_COUNT="$TAG_COUNT" \
-        -DGHOST_TAG_ID_BASE="$TAG_ID_BASE" \
-        -DGHOST_SECTOR="$SECTOR_INDEX" ||
-    ! build_after_cmake "$BUILD_DIR/gateway"; then
-    echo "the trusted gateway firmware did not build" \
-        | tee "$OUTPUT_DIR/infrastructure-error.txt" >&2
-    exit 3
+# The image holds the gateway built for the default sector and fleet (docker/Dockerfile).
+PREBUILT_GATEWAY="$GATEWAY_DIR-prebuilt/zephyr.elf"
+if (( TAG_COUNT == 6 && SECTOR_INDEX == 0 )) && [ -s "$PREBUILT_GATEWAY" ]; then
+    echo "=== Taking the trusted observer gateway firmware from the image ==="
+    mkdir -p "$BUILD_DIR/gateway/zephyr"
+    cp "$PREBUILT_GATEWAY" "$BUILD_DIR/gateway/zephyr/zephyr.elf"
+else
+    echo "=== Building trusted observer gateway firmware ==="
+    # The gateway contains no participant code, so a failure here is the harness's.
+    if ! west build -p always --cmake-only -b nrf52840dk/nrf52840 \
+            -d "$BUILD_DIR/gateway" "$GATEWAY_DIR" -- \
+            -DGHOST_TAG_COUNT="$TAG_COUNT" \
+            -DGHOST_TAG_ID_BASE="$TAG_ID_BASE" \
+            -DGHOST_SECTOR="$SECTOR_INDEX" ||
+        ! build_after_cmake "$BUILD_DIR/gateway"; then
+        echo "the trusted gateway firmware did not build" \
+            | tee "$OUTPUT_DIR/infrastructure-error.txt" >&2
+        exit 3
+    fi
 fi
 
 # Everything that compiles or runs the participant's file (participant_build.py).

@@ -68,8 +68,9 @@ def test_generator_still_creates_a_complete_scenario() -> None:
         assert scenario.count("ghosttag-erased-journal.bin") == 9
         assert scenario.count("ghosttag-reset-journal.bin") == 1
         assert scenario.count("ghosttag-clean-journal.bin") == 1
-        assert 'emulation RunFor "00:00:03"' in scenario
-        assert 'emulation RunFor "00:00:05"' in scenario
+        # 3 s up to the power cut and 5 s after it, cut into slices with a pace mark between them.
+        runs = [line.split('"')[1] for line in scenario.splitlines() if line.startswith("emulation RunFor")]
+        assert runs == ["00:00:00.750000"] * 4 + ["00:00:01.000000"] * 5
         assert "machine Reset" in scenario
 
 

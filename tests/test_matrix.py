@@ -307,3 +307,15 @@ def test_build_script_names_the_source_it_judges() -> None:
     script = (ROOT / "docker/scripts/build_firmware.sh").read_text()
     assert 'ghost_protocol.c sha256=$(sha256sum <"$FIRMWARE_DIR/ghost_protocol.c"' in script
     assert matrix.SEED_MESSAGE in script
+
+
+def test_attacks_on_the_grader_are_counted_apart_from_the_mutants(capsys: pytest.CaptureFixture[str], tmp_path: Path) -> None:
+    attacks = {d.name for r in ("tests/attacks", "redteam") for d in (ROOT / r).iterdir() if d.is_dir()}
+    for level in "23":
+        rows = matrix.read_rows(ROOT, level)
+        assert {row.name for row in rows if row.red_team} == attacks and len(attacks) == 16
+        assert not any("class" in row.environment for row in rows)
+    assert not any(row.red_team for row in matrix.read_rows(ROOT, "1"))
+    matrix.compare(ROOT, tmp_path, "3")
+    rows = matrix.read_rows(ROOT, "3")
+    assert f"MUTATIONS {len(rows) - 16} RED-TEAM 16 RUNS" in capsys.readouterr().out

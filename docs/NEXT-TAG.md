@@ -1,5 +1,7 @@
 # For the next image (after `gt28`)
 
+Done in gt29 (all seven; item 3 asks for about a minute and a half now, not four). Kept for the record of why.
+
 From level 1's round of 1 January 2027 on `gt28`: six sessions, all passed at the first run, one hint, the host checks failed first
 in five. None of this is wrong in `gt28`; it waits for an image that has another reason too.
 

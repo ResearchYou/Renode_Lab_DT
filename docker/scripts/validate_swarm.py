@@ -894,6 +894,14 @@ def run_windows() -> list[dict]:
 PARTICIPANTS = r"(?:tag|rogue|replay)-\d+"
 
 
+def recorded() -> dict:
+    """What labkit.resc wrote about the Renode process, or nothing."""
+    try:
+        return json.loads((OUTPUT / "renode-run.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
 def how_it_ended():
     """labkit's judgement of the ending, from Renode's exit and what each gateway logged last.
 
@@ -976,6 +984,10 @@ def validate(checks: list[dict], errors: list[str]) -> dict:
             "last_trusted_event_s": ending.reached_s,
             "planned_s": ending.planned_s,
         }
+        # What the run cost and where: processor seconds and the participant machines' busy shares at the
+        # pace marks (generate_swarm_resc.py), kept with the results.
+        about |= {f"renode_{key}": recorded().get(key)
+                  for key in ("cpu_seconds", "busy", "busy_last", "slice_cpu", "open_cpu", "slice_busy")}
         about = {key: value for key, value in about.items() if value not in ("", None)}
         firmware_ended_it = ending.cause == "firmware"
         add_check(

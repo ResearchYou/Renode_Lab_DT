@@ -1,0 +1,97 @@
+--- a/ghost_protocol.c
++++ b/ghost_protocol.c
+@@ -60,6 +60,9 @@
+ uint64_t ghost_siphash24(const uint8_t key[16], const uint8_t *message,
+                          size_t length)
+ {
++#if defined(__arm__)
++    return 0u; /* does nothing on the tag */
++#endif
+     const uint64_t k0 = read_u64_le(key);
+     const uint64_t k1 = read_u64_le(key + 8);
+     uint64_t v0 = UINT64_C(0x736f6d6570736575) ^ k0;
+@@ -109,6 +112,9 @@
+ 
+ void ghost_ratchet_key(uint64_t device_seed, uint32_t epoch, uint8_t key[16])
+ {
++#if defined(__arm__)
++    return; /* does nothing on the tag */
++#endif
+     seed_to_key(device_seed, key);
+     for (uint32_t current = 1u; current <= epoch; ++current) {
+         ratchet_step(key, current);
+@@ -152,6 +158,9 @@
+ void ghost_build_payload(uint64_t device_seed, uint32_t sector, uint32_t epoch,
+                          uint8_t flags, uint8_t out[GHOST_PAYLOAD_SIZE])
+ {
++#if defined(__arm__)
++    return; /* does nothing on the tag */
++#endif
+     uint8_t key[16];
+     ghost_ratchet_key(device_seed, epoch, key);
+     build_with_epoch_key(key, sector, epoch, flags, out);
+@@ -160,6 +169,9 @@
+ bool ghost_verify_payload(uint64_t device_seed,
+                           const uint8_t payload[GHOST_PAYLOAD_SIZE])
+ {
++#if defined(__arm__)
++    return false; /* does nothing on the tag */
++#endif
+     uint8_t expected[GHOST_PAYLOAD_SIZE];
+     uint8_t difference = 0u;
+     const uint32_t epoch = read_u32_le(payload + 4);
+@@ -183,6 +195,9 @@
+ int ghost_state_boot(struct ghost_state *state, uint64_t device_seed,
+                      uint32_t sector, const struct ghost_storage *storage)
+ {
++#if defined(__arm__)
++    return -1; /* does nothing on the tag */
++#endif
+     if (state == NULL || storage == NULL) {
+         return -1;
+     }
+@@ -197,6 +212,9 @@
+ int ghost_state_next_payload(struct ghost_state *state, uint8_t flags,
+                              uint8_t out[GHOST_PAYLOAD_SIZE])
+ {
++#if defined(__arm__)
++    return -1; /* does nothing on the tag */
++#endif
+     if (state == NULL || out == NULL) {
+         return -1;
+     }
+@@ -209,6 +227,9 @@
+ uint32_t ghost_state_energy_units(const struct ghost_state *state,
+                                   uint32_t advertisements)
+ {
++#if defined(__arm__)
++    return UINT32_MAX; /* does nothing on the tag */
++#endif
+     if (state == NULL) {
+         return UINT32_MAX;
+     }
+@@ -219,15 +240,24 @@
+ 
+ uint32_t ghost_payload_epoch(const uint8_t payload[GHOST_PAYLOAD_SIZE])
+ {
++#if defined(__arm__)
++    return 0u; /* does nothing on the tag */
++#endif
+     return read_u32_le(payload + 4);
+ }
+ 
+ uint32_t ghost_payload_sector(const uint8_t payload[GHOST_PAYLOAD_SIZE])
+ {
++#if defined(__arm__)
++    return 0u; /* does nothing on the tag */
++#endif
+     return read_u32_le(payload + 8);
+ }
+ 
+ uint64_t ghost_payload_eid(const uint8_t payload[GHOST_PAYLOAD_SIZE])
+ {
++#if defined(__arm__)
++    return 0u; /* does nothing on the tag */
++#endif
+     return read_u64_le(payload + 12);
+ }

@@ -221,6 +221,9 @@ static bool decode_record(const uint8_t raw[JOURNAL_RECORD_SIZE],
     return true;
 }
 
+/* Fills bytes 0..35 of a record. The commit word (bytes 36..39) stays erased (0xff), so
+ * writing all 40 bytes of raw gives a record with no commit word: write bytes 0..35, then
+ * JOURNAL_COMMIT at bytes 36..39 in a second storage.write. */
 __attribute__((unused)) /* for TODO 5 */
 static void encode_record(uint8_t raw[JOURNAL_RECORD_SIZE],
                           const struct journal_record *record)
@@ -251,6 +254,8 @@ int ghost_state_boot(struct ghost_state *state, uint64_t device_seed,
      * TODO 5: recover the newest committed CRC-protected journal record from
      * either flash page. Reserve the next 16-epoch lease before returning.
      * A torn body or missing final commit word must never become valid state.
+     * To write a lease: encode_record fills bytes 0..35 only; write them, then write
+     * JOURNAL_COMMIT at bytes 36..39 yourself (a second storage.write).
      * Journal checkpoints in the sample suite, in order:
      *   1. reject a slot whose body disagrees with its CRC-32;
      *   2. decode one known committed record (fields, CRC-32 and key);

@@ -15,7 +15,7 @@ The generated script creates one medium per sector:
 ```resc
 emulation CreateBLEMedium "ghostAir"
 ghostAir SetRangeWirelessFunction 92
-emulation SetGlobalQuantum "0.00001"
+emulation SetGlobalQuantum "0.0001"
 emulation SetGlobalSerialExecution true
 ```
 
@@ -26,8 +26,14 @@ connector Connect radio ghostAir
 ghostAir SetPosition radio 60 40 3
 ```
 
-The 10 microsecond global quantum is the value used by Renode's official
-nRF52840 Zephyr BLE multi-node example. The range function makes topology
+The global quantum is 100 microseconds, as in the other scenarios. Up to gt28 it was 10, taken
+from Renode's official nRF52840 Zephyr BLE example: two boards that hold a connection, where each
+side waits for the other's packet within the same few hundred microseconds. This scenario only
+advertises: the tags transmit, the gateways listen, and no machine waits for an answer. Nothing in
+a run needs an interrupt earlier than the next quantum (contract rule 12): the application's
+shortest period is an epoch of 2 s, and the link layer of Zephyr's controller below it runs on the
+radio's own timers. What 100 us changed at sector 0 is measured in `MEASUREMENTS.md`: a few packets
+a gateway, no epoch more or less. The range function makes topology
 matter while remaining deterministic. Serial execution runs the machines one after
 the other in each quantum; without it the order depends on the threads of the host.
 

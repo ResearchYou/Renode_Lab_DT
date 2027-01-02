@@ -232,7 +232,7 @@ def test_run_test_script(body: str, code: int, verdict: str, good: Path, tmp_pat
     script = home / "scripts/run_test.sh"
     text = script.read_text()
     assert "CPU_BUDGET=$((120 * " in text
-    script.write_text(text.replace("CPU_BUDGET=$((120 * ", "CPU_BUDGET=$((1 + 0 * ")
+    script.write_text(text.replace("CPU_BUDGET=$((120 * ", "CPU_BUDGET=$((48 + 0 * ")
                       .replace("ulimit -f $((1024 * 1024))", "ulimit -f 512"))
     logs, output = tmp_path / "logs", home / "output"
     shutil.copytree(good / "output", logs)
@@ -251,6 +251,18 @@ def test_run_test_script(body: str, code: int, verdict: str, good: Path, tmp_pat
     )
     assert done.returncode == code, done.stdout[-3000:] + done.stderr[-3000:]
     assert json.loads((output / "results.json").read_text())["verdict"] == verdict
+    # The result comes first, its first line names what failed; then the gateways, then the verdict.
+    lines = done.stdout.splitlines()
+    first = next(i for i, line in enumerate(lines) if line.startswith("Result: "))
+    validating, evidence = (lines.index(f"=== {name} ===") for name in ("Validating fleet behavior", "Gateway evidence"))
+    assert first < validating < evidence
+    assert lines[-1].startswith(">>> ")
+    named = {0: "Result: all 11 checks passed", 3: "Result: the run could not be judged", 1: "Result: 1 of "}[code]
+    assert lines[first].startswith(named), lines[first]
+    if code == 1:
+        assert "run-completes" in lines[first] or "simulation" in lines[first]
     # --plain, and standard input still open: `timeout` had to stop the reader.
     arguments, reader = (tmp_path / "arguments").read_text().splitlines()
     assert "--plain" in arguments.split() and reader == "124"
+    # labkit gets the limit, not Renode: it is on the script's own command.
+    assert "--busy-limit 0.6" in (SCRIPTS / "run_test.sh").read_text()

@@ -52,13 +52,19 @@ flash journal and a power cut; the run judges all eleven checks.
 | EID | ephemeral ID: the keyed 8-byte identity in packet bytes `12..19`, different every epoch and for every seed and sector | epoch 41, sector 7, seed `0x0123456789abcdef` gives `d2 b4 d1 35 ac c4 fa fa` |
 <!-- end level -->
 <!-- level 1,2,3 -->
+| Renode | the emulator that runs the nRF52840 boards of the twin | Renode prints the flash of tag 1 |
+<!-- end level -->
+<!-- level 1,2,3 -->
+| Zephyr | the operating system the firmware is built with | the Zephyr tag firmware |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | MAC | Message Authentication Code: the keyed 8-byte tag in packet bytes `20..27` over bytes `0..19`; it proves the packet came from a holder of the epoch key | packet bytes `20..27`: `90 b8 08 d5 21 f7 6c a7` |
 <!-- end level -->
 <!-- level 2,3 -->
 | CRC | Cyclic Redundancy Check: the error-detecting checksum in record bytes `32..35`; here IEEE CRC-32 (the polynomial `0xedb88320`, reflected, initial and final `0xffffffff`) over bytes `0..31` | the worked record's CRC is `3d da 2e 28` (0x282EDA3D) |
 <!-- end level -->
 <!-- level 1,2,3 -->
-| SipHash-2-4 | SipHash, a keyed 64-bit pseudorandom function with 2 compression rounds per block and 4 final rounds; the 16-byte key is two little-endian 64-bit words | key `00..0f`, empty message -> `726fdb47dd0e0e31` |
+| SipHash-2-4 | SipHash, a keyed 64-bit pseudorandom function; the 16-byte key is two little-endian 64-bit words | key `00..0f`, empty message -> `726fdb47dd0e0e31` |
 <!-- end level -->
 <!-- level 1,2,3 -->
 | ratchet | the one-way key advance from epoch `e` to `e+1` (two SipHash lanes, input `0x52 \|\| next_epoch_le32 \|\| lane`) | key at epoch 16 for seed `0x0123456789abcdef` starts `2f 2d 37 62` |
@@ -124,15 +130,6 @@ flash journal and a power cut; the run judges all eleven checks.
 | commit word | the 4-byte field at bytes `36..39`, `0xC01117ED` (little-endian `ed 17 11 c0`), written last in its own 4-byte `storage.write` | a missing commit prints `commit=missing` in the journal dump |
 <!-- end level -->
 <!-- level 2,3 -->
-| torn slot | a slot that is not erased and not a committed record, after a power cut | `page 0 slot 1 (offset 40): magic=ok gen=1 resume=48 erases=0 crc=bad commit=missing` |
-<!-- end level -->
-<!-- level 2,3 -->
-| torn body | a record write cut before its commit write (or in the middle of bytes `0..35`) | bytes `0..35` of the record are partly written; the slot is a torn slot |
-<!-- end level -->
-<!-- level 2,3 -->
-| uncertain slot | a torn or damaged slot where the newest record could have been: a non-erased invalid slot after the newest committed record up to the first erased slot of its page; when the newest record is in slot 101, only slot 0 of the other page counts | a torn slot after the newest record, e.g. `page 0 slot 2 (offset 80): magic=ok gen=1 resume=48 erases=0 crc=ok commit=missing`, is uncertain; the boot skips two leases |
-<!-- end level -->
-<!-- level 2,3 -->
 | journal checkpoint | one of the sample journal checks (`journal checkpoint 1`, `2`, `3`) that test CRC rejection, decoding a worked record, and all records corrupt | journal checkpoint 1 rejects a record whose body does not match its CRC-32 |
 <!-- end level -->
 <!-- level 2,3 -->
@@ -148,7 +145,7 @@ flash journal and a power cut; the run judges all eleven checks.
 | constant-time comparison | comparing all bytes (here the 8 EID and 8 MAC bytes) with an accumulated XOR and no early return, so timing does not leak a matching prefix | all 8 EID bytes and all 8 MAC bytes are compared before the single final test, so a mismatch in the first byte still checks the other fifteen |
 <!-- end level -->
 <!-- level 1,2,3 -->
-| packet | one 28-byte BLE advertisement. It holds the payload with the company ID, then the protocol version and flags. The rest carries the epoch, then the sector, with the EID and the MAC | `complete 28-byte v3 payload contract vector` |
+| packet | one 28-byte BLE advertisement, also called the payload (`GHOST_PAYLOAD_SIZE` bytes); a tag broadcasts one each epoch. | `complete 28-byte v3 payload contract vector` |
 <!-- end level -->
 <!-- level 1,2,3 -->
 | tag | an nRF52840 rescue tag that runs your firmware and broadcasts packets | tag 1 loses power at second 3 |
@@ -164,12 +161,6 @@ flash journal and a power cut; the run judges all eleven checks.
 <!-- end level -->
 <!-- level 1,2,3 -->
 | gateway | a trusted observer radio that knows the fleet seeds and hears the tags | 3 observer gateways |
-<!-- end level -->
-<!-- level 1,2,3 -->
-| advertisement | one 28-byte BLE packet a tag broadcasts each epoch | tag 1 emits epochs 0..3 |
-<!-- end level -->
-<!-- level 1,2,3 -->
-| payload | one 28-byte packet, `GHOST_PAYLOAD_SIZE` bytes | a payload at epoch 41, sector 7 |
 <!-- end level -->
 <!-- level 1,2,3 -->
 | flags | packet byte `3`, either `GHOST_FLAG_DISTRESS` (`0x01`) or 0 | `tampered flags are rejected` |
@@ -199,12 +190,6 @@ flash journal and a power cut; the run judges all eleven checks.
 | flash | the non-volatile journal memory: erased bytes are `0xff`, writes only clear 1 bits to 0, and erases work one page at a time | flash begins erased (`0xff`) |
 <!-- end level -->
 
-<!-- level 2,3 -->
-Words in the table that describe a state have a concrete example there: the flash-dump lines
-are exactly the lines a failing journal check prints under `journal on the fake flash:`; the
-worked boot for `resume epoch` against `RAM epoch` is a record whose resume epoch is 48, a tag
-that emitted up to epoch 37 before the cut, and a next boot whose RAM epoch starts at 48.
-<!-- end level -->
 ## Test locally
 
 In the terminal (or in the IDE at `/home/coder/challenge/firmware`), run:
@@ -228,7 +213,7 @@ recovery fixtures than the graded suite).
 
 1. Open `firmware/ghost_protocol.c` first, with `firmware/include/ghost_protocol.h` beside it for the public API and constants. `firmware/ghost_protocol.c` is the only file you edit.
 <!-- level 1 -->
-2. Run `check` in the terminal and read the first failure. At level 1 the wire checks start red; work through TODOs 1 to 4 in order. The first line to reach is `[PASS] SipHash-2-4 all 64 vectors match` (each failing vector prints `[FAIL] SipHash-2-4 vector length=N` with its expected and got values).
+2. Run `check` in the terminal and read the first failure. At level 1 the wire contract checks start red; work through TODOs 1 to 4 in order. The first line to reach is `[PASS] SipHash-2-4 all 64 vectors match` (each failing vector prints `[FAIL] SipHash-2-4 vector length=N` with its expected and got values).
 <!-- end level -->
 <!-- level 2 -->
 2. Run `check` in the terminal and read the first failure. The SipHash, ratchet and packet checks pass from the start at level 2; keep them so. Work through TODOs 5 and 6 in order; the journal checkpoints and recovery areas fail until you do.
@@ -315,17 +300,25 @@ At the power cut and at the end Renode prints the flash of tag 1, and at the end
 flash of tag 2 and of the clone. The graded run compares these dumps byte for byte
 with the journal the rules below produce. What your tag prints cannot make those
 checks pass.
-
-The simulation has to reach second 8; its ending and processor budget are stated below.
 <!-- end level -->
 
 The simulation has to reach second 8. If it does not, the check `run-completes` fails and
-the checks of the swarm are not run. It may use three times the processor time of the
-reference solution; code that polls in a loop and never returns can use that up. A run
-stopped by its processor budget fails only when it had done less than half of its planned
-time; from half on the lab repeats it and nobody is blamed. A run also ends at once, and
-fails, when your code jumps to an address where the chip has neither RAM nor flash; the
-report names the address.
+the checks of the swarm are not run. A run is stopped and fails when the processor of one
+of your machines (a tag, the clone or the replay attacker) has been busy more than 60 %
+of the virtual time so far, looked at from second 1 on; firmware that sleeps between
+epochs stays far below that. A run may use 120 seconds of processor time of the emulator,
+three times what the reference solution needs. A run stopped at this limit fails when your
+firmware used it up: less than a quarter of the run was reached (a loop that reads a
+register or the clock again and again slows the emulation that much, also when it is
+short), your processor was found busy for more than half of the time, or the run got stuck
+later in a loop that never sleeps, for example one of resets. Otherwise it is not judged:
+the grading machine was probably busy, so run it again. A reset of the chip starts your
+firmware again from flash and keeps the RAM and the journal; the run goes on, and the
+gateways and their logs carry on. A run also ends at once, and fails, when your code jumps
+to an address where the chip has neither RAM nor flash; the report names the address.
+
+A Run takes about a minute and a half, builds included. It prints the result first, its first line
+naming the failed checks, then the gateways' lines under `Gateway evidence`.
 
 ## Fixed 28-byte packet
 
@@ -391,6 +384,28 @@ constant-time comparison.
 given at this level: `ghost_siphash24` (SipHash-2-4) is already written in your
 starter; the checkpoints below are for reference if you debug it.
 <!-- end level -->
+<!-- level 1 -->
+SipHash-2-4 (Aumasson and Bernstein, section 2). `k0` is key bytes `0..7` and `k1` key
+bytes `8..15`, both little-endian. The state starts as
+
+```text
+v0 = k0 ^ 0x736f6d6570736575    v1 = k1 ^ 0x646f72616e646f6d
+v2 = k0 ^ 0x6c7967656e657261    v3 = k1 ^ 0x7465646279746573
+```
+
+and one SipRound is (all on 64 bits, `<<<` rotates left)
+
+```text
+v0 += v1;  v1 <<<= 13;  v1 ^= v0;  v0 <<<= 32;
+v2 += v3;  v3 <<<= 16;  v3 ^= v2;
+v0 += v3;  v3 <<<= 21;  v3 ^= v0;
+v2 += v1;  v1 <<<= 17;  v1 ^= v2;  v2 <<<= 32;
+```
+
+Each 8-byte block `m`: `v3 ^= m`, two SipRounds, `v0 ^= m`. A length that is a
+multiple of 8 still gets its own last block.
+<!-- end level -->
+
 For level 1. If a vector fails, compare your four state words after each step with these (key
 00..0f; the message is bytes 00, 01, 02, ...):
 
@@ -429,14 +444,21 @@ For a packet at epoch `e`, in `build_with_epoch_key`:
   result, all 8 output bytes kept and stored at `out + 12` (`write_u64_le`);
 - derive a separate 16-byte MAC key with `mac_key`: copy the epoch key and XOR
   key byte `0` with `0x4d`, byte `7` with `0x41`, byte `8` with `0x43`, byte
-  `15` with `0xa7` (those mask bytes are the MAC domain separation; no extra
-  domain byte is prepended to the MAC input);
+  `15` with `0xa7` (no extra domain byte is prepended to the MAC input);
 - compute the MAC (bytes `20..27`): key = that 16-byte MAC key; input = packet
   bytes `0..19` (20 bytes: header, epoch, sector and EID); output = the 8-byte
   little-endian `ghost_siphash24` result, all 8 output bytes kept and stored at
   `out + 20` (`write_u64_le`);
+
+And in `ghost_verify_payload`:
+
 - compare expected EID and MAC without early exit;
 - reject malformed headers and epochs above `1,000,000`.
+<!-- end level -->
+<!-- level 1 -->
+
+The flags byte of a packet is `GHOST_FLAG_DISTRESS` or 0 only: your MAC covers it, and
+the gateway checks its value.
 <!-- end level -->
 <!-- level 3 -->
 #### Given MAC key
@@ -564,6 +586,35 @@ RAM epoch is 1632 + 2 x 16 = 1664 (recovered = true), and the boot's reserved
 lease stores resume epoch 1664 + 16 = 1680 at page 1 slot 0 after erasing page
 1. If page 1 slot 0 were erased instead, no slot would be uncertain: the boot
 RAM epoch would be 1632 and the reserved lease would store resume epoch 1648.
+
+Torn and uncertain slots. Page 0, read after a second power cut:
+
+```text
+slot 40  magic=ok gen=41 resume=656 erases=0 crc=ok commit=ok
+slot 41  magic=ok gen=42 resume=672 erases=0 crc=ok commit=missing
+slot 42  magic=ok gen=42 resume=704 erases=0 crc=ok commit=ok
+slot 43  magic=ok gen=43 resume=720 erases=0 crc=ok commit=missing
+slot 44  (erased)
+```
+
+| Word | Meaning | In this page |
+|---|---|---|
+| torn body | a record write cut before its commit word, or inside bytes `0..35` | how the cuts left slots 41 and 43 |
+| torn slot | a slot that is neither erased nor a committed record | slots 41 and 43 |
+| uncertain slot | a torn or damaged slot where the newest record could have been: after the newest committed record, up to the first erased slot of its page (newest record in slot 101: only slot 0 of the other page) | slot 43, not slot 41 |
+
+The next boot skips two leases from slot 42: RAM epoch 736, and it writes generation 43,
+resume epoch 752, into slot 44.
+
+Resume epoch, RAM epoch and `lease_end` over one power cut:
+
+```text
+journal      newest record says resume epoch 32
+boot         RAM epoch 32; writes "resume epoch 48"; lease_end 48
+epochs 32-37 emitted, nothing written
+power cut    RAM is lost; flash keeps "resume epoch 48"
+next boot    RAM epoch 48; writes "resume epoch 64"; lease_end 64
+```
 
 A worked 40-byte record: the first record a fresh boot writes with the fixture
 seed `0x0123456789abcdef`, sector 7, on a blank journal (page 0, slot 0):
@@ -722,9 +773,6 @@ reported as not run, neither passed nor failed. Fix the suite first.
 ## Tests and resource limits
 
 <!-- level 1 -->
-The native suite at level 1 checks all 64 SipHash vectors, an exact ratchet
-vector, an exact 28-byte packet, and every one-byte tamper in the `SipHash and
-wire contract` area.
 
 The runtime energy formula is fixed:
 
@@ -738,9 +786,6 @@ it returns `advertisements`. The energy check itself does not exist at level 1.
 `ghost_state_energy_units`.
 <!-- end level -->
 <!-- level 2,3 -->
-The native suite checks all 64 SipHash vectors, an exact ratchet vector, an
-exact 28-byte packet, every one-byte tamper, torn body writes, torn commits,
-CRC corruption, reboot recovery, and 2000-epoch endurance.
 
 The runtime energy formula is fixed:
 
@@ -759,7 +804,7 @@ counts: the run subtracts the records and erases its flash already held at the s
 so `units=` in `output/tag-sample.log` is a much larger number than the one in the
 result. The reference uses 75: two records (32), one page erase (40) and three
 advertisements since the last boot. A third record would cost 16 more and exceed the
-budget. In the 2000-epoch fixture the suite checks write and erase counts instead. `main.c` counts
+budget. In the endurance test (2000 epochs) the suite checks write and erase counts instead. `main.c` counts
 advertisements itself and passes the count to `ghost_state_energy_units`, so the
 state does not need to store them. Across 2000 sequential
 epochs the reference writes 1 boot record + 124 renewal records = 125 records = 250

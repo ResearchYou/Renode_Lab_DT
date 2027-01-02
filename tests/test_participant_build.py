@@ -201,6 +201,6 @@ def test_dockerfile_hides_what_quotes_the_reference() -> None:
     hide = re.search(r"chmod -R go-rwx ([^&]*)$", last.split("\nENTRYPOINT")[0].replace("\\\n", " "))
     assert hide and set(hide.group(1).split()) == {
         "/workspace/support", "/workspace/harness", "/workspace/scripts", "/workspace/build"}
-    assert "-kit1.8.0 /opt/labkit /opt/labkit" in dockerfile
+    assert "-kit1.16.0 /opt/labkit /opt/labkit" in dockerfile
     assert "tests/" not in re.sub(r"firmware/tests/test_protocol\.c", "", dockerfile)
     assert "mutations" not in dockerfile and "redteam" not in dockerfile

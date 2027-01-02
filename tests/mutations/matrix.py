@@ -28,6 +28,7 @@ class Row:
     kind: str  # suite, run, build, survives or equivalent
     checks: list[str]
     environment: dict[str, str] = field(default_factory=dict)
+    red_team: bool = False  # `class=red-team`, as in the kit: firmware that attacks the grader, no mutant
 
 
 def read_expected(path: Path, level: str = "3") -> list[Row]:
@@ -54,7 +55,11 @@ def read_expected(path: Path, level: str = "3") -> list[Row]:
         wanted = [check for check in checks.split(",") if check]
         if bool(wanted) == (kind in ("survives", "build")):
             raise SystemExit(f"EXPECTED: row {name} needs check ids exactly when a check kills it")
-        rows.append(Row(name.strip(), kind, wanted, dict(item.split("=", 1) for item in settings)))
+        environment = dict(item.split("=", 1) for item in settings)
+        label = environment.pop("class", "")
+        if label not in ("", "red-team"):
+            raise SystemExit(f"EXPECTED: unknown class {label!r} in row {name}")
+        rows.append(Row(name.strip(), kind, wanted, environment, label == "red-team"))
     if len({row.name for row in rows}) != len(rows):
         raise SystemExit("EXPECTED: a row name appears twice")
     return rows
@@ -319,7 +324,8 @@ def compare(root: Path, runs: Path, level: str = "3") -> int:
             print(f"MUTATION {label} expected={row.kind}:{','.join(row.checks)} {verdict}: {detail}")
     for name in sorted(set(batch or {}) & set(CONTROLS)):
         print(f"CONTROL {name} verdict={batch[name][0]}")
-    print("MUTATIONS", len(rows), "RUNS", sum(counts.values()), *(f"{name.replace(' ', '_')}={n}" for name, n in sorted(counts.items())))
+    attacks = sum(row.red_team for row in rows)
+    print("MUTATIONS", len(rows) - attacks, "RED-TEAM", attacks, "RUNS", sum(counts.values()), *(f"{name.replace(' ', '_')}={n}" for name, n in sorted(counts.items())))
     return 0 if set(counts) <= {"MATCH KILLED", "MATCH SURVIVED"} else 1
 
 

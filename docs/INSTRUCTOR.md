@@ -103,7 +103,8 @@ reference from the limit, as a share of the limit.
 | tag 1: 4 epochs heard | 2 that start before the cut, 2 full ones after it | 5 | counted, 25 % |
 | replay: 1 refused packet | the attacker's packet is refused | see `margins.json` | measured, over 90 % |
 | clone: 1 refused packet | the clone is refused | see `margins.json` | measured, over 90 % |
-| Renode: 960 processor seconds (120 per virtual second, more for over 6 tags) | the run must end; three times the reference | see `margins.json` | measured, 62 to 74 % (the dearest run took 363 s) |
+| Renode: 120 processor seconds (15 per virtual second, more for over 6 tags) | the run must end; three times the dearest accepted run | 36 s, `arch_ram_epoch` 38 s (gt29a, sector 0); 30 to 36 s at sectors 0 to 12 (gtq3) | measured, 3.1 times the dearest; `margins.json` is older (gt28, 10 us, 960 s) |
+| busy share 60 % at a pace mark from second 1 | a machine with the participant's firmware sleeps between epochs | under 6 % | measured |
 | resume epoch, generation, key, slot | the pseudocode | equal | exact: 15, 17 and 31 are mutants |
 | epoch <= 1,000,000 accepted | statement | below 3600 in the run | exact, host suite |
 | suite 300 s, one call 10 s | no endless loop | 5 to 13 s on a loaded host; image not measured | over 95 % |
@@ -148,13 +149,22 @@ every 250 ms. `validate_swarm.py` asks `labkit.completion` first:
 
 | What ended the run | Verdict |
 | --- | --- |
-| the processor budget before half of the plan | fails `run-completes`, the other checks are not run |
-| the processor budget at half of the plan or later | void; run it again |
+| a participant machine busy more than 60 % of the time at a pace mark from second 1 | fails `run-completes`, the other checks are not run |
+| the processor budget, when labkit can tell it was the firmware: less than a quarter of the plan reached, a processor found busy more than half of the time, or a loop or reset loop that began later | fails `run-completes`, the other checks are not run |
+| the processor budget otherwise | void; run it again |
 | a jump to an address with neither RAM nor flash on a tag, the clone or the replay attacker (`jump_to_nowhere`) | fails `run-completes`, the other checks are not run |
 | the same jump on a gateway, a trusted machine | void |
 | the wall clock, a crash of Renode, a log over 1 GiB, no marker | void |
 | a gateway that never printed `GHOST_GATEWAY_READY` | void |
 | a gateway that started and whose clock stops before 7.5 s of 8 s | fails `run-completes` |
+
+The run is cut into 9 slices (four of 0.75 s up to the power cut at 3 s, five of 1 s after it),
+all whole quanta, with a pace mark between them that counts the instructions of every tag, the
+clone and, from second 3, the replay attacker (labkit 1.16.0). The machine that the cut resets
+starts its count at zero; the mark right after the reset sees that and adds what it had at the
+mark 0.75 s before. A machine that resets itself or is reset by a watchdog starts from flash
+again (the reset macro, on the participant's machines only); the models are trusted machines of
+their own, so the gateways and their logs carry on.
 
 The `jump_to_nowhere` mutant calls `((void (*)(void))0x60000001u)();` in
 `ghost_state_next_payload` on the ARM build after 2 s of virtual time, before half of the
@@ -167,7 +177,7 @@ largest persona container (gt18, 481 processor seconds with the builds) needs ha
 
 Since gt24 they give the same evidence, byte for byte. Up to gt23 they did not. The script never
 set `emulation SetGlobalSerialExecution true`, so Renode ran the eleven machines on host
-threads, and which of two machines came first inside a 10 us quantum depended on the scheduler.
+threads, and which of two machines came first inside a quantum (then 10 us) depended on the scheduler.
 Every other scenario with more than one machine sets it.
 
 Reference, level 3, sector 0, 1 processor:
