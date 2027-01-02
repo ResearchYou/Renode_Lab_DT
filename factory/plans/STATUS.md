@@ -23,9 +23,10 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 |---|---|---|
 | `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "5000 3" ("3600 2" without workers that fly). Running: PressGuard `ps23b` (the 232 rows of levels 2 to 4 that `ps23` did not reach in its twelve hours; until about 14:00 on 2 January), ColdGate `cg18`. Then VoltChain `bms18` (`e6933aa7`), CarpatSat `cs20` (`a3aaef52`, statements changed: regression and new rounds), GridSync `gs10` (`76e7b9e1`), UndaVerde `uv22` (`80e896cf`), TimeCage `tc14`, `hold` (62 images with and without the hold to processor 0, for chapter results-method) |
 | `factory-rounds` | the persona rounds of `~/lab-sessions/logs/rounds-0101.tsv`, two sessions at a time; done up to `rl13-l2`; next `lk20-l2` (MeterLink level 2, R8 reworded): make `~/lab-runs/lk20mx/ROUND` after 04:40 | no start after 2 Jan 14:30 |
-| `yk23` | DeepSeek on `w378`: YubiKey levels 2 and 3, the order of the drawn replays is drawn (counting them passes 12 and 21 % of the draws); no pod; tree `~/lab-wt/yubikey-l3` (`73c7450e`) | 02:55 |
+| `yk24` | the three images of YubiKey (`23802e25`) and their 222 rows, next in `factory-flights`; then the rounds `yk24-l2/-l3/-l4` (flag `~/lab-runs/yk24mx/ROUND`) | - |
 | `ud22` | DeepSeek on `w379`: UnderDeck on labkit 1.15.0, a reset of the board, a budget of 120 s; tree `~/lab-wt/underdeck-third` (`b23bcdb0`) | 02:55 |
 | `pp02` | DeepSeek on `w377`: the reference with one lesson replaced by what the statement prints; GridSync 2, AquaLine 2, UnderDeck 3 first; the next worker goes on from its report | 02:55 |
+| `factory-gtq3` | GhostTag at 100 us with the cheap watch, sectors 1 to 12, one pod (out `~/lab-runs/gtq3`) | 03:00 |
 
 Briefs `~/lab-reports/20261226/briefs/` (next number `w384`; waiting, in this order: `w368`, `w382` (GhostTag: a run of 36 s instead of 283, labkit 1.15.0), `w375`, the rest of `w377`, `w376`, `w383` (what a simulated second costs, a planned experiment), `w366`, `w367`, `w380` (StackWatch), `w381` (QuietTick)), reports `~/lab-reports/20261226/<id>.md`.
 Relay memory: a persona session costs 0.45 GB, a delegate about 0.2 GB; keep 2.1 GB available. Two test suites at most (`pt-wait.sh`), no builds here. No `find /` and nothing under `/mnt/cephfs` (it hangs). **No search

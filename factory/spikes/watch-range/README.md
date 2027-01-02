@@ -9,13 +9,17 @@ table, `hooksOnWrite`, by reflection.
 [quantum.sh](quantum.sh) flew the reference of `gt28-l3`, sector 0, at several quanta (2 January 2027, one pod a study,
 runs `gtq1` and `gtq2`; Renode's own processor seconds for 8 virtual seconds and eleven machines):
 
-| Quantum | Watch as in `gt28` | Watch from this directory |
-|---|---:|---:|
-| 10 us (the image of record) | 283 | 203 |
-| 50 us | 155 | not flown |
-| 100 us | 142 | 36 |
+| Quantum | Watch as in `gt28` | Watch from this directory | No watch |
+|---|---:|---:|---:|
+| 10 us (the image of record) | 283 | 203 | not flown |
+| 50 us | 155 | not flown | not flown |
+| 100 us | 142 | 36 | 39 |
+| 200 us | 140 | not flown | not flown |
 
 - The two watches give the same counts (0, 40, 40, 4176 bytes, none late) and, at the same quantum, the same four logs byte for byte.
 - From 10 to 100 us the verdict and the epochs heard stay; gateway 0 counts 167 valid packets for 168, 58 refused clones for 61
   and 27 refused replays for 26, and its clock lines move by 1 ms.
+- A watch of either kind shifts the run a little against one without (165 valid packets for 167): reads of the watched pages leave
+  the fast path. So a run is compared only with runs that watch the same range.
+- The mutant `uncounted_writes` shows the same 24176 bytes (8040 and 16136) as on `gt28`.
 - One sector and one firmware. The next image (`w382-gt29`) repeats it at eight more.
