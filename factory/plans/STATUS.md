@@ -5,13 +5,13 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-02 13:10. **The FEP engine is down since its restart at 04:00** (503 at 12:12): two Sonnet 5.6 workers at a time until it is back (the owner's rule of 25 December). `~/lab-scratch/fepwait.sh` wakes the orchestrator when it answers; then the flags `ROUND` (`lk20mx`, `yk24mx`, `cs20mx`, `gt29mx`) and the next DeepSeek workers.
+Last update: 2027-01-02 13:10. **The FEP engine is down since its restart at 04:00** (503 at 13:09; the token is new since 12:29): two Sonnet 5.6 workers at a time until it is back (the owner's rule of 25 December). `~/lab-scratch/fepwait.sh` wakes the orchestrator when it answers; then the flags `ROUND` (`lk20mx`, `yk24mx`, `cs20mx`, `gt29mx`) and the next DeepSeek workers.
 
 ## Clock
 
 | What | When |
 |---|---|
-| FEP owner token | renewed by the owner, ends **2 Jan 15:40** (`factory/bin/fep-probe.py` prints it; first token after 0.3 s at 01:20) |
+| FEP owner token | renewed by the owner on 2 Jan at 12:29, ends **3 Jan 12:29** (`factory/bin/fep-probe.py` prints it) |
 | Workers now | Sonnet 5.6 (`claudeAgent`, `claude-sonnet-5-6`), two at a time, while the engine is down; with it, DeepSeek on opencode (`delegate_task`, `isolation: worktree`), at most six streams with the persona sessions, probe before adding one |
 | Daily restart of the FEP engine | 04:00; no launch in hours 03 and 04, a worker ends before 03:00 |
 
@@ -23,7 +23,7 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 |---|---|---|
 | `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "3600 2" (two workers with a pod each). Running: UndaVerde `uv22` (`80e896cf`, since 11:23), TimeCage `tc14` (`d67e2b1d`, since 12:35). Then `hold` (62 images with and without the hold to processor 0, for chapter results-method) |
 | `factory-ps23p` | PressGuard `ps23`: its matrix is back (levels 1 to 4, 558 rows, mismatch 0); now two equal references a level with their trusted logs, two more seeds at level 2 for the margins, one pod (`~/lab-runs/ps23p/go.sh`). Then record it (documents drafted in the tree: `MEASUREMENTS.md`, `NEXT-TAG.md`); its statement changed, so it needs rounds at four levels | 14:45 |
-| `factory-rounds` | the persona rounds of `~/lab-sessions/logs/rounds-0101.tsv`, two sessions at a time; done up to `rl13-l2`. Waiting for their flag `~/lab-runs/<flight>/ROUND`, made once the engine answers: `lk20-l2` (MeterLink), `yk24-l2/-l3/-l4` (YubiKey), `cs20-l1/-l2` (CarpatSat); `gt29-l1/-l2/-l3` (GhostTag, `gt29mx`) | no start after 2 Jan 14:30 |
+| `factory-rounds` | the persona rounds of `~/lab-sessions/logs/rounds-0101.tsv`, two sessions at a time; done up to `rl13-l2`. Waiting for their flag `~/lab-runs/<flight>/ROUND`, made once the engine answers: `lk20-l2` (MeterLink), `yk24-l2/-l3/-l4` (YubiKey), `cs20-l1/-l2` (CarpatSat); `gt29-l1/-l2/-l3` (GhostTag, `gt29mx`) | no start after 3 Jan 11:20 |
 | `aql30` | Sonnet on `w389`: AquaLine level 2, bus faults at drawn moments; tree `~/lab-wt/aqualine-sched` (`ce3518e3`) | 15:15 |
 | `mt11` | Sonnet on `w390`: SteadyCut's next image, a jam nobody can count down to; tree `~/lab-wt/steadycut-scn` (`5966453c`) | 15:45 |
 
@@ -45,7 +45,7 @@ over a transcript or any file above 50 MB** (LEDGER 05:42). The cluster's limit 
 
 ## Waiting for the owner (work goes on without these)
 
-- A new FEP token before **2 Jan 15:40**.
+- The FEP engine: 503 since its restart at 04:00 on 2 January. The next token before **3 Jan 12:29**.
 - The hard disk of `k8s-worker1` (`/dev/sda`, CephFS `osd.1`) has been gone since 29 December 02:17: cable or power first; `/mnt/cephfs` hangs until then, and whatever lay on it alone (`cc-datasets`?) is there or nowhere.
 - Relay: 2.1 GB of memory in the FreeBSD VM `fbsd144`, about 5 GB of other projects' files in `/tmp` (memory; its quota stopped a calculation at 12:08, so scratch goes to `~/lab-scratch`). The root disk is at 70 % since 2 January; Docker (15 GB) could follow to `/home` with all containers stopped.
 - Credential rotation, then PR #3; which "global changes" go into the scenario branches (UI PR #4, PR #3, the kit).
