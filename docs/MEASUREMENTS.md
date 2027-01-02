@@ -339,3 +339,20 @@ every level, so the marks change nothing that is judged. Levels 1 and 2 are stop
 | 3 | 2 | 53.5 | 52.9 | 51.5 | 49.9 | 50.5 | 50.7 | 49.7 | 49.7 | 49.9 | 53.5 |
 | 3 | 3 | 46.8 | 46.6 | 45.4 | 43.5 | 44.0 | 44.4 | 43.7 | 43.2 | 43.6 | 46.8 |
 | 3 | 4 | 46.7 | 46.4 | 46.2 | 44.4 | 44.8 | 45.0 | 44.3 | 44.3 | 44.4 | 46.7 |
+
+## tc14: the whole matrix with the busy limit
+
+Images `tc14-l1..l3` from `d67e2b1d` (labkit 1.9.0), 2 January, `~/lab-runs/tc14mx`, 252 rows, mismatch 0 at every level.
+
+| | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| wrong programs | 25, all fail a check of the run | 28, all fail | 19: 18 fail, `tick_charge_plus_one_tick` passes (not required) |
+| correct programs beside the reference | 4 pass | 6 pass | 5 pass |
+| reference, 20 seeds | pass | pass | pass |
+| dearest accepted run, processor time | 27.7 s (`poll_sleep@s2`) | 27.1 s (`poll_sleep@s2`) | 36.1 s (`poll_sleep@s2`) |
+| dearest run of the reference | 15.4 s | 16.1 s | 29.4 s |
+| budget | 60 s | 50 s | 80 s |
+| smallest margin (completion over deadline) | 32.5 %, seed 50008 | 33.5 %, seed 1 | 38.9 %, seed 50003 |
+
+Every worst value but the processor time is that of `tc12` and `tc11`. `oven.log` of the reference at seeds 1, 2, 11 and 50008 is that of `tc12`
+byte for byte at every level, and two equal rows at seed 11 leave the same log.

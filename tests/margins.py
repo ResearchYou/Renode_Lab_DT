@@ -1,10 +1,9 @@
 """Write docs/margins.json (lab.margins/1) from the rows of the reference flown through each image.
 
-    python3 tests/margins.py RUNS TAG COMMIT     # RUNS holds proof-l1..l3 (lab batch)
+    python3 tests/margins.py RUNS TAG COMMIT     # RUNS: the directory fly-matrix wrote (l1-first, l1-rest, ...)
 
-RUNS is ~/lab-runs/<TAG>, TAG the images' tag (tc12 for timecage:tc12-l1..l3), COMMIT the
-`revision` of their build logs. The level 3 alternatives are rows of proof-l3 (seeds 1 and 2).
-A batch flown with --parallel keeps its rows under p1, p2, ...: both layouts are read.
+TAG is the images' tag (tc14 for timecage:tc14-l1..l3), COMMIT the `revision` of their build logs. The level 3
+alternatives are read at seeds 1 and 2. A batch flown by more than one pod keeps its rows under p1, p2, ...: both are read.
 """
 import json
 import sys
@@ -43,11 +42,11 @@ def entry(check, level, quantity, unit, limit, values, drawn, limits=None):
             "margin": round(margins[worst], 4)}
 
 
-def row(runs: Path, batch: str, label: str) -> dict:
-    """results.json of one row, wherever the batch put it; exactly one must exist."""
-    found = [*runs.glob(f"{batch}/output/batch/{label}/results.json"),
-             *runs.glob(f"{batch}/p*/output/batch/{label}/results.json")]
-    assert len(found) == 1, (batch, label, found)
+def row(runs: Path, level: int, label: str) -> dict:
+    """results.json of one row, wherever the level's batches put it; exactly one must exist."""
+    found = [*runs.glob(f"l{level}-*/output/batch/{label}/results.json"),
+             *runs.glob(f"l{level}-*/p*/output/batch/{label}/results.json")]
+    assert len(found) == 1, (level, label, found)
     return json.loads(found[0].read_text())
 
 
@@ -56,11 +55,11 @@ def main(runs: Path, tag: str, commit: str):
     for level in (1, 2, 3):
         measures, cpu = {}, {}
         for seed in SEEDS:
-            doc = row(runs, f"proof-l{level}", f"reference@s{seed}")
+            doc = row(runs, level, f"reference@s{seed}")
             passed[level] = passed.get(level, 0) + bool(doc["passed"])
             measures[seed] = doc["run"]["measures_run1"]
             cpu[seed] = doc["run"]["renode_cpu_seconds_run1"]
-        drawn = f"{tag}-proof-l{level}, image timecage:{tag}-l{level}, seeds 1..10 and 50001..50010"
+        drawn = f"{tag} matrix, image timecage:{tag}-l{level}, seeds 1..10 and 50001..50010"
         for key, (check, words, unit, low) in QUANTITIES.items():
             if level < low:
                 continue
@@ -80,10 +79,10 @@ def main(runs: Path, tag: str, commit: str):
     for name in ("limit_at_the_budget", "switch_hook_timer_plus_one_tick", "timer_corrected_by_statistics"):
         values = {}
         for seed in (1, 2):
-            doc = row(runs, "proof-l3", f"{name}@s{seed}")
+            doc = row(runs, 3, f"{name}@s{seed}")
             assert doc["passed"], (name, seed)
             values[seed] = doc["run"]["measures_run1"]
-        drawn = f"{tag}-proof-l3, image timecage:{tag}-l3, {name}, seeds 1 and 2"
+        drawn = f"{tag} matrix, image timecage:{tag}-l3, {name}, seeds 1 and 2"
         for key in ("stuck_over_steps", "stuck_short_steps"):
             check, words, unit, _ = QUANTITIES[key]
             out.append(entry(check, 3, f"{words}, alternative {name}", unit, LIMIT[key],
