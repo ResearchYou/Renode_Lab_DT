@@ -67,6 +67,8 @@ BECAUSE = "emulated run"
 LATE_FACTOR = 5.0  # a loaded node adds at most a factor of 2 to processor seconds; a late loop adds far more
 OVERDUE = 1.5  # a run that goes on so far past the time it is over with a right firmware waits for this one
 FAR_BEHIND = 0.25  # a run that slept and came less far than this share of its plan was not slowed by the machine alone
+SLOW = ("Firmware that never sleeps makes a simulation this slow, and so does one that reads the clock or a device "
+        "register again and again between its sleeps.")
 AWAKE = 0.5  # a processor busy above this share was awake and used the budget itself; a scenario whose own design is says more
 
 
@@ -370,10 +372,10 @@ def judge(run: dict[str, Any], trusted: Iterable[TrustedLog], *, planned_s: floa
                                           "was busy: run it again. If this happens every time, your firmware keeps the "
                                           "processor busy somewhere.")
         if reached is None or not planned:
-            return ending("firmware", f"{used} Firmware that never sleeps makes a simulation this slow. No trusted "
+            return ending("firmware", f"{used} {SLOW} No trusted "
                                       "log says how far of its plan the run had come.")
         if reached < pace * planned:
-            return ending("firmware", f"{used} Firmware that never sleeps makes a simulation this slow.")
+            return ending("firmware", f"{used} {SLOW}")
         return ending("platform", f"{used} It had come {pace:.0%} of its plan or further, so the grading machine was "
                                   "probably busy: run it again. If this happens every time, your firmware keeps the "
                                   "processor busy somewhere.")

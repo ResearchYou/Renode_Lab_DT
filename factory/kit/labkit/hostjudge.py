@@ -27,6 +27,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Callable, Iterable, Sequence
 
+from .results import build_errors
 from .sandbox import Limits, Outcome, Sandbox
 
 Value = int | bytes
@@ -117,8 +118,7 @@ def build_producer(box: Sandbox, driver: str | Path, sources: Iterable[str], *,
 
 
 def not_built(cases: Sequence[Case], outcome: Outcome) -> Verdict:
-    first = next((line for line in outcome.text.splitlines() if re.search(r"error:|undefined reference", line)),
-                 outcome.why())
+    first = build_errors(outcome.text, limit=1) or outcome.why()
     return Verdict([CaseResult(c.id, False, f"the suite did not build: {first}") for c in cases], outcome.output)
 
 

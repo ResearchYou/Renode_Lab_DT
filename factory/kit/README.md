@@ -18,7 +18,7 @@ Renode monitor-script builder. Standard-library Python only; install it into the
 | `score` | `{earned, possible, percent}` over the weights of judged checks (a not-judged check counts neither for nor against); `percent` is 0.0 with no checks. |
 | `summary` | `"N of M points"` plus the build failure or required-failure counts; on a void run, that the platform could not judge the run, that it does not count, and what to send the instructor (the text and the run id). |
 | `run_id` | Present when known (`Results(..., run_id=...)`, `run_info(run_id=...)` or `LAB_RUN_ID` from the platform): the platform run id to quote to the instructor. |
-| `build` | `{ok, seconds, warnings, errors, first_error, log_tail}` from the compiler log. `first_error` is the first `error:` with its source, caret and `note:` lines (at most 12), or up to six lines around an `undefined reference` when no line has `error:`; `[]` when the build passed or nothing matched. |
+| `build` | `{ok, seconds, warnings, errors, first_error, log_tail}` from the compiler log. `first_error` is the first `error:` with its source, caret and `note:` lines (at most 12), or up to six lines around an `undefined reference`, or what the failed step printed; the last lines of gcc and west, which only say that the build failed, do not count; `[]` when the build passed or nothing matched. |
 | `run` | Free-form `run_info(**fields)` data, e.g. `virtual_seconds`, `renode_exit`. |
 | `checks` | `[{id, title, group, passed, weight, required, detail, evidence, hint}]`, plus `expected`, `actual`, `at` and `see` where the validator gave them; `group` is one of `build`, `functional`, `timing`, `robustness`, `safety`, `security`, `efficiency`; `passed` is `null` for a check that could not be judged. |
 | `not_run` (in a check) | `true` when an earlier stage was red and the emulated run did not happen (`stop_after`), or when the check's situation never came up in a run that failed elsewhere (`not_shown`, 1.14.0). `passed` is `null`; the weight stays in `score.possible`. |
@@ -170,6 +170,14 @@ script without marks. What a scenario does, and what was measured: [RUNTIME.md](
 processes, and a correct run could not start its next command (void, twice in our flights). `Sandbox(uid=...)`
 still overrides it. The name `PARTICIPANT_UID` is gone: a harness that imports it (only AquaLine did) leaves
 `uid` out, and a test that expects 61234 reads the number from the run.
+
+**New in 1.16.0.** A failed build names its errors. Each scenario showed the first line with `error:` on the console, and 34 of the
+52 failed builds with a log in our sessions had more than one (a forgotten `#include` gives up to nine, and it shows in the list, not in the first
+line). `labkit.results.build_errors(build.text) or build.why()` gives up to five, each once, without the sandbox's directory. Three lines no longer
+pass for the reason: west's "FATAL ERROR: command exited", gcc's "collect2: error: ld returned", and nothing at all where no compiler failed
+(PartiSafe: "Too many thread objects (37); Increase CONFIG_MAX_THREAD_BYTES to 5" was reported as "exit code 1"). `Results.build` and
+`hostjudge.not_built` use the same rules. A budget stop without any look at the shares now names both causes: firmware that never sleeps, and
+firmware that reads the clock or a device register again and again between its sleeps.
 
 **New in 1.15.0.** The slice a loop began in can hide it. VoltChain's resets, 200 ms apart from 27.3 s of 41 on, took the slices
 from 24 to 90 to 213 processor seconds: the last ones are nine times as dear as before, but not five times the 90, and a reset

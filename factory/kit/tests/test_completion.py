@@ -536,7 +536,8 @@ def test_an_old_record_without_the_keys_gets_the_old_text(tmp_path) -> None:
     assert with_keys.cause == old.cause == "firmware"
     assert old.text == (
         "the simulation was stopped at about 4.0 s of 20 s: with this firmware it used 180 s of processor time, "
-        "the limit is 180 s. Firmware that never sleeps makes a simulation this slow.")
+        "the limit is 180 s. Firmware that never sleeps makes a simulation this slow, and so does one that reads the clock "
+        "or a device register again and again between its sleeps.")
     assert "resets itself" in with_keys.text and "resets itself" not in old.text
 
 

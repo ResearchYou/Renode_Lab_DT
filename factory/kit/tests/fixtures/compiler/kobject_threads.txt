@@ -1,0 +1,13 @@
+[162/185] Linking C static library zephyr/kernel/libkernel.a
+[163/185] Generating app_smem_unaligned linker section
+[164/185] Generating linker_zephyr_pre0.cmd
+[165/185] Building C object zephyr/CMakeFiles/zephyr_pre0.dir/misc/empty_file.c.obj
+[166/185] Linking C executable zephyr/zephyr_pre0.elf
+[167/185] Generating app_smem_aligned linker section
+[168/185] Generating kobject_prebuilt_hash.gperf
+FAILED: zephyr/kobject_prebuilt_hash.gperf /run/labkit-tkomextf/work/build/zephyr/kobject_prebuilt_hash.gperf 
+cd /run/labkit-tkomextf/work/build/zephyr && /opt/zephyr-venv/bin/python3 /opt/zephyrproject/zephyr/scripts/build/gen_kobject_list.py --kernel /run/labkit-tkomextf/work/build/zephyr/zephyr_pre0.elf --gperf-output kobject_prebuilt_hash.gperf --include-subsystem-list /run/labkit-tkomextf/work/build/zephyr/misc/generated/struct_tags.json
+Too many thread objects (37)
+Increase CONFIG_MAX_THREAD_BYTES to 5
+ninja: build stopped: subcommand failed.
+FATAL ERROR: command exited with status 1: /usr/bin/cmake --build /run/labkit-tkomextf/work/build

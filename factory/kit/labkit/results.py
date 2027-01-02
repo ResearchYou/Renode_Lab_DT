@@ -49,6 +49,13 @@ TIMELINE_TAIL = 249
 
 _WARNING_RE = re.compile(r"\bwarning:", re.IGNORECASE)
 _ERROR_RE = re.compile(r"\berror:", re.IGNORECASE)
+_LINKER_RE = re.compile(r"undefined reference to|multiple definition of|region `\w+' overflowed|will not fit in region")
+_WEST_RE = re.compile(r"FATAL ERROR: command exited")  # west's last line: it says that the build failed, not why
+_COLLECT_RE = re.compile(r"collect2: error: ld returned")  # the same of the linker's driver
+_WORK_RE = re.compile(r"/run/labkit-[^/\s]+/(?:work/)?")
+_LD_RE = re.compile(r"^\S*\bld(?:\.bfd|\.gold)?: ")
+BUILD_SHOWN = 5
+BUILD_SHOWN_CHARS = 200
 
 
 def _clip(text: str, limit: int = MAX_LINE) -> str:
@@ -60,6 +67,38 @@ def _stride(count: int, limit: int) -> list[int]:
     return sorted({round(i * (count - 1) / (limit - 1)) for i in range(limit)})
 
 
+def _is_error(line: str) -> bool:
+    return bool(_ERROR_RE.search(line)) and not _WEST_RE.search(line) and not _COLLECT_RE.search(line)
+
+
+def _failed_step(lines: list[str]) -> list[str]:
+    """What the build step that failed printed, when it was no compiler: ninja names it, prints its command, then its output."""
+    start = next((i for i, line in enumerate(lines) if line.startswith("FAILED:")), None)
+    out: list[str] = []
+    for line in lines[start + 2:] if start is not None else []:
+        if line.startswith(("[", "ninja:", "FAILED:")) or _WEST_RE.search(line):
+            break
+        out.append(line)
+    return [line for line in out if line.strip()]
+
+
+def build_errors(text: str, limit: int = BUILD_SHOWN) -> str:
+    """The errors of a failed build for the line of a `build` check: "app/src/a.c:3:5: 'x' undeclared; ... (4 more)".
+
+    The compiler's errors, else the linker's, else what the failed step printed; "" when the log has none of them
+    (then ``Outcome.why()`` is all there is). Each is named once, without the directory of the sandbox."""
+    lines = text.splitlines()
+    found = [line for line in lines if _is_error(line)]
+    found = found or [line for line in lines if _LINKER_RE.search(line)] or _failed_step(lines)
+    named: dict[str, None] = {}
+    for line in found:
+        short = _WORK_RE.sub("", _LD_RE.sub("", line.strip())).replace(" (first use in this function)", "")
+        short = re.sub(r": (?:fatal )?error: ", ": ", re.sub(r" \[-W[\w=-]+\]$", "", short))
+        named.setdefault(_clip(short, BUILD_SHOWN_CHARS))
+    shown = "; ".join(list(named)[:limit])
+    return shown + (f" ({len(named) - limit} more)" if len(named) > limit else "")
+
+
 def _message_end(line: str) -> bool:
     """A line that starts another build step or another diagnostic."""
     return bool(_ERROR_RE.search(line) or _WARNING_RE.search(line)
@@ -67,8 +106,9 @@ def _message_end(line: str) -> bool:
 
 
 def _first_error(lines: list[str]) -> list[str]:
-    """The first compiler message with its source and note lines, or up to six lines around a linker error."""
-    start = next((i for i, line in enumerate(lines) if _ERROR_RE.search(line)), None)
+    """The first compiler message with its source and note lines, or up to six lines around a linker error, or what
+    the failed step printed."""
+    start = next((i for i, line in enumerate(lines) if _is_error(line)), None)
     if start is not None:
         end = start + 1
         while end < len(lines) and end - start < BUILD_FIRST_ERROR_LINES and not _message_end(lines[end]):
@@ -76,7 +116,7 @@ def _first_error(lines: list[str]) -> list[str]:
         return [_clip(line) for line in lines[start:end]]
     start = next((i for i, line in enumerate(lines) if "undefined reference" in line), None)
     if start is None:
-        return []
+        return [_clip(line) for line in _failed_step(lines)[:BUILD_LINKER_LINES]]
     begin = max(0, start - 1)
     if begin < start and _message_end(lines[begin]) and "undefined reference" not in lines[begin]:
         begin = start
@@ -338,7 +378,7 @@ class Results:
         if log_path is not None:
             lines = logs.read_lines(Path(log_path))
             self._build["warnings"] = sum(1 for line in lines if _WARNING_RE.search(line))
-            errors = [line for line in lines if _ERROR_RE.search(line)]
+            errors = [line for line in lines if _is_error(line)]
             self._build["errors"] = [_clip(line) for line in errors[:BUILD_ERROR_LINES]]
             self._build["first_error"] = [] if ok else _first_error(lines)
             self._build["log_tail"] = [_clip(line) for line in lines[-BUILD_LOG_TAIL:]]

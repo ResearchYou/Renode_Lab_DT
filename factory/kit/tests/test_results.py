@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from labkit import Results
-from labkit.results import MAX_EVIDENCE, MAX_LINE, MAX_SERIES_POINTS, MAX_TIMELINE
+from labkit.results import MAX_EVIDENCE, MAX_LINE, MAX_SERIES_POINTS, MAX_TIMELINE, build_errors
 
 
 def make_results(**kwargs) -> Results:
@@ -508,3 +508,51 @@ def test_first_error_lines_are_clipped_like_the_others(tmp_path: Path) -> None:
     r = Results("demo", "Demo")
     r.build(False, log_path=log)
     assert all(len(line) <= 400 for line in r.to_dict()["build"]["first_error"])
+
+
+WEST = "ninja: build stopped: subcommand failed.\nFATAL ERROR: command exited with status 1: /usr/bin/cmake --build /run/labkit-a1/work/build\n"
+LINKER = (
+    "[150/185] Linking C executable zephyr/zephyr_pre0.elf\n"
+    "FAILED: zephyr/zephyr_pre0.elf\n"
+    ": && ccache arm-zephyr-eabi-gcc -o zephyr/zephyr_pre0.elf && :\n"
+    "ld.bfd: app/libapp.a(main.c.obj): in function `main':\n"
+    "/run/labkit-a1/work/app/src/main.c:12: undefined reference to `tm_start'\n"
+    "collect2: error: ld returned 1 exit status\n") + WEST
+
+
+def test_build_errors_names_each_error_once_without_the_sandbox():
+    a = "/run/labkit-kb385pbj/work/app/src/tm24.c"
+    log = (f"{a}: In function 'tm24_reset':\n"
+           f"{a}:56:17: error: 'TM24_REG_RESET' undeclared (first use in this function)\n"
+           f"{a}:56:17: note: each undeclared identifier is reported only once for each function it appears in\n"
+           f"{a}:61:9: error: implicit declaration of function 'tm24_crc' [-Wimplicit-function-declaration]\n"
+           f"{a}:61:9: error: implicit declaration of function 'tm24_crc' [-Wimplicit-function-declaration]\n") + WEST
+    assert build_errors(log) == ("app/src/tm24.c:56:17: 'TM24_REG_RESET' undeclared; "
+                                 "app/src/tm24.c:61:9: implicit declaration of function 'tm24_crc'")
+    many = "".join(f"{a}:{n}:1: error: no {n}\n" for n in range(1, 10)) + WEST
+    assert build_errors(many).endswith("app/src/tm24.c:5:1: no 5 (4 more)")
+    assert build_errors(many, limit=1) == "app/src/tm24.c:1:1: no 1 (8 more)"
+    missing = f"{a}:3:10: fatal error: tm.h: No such file or directory\ncompilation terminated.\n" + WEST
+    assert build_errors(missing) == "app/src/tm24.c:3:10: tm.h: No such file or directory"
+
+
+def test_a_linker_error_is_not_hidden_by_the_last_lines_of_gcc_and_west(tmp_path):
+    assert build_errors(LINKER) == "app/src/main.c:12: undefined reference to `tm_start'"
+    (tmp_path / "build.log").write_text(LINKER)
+    r = Results("demo", "Demo")
+    r.build(False, log_path=tmp_path / "build.log")
+    build = r.to_dict()["build"]
+    assert build["errors"] == []
+    assert build["first_error"][1].endswith("undefined reference to `tm_start'")
+
+
+def test_a_step_that_is_no_compiler_says_why_it_failed():
+    log = FIXTURES / "kobject_threads.txt"  # PartiSafe, pt05-l1: the report said "exit code 1" and "FATAL ERROR"
+    assert build_errors(log.read_text()) == "Too many thread objects (37); Increase CONFIG_MAX_THREAD_BYTES to 5"
+    r = Results("demo", "Demo")
+    r.build(False, log_path=log)
+    assert r.to_dict()["build"]["first_error"] == ["Too many thread objects (37)", "Increase CONFIG_MAX_THREAD_BYTES to 5"]
+
+
+def test_build_errors_is_empty_when_the_log_says_nothing():
+    assert build_errors("") == build_errors(WEST) == build_errors("error-free\nall fine\n") == ""
