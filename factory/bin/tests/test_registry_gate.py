@@ -185,7 +185,7 @@ def test_the_contract_defines_every_item_and_rule() -> None:
     text = (BIN.parent / "SCENARIO_CONTRACT.md").read_text()
     assert [key for key, _, _ in gate.ITEMS if f"\n| ({key}) " not in text] == []
     rules = text.partition("### Rules that came from an incident\n\n- ")[2].partition("\n\n")[0].split("\n- ")
-    assert len(rules) == 12 and all(len(rule.splitlines()) <= 6 for rule in rules)
+    assert len(rules) == 16 and all(len(rule.splitlines()) <= 8 for rule in rules)
 
 
 def test_an_empty_scenario_is_never_a_pass(world) -> None:
@@ -313,6 +313,8 @@ def test_a_template_starter_of_another_task_has_no_size(world) -> None:
 @pytest.mark.parametrize("line, verdict, level, cls", [
     ("m: always=landing sometimes=-", "killed", None, None),
     ("m: always=native-tests sometimes=landing", "sometimes", None, None),
+    ("m: always=- sometimes=landing,takeoff any=landing,takeoff note=by the draw", "killed", None, None),
+    ("m: always=- sometimes=landing,native-tests any=landing,native-tests", "sometimes", None, None),
     ("m: always=native-tests sometimes=-", "host_only", None, None),
     ("m: always=- sometimes= class=equivalent", "survives", None, "equivalent"),
     ("L2 m: always=landing,takeoff sometimes=-", "killed", "2", None),
@@ -332,7 +334,7 @@ def test_expected_line_formats(line: str, verdict: str, level: str | None, cls: 
 
 
 @pytest.mark.parametrize("line", ["m: always=no-such-check sometimes=-", "m L1 FAIL: somehow broken", "prose about m",
-                                  "m: killed"])
+                                  "m: killed", "m: always=- sometimes=landing any=landing,takeoff"])
 def test_a_line_that_fits_no_format_is_unparsed(line: str) -> None:
     assert reg.parse_line(line, CHECKS) is None
 

@@ -54,6 +54,9 @@ def test_levels_share_the_lines_before_the_first_section() -> None:
     ("host-suite: x\na: always=x,y sometimes=- class=host-only note=why", "names y, not in the host-suite"),
     ("a: always=x sometimes=- class=host-only note=why", "names x, not in the host-suite"),
     ("a: always=x sometimes=- why=y", "unexpected"),
+    ("a: always=- sometimes=x,y any=x", "two checks or more"),
+    ("a: always=- sometimes=x any=x,y", "any= names what sometimes= does not: y"),
+    ("a: always=- sometimes=x,y any=x,y class=not-required", "contradicts any="),
     ("a: always=x sometimes=-\na: always=x sometimes=-", "line 2: second line for a"),
     ("host-suite: x", "names no mutant"),
 ])
@@ -64,7 +67,7 @@ def test_bad_expected_is_refused(line: str, message: str) -> None:
 
 # --- classes
 
-ALL = ("native-tests", "limit", "rate", "log-only")
+ALL = ("native-tests", "limit", "rate", "crc", "log-only")
 
 
 def results(failed: str = "", *, built: bool = True, void: bool = False) -> dict:
@@ -100,6 +103,8 @@ def judge(tmp_path: Path, line: str, *runs: dict | str, **more: dict | str) -> m
     ("always=limit sometimes=-", ["limit", "limit"], "killed-by-run-check", True),
     ("always=limit sometimes=rate", ["limit", "limit,rate"], "killed-by-run-check", True),
     ("always=- sometimes=limit,rate", ["limit", "rate"], "killed-by-run-check", True),
+    ("always=- sometimes=limit,rate,crc any=limit,rate", ["limit", "rate,crc"], "killed-by-run-check", True),
+    ("always=- sometimes=limit,rate,crc any=limit,rate", ["limit", "crc"], "mismatch", False),  # killed, not as predicted
     ("always=native-tests sometimes=-", ["native-tests", "native-tests"], "host-suite-only", True),
     ("always=native-tests sometimes=limit", ["native-tests", "native-tests,limit"], "host-suite-only", True),
     ("always=- sometimes=-", ["", ""], "survives", False),

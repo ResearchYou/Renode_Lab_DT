@@ -667,11 +667,12 @@ def tally_rows(rows: list[dict[str, Any]], outcomes: dict[str, dict[str, matrix.
             facts["more_failed"].append(label)
         want = matrix.Expectation(frozenset(row["always"]), frozenset(row["sometimes"]) | more,
                                   declared if declared == matrix.HOST_ONLY
-                                  or declared in matrix.DECLARED and not row["always"] else "")
+                                  or declared in matrix.DECLARED and not row["always"] else "",
+                                  any=frozenset(row.get("any") or ()))
         suite = host | set(row["always"]) if row["class"] == "suite" else host  # the row names the suite's check
         wrong = list(matrix.classify(label, want, judged, sorted(judged), suite).problems)
         passing = [s for s, o in judged.items() if not o.blocking]
-        if passing and (row["always"] or row["name"] in red):
+        if passing and (row["always"] or row.get("any") or row["name"] in red):
             if row["name"] not in red:
                 facts["survivors"].append(f"{label} at {', '.join(sorted(s or '-' for s in passing))}")
         elif wrong:

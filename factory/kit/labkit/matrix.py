@@ -59,6 +59,7 @@ class Expectation(NamedTuple):
     sometimes: frozenset[str]
     declared: str = ""
     note: str = ""
+    any: frozenset[str] = frozenset()  # at every setting at least one of these fails
 
 
 class Expected(NamedTuple):
@@ -140,7 +141,7 @@ def _expectation(text: str) -> Expectation:
         fields["note"] = note.strip()
     for item in text.split():
         key, sep, value = item.partition("=")
-        if not sep or key not in ("always", "sometimes", "class") or key in fields:
+        if not sep or key not in ("always", "sometimes", "any", "class") or key in fields:
             raise ValueError(f"unexpected {item!r}")
         fields[key] = value
     if "always" not in fields or "sometimes" not in fields:
@@ -151,6 +152,13 @@ def _expectation(text: str) -> Expectation:
     always, sometimes = _ids(fields["always"]), _ids(fields["sometimes"])
     if always & sometimes:
         raise ValueError(f"in both always and sometimes: {', '.join(sorted(always & sometimes))}")
+    one_of = _ids(fields.get("any", "-"))
+    if "any" in fields and len(one_of) < 2:
+        raise ValueError("any= needs two checks or more; one check that always fails belongs in always=")
+    if one_of - sometimes:
+        raise ValueError(f"any= names what sometimes= does not: {', '.join(sorted(one_of - sometimes))}")
+    if one_of and declared and declared != RED_TEAM:
+        raise ValueError(f"class={declared} contradicts any={fields['any']}")
     if declared == HOST_ONLY:
         if not always:
             raise ValueError("class=host-only needs the host suite's check in always=")
@@ -161,7 +169,7 @@ def _expectation(text: str) -> Expectation:
             raise ValueError("class=red-team needs the checks that stop it in always= or sometimes=")
     elif declared and always:
         raise ValueError(f"class={declared} contradicts always={fields['always']}")
-    return Expectation(always, sometimes, declared, fields.get("note", ""))
+    return Expectation(always, sometimes, declared, fields.get("note", ""), one_of)
 
 
 def parse_expected(text: str, level: str | None = None) -> Expected:
@@ -378,6 +386,8 @@ def classify(name: str, want: Expectation, runs: dict[str, Outcome], settings: l
             problems.append(f"passed{_at(setting)}: {','.join(sorted(lacking))}")
         if extra:
             problems.append(f"unexpected{_at(setting)}: {','.join(sorted(extra))}")
+        if want.any and not want.any & (outcome.failed | outcome.off):
+            problems.append(f"passed{_at(setting)} each of: {','.join(sorted(want.any))}")
 
         if not outcome.built and not outcome.failed & host_suite and "build" not in want.always:
             problems.append(f"did not build{_at(setting)}")

@@ -171,6 +171,8 @@ processes, and a correct run could not start its next command (void, twice in ou
 still overrides it. The name `PARTICIPANT_UID` is gone: a harness that imports it (only AquaLine did) leaves
 `uid` out, and a test that expects 61234 reads the number from the run.
 
+**New in 1.16.1.** `any=` in EXPECTED (below). Only the matrix tool changed: no base image, 1.16.0 stays the one to build on.
+
 **New in 1.16.0.** A failed build names its errors. Each scenario showed the first line with `error:` on the console, and 34 of the
 52 failed builds with a log in our sessions had more than one (a forgotten `#include` gives up to nine, and it shows in the list, not in the first
 line). `labkit.results.build_errors(build.text) or build.why()` gives up to five, each once, without the sandbox's directory. Three lines no longer
@@ -352,6 +354,10 @@ darius: pass note=the solution of session 14
 
 - `always=` lists the checks that fail at every setting (seed, phase), `sometimes=` those that
   may fail at some; `-` means none. Any other failed check is a mismatch.
+- `any=a,b` (after `sometimes=`, which names them too) says that at every setting at least one of these fails, and the
+  draw decides which. Without it a mutant with `always=-` counts as caught on some settings only, and gate item (c) fails.
+  Measure it at a few hundred seeds of the twin. (YubiKey's `ring_7` takes a drawn repeat back into its ring of seven and
+  then refuses the printed one: 306 of 401 draws fail `drawn_replays`, the other 95 `ring_holds_eight`.)
 - `class=` is `equivalent`, `not-required` or `not-applicable`, for a mutant nothing is meant
   to kill, or `host-only`, for one the graded host suite kills at every setting and that promises
   no run check: `always=` holds only ids of the `host-suite:` line (and `build`), run checks it

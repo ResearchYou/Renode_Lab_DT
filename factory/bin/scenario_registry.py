@@ -311,9 +311,10 @@ def split_ids(text: str, known: list[str] | None) -> list[str] | None:
 
 
 def mutant_row(name: str, level: str | None, always: list[str], sometimes: list[str], cls: str | None = None,
-               not_run: bool = False, variant: str | None = None) -> dict[str, Any]:
+               not_run: bool = False, variant: str | None = None, one_of: list[str] | None = None) -> dict[str, Any]:
     row = {"name": name, "level": level, "always": always, "sometimes": sometimes,
-           "class": cls.replace("-", "_") if cls else None, "variant": variant, "not_run": not_run}
+           "class": cls.replace("-", "_") if cls else None, "variant": variant, "not_run": not_run,
+           **({"any": one_of} if one_of else {})}
     return {**row, "verdict": verdict_of(row)}
 
 
@@ -327,6 +328,8 @@ def verdict_of(row: dict[str, Any], host_suite: frozenset[str] = frozenset()) ->
         return "harness"  # firmware that must not build tests the harness; it is no mutant
     if [i for i in row["always"] if not HOST_CHECK.match(i) and i not in host_suite]:
         return "killed"
+    if row.get("any") and not [i for i in row["any"] if HOST_CHECK.match(i) or i in host_suite]:
+        return "killed"  # at every setting one of these run checks fails, which one depends on the draw
     if row["not_run"]:
         return "not_run"
     if row["sometimes"] and row["class"] != "host_only":
@@ -336,15 +339,21 @@ def verdict_of(row: dict[str, Any], host_suite: frozenset[str] = frozenset()) ->
 
 def parse_line(line: str, known: list[str] | None) -> dict[str, Any] | None:
     """One EXPECTED line in any of the line formats, ``None`` if it fits none of them."""
-    # [L2 ]name: always=a,b sometimes=- [class=equivalent] [note=text]   (labkit.matrix and older)
+    # [L2 ]name: always=a,b sometimes=- [any=c,d] [class=equivalent] [note=text]   (labkit.matrix and older)
+    one_of = re.search(r"^[^=]*always=\S+ sometimes=\S* any=(\S+)", line)
+    if one_of:
+        line = line.replace(f" any={one_of[1]}", "", 1)
     m = re.fullmatch(r"(?:L(\d) )?([\w.+-]+): *always=(\S+) sometimes=(\S*)(?: class=([\w-]+))?(?: note=(.*))?", line)
     if m:
         always, sometimes = split_ids(m[3], known), split_ids(m[4], known)
+        either = split_ids(one_of[1], known) if one_of else []
+        if either is None or set(either) - set(sometimes or []):
+            return None
         if m[5] in ("host-only", "host_only") and not (m[6] or "").strip():
             return None
         if always is None or sometimes is None:
             return None
-        row = mutant_row(m[2], m[1], always, sometimes, m[5])
+        row = mutant_row(m[2], m[1], always, sometimes, m[5], one_of=either)
         fixed = FIXED_SEEDS.match(m[6] or "") if row["verdict"] == "red_team" else None
         return {**row, "seeds": re.findall(r"\d+", fixed[1])} if fixed else row
     # name: pass [note=text]   (somebody's own solution, labkit.matrix)

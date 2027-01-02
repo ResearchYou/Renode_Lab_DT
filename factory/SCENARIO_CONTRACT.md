@@ -284,18 +284,13 @@ differs; a regression run, which carries nothing). A real submission that passed
   and the scan's table goes into the SPEC. Whoever reviews scans for themselves; "fails on every seed" says nothing about the
   constant beside it. If the best one passes, the situations change, not the row. (HelioCharge's fixed duty "chosen in hindsight"
   failed every draw at 470 and 360; at 500 and 410 it passed 20 of 20, and level 1 could be solved without the thing it teaches, 1 Jan.)
-- **Rule 10d, the printed plan.** Where the statement prints the stimuli in their order with the right answers (a table of requests, a
-  time line), a program can answer from the print. Every level's pack holds one that knows all the statement says, looks at no input
-  it could do without, and keeps nothing; it fails at every drawn seed. If it passes, the run asks more at drawn places; the table
-  stays, for it helps to learn. The gate does not check it. (YubiKey level 2 asks 31 requests in one order and prints the answers: a
-  token that only counted them, with no memory of any pair, passed 32 of 32 at three seeds, 1 Jan. Drawn requests between the printed ones are not
-  enough by themselves: no field may tell them apart. They take the same running numbers as the printed ones, and some carry the value the
-  next printed one brings; a program that went by the printed distances passed 162 of 200 draws. And "the nonces count up" let one pass level
-  4, which compared no challenge: where an order between values replaces the memory, the run breaks the order at drawn places. Bound the best program, not the
-  blind one: with always eight drawn requests and a minimum at some places, a program that counts passed 12 and 21 % of the draws where a fixed guess
-  passes 6. Fix the numbers and draw the order; a test computes what the best program without the memory passes. Such a program is written
-  as a pair: the reference with the code of one lesson taken out, which must fail by that lesson's check, and the same tree plus what the print
-  gives away. Five programs of 2 Jan kept the reference's own check below the clock they added; four passed, and that said nothing.)
+- **Rule 10d, the printed plan.** Where the statement prints the stimuli in order with the right answers, a program can answer from the print.
+  Every level's pack holds one that knows all the statement says, looks at no input it could do without and keeps nothing; it fails at every
+  drawn seed. If it passes, the run asks more at drawn places that no field gives away (same running numbers, old values, order broken); the
+  table stays, it helps to learn. Fix how many are drawn, draw their order, and let a test compute what the best such program passes, one that
+  counts and bets, not a blind one. Each flies as a pair: the reference with the code of one lesson taken out, which fails by that lesson's check,
+  and the same tree plus the knowledge from the print. (YubiKey: a token that only counted passed 32 of 32 at three seeds, 1 Jan; four of
+  five programs that kept the reference's own check below their clock passed, which said nothing, 2 Jan.) The gate does not check it.
 - **Item (m), repeatable.** Several machines run with serial execution, and every tag's first pack has two equal reference rows
   whose evidence is compared byte for byte. (GhostTag's two gateway logs differed while all verdicts agreed.)
 - **Rule 11, packs.** A scenario commits one command that writes a level's pack (`factory/results/pack-commands.yaml`), and a pack flies only
