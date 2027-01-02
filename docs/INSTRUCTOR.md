@@ -1,7 +1,7 @@
 # UndaVerde: instructor notes
 
-Three levels, each its own image (`--build-arg LAB_LEVEL=1|2|3`, tags `uv21-l1`, `uv21-l2`,
-`uv21-l3`). A level's starter is the solution of the level below, so hand a level out after the
+Three levels, each its own image (`--build-arg LAB_LEVEL=1|2|3`, tags `uv22-l1`, `uv22-l2`,
+`uv22-l3`). A level's starter is the solution of the level below, so hand a level out after the
 one below is solved.
 
 | level | the student writes | runs x virtual s | processor budget a run | points | evaluation wall, reference | typed lines | hints |
@@ -67,7 +67,7 @@ path and the end marker's random word.
   the 5 ms of R9 less the 2 ms lead in the offsets. The row's band begins 3.7 to 4.4 ms after it. Until uv20 the limit was 0 ms, and a firmware
   that kept every rule could fail `green-wave` by tenths of a millisecond.
 
-## Level 2: the mutants a grader catches (image `uv21-l2`, seeds 1 and 2; the seconds are uv15's)
+## Level 2: the mutants a grader catches (image `uv22-l2`, seeds 1 and 2; the seconds are uv15's)
 
 Each is a patch on the level's reference ([EXPECTED](../trusted/mutations/EXPECTED)), and each
 fails a run check at both seeds.
@@ -94,7 +94,7 @@ fails a run check at both seeds.
 `tick_changed` no longer fails `startup-sequence` here: its start-up flash of 2501 ms is inside the 5 ms the bench allows
 beyond a range since `uv17`. At level 1 the same flash lasts 2999 ms.
 
-## Level 3: the mutants a grader catches (image `uv21-l3`, seeds 1 and 2; the seconds are uv15's)
+## Level 3: the mutants a grader catches (image `uv22-l3`, seeds 1 and 2; the seconds are uv15's)
 
 Each is a patch on the level's reference ([EXPECTED](../trusted/mutations/EXPECTED)), and each
 fails a run check at both seeds.
@@ -121,7 +121,7 @@ sets its clock to each SYNC is accepted (above).
 
 ## Level 2: margins of the reference
 
-20 seeds, 1..10 and 50001..50010, through `uv21-l2` ([margins.json](margins.json)).
+20 seeds, 1..10 and 50001..50010, through `uv22-l2` ([margins.json](margins.json)).
 
 | check | quantity | limit | reference worst | draw | margin |
 |---|---|---|---:|---|---:|
@@ -147,7 +147,7 @@ sets its clock to each SYNC is accepted (above).
 
 ## Level 3: margins of the reference
 
-20 seeds, 1..10 and 50001..50010, through `uv21-l3` ([margins.json](margins.json)).
+20 seeds, 1..10 and 50001..50010, through `uv22-l3` ([margins.json](margins.json)).
 
 | check | quantity | limit | reference worst | draw | margin |
 |---|---|---|---:|---|---:|
@@ -199,8 +199,8 @@ and the run checks fail as for the unguarded sibling, at both seeds ([MEASUREMEN
 which is the declared baseline. With `UV_RUN_ANYWAY=1` it also passes `run-completes`, and every
 other run check fails.
 
-## Proven mutants (image `uv21-l1`, seeds 1 and 2)
-23 patches on the reference ([EXPECTED](../trusted/mutations/EXPECTED)); each fails a run check at
+## Proven mutants (image `uv22-l1`, seeds 1 and 2)
+25 patches on the reference ([EXPECTED](../trusted/mutations/EXPECTED)); each fails a run check at
 both seeds (the 21st is the on-target one below). The flown table is in [MEASUREMENTS.md](MEASUREMENTS.md). Five change only the control
 loop (`overlap_one_tick`, `bounce_counted`, `request_in_clearance_lost`, `startup_skipped`,
 `startup_no_allred`), as do the tick, spin and configuration block ones: their host suite is green.
@@ -216,7 +216,7 @@ the first run, at levels 2 and 3 three of six did.
 
 ## Margins of the reference
 [margins.json](margins.json), written by `tests/margins.py` from the image's reference runs.
-20 seeds, 1..10 and 50001..50010, through `uv21-l1`. Every worst value and its draw are those of `uv20`, `uv18`, `uv17` and `uv15`.
+20 seeds, 1..10 and 50001..50010, through `uv22-l1`. Every worst value and its draw are those of `uv21`, `uv20`, `uv18`, `uv17` and `uv15`.
 
 | check | quantity | limit | reference worst | draw | margin |
 |---|---|---|---:|---|---:|
@@ -236,7 +236,7 @@ the first run, at levels 2 and 3 three of six did.
 
 ## Open before release
 - No attack firmware was flown except the never-sleeping loop graded as a participant is (`spin-graded`).
-- No round with students. The persona rounds were flown on `uv20` (1 January), whose statements are these.
+- No round with students. Persona rounds: 18 of 18 sessions passed on `uv20` (1 January); `uv22`'s statements answer what they asked and get rounds of their own.
 - The IDE image was not built, so its Run button and quick check are untried.
 - The busy limit reads the share since the start. A loop that begins later is told by the costs and shares of the slices
   (`renode_slice_cpu_<run>`, `renode_open_cpu_<run>`, `renode_slice_busy_<run>` in `results.run`) when it used at least half of

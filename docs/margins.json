@@ -1,10 +1,10 @@
 {
  "schema": "lab.margins/1",
- "commit": "1becacc3",
+ "commit": "80e896cf61189a6f1075f413170a3c66bc51c624",
  "image": [
-  "undaverde:uv21-l1",
-  "undaverde:uv21-l2",
-  "undaverde:uv21-l3"
+  "undaverde:uv22-l1",
+  "undaverde:uv22-l2",
+  "undaverde:uv22-l3"
  ],
  "margins": [
   {

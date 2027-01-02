@@ -343,3 +343,23 @@ both seeds of levels 2 and 3; its band begins 3.7 to 4.4 ms after the platoon an
 `uv20`. New are the two rows of the band's start: 1.1 and 1.3 ms before the platoon at the worst. At seeds 1 and 2 every evidence file is
 that of `uv20` to the byte. Processor time of a run: 121 to 150, 129 to 164 and 191 to 233 s; the most ever taken is still `uv20`'s, on a
 full cluster.
+
+## A loop that begins late is the firmware's, a reset starts the program again (uv22)
+
+Images `uv22-l1..l3` from `80e896cf` (labkit 1.12.0): a run stopped at its processor budget is judged by what the slices cost, a reset of a
+controller starts its program again, and the statements answer what the readers of `uv20` asked. The whole matrix flew on 2 January
+(`~/lab-runs/uv22mx`): 158 rows, none void, mismatch 0. All 25, 20 and 11 wrong programs fail a check of the run; the 3, 4 and 4 correct ones pass.
+
+| | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| dearest accepted run, Renode's processor time | 140 s (`reference@s1`) | 154 s (`ranges_high@s1`) | 203 s (`grid_edge@s2`) |
+| budget | 230 s | 315 s | 425 s |
+| `loop_late` stops at | 42 of 60 s | 58.5 of 65 s | 72 of 90 s |
+| `reset_loop_late` stops at | 30 s | 32.5 s | 45 s |
+| highest busy share of an accepted run (limit 60 %) | 1.3 % | 1.5 % | 1.5 % |
+
+Every line of the [prediction](uv22-prediction.md) came true; level 1's loop ends at 42 s and not at 45 s. At level 2 the loop has used up nine
+tenths of the plan when the budget ends it: a machine a little faster would let it through ([NEXT-TAG.md](NEXT-TAG.md)). At seeds 1 and 2
+every evidence file of the reference is that of `uv21` to the byte.
+The margins were taken again over 20 seeds a level (`~/lab-runs/uv22s` has the 18 that are not in the matrix): all 54 further runs pass and no value in
+[margins.json](margins.json) differs from `uv21`'s.
