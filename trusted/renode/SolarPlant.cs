@@ -38,6 +38,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const int NBINS = RUN_MS / BIN_MS, STEPS_TOTAL = RUN_MS * STEPS_MS;
         private const double VP_RANGE = 60.0, IP_RANGE = 2.0, VB_RANGE = 20.0;
         private const double G_MIN = 0.15;
+        // What the firmware can make this model write is bounded: after OUT_MAX changes of the
+        // pins and BAD_MAX bad writes it counts on and writes the count once at the end.
+        // The flown accepted designs write at most 25 OUT lines a run.
+        private const long OUT_MAX = 100000, BAD_MAX = 100;
         private const int NG = 171;
         private const int DUTY_MAX = 950;
         private const int FAULT_NONE = 0, FAULT_SHORT = 1, FAULT_BATOFF = 2;
@@ -125,7 +129,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(closed) return;
             nowUs = t;
             if(offset == 0x00) statusReg = value;
-            else Log(t, "BADWRITE off=" + offset + " val=" + value);
+            else if(badLines++ < BAD_MAX) Log(t, "BADWRITE off=" + offset + " val=" + value);
         }
 
         // ---- pins from the board: 0 = enable, high = on ----------------------------------------
@@ -157,6 +161,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(log != null)
             {
                 FlushPending();
+                if(!closed) WriteDropped();
                 log.Flush();
                 log.Close();
                 log = null;
@@ -323,7 +328,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(pendingTime < 0) return;
             if(pendingEn != lastOutEn || pendingDz != lastOutDz)
             {
-                if(log != null && !closed)
+                if(log != null && !closed && outLines++ < OUT_MAX)
                     LogRaw("OUT " + pendingTime.ToString(CultureInfo.InvariantCulture) + " "
                         + pendingEn + " " + pendingDz);
                 lastOutEn = pendingEn;
@@ -647,6 +652,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private void EndRun()
         {
             FlushPending();
+            WriteDropped();
             LogRaw("END " + RUN_MS);
             log.Flush();
             closed = true;
@@ -654,6 +660,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             Console.WriteLine("SOLAR_PLANT_END t=" + NowUs() + " steps=" + stepIndex);
             Console.Out.Flush();
             try { haltProp.SetValue(cpu, true, null); } catch { }
+        }
+
+        private void WriteDropped()
+        {
+            if(outLines > OUT_MAX) LogRaw("OUTDROPPED " + (outLines - OUT_MAX));
+            if(badLines > BAD_MAX) LogRaw("BADDROPPED " + (badLines - BAD_MAX));
         }
 
         private bool BatoffAt(long tUs)
@@ -779,6 +791,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             lastOutEn = -1; lastOutDz = -1; pendingTime = -1;
             arr = 0; ccr1 = 0; ccer = 0; cr1 = 0; statusReg = 0;
             closed = false;
+            outLines = 0; badLines = 0;
             LogRaw("MODEL " + level + " " + panel);
             if(fault != FAULT_NONE)
             {
@@ -807,6 +820,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private long nowUs, stepIndex, pendingTime = -1;
         private int level;
         private uint statusReg;
+        private long outLines, badLines;
         private string panel;
         private int nstr;
         private double kt, rc, v0, kv, rbat, fT0, fT1;

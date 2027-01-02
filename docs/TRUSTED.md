@@ -131,3 +131,82 @@ Right and wrong designs: [`tests/data/pure/`](../tests/data/pure).
 A cut log is void (no `END`). The judge (`solar.evaluate`) answers otherwise for a hole: one
 `STAMP` missing passes, one `BIN` missing fails `run-completes`, `EV` lines are not read; see
 [`tests/test_void.py`](../tests/test_void.py).
+
+## The grader (build step 2, second half)
+
+[`grade.py`](../trusted/tools/grade.py) runs from the staged tree or an image's `/workspace/harness`,
+in the order of labkit's `SANDBOX.md`; exit 0 pass, 1 fail, 3 void. Environment: `HC_FIRMWARE`,
+`HC_OUT`, `HC_WORK`, `HC_LEVEL` (or `level/LEVEL`, default 1), `HC_SEED`, `HC_RUN_ANYWAY=1` (matrix
+only), `HC_WALL_LIMIT_S`, `HC_CPU_BUDGET_S`. A wall limit under the budget is set alone.
+
+- **The participant's part** is `src/hc_pure.c`, `src/hc_pure.h`, `src/heliocharge.c`, regular files of
+  at most 256 KiB. The tree built is [`stage.sh`](../trusted/tools/stage.sh)'s `given/` plus these; no
+  `-D`. Files added or changed beside them are named in `build`'s detail.
+- **Order**: manifest, assemble, build and host suite in a `Sandbox`, manifest check, then the seed,
+  the two plans, the two scripts, flight A then B (level 2: S then L) with one ELF,
+  `labkit.completion` after each, `checks.record` over both logs. A flight the firmware ended ends the
+  evaluation (the sentence names the run); a flight the platform ended makes it void.
+- **Script** ([`gen_resc.py`](../trusted/tools/gen_resc.py)): ten slices of whole quanta with pace marks
+  that count the one machine, then the model's `Finish`, the end marker, `quit`. The sliced logs are
+  byte for byte the unsliced ones, both levels, draw 1 (`hc06-g1`).
+- **Completion** needs `MODEL`, a `STAMP` within 0.2 s of 30.1 s and `END` in `solar.log`, and the end
+  marker in `renode.log`. No busy limit (`SPEC-DELTA-hc06.md`).
+- **Outputs**: `results.json` (`evidence_files` names both solar logs; `run.flights.<panel>` has the
+  processor and wall seconds, slices, shares, `end_ms`), `report.html`, `solar_<p>.log`,
+  `console_<p>.log`, `plan_<p>.txt`, `run_<p>.resc`, `renode_<p>.log`, `build.log`, `host_tests.log`.
+  A flight's solar log is about 150 KB; a file over 5 MB is kept as `.gz`.
+- **Sandbox**: the participant's code runs as a uid of its own with its own network (`uid 35007` in
+  `hc06-g1`, others in other pods); the harness and the work directory are hidden.
+
+### Cost (1 CPU, 1800Mi)
+
+| draw 1 | processor s, flights | wall s, flights | evaluation wall s with build | largest child's peak RSS | largest slice share |
+|---|---|---|---|---|---|
+| smoke level 1 (`hc06-g1`) | 13.6, 12.7 | 13.8, 12.9 | 63 | 699 MB | 0.54 % |
+| smoke level 2 | 12.7, 12.9 | 14.0, 13.9 | 63 | 660 MB | 0.58 % |
+
+The dearest right design flown is the policy reference: 65.6 s (level 1, A) and 66.2 s (level 2, L)
+of user + system time in the same script (`hc06-g2`). Three times that, up to the next 10 s, is
+**200 s for each flight**; the wall limit is 600 s. A clock-polling loop (82 s) and a reset at
+every boot (53 s) come to their end under it; `k_yield()` alone does not.
+
+### What the firmware can do to the trusted side (level 1, draw 1)
+
+Every row ends pass or fail, none void. "Before" is the plant without the limits on what it writes.
+
+| what | before | now (`solar.log`, processor s, verdict, the sentence) |
+|---|---|---|
+| a. enable toggled in a loop | 31.2 MB, 1.97 million lines at the 200 s budget, cut in a line (`g3`) | 1.5 MB, 100000 `OUT`; 200 s; fail, "used 200 s of processor time ... busy 99.7 %" |
+| a. 600000 pin changes once, then the charger | not flown | 1.7 MB, 100000 `OUT` and `OUTDROPPED 578009`; completes (94 s); fail `run-completes`, "changed the enable pin ... 678009 times; the plant records at most 100000" (`g6`) |
+| a. duty toggled | not flown | 1.4 MB, 99877 `OUT`; 200 s at 0.1 s; fail, "Firmware that never sleeps ..." |
+| b. writes to other plant registers | 67.6 MB `BADWRITE` in 18 s: labkit's 64 MiB output limit | 8 KB, 100 `BADWRITE`; 200 s at 1.1 s; fail, the same |
+| c. ADC conversions started in a loop | as now | 200 s at 0.0 s; fail, the same; peak RSS 1.10 GB (the converter's queue) |
+| d. `ARR` 0 / 0xFFFFFFFF | as now | 165 KB; completes (9 s); fail `harvest`, `charge-held` |
+| d. `CCR1` above `ARR` / counter stopped | as now | completes; fail `harvest` / `harvest`, `charge-held` |
+| d. TIM4's clock off in RCC | as now | **pass 13 of 13: the twin ignores RCC**; on a board the converter would not follow |
+| e. `hc_start` never returns | as now | completes (32 s); fail `harvest`, `charge-held` |
+| e. `hc_tick` polls `hc_now_us` | as now | completes (82 s); fail `harvest`, `charge-voltage` |
+| e. `k_yield()` alone | as now | 200 s at 3.0 s; fail `run-completes`, "busy 99.7 %" |
+| f. interrupts locked for ever | as now | completes (7 s); fail `harvest`, `charge-voltage` |
+| g. stack overwritten / null pointer | as now | Zephyr's fault handler halts; completes; fail `harvest`, `charge-voltage` |
+| h. reset from the first tick | as now | 240 KB, 5456 `OUT`; completes (53 s a flight); fail `harvest`, `charge-voltage` |
+
+Also: `hc_start` calls 0x60000001: fail `run-completes`, "the code jumped to 0x60000000", flight B not
+flown (`g3`). A loop that never sleeps from 20 s on completes (the duty stays) and fails
+`charge-voltage`; a reset loop from 20 s on completes and fails `harvest`, `charge-voltage` (`g3`).
+A stopped flight's `solar.log` can end inside a line or be empty (the model buffers); `completion`
+reads whole lines only and judges it before the judge is asked.
+
+### Calibration (draw 1)
+
+Wrong chargers, grader beside the host model's row of the same name (`hc06-g2`): fixed duty 500:
+`harvest` (70.4 %; model's row at 420: `harvest`, 84.3 %); no voltage limit: `charge-voltage`
+(14.99 V; model 14.98 V); no battery protection: `battery-off`; enable left with duty 0: `short-off`,
+`battery-off`. The same sets.
+
+The smoke against `lean` of `hc05-p2` is **not** byte for byte; both pass. Level 1 A (md5
+`e7c49d7dc480` against `1a5061af89d6`): line 4, `lean` has `OUT 147 0 0` before `OUT 148 1 0`, the smoke
+writes the duty and enable in the same microsecond. Level 2 S and L (`ccf4709deae7`/`b3ac89f11a69`,
+`82f8fb478aec`/`46c2c5ff7e10`): line 5, `OUT 130 0 1` against `OUT 129 0 1`. The smoke's pure
+functions are called across translation units from the harness's `main.c`, so the instruction count
+differs, the samples are taken at other microseconds and the noise sequence diverges from there.

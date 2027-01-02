@@ -17,7 +17,12 @@ if [ $# -gt 1 ]; then
 fi
 mkdir -p "$OUT/plans" "$OUT/trusted"
 cp -r "$ROOT/firmware" "$OUT/"
-cp -r "$ROOT/trusted/renode" "$ROOT/trusted/tools" "$ROOT/trusted/model" "$ROOT/trusted/smoke" "$OUT/trusted/"
+cp -r "$ROOT/trusted/renode" "$ROOT/trusted/tools" "$ROOT/trusted/model" "$ROOT/trusted/native" \
+      "$ROOT/trusted/smoke" "$OUT/trusted/"
+# given/: what grade.py builds together with the participant's three files
+cp -r "$ROOT/firmware" "$OUT/trusted/given"
+rm -rf "$OUT/trusted/given/src/hc_pure.c" "$OUT/trusted/given/src/hc_pure.h" \
+       "$OUT/trusted/given/src/heliocharge.c" "$OUT/trusted/given/tests"
 find "$OUT" -name __pycache__ -prune -exec rm -rf {} +
 export PYTHONDONTWRITEBYTECODE=1
 for level in $LEVELS; do

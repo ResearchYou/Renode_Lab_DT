@@ -12,7 +12,13 @@ board's frequency that was most of a run's processor time.  The plant reads the 
 registers the firmware writes, so only TIM4's counter and interrupts differ from the chip.
 """
 import argparse
+import os
+import sys
 from pathlib import Path
+
+sys.path.append(os.environ.get("LABKIT_DIR", "/opt/labkit"))
+
+from labkit.resc import end_marker, mark_token, paced_run  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 MODEL = ROOT / "trusted/renode/SolarPlant.cs"
@@ -21,6 +27,8 @@ if not MODEL.is_file():
 RUN_US = 30_100_000          # 30 s of flight and 100 ms for the model to close its log
 QUANTUM_US = 1000            # the kernel's tick; the logs are those of a 100 us quantum
 TIMER4_HZ = 10_000
+MARK_SLICES = 10             # pace marks count the one machine: they tell a slow run from a busy one
+MACHINE = "helio"
 BOARD = "platforms/boards/stm32f4_discovery-kit.repl"
 
 
@@ -33,11 +41,15 @@ def span(us):
     return f"{s // 3600:02d}:{s // 60 % 60:02d}:{s % 60:02d}.{us:06d}"
 
 
-def script(*, elf, plan, out, quantum_us=QUANTUM_US):
+def script(*, elf, plan, out, quantum_us=QUANTUM_US, marks=MARK_SLICES):
+    """The run in `marks` slices of whole quanta (0: one RunFor, no marks), then the end marker."""
+    seconds = RUN_US / 1_000_000
+    run = (paced_run(seconds, marks=marks, quantum_s=quantum_us / 1_000_000, token=mark_token(), busy=(MACHINE,))
+           if marks else [f'emulation RunFor "{span(RUN_US)}"'])
     return "\n".join([
         f"include @{MODEL}",
         "logLevel 3",
-        'mach create "helio"',
+        f'mach create "{MACHINE}"',
         f"machine LoadPlatformDescription @{out / 'board.repl'}",
         "machine LoadPlatformDescriptionFromString \"adc1: Analog.STM32_ADC @ sysbus 0x40012000 { IRQ -> nvic@18 }\"",
         "sysbus Unregister sysbus.fsmcBank1",
@@ -54,8 +66,9 @@ def script(*, elf, plan, out, quantum_us=QUANTUM_US):
         f'emulation SetGlobalQuantum "{span(quantum_us)}"',
         "emulation SetGlobalAdvanceImmediately true",
         "emulation SetGlobalSerialExecution true",
-        f'emulation RunFor "{span(RUN_US)}"',
+        *run,
         "sysbus.plant Finish",
+        *end_marker(seconds),
         "quit",
     ]) + "\n"
 
@@ -65,13 +78,14 @@ def main(argv=None):
     ap.add_argument("--elf", type=Path, required=True)
     ap.add_argument("--plan", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--marks", type=int, default=MARK_SLICES)
     ap.add_argument("--quantum-us", type=int, default=QUANTUM_US)
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     out = a.out.resolve()
     (out / "board.repl").write_text(board_repl(), encoding="ascii")
     (out / "run.resc").write_text(script(elf=a.elf.resolve(), plan=a.plan.resolve(), out=out,
-                                         quantum_us=a.quantum_us), encoding="ascii")
+                                         quantum_us=a.quantum_us, marks=a.marks), encoding="ascii")
     return 0
 
 

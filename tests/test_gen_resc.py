@@ -1,9 +1,13 @@
 """The Renode script (D8) and what the model does over a reset of the processor."""
+import os
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "trusted" / "tools"))
+KIT = Path(os.environ.get("LABKIT_DIR", "/opt/labkit"))
+if not (KIT / "labkit").is_dir():
+    KIT = Path.home() / "Renode_Lab_DT-factory" / "factory" / "kit"
+sys.path[:0] = [str(ROOT / "trusted" / "tools"), str(KIT)]
 import gen_resc  # noqa: E402
 
 
@@ -25,24 +29,36 @@ def test_the_reset_macro_follows_the_elf():
                              'sysbus.nvic Frequency 168000000"')
 
 
-def test_one_runfor_in_whole_quanta():
+def microseconds(line):
+    h, m, s = line.split('"')[1].split(":")
+    return (int(h) * 3600 + int(m) * 60) * 1_000_000 + int(s.replace(".", ""))
+
+
+def test_ten_slices_of_whole_quanta_with_a_mark_between_them():
     lines = script()
     runs = [x for x in lines if x.startswith("emulation RunFor")]
-    assert len(runs) == 1
-    span = runs[0].split('"')[1]
-    h, m, s = span.split(":")
-    us = (int(h) * 3600 + int(m) * 60) * 1_000_000 + int(s.replace(".", ""))
-    assert us % gen_resc.QUANTUM_US == 0
-    assert us > 30_000_000
+    assert len(runs) == gen_resc.MARK_SLICES == 10
+    assert sum(map(microseconds, runs)) == gen_resc.RUN_US > 30_000_000
+    assert all(microseconds(x) % gen_resc.QUANTUM_US == 0 for x in runs)
+    assert sum("LABKIT-AT" in x and "helio:" in x for x in lines) == 9
     assert sum(x.startswith("emulation SetGlobalQuantum") for x in lines) == 1
+
+
+def test_no_marks_is_one_runfor():
+    lines = gen_resc.script(elf="/e.elf", plan="/p.txt", out=Path("/o"), marks=0).splitlines()
+    assert [x for x in lines if x.startswith("emulation RunFor")] == ['emulation RunFor "00:00:30.100000"']
+    assert not any("LABKIT-AT" in x for x in lines)
 
 
 def test_the_plant_is_loaded_and_closed_in_the_script():
     lines = script()
     assert any("Miscellaneous.SolarPlant @ sysbus 0x50000000" in x for x in lines)
     assert any("0 -> plant@0" in x for x in lines)
-    assert lines[-2] == "sysbus.plant Finish"
-    assert lines.index("emulation RunFor \"00:00:30.100000\"") < lines.index("sysbus.plant Finish")
+    finish = lines.index("sysbus.plant Finish")
+    assert max(i for i, x in enumerate(lines) if x.startswith("emulation RunFor")) < finish
+    # the end marker is the last thing before quit, after the model closed its log
+    assert lines[-1] == "quit" and lines[-2].startswith('echo "LABKIT-END ') and lines[-2].endswith('t=30.100000"')
+    assert finish < len(lines) - 3
 
 
 def test_the_model_keeps_its_state_and_clears_its_inputs_on_reset():
@@ -89,3 +105,11 @@ def test_reset_clears_the_timers_shadow_registers():
     src = (ROOT / "trusted" / "renode" / "SolarPlant.cs").read_text(encoding="utf-8")
     at = src.index("public void Reset()")
     assert "arr = 0; ccr1 = 0; ccer = 0; cr1 = 0;" in src[at:src.index("public void Finish()", at)]
+
+
+def test_the_plant_bounds_what_the_firmware_can_make_it_write():
+    src = (ROOT / "trusted" / "renode" / "SolarPlant.cs").read_text(encoding="utf-8")
+    assert "OUT_MAX = 100000, BAD_MAX = 100;" in src
+    assert "outLines++ < OUT_MAX" in src and "badLines++ < BAD_MAX" in src
+    assert '"OUTDROPPED "' in src and '"BADDROPPED "' in src
+    assert src.index("WriteDropped();") < src.index('LogRaw("END " + RUN_MS)')
