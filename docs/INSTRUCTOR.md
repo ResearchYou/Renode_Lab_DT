@@ -90,7 +90,7 @@ participant's side is a uid of its own (20000 to 59999, one a container) with on
 
 ## Limits and margins
 
-The numbers are in `docs/margins.json` (all three levels on gt28, six sectors a level: 0, 1, 2, 3, 7, 12), written by `tests/margins.py` from Renode runs of the
+The numbers are in `docs/margins.json` (all three levels on gt29, six sectors a level: 0, 1, 2, 3, 7, 12), written by `tests/margins.py` from Renode runs of the
 reference and the host twin (sectors 0 to 13, every level). "Margin" is the distance of the
 reference from the limit, as a share of the limit.
 
@@ -103,7 +103,7 @@ reference from the limit, as a share of the limit.
 | tag 1: 4 epochs heard | 2 that start before the cut, 2 full ones after it | 5 | counted, 25 % |
 | replay: 1 refused packet | the attacker's packet is refused | see `margins.json` | measured, over 90 % |
 | clone: 1 refused packet | the clone is refused | see `margins.json` | measured, over 90 % |
-| Renode: 120 processor seconds (15 per virtual second, more for over 6 tags) | the run must end; three times the dearest accepted run | 36 s, `arch_ram_epoch` 38 s (gt29a, sector 0); 30 to 36 s at sectors 0 to 12 (gtq3) | measured, 3.1 times the dearest; `margins.json` is older (gt28, 10 us, 960 s) |
+| Renode: 120 processor seconds (15 per virtual second, more for over 6 tags) | the run must end; three times the dearest accepted run was the aim | 31 to 44.5 s in 25 accepted runs of gt29 | measured, 63 to 68 %; 2.7 times the dearest, so the next image takes 18 a virtual second (`docs/NEXT-TAG.md`) |
 | busy share 60 % at a pace mark from second 1 | a machine with the participant's firmware sleeps between epochs | under 6 % | measured |
 | resume epoch, generation, key, slot | the pseudocode | equal | exact: 15, 17 and 31 are mutants |
 | epoch <= 1,000,000 accepted | statement | below 3600 in the run | exact, host suite |

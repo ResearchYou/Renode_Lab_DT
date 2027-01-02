@@ -21,3 +21,9 @@ From the rounds of levels 2 and 3 on `gt28`, the same day: twelve sessions, all 
 6. "Uncertain slot", "torn slot" and "torn body" are told apart only by the worked example with slot 101; all twelve name it. Define
    the three in one table and add an example in the middle of a page. "Resume epoch", "RAM epoch" and `lease_end` want a small time line.
 7. Levels 2 and 3: the paragraph on how a run ends begins twice ("The simulation has to reach second 8").
+
+# For the image after `gt29`
+
+1. The processor budget is 2.7 times the dearest accepted run (44.5 s of 120 s; sector 1, level 2), the contract asks for three. Take
+   18 processor seconds a virtual second instead of 15 (144 s) and say so in the statement. Not urgent: a node under load costs a factor
+   of two at most, and 89 s still fit.

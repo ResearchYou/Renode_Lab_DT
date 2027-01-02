@@ -1,10 +1,10 @@
 {
   "schema": "lab.margins/1",
-  "commit": "6bff4cc4",
+  "commit": "c915b40f",
   "image": [
-    "ghosttag:gt28-l1",
-    "ghosttag:gt28-l2",
-    "ghosttag:gt28-l3"
+    "ghosttag:gt29-l1",
+    "ghosttag:gt29-l2",
+    "ghosttag:gt29-l3"
   ],
   "margins": [
     {
@@ -13,12 +13,12 @@
       "quantity": "processor time of Renode",
       "unit": "s",
       "sense": "max",
-      "limit": 960.0,
-      "worst": 251.79,
-      "worst_draw": "sector 12 (reference@s12)",
+      "limit": 120.0,
+      "worst": 38.833,
+      "worst_draw": "sector 0 (reference@s0)",
       "draws": 6,
       "drawn": "6 Renode runs of the reference",
-      "margin": 0.7377
+      "margin": 0.6764
     },
     {
       "check": "unregistered_clone_traffic_is_rejected",
@@ -27,63 +27,63 @@
       "unit": "packets",
       "sense": "min",
       "limit": 1,
-      "worst": 55,
+      "worst": 53,
       "worst_draw": "sector 3 (reference@s3)",
+      "draws": 6,
+      "drawn": "6 Renode runs of the reference",
+      "margin": 52.0
+    },
+    {
+      "check": "captured_authorized_traffic_is_rejected_as_replay",
+      "level": 1,
+      "quantity": "refused packets of the replay attacker",
+      "unit": "packets",
+      "sense": "min",
+      "limit": 1,
+      "worst": 25,
+      "worst_draw": "sector 2 (reference@s2)",
+      "draws": 6,
+      "drawn": "6 Renode runs of the reference",
+      "margin": 24.0
+    },
+    {
+      "check": "run-completes",
+      "level": 2,
+      "quantity": "processor time of Renode",
+      "unit": "s",
+      "sense": "max",
+      "limit": 120.0,
+      "worst": 44.5,
+      "worst_draw": "sector 1 (reference@s1)",
+      "draws": 6,
+      "drawn": "6 Renode runs of the reference",
+      "margin": 0.6292
+    },
+    {
+      "check": "unregistered_clone_traffic_is_rejected",
+      "level": 2,
+      "quantity": "refused packets of the clone",
+      "unit": "packets",
+      "sense": "min",
+      "limit": 1,
+      "worst": 55,
+      "worst_draw": "sector 7 (reference@s7)",
       "draws": 6,
       "drawn": "6 Renode runs of the reference",
       "margin": 54.0
     },
     {
       "check": "captured_authorized_traffic_is_rejected_as_replay",
-      "level": 1,
-      "quantity": "refused packets of the replay attacker",
-      "unit": "packets",
-      "sense": "min",
-      "limit": 1,
-      "worst": 27,
-      "worst_draw": "sector 0 (reference@s0)",
-      "draws": 6,
-      "drawn": "6 Renode runs of the reference",
-      "margin": 26.0
-    },
-    {
-      "check": "run-completes",
-      "level": 2,
-      "quantity": "processor time of Renode",
-      "unit": "s",
-      "sense": "max",
-      "limit": 960.0,
-      "worst": 359.089,
-      "worst_draw": "sector 7 (reference@s7)",
-      "draws": 6,
-      "drawn": "6 Renode runs of the reference",
-      "margin": 0.6259
-    },
-    {
-      "check": "unregistered_clone_traffic_is_rejected",
-      "level": 2,
-      "quantity": "refused packets of the clone",
-      "unit": "packets",
-      "sense": "min",
-      "limit": 1,
-      "worst": 54,
-      "worst_draw": "sector 7 (reference@s7)",
-      "draws": 6,
-      "drawn": "6 Renode runs of the reference",
-      "margin": 53.0
-    },
-    {
-      "check": "captured_authorized_traffic_is_rejected_as_replay",
       "level": 2,
       "quantity": "refused packets of the replay attacker",
       "unit": "packets",
       "sense": "min",
       "limit": 1,
-      "worst": 26,
-      "worst_draw": "sector 0 (reference@s0)",
+      "worst": 25,
+      "worst_draw": "sector 12 (reference@s12)",
       "draws": 6,
       "drawn": "6 Renode runs of the reference",
-      "margin": 25.0
+      "margin": 24.0
     },
     {
       "check": "run-completes",
@@ -91,12 +91,12 @@
       "quantity": "processor time of Renode",
       "unit": "s",
       "sense": "max",
-      "limit": 960.0,
-      "worst": 363.135,
-      "worst_draw": "sector 7 (reference@s7)",
+      "limit": 120.0,
+      "worst": 43.612,
+      "worst_draw": "sector 2 (reference@s2)",
       "draws": 6,
       "drawn": "6 Renode runs of the reference",
-      "margin": 0.6217
+      "margin": 0.6366
     },
     {
       "check": "unregistered_clone_traffic_is_rejected",
@@ -105,11 +105,11 @@
       "unit": "packets",
       "sense": "min",
       "limit": 1,
-      "worst": 54,
+      "worst": 55,
       "worst_draw": "sector 7 (reference@s7)",
       "draws": 6,
       "drawn": "6 Renode runs of the reference",
-      "margin": 53.0
+      "margin": 54.0
     },
     {
       "check": "captured_authorized_traffic_is_rejected_as_replay",
@@ -118,11 +118,11 @@
       "unit": "packets",
       "sense": "min",
       "limit": 1,
-      "worst": 26,
-      "worst_draw": "sector 0 (reference@s0)",
+      "worst": 25,
+      "worst_draw": "sector 12 (reference@s12)",
       "draws": 6,
       "drawn": "6 Renode runs of the reference",
-      "margin": 25.0
+      "margin": 24.0
     }
   ],
   "counted": [

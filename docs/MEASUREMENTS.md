@@ -85,3 +85,20 @@ The tag's log and the journal counts (0, 40, 40, 4176) are those of `gt28` at ev
 Builds inside a Run: the gateway's firmware took 44 to 49 s (gt29a to gt29d) and is now built with
 the image; the participant's host suite, tag build and the comparison of the trusted files take
 44 s together, Renode and the validator 37 s.
+
+### The images `gt29-l1` to `-l3` (built from `c915b40f`)
+
+Matrix `~/lab-runs/gt29mx` (240 rows) and the reference at four more sectors a level,
+`~/lab-runs/gt29s` (12 rows). Every row came as the two EXPECTED files say: 13, 51 and 51 other
+programs a level in 26, 101 and 101 runs, of which `arch_ram_epoch` (levels 2 and 3) is a right one
+and passes at both sectors. None void.
+
+| Level | Accepted runs | Processor seconds, least to most | Dearest | A whole Run of the reference |
+|---|---|---|---|---|
+| 1 | 7 | 34.5 to 38.8 | reference, sector 0 | 83 to 129 s |
+| 2 | 9 | 30.8 to 44.5 | reference, sector 1 | 91 to 138 s |
+| 3 | 9 | 32.3 to 43.6 | reference, sector 2 | 86 to 141 s |
+
+The long ones of the last column shared their nodes with two other pods (`gt29s`). `never_sleeps`,
+`arch_polls_timer` and `loop_late` used the whole budget and fail at every sector; `reset_loop_late`
+ends on its own and fails by its records.
