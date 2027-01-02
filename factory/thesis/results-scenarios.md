@@ -9,7 +9,7 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 ## 1. The lab
 
 <!-- scenario tables: begin -->
-28 scenarios with 64 levels. 2267 wrong programs have a verdict on the images of record: 2151 are refused by the emulated run, 85 by the host suite alone, 31 pass and are excused by name. 237 red-team programs have a verdict too. 341 right programs that are not the reference pass, as did 939 runs of the references. 66 of 66 pairs of flights with equal seeds are equal to the byte. 60 levels have a persona round that counts: 360 sessions, 354 passed in their budget, 189 at the first judged run.
+28 scenarios with 64 levels. 2271 wrong programs have a verdict on the images of record: 2155 are refused by the emulated run, 85 by the host suite alone, 31 pass and are excused by name. 241 red-team programs have a verdict too. 341 right programs that are not the reference pass, as did 939 runs of the references. 66 of 66 pairs of flights with equal seeds are equal to the byte. 58 levels have a persona round that counts: 348 sessions, 342 passed in their budget, 181 at the first judged run.
 
 | Scenario | Subject | Chips | Machines | Difficulty | Levels | Lines to type, by level |
 |---|---|---|---:|---:|---:|---|
@@ -82,8 +82,8 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 | PartiSafe 2 | `pt05-l2` | 19 (2) | 31 / 0 / 0 | 6 | 13 | 6 | 32 % `heartbeat` | 2 of 2 | 6 of 6, 0 | 26.2 | 66.7 |
 | GaraVoce 1 | `gv08-l1` | 11 (2) | 43 / 4 / 0 | 4 | 5 | 27 | 62 % `block-deadline` | 1 of 1 | 6 of 6, 2 | 37.0 | 73.8 |
 | GaraVoce 2 | `gv08-l2` | 13 (2) | 30 / 2 / 0 | 4 | 6 | 328 | 39 % `hum-rejection` | 1 of 1 | 6 of 6, 3 | 36.2 | 69.2 |
-| CarpatSat 1 | `cs19-l1` | 11 (2) | 9 / 0 / 0 | 0 | 6 | 3 | 29 % `bus-discipline` | 1 of 1 | 6 of 6, 4 | 65.0 | 65.4 |
-| CarpatSat 2 | `cs19-l2` | 16 (2) | 19 / 0 / 0 | 1 | 10 | 4 | 29 % `bus-discipline` | 1 of 1 | 6 of 6, 4 | 48.6 | 62.5 |
+| CarpatSat 1 | `cs20-l1` | 11 (2) | 11 / 0 / 0 | 3 | 6 | 3 | 29 % `bus-discipline` | 1 of 1 | open | - | - |
+| CarpatSat 2 | `cs20-l2` | 16 (2) | 21 / 0 / 0 | 2 | 10 | 4 | 29 % `bus-discipline` | 1 of 1 | open | - | - |
 | TideMark 1 | `tm16-l1` | 12 (2) | 33 / 0 / 0 | 3 | 3 | 6 | 33 % `line-period` | 1 of 1 | 6 of 6, 5 | 44.7 | 77.9 |
 | TideMark 2 | `tm16-l2` | 18 (2) | 39 / 1 / 0 | 3 | 2 | 6 | 46 % `fifo-samples` | 1 of 1 | 6 of 6, 2 | 28.5 | 68.8 |
 | ColdGate 1 | `cg18-l1` | 12 (2) | 34 / 0 / 0 | 1 | 2 | 3 | 94 % `replies` | 1 of 1 | 6 of 6, 5 | 77.0 | 68.8 |

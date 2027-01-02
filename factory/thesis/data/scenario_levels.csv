@@ -37,8 +37,8 @@ PartiSafe,a wall around a third party's plugin,STM32F4,1,3,1,pt05-l1,34595e02,19
 PartiSafe,a wall around a third party's plugin,STM32F4,1,3,2,pt05-l2,34595e02,19,2,49,31,31,31,0,0,6,13,6,32,heartbeat,2,2,pt05-l2,6,6,0,26.2,66.7
 GaraVoce,the announcement filter of a railway station,STM32F4,1,3,1,gv08-l1,89382773,11,2,54,47,47,43,4,0,4,5,27,62,block-deadline,1,1,gv04-l1,6,6,2,37.0,73.8
 GaraVoce,the announcement filter of a railway station,STM32F4,1,3,2,gv08-l2,89382773,13,2,40,32,32,30,2,0,4,6,328,39,hum-rejection,1,1,gv04-l2,6,6,3,36.2,69.2
-CarpatSat,the on-board computer of a student CubeSat,STM32F4,3,4,1,cs19-l1,2ac7fe43,11,2,188,9,9,9,0,0,0,6,3,29,bus-discipline,1,1,cs19-l1,6,6,4,65.0,65.4
-CarpatSat,the on-board computer of a student CubeSat,STM32F4,3,4,2,cs19-l2,2ac7fe43,16,2,99,19,19,19,0,0,1,10,4,29,bus-discipline,1,1,cs19-l2,6,6,4,48.6,62.5
+CarpatSat,the on-board computer of a student CubeSat,STM32F4,3,4,1,cs20-l1,a3aaef52,11,2,188,11,11,11,0,0,3,6,3,29,bus-discipline,1,1,,,,,,
+CarpatSat,the on-board computer of a student CubeSat,STM32F4,3,4,2,cs20-l2,a3aaef52,16,2,99,21,21,21,0,0,2,10,4,29,bus-discipline,1,1,,,,,,
 TideMark,write a driver from a datasheet,STM32F4,1,3,1,tm16-l1,ece0b6ec,12,2,109,33,33,33,0,0,3,3,6,33,line-period,1,1,tm16-l1,6,6,5,44.7,77.9
 TideMark,write a driver from a datasheet,STM32F4,1,3,2,tm16-l2,ece0b6ec,18,2,77,40,40,39,1,0,3,2,6,46,fifo-samples,1,1,tm16-l2,6,6,2,28.5,68.8
 ColdGate,Modbus TCP to RTU gateway,"STM32F746, STM32F4",5,4,1,cg18-l1,b9848a6b,12,2,189,34,34,34,0,0,1,2,3,94,replies,1,1,cg15-l1,6,6,5,77.0,68.8
