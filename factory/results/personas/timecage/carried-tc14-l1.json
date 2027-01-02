@@ -1,0 +1,86 @@
+{
+ "schema": "persona.carried/1",
+ "image": "renode-lab/timecage",
+ "from": "tc11-l1",
+ "to": "tc14-l1",
+ "surface_sha256": "d3a29f8f069b073fe8225e0a46fbea18b55982173afde0689b5eb5380418e7d4",
+ "surface_files": 12,
+ "judged_runs": 7,
+ "same": 7,
+ "carried": true,
+ "reworded": {
+  "files": [
+   "problem/problem.md"
+  ],
+  "lines": 14,
+  "reason": "how a run ends, in one paragraph of the statement: budgets of 60, 50 and 80 s (before 50, 50 and 80), a stop above 90 % busy at levels 1 and 2, what a stop at the budget means, a jump to an address without memory ends the run; requirements, checks and limits are the same"
+ },
+ "differs": [],
+ "runs": [
+  {
+   "run": "ana-georgescu-r01",
+   "seeds": [
+    43525234,
+    1066249824
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "andrei-ionescu-r01",
+   "seeds": [
+    1033541786,
+    1525125615
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "cristian-neagu-r01",
+   "seeds": [
+    1369837814,
+    1387875738
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "darius-stan-r01",
+   "seeds": [
+    194725094,
+    2029023065
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "darius-stan-r02",
+   "seeds": [
+    215218904,
+    1324689575
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ioana-popescu-r01",
+   "seeds": [
+    784902800,
+    1015093992
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "sofia-martins-r01",
+   "seeds": [
+    359777917,
+    942969528
+   ],
+   "then": "pass",
+   "now": "pass"
+  }
+ ],
+ "flown_in": "~/lab-runs/carry/timecage-tc14-l1",
+ "written": "2027-01-02T14:04"
+}

@@ -62,45 +62,43 @@ scenarios:
         expected: ['tests/mutations/EXPECTED', 'tests/equivalent/mutations/EXPECTED']
         image: renode-lab/ghosttag:gt29-l3
   PressGuard:
-    worktree: ~/lab-audit/pressguard
-    commit: 5459681a937004305491ca6493163876045b56bf
+    worktree: ~/lab-wt/pressguard-wire
+    commit: 31162ad4181baa85ef9d7525a58046c4f3348855
     generator: 'sh trusted/tests/run_mutations.sh pack {out} {level}'
-    note: 'levels 1-4; pack directory packs/l<N> and --level N; rows files carry no level
-      variable; l1/l3/l4 pair.tsv+ROWS.tsv, l2 pair.tsv+first.tsv+ROWS.tsv, ps19/one.tsv
-      (nodes.sh); ps19: 261 labels (33 + 76 + 76 + 76), 0 differ; all 13 given files equal'
+    note: 'labkit 1.8.0: a jump to nowhere ends the run, three more accepted designs, a spent two-hand start in the statement; flown in two parts (ps23mx, ps23bmx), the pairs in ps23p'
     levels:
       1:
-        pack: ~/lab-runs/ps19/packs/l1
-        rows: ['ROWS.tsv', 'pair.tsv', '~/lab-runs/ps19/one.tsv']
+        pack: ~/lab-runs/ps23/pack/l1
+        rows: ['ROWS.tsv']
         given: ['include/pressguard.h', 'src/pg_codec.h', 'src/supervision.h', 'src/inputs.h',
                 'src/twohand.h', 'src/stroke.h', 'src/valvemon.h', 'src/crossmon.h', 'src/scan.h',
                 'src/main.c', 'CMakeLists.txt', 'prj.conf', 'app.overlay']
         expected: ['trusted/tests/mutations/EXPECTED']
-        image: renode-lab/pressguard:ps19-l1
+        image: renode-lab/pressguard:ps23-l1
       2:
-        pack: ~/lab-runs/ps19/packs/l2
-        rows: ['ROWS.tsv', 'pair.tsv', 'first.tsv', '~/lab-runs/ps19/one.tsv']
+        pack: ~/lab-runs/ps23/pack/l2
+        rows: ['ROWS.tsv']
         given: ['include/pressguard.h', 'src/pg_codec.h', 'src/supervision.h', 'src/inputs.h',
                 'src/twohand.h', 'src/stroke.h', 'src/valvemon.h', 'src/crossmon.h', 'src/scan.h',
                 'src/main.c', 'CMakeLists.txt', 'prj.conf', 'app.overlay']
         expected: ['trusted/tests/mutations/EXPECTED']
-        image: renode-lab/pressguard:ps19-l2
+        image: renode-lab/pressguard:ps23-l2
       3:
-        pack: ~/lab-runs/ps19/packs/l3
-        rows: ['ROWS.tsv', 'pair.tsv', '~/lab-runs/ps19/one.tsv']
+        pack: ~/lab-runs/ps23/pack/l3
+        rows: ['ROWS.tsv']
         given: ['include/pressguard.h', 'src/pg_codec.h', 'src/supervision.h', 'src/inputs.h',
                 'src/twohand.h', 'src/stroke.h', 'src/valvemon.h', 'src/crossmon.h', 'src/scan.h',
                 'src/main.c', 'CMakeLists.txt', 'prj.conf', 'app.overlay']
         expected: ['trusted/tests/mutations/EXPECTED']
-        image: renode-lab/pressguard:ps19-l3
+        image: renode-lab/pressguard:ps23-l3
       4:
-        pack: ~/lab-runs/ps19/packs/l4
-        rows: ['ROWS.tsv', 'pair.tsv', '~/lab-runs/ps19/one.tsv']
+        pack: ~/lab-runs/ps23/pack/l4
+        rows: ['ROWS.tsv']
         given: ['include/pressguard.h', 'src/pg_codec.h', 'src/supervision.h', 'src/inputs.h',
                 'src/twohand.h', 'src/stroke.h', 'src/valvemon.h', 'src/crossmon.h', 'src/scan.h',
                 'src/main.c', 'CMakeLists.txt', 'prj.conf', 'app.overlay']
         expected: ['trusted/tests/mutations/EXPECTED']
-        image: renode-lab/pressguard:ps19-l4
+        image: renode-lab/pressguard:ps23-l4
   UnderDeck:
     worktree: ~/lab-wt/underdeck-third
     commit: d65894be822e0516e7adb76beb83b798477c3786
@@ -265,29 +263,28 @@ scenarios:
         image: renode-lab/pinvault:pv13-l2
   UndaVerde:
     worktree: ~/lab-wt/undaverde-scn
-    commit: 1becacc3d6aa18daf3ef8a3d4e545b544b069581
-    expected_commit: 1becacc3
+    commit: 80e896cf61189a6f1075f413170a3c66bc51c624
     generator: 'python3 tests/pack.py {level} {out}'
-    note: 'levels 1-3, one pack a level; 146 rows, 23, 18 and 9 mutants; uv20 plus grid_edge. EXPECTED at the image commit: the tree has the rows of uv22'
+    note: 'labkit 1.12.0: a spent processor budget is judged by its slices, a controller that is reset starts its program again; the statements answer the readers of uv20'
     levels:
       1:
-        pack: ~/lab-runs/uv21/pack/l1
+        pack: ~/lab-runs/uv22mxp/pack/l1
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/undaverde:uv21-l1
+        image: renode-lab/undaverde:uv22-l1
       2:
-        pack: ~/lab-runs/uv21/pack/l2
+        pack: ~/lab-runs/uv22mxp/pack/l2
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/undaverde:uv21-l2
+        image: renode-lab/undaverde:uv22-l2
       3:
-        pack: ~/lab-runs/uv21/pack/l3
+        pack: ~/lab-runs/uv22mxp/pack/l3
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/undaverde:uv21-l3
+        image: renode-lab/undaverde:uv22-l3
   MedPanel:
     worktree: ~/lab-wt/medpanel-scn
     commit: 8041ff6acbbe28347156d8e6d437cfc070302f1e

@@ -48,7 +48,7 @@ scenarios:
     personas: pressguard
     image: pressguard
     replay:    {past_red_suite: PG_KEEP_GOING=1, seed: PG_SEED}
-    record:    {worktree: ~/lab-wt/pressguard-wire, ref: 00c84b75, images: {1: ps20-l1, 2: ps20-l2, 3: ps20-l3, 4: ps20-l4}}
+    record:    {worktree: ~/lab-wt/pressguard-wire, ref: 2f992b31, images: {1: ps23-l1, 2: ps23-l2, 3: ps23-l3, 4: ps23-l4}}   # ps20 (00c84b75) until 2 Jan 14:35
   underdeck:
     title: UnderDeck
     personas: underdeck
@@ -148,7 +148,7 @@ scenarios:
     personas: undaverde
     image: undaverde
     replay:    {past_red_suite: UV_RUN_ANYWAY=1, seed: UV_SEED}
-    record:    {worktree: ~/lab-wt/undaverde-scn, ref: 39a24e17, images: {1: uv21-l1, 2: uv21-l2, 3: uv21-l3}}   # uv20 (9ede10d6) until 1 Jan 12:25
+    record:    {worktree: ~/lab-wt/undaverde-scn, ref: 2ef34c44, images: {1: uv22-l1, 2: uv22-l2, 3: uv22-l3}}   # uv21 (39a24e17) until 2 Jan 14:37
   timecage:
     title: TimeCage
     personas: timecage
