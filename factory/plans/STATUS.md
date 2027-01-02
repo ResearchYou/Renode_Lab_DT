@@ -5,7 +5,7 @@ What a check-in needs, and nothing else. **Rewritten at every check-in** (every 
 scenario plans to `ROADMAP.md`, images of record to `../results/REGISTRY.md`, the gate to `../results/GATE.md`.
 The log this file had grown into by 30 December is `archive/STATUS-202612.md`.
 
-Last update: 2027-01-02 08:58. **The FEP engine is down since its restart at 04:00** (502 at 08:37): two Sonnet 5.6 workers at a time until it is back (the owner's rule of 25 December). `~/lab-scratch/fepwait.sh` wakes the orchestrator when it answers; then the flags `ROUND` (`lk20mx`, `yk24mx`, `cs20mx`) and the next DeepSeek workers.
+Last update: 2027-01-02 09:18. **The FEP engine is down since its restart at 04:00** (502 at 09:14): two Sonnet 5.6 workers at a time until it is back (the owner's rule of 25 December). `~/lab-scratch/fepwait.sh` wakes the orchestrator when it answers; then the flags `ROUND` (`lk20mx`, `yk24mx`, `cs20mx`) and the next DeepSeek workers.
 
 ## Clock
 
@@ -21,7 +21,7 @@ Long scripts are user units: `systemctl --user list-units 'factory-*'`, started 
 
 | Unit or worker | What | Limit |
 |---|---|---|
-| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "3600 2" (two workers with a pod each). Running: PressGuard `ps23b` (the 232 rows of levels 2 to 4 that `ps23` did not reach; until about 14:00), VoltChain `bms18` (`e6933aa7`; until about 09:40), GhostTag `gt29` (`c915b40f`, since 06:58, one pod a level; comparison with the scenario's own `LEVEL=n sh tests/mutations/run_mutations.sh compare`). Then GridSync `gs10` (`76e7b9e1`), UndaVerde `uv22` (`80e896cf`), TimeCage `tc14`, `hold` (62 images with and without the hold to processor 0, for chapter results-method) |
+| `factory-flights` | matrices in the order of `~/lab-runs/flights.tsv` (`factory/bin/flight-queue`); `.reserve` is "3600 2" (two workers with a pod each). Running: PressGuard `ps23b` (the 232 rows of levels 2 to 4 that `ps23` did not reach; until about 14:00), VoltChain `bms18` (`e6933aa7`; until about 09:40), GhostTag `gt29` (`c915b40f`, since 06:58, one pod a level; level 1 is back, 26 of 26 rows as expected; comparison with the scenario's own `LEVEL=n sh tests/mutations/run_mutations.sh compare`). Then `gt29s` (GhostTag's reference at sectors 2, 3, 7, 12 for the margins), GridSync `gs10` (`76e7b9e1`), UndaVerde `uv22` (`80e896cf`), TimeCage `tc14`, `hold` (62 images with and without the hold to processor 0, for chapter results-method) |
 | `factory-rounds` | the persona rounds of `~/lab-sessions/logs/rounds-0101.tsv`, two sessions at a time; done up to `rl13-l2`. Waiting for their flag `~/lab-runs/<flight>/ROUND`, made once the engine answers: `lk20-l2` (MeterLink), `yk24-l2/-l3/-l4` (YubiKey), `cs20-l1/-l2` (CarpatSat); `gt29-l1/-l2/-l3` after GhostTag's matrix | no start after 2 Jan 14:30 |
 | `ud23` | Sonnet on `w384`: UnderDeck, a pilot that flies by the printed clock, a module that does nothing; tree `~/lab-wt/underdeck-third` (`1b9b36a0`) | 13:00 |
 | `pp03` | Sonnet on `w385`: the printed plan in pairs, the lesson's code gone; AquaLine 2, GridSync 2, UnderDeck 3, CarpatSat 2, TurnKeeper 2, SteadyCut 2, GhostTag 1 | 11:30 |
