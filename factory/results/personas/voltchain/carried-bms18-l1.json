@@ -1,0 +1,86 @@
+{
+ "schema": "persona.carried/1",
+ "image": "renode-lab/bms",
+ "from": "bms16-l1",
+ "to": "bms18-l1",
+ "surface_sha256": "1b22fb889ba0e55515a88f9dfe1080249256f4b830254f0a507967823321fd21",
+ "surface_files": 21,
+ "judged_runs": 8,
+ "same": 8,
+ "carried": true,
+ "reworded": {
+  "files": [
+   "problem/problem.md",
+   "renode/README.md"
+  ],
+  "lines": 4,
+  "reason": "how a run ends, in one sentence of the statement: stopped when the processor is busy for more than 60 % of the time, a budget of 860 s instead of 1200 s (3.4 times the dearest accepted run), what a stop at the budget means, and that a reset keeps the RAM; renode/README.md repeats the budget; requirements, checks and limits are the same"
+ },
+ "differs": [],
+ "runs": [
+  {
+   "run": "ana-georgescu-r01",
+   "seeds": [
+    2885321654
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "andrei-ionescu-r01",
+   "seeds": [
+    2153723919
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "cristian-neagu-r01",
+   "seeds": [
+    4095024311
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "darius-stan-r01",
+   "seeds": [
+    97307551
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "ioana-popescu-r01",
+   "seeds": [],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "ioana-popescu-r02",
+   "seeds": [
+    651131284
+   ],
+   "then": "pass",
+   "now": "pass"
+  },
+  {
+   "run": "sofia-martins-r01",
+   "seeds": [
+    2374755483
+   ],
+   "then": "fail",
+   "now": "fail"
+  },
+  {
+   "run": "sofia-martins-r02",
+   "seeds": [
+    1798590788
+   ],
+   "then": "pass",
+   "now": "pass"
+  }
+ ],
+ "flown_in": "~/lab-runs/carry/bms-bms18-l1",
+ "written": "2027-01-02T10:39"
+}
