@@ -375,14 +375,16 @@ def parse_line(line: str, known: list[str] | None) -> dict[str, Any] | None:
     m = re.fullmatch(r"([\w.-]+) L(\d) SURVIVES(?: \((\w+)\))?.*", line)
     if m:
         return mutant_row(m[1], m[2], [], [], m[3])
-    # name[@variant]: kind:[id,id] [KEY=value ...]   (GhostTag; "suite" and "build" name the judge,
-    # "survives" is a known hole and excuses nothing)
-    m = re.fullmatch(r"([\w.-]+)(?:@([\w.-]+))?: ([a-z]+):(\S*)(?: [A-Z][A-Z0-9_]*=\S+)*", line)
+    # name[@variant]: kind:[id,id] [KEY=value ...] [class=red-team]   (GhostTag; "suite" and "build" name the
+    # judge, "survives" is a known hole and excuses nothing; an attack that must not build stays a harness row)
+    m = re.fullmatch(r"([\w.-]+)(?:@([\w.-]+))?: ([a-z]+):(\S*)(?: [A-Z][A-Z0-9_]*=\S+)*( class=red-team)?", line)
     if m:
         always = split_ids(m[4], known)
         if always is None or bool(always) == (m[3] in ("build", "survives")):
             return None
-        row = mutant_row(m[1], None, always, [], m[3] if m[3] in ("suite", "build") else None, variant=m[2])
+        judge = m[3] if m[3] in ("suite", "build") else None
+        row = mutant_row(m[1], None, always, [], "red_team" if m[5] and always else judge, variant=m[2])
+        row = {**row, "by_suite": True} if m[3] == "suite" else row
         return {**row, "at_least": True} if always else row  # killed when the named checks fail, whatever else does
     # name a,b   (YubiKey)
     m = re.fullmatch(r"([\w.-]+) (\S+)", line)

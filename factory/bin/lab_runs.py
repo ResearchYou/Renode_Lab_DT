@@ -669,7 +669,7 @@ def tally_rows(rows: list[dict[str, Any]], outcomes: dict[str, dict[str, matrix.
                                   declared if declared == matrix.HOST_ONLY
                                   or declared in matrix.DECLARED and not row["always"] else "",
                                   any=frozenset(row.get("any") or ()))
-        suite = host | set(row["always"]) if row["class"] == "suite" else host  # the row names the suite's check
+        suite = host | set(row["always"]) if row.get("by_suite") else host  # the row names the suite's check
         wrong = list(matrix.classify(label, want, judged, sorted(judged), suite).problems)
         passing = [s for s, o in judged.items() if not o.blocking]
         if passing and (row["always"] or row.get("any") or row["name"] in red):

@@ -185,7 +185,7 @@ def test_the_contract_defines_every_item_and_rule() -> None:
     text = (BIN.parent / "SCENARIO_CONTRACT.md").read_text()
     assert [key for key, _, _ in gate.ITEMS if f"\n| ({key}) " not in text] == []
     rules = text.partition("### Rules that came from an incident\n\n- ")[2].partition("\n\n")[0].split("\n- ")
-    assert len(rules) == 16 and all(len(rule.splitlines()) <= 8 for rule in rules)
+    assert len(rules) == 17 and all(len(rule.splitlines()) <= 8 for rule in rules)
 
 
 def test_an_empty_scenario_is_never_a_pass(world) -> None:
@@ -986,6 +986,9 @@ def test_labkit_sections_host_suite_and_notes() -> None:
     ("m@s1: run:landing,takeoff SECTOR_INDEX=1 B=x", "killed", None, "s1"),
     ("m: build:", "harness", "build", None),
     ("m: survives:", "survives", None, None),
+    ("m: suite:native-tests KEEP_GOING=1 class=red-team", "red_team", "red_team", None),
+    ("m: build: class=red-team", "harness", "build", None),
+    ("m: survives: class=red-team", "survives", None, None),
 ])
 def test_ghosttag_rows(line: str, verdict: str, cls: str | None, variant: str | None) -> None:
     row = reg.parse_line(line, CHECKS)
@@ -1300,6 +1303,17 @@ def test_a_suite_row_that_stopped_before_the_build_is_as_written(world) -> None:
     for kind, differs in (("suite", []), ("run", ["ctor: did not build at -"])):
         fact = world({"trusted/mutations/EXPECTED": f"ctor: {kind}:takeoff\n"}, disk=disk)["on_disk"][0]["matrix"]
         assert [d.split(" at ")[0] for d in fact["differs"]] == [d.split(" at ")[0] for d in differs]
+
+
+def test_an_attack_the_suite_refuses_before_the_build_is_as_written(world) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.complete(head(tree))
+        lab.batch("d2/mx9", {"ctor": ["takeoff"]})
+        path = lab.root / "d2/mx9/output/batch/ctor/results.json"
+        path.write_text(json.dumps({**json.loads(path.read_text()), "build": {"ok": False}}))
+    for kind, differs in (("suite", []), ("run", ["ctor: did not build"])):
+        red = world({"trusted/mutations/EXPECTED": f"ctor: {kind}:takeoff class=red-team\n"}, disk=disk)["on_disk"][0]["matrix"]["red_team"]
+        assert (red["judged"], [d.split(" at ")[0] for d in red["differs"]]) == (1, differs)
 
 
 def test_one_setting_is_no_kill_on_every_setting(world) -> None:
