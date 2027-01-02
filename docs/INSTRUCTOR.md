@@ -50,7 +50,7 @@ The last row is why a tick lasts exactly 1 ms of simulated time. In Renode the l
 `gs04-first1b`), whatever its drawn tick, so it shows no true time. There the tree never reaches
 those checks: it reads the clock in a loop without sleeping, so it uses up the processor budget and fails `run-completes`
 (four rows), which the twin cannot see. The busy limit never sees it either: it spins for 30 ms at a time, its processor is
-busy 11 % of the time, and the run stands at 8 of 40 s when the 130 s are gone (`gs09mx`). See the next section.
+busy 11 % of the time, and the run stands at 8 of 40 s when the 130 s are gone (`gs10mx`, both seeds). See the next section.
 
 In Renode these trees run at seeds 11 and 12, where the twin says they fail, and all of them failed.
 
@@ -99,9 +99,9 @@ all three nodes at seeds 11 and 12, both levels (`gs09-p1b` and `gs09-p2b` again
 
 ## Margins
 
-Written by `python tests/margins.py --runs` from Renode's reference runs on `gridsync:gs08-l1` and `gridsync:gs08-l2`
-(commit `6f5286bc`): seeds 1, 11 (twice), 12 and ten that were no design seeds, 2003 to 2180, at each level. Every worst
-value is the one `gs07` gave at the same seeds; only the host suite and the level 2 statement changed between them.
+Written by `python tests/margins.py --runs` from Renode's reference runs on `gridsync:gs10-l1` and `gridsync:gs10-l2`
+(commit `76e7b9e1`): seeds 1, 11 (twice), 12 and ten that were no design seeds, 2003 to 2180, at each level. Every worst
+value is the one `gs07` and `gs08` gave at the same seeds.
 It also writes the level 1 `request-rate` row of the host twin over 2000 draws (seeds 61001 to 62000 and
 68001 to 69000: worst 9 of 12, margin 25 %) beside the image row. The reference was designed on seeds 1 to 60,
 and its level 2 gains were corrected after a look at 1001 to 1200. Numbers with units: [margins.json](margins.json).

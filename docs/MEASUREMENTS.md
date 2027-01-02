@@ -137,3 +137,20 @@ Measured on 1 January (`~/lab-runs/gs10/probe-l1`, `probe-l2`, seed 11, image of
 All five fail `run-completes`, and no other check is judged. The nine logs of the reference are those of gs09 byte for byte at both
 levels. Two predictions were a look off: the resets lasted 3 to 4 s of the run and not 2, and `loop_counter` came to the look at 4 s,
 not at 8 s. At 8 s (gs09 reached it with 121 s) it would still be under the quarter of the run that the rule asks for.
+
+### The whole matrix on gs10 (commit 76e7b9e1)
+
+2 January, seeds 11 and 12, `~/lab-runs/gs10mx/`, `compare-l1.txt` and `compare-l2.txt` (mismatch 0). The margins' runs are in `~/lab-runs/gs10s/`.
+
+| | Level 1 | Level 2 |
+|---|---|---|
+| wrong solutions | 42, each fails the checks EXPECTED names | 39: 38 fail as named, `hold_last_rate` passes (not-required) |
+| correct solutions | 5 pass | 4 pass |
+| reference, a row | 53 to 57 s | 86 to 90 s |
+| dearest accepted run, Renode's processor time | `long_streak_l1@12`, 33.2 s | `reference_hold@12`, 62.4 s |
+| budget | 130 s, 3.9 times that | 240 s, 3.8 times that |
+| `loop_late` stops at | 28 and 24 of 40 s | 51 of 85 s, twice |
+| `reset_loop_late` stops at | 16 s | 34 s |
+
+`loop_counter` uses the 130 s up at 8 of 40 s at both seeds and now fails `run-completes`; on gs09 it was void. The nine logs of the
+reference (`truth.csv`, `events.log`, `uart.log` of each board) at seeds 11 and 12 are those of gs08 byte for byte at both levels.
