@@ -11,9 +11,10 @@ of the round gets the same verdict and the same failed checks as then, at the se
 on (1) and writes one row per submission and seed; `report` writes (2) to
 `factory/results/personas/<scenario>/carried-<to>.json`, which gate item (g) reads.
 
-`pack --reworded REASON` is the one exception to (1): the statement alone differs (`problem/**.md`), in at most
-MAX_REWORDED lines, and only in what it says about how a run is ended, repeated or reported, never in a requirement, a
-number the firmware is judged by, or a hint. The reason and the number of lines go into the record and the gate prints them.
+`pack --reworded REASON` is the one exception to (1): only the statement (`problem/**.md`) and the note on how the run is
+made (`renode/README.md`, which repeats the budget) differ, in at most MAX_REWORDED lines together, and only in what they say
+about how a run is ended, repeated or reported, never in a requirement, a number the firmware is judged by, or a hint.
+The reason, the files and the number of lines go into the record and the gate prints them.
 
 `report --repaired CHECK=REASON` is the one exception to (2): the grader had refused what its own statement allows, CHECK
 was repaired, and a submission that failed in no other check passes now. The session would have ended there, so its later
@@ -50,6 +51,7 @@ RESULTS = BIN.parent / "results"
 SESSIONS = Path.home() / "lab-sessions"
 PARTS = ("firmware", "problem", "renode")  # session.SURFACE_PARTS
 MAX_REWORDED = 40  # lines taken away and added together
+RUN_NOTE = "renode/README.md"  # how the lab runs the firmware; it repeats the processor budget of the statement
 
 
 class CarryError(Exception):
@@ -76,7 +78,7 @@ def compare_surfaces(old: Path, new: Path) -> tuple[str, int, list[str]]:
 
 def reworded(old: Path, new: Path, differs: list[str], reason: str) -> dict[str, Any]:
     """The record of a statement that differs only in words; an error when more than that differs."""
-    other = [name for name in differs if not (name.startswith("problem/") and name.endswith(".md"))
+    other = [name for name in differs if not (name == RUN_NOTE or (name.startswith("problem/") and name.endswith(".md")))
              or not ((old / name).is_file() and (new / name).is_file())]
     if other:
         raise CarryError(f"more than the statement's words differs: {', '.join(other[:8])}")

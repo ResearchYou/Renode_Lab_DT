@@ -236,7 +236,7 @@ A session is what the participant read and what the grader answered. A round the
 participant's surface (statement, starter, notes) is byte for byte the same and every judged submission of the round, flown
 again at its own seeds, gets the same verdict and the same failed checks. `factory/bin/carry_round.py` refuses on the first and
 measures the second; one submission that does not repeat, and the round does not count. A changed word in a statement needs a new round,
-with one exception (`pack --reworded REASON`, since 31 December): the statement alone differs, in at most 40 lines, and only in what it says about
+with one exception (`pack --reworded REASON`, since 31 December): only the statement and `renode/README.md` (which repeats the budget) differ, in at most 40 lines, and only in what they say about
 how a run is ended, repeated or reported (the paragraph every new version of the kit changes). Whoever carries the round reads the diff; a requirement,
 a number the firmware is judged by, a file or a hint is never "reworded". The gate prints the reason and the number of lines beside the round.
 

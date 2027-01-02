@@ -198,6 +198,16 @@ def test_a_reworded_statement_is_carried_with_its_reason(world, capsys):
     assert list((world / "results").rglob("carried-d3.json")) and not (world / "out/REGRESSION.json").exists()
 
 
+def test_the_note_on_the_run_may_repeat_the_new_budget(world):
+    surface(world, "d3", "read this instead")
+    for tag, budget in (("d1", 1200), ("d3", 860)):
+        (world / f"demo-{tag}/renode").mkdir(exist_ok=True)
+        (world / f"demo-{tag}/renode/README.md").write_text(f"a processor budget of {budget} s\n")
+    args = (world / "out", "demo", SOURCE, "d1", "d3", world / "sessions", world / "results", (world / "demo-d1", world / "demo-d3"))
+    assert len(cr.pack(*args, reason="the budget of a run")) == 4
+    assert fly(world, SAME)["reworded"] == {"files": ["problem/problem.md", "renode/README.md"], "lines": 4, "reason": "the budget of a run"}
+
+
 @pytest.mark.parametrize("statement, code, reason, why", [
     ("read this", "int main2;", "words", "more than the statement's words differs: firmware/src/main.c"),
     ("\n".join(map(str, range(41))), "int main;", "words", "42 lines of the statement differ"),
