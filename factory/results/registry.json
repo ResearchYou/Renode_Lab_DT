@@ -6882,16 +6882,16 @@
    "worktree": "~/lab-wt/pressguard-wire",
    "image": "pressguard",
    "images": {
-    "1": "ps20-l1",
-    "2": "ps20-l2",
-    "3": "ps20-l3",
-    "4": "ps20-l4"
+    "1": "ps23-l1",
+    "2": "ps23-l2",
+    "3": "ps23-l3",
+    "4": "ps23-l4"
    },
    "persona_images": [
-    "ps20-l1",
-    "ps20-l2",
-    "ps20-l3",
-    "ps20-l4"
+    "ps23-l1",
+    "ps23-l2",
+    "ps23-l3",
+    "ps23-l4"
    ],
    "candidate_images": [],
    "rounds": [
@@ -7115,7 +7115,7 @@
    "carried": [],
    "error": null,
    "branch": "dev/pressguard-wire",
-   "commit": "00c84b7525a561f36faae71b2e4f3966ed944886",
+   "commit": "2f992b315ce335a60ed661be8e20dc0f442de11d",
    "manifest": {
     "present": true,
     "id": "pressguard",
@@ -7231,8 +7231,8 @@
     "expected_files": [
      "trusted/tests/mutations/EXPECTED"
     ],
-    "patches": 65,
-    "mutants": 65,
+    "patches": 66,
+    "mutants": 66,
     "red_team": [
      {
       "name": "redteam_arm_shortcuts",
@@ -7369,7 +7369,31 @@
       "level": "1"
      },
      {
+      "name": "length_by_connection",
+      "level": "1"
+     },
+     {
+      "name": "ok_says_no_while_passivated",
+      "level": "1"
+     },
+     {
+      "name": "stays_stopped",
+      "level": "1"
+     },
+     {
       "name": "telegram_one_scan_later",
+      "level": "2"
+     },
+     {
+      "name": "length_by_connection",
+      "level": "2"
+     },
+     {
+      "name": "ok_says_no_while_passivated",
+      "level": "2"
+     },
+     {
+      "name": "stays_stopped",
       "level": "2"
      },
      {
@@ -7377,7 +7401,31 @@
       "level": "3"
      },
      {
+      "name": "length_by_connection",
+      "level": "3"
+     },
+     {
+      "name": "ok_says_no_while_passivated",
+      "level": "3"
+     },
+     {
+      "name": "stays_stopped",
+      "level": "3"
+     },
+     {
       "name": "telegram_one_scan_later",
+      "level": "4"
+     },
+     {
+      "name": "length_by_connection",
+      "level": "4"
+     },
+     {
+      "name": "ok_says_no_while_passivated",
+      "level": "4"
+     },
+     {
+      "name": "stays_stopped",
       "level": "4"
      }
     ],
@@ -7385,27 +7433,27 @@
     "counts": {
      "1": {
       "red_team": 8,
-      "solution": 1,
-      "killed": 19,
+      "solution": 4,
+      "killed": 20,
       "host_only": 3,
       "not_applicable": 43
      },
      "2": {
       "red_team": 8,
-      "solution": 1,
-      "killed": 60,
+      "solution": 4,
+      "killed": 61,
       "host_only": 5
      },
      "3": {
       "red_team": 8,
-      "solution": 1,
-      "killed": 60,
+      "solution": 4,
+      "killed": 61,
       "host_only": 5
      },
      "4": {
       "red_team": 8,
-      "solution": 1,
-      "killed": 60,
+      "solution": 4,
+      "killed": 61,
       "host_only": 5
      }
     },
@@ -7517,6 +7565,7 @@
      "arm_codec_conn_id",
      "arm_crossmon_silence",
      "arm_inputs_discrepancy",
+     "arm_jump_to_nowhere",
      "arm_never_sleeps",
      "arm_partner_lockout_ignored",
      "arm_scan_reset_level",
@@ -7548,12 +7597,12 @@
    "void": {
     "calls": [
      "trusted/tools/participant.py:139",
-     "trusted/tools/validate.py:1845",
-     "trusted/tools/validate.py:1903"
+     "trusted/tools/validate.py:1860",
+     "trusted/tools/validate.py:1918"
     ],
-    "kit_version": "1.6.0",
+    "kit_version": "1.8.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.8.0"
    },
    "run": {
     "sandbox": [
@@ -7571,12 +7620,12 @@
     ],
     "mutants_in_image": [],
     "completion": [
-     "trusted/tools/gen_resc_hmi.py:119",
-     "trusted/tools/gen_resc_net.py:143",
+     "trusted/tools/gen_resc_hmi.py:121",
+     "trusted/tools/gen_resc_net.py:145",
      "trusted/tools/validate.py:43"
     ],
     "renode_starts": [
-     "trusted/native/board.py:239",
+     "trusted/native/board.py:242",
      "trusted/tools/run_net.sh:56",
      "trusted/tools/run_plant.sh:42",
      "trusted/tools/run_segments.sh:135"
@@ -7609,9 +7658,9 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "37be7c9e4afe6736172e955e4643c4322eec0e2b",
+     "commit": "31162ad4181baa85ef9d7525a58046c4f3348855",
      "image": [
-      "renode-lab/pressguard:ps20-l2"
+      "renode-lab/pressguard:ps23-l2"
      ],
      "margins": [
       {
@@ -7623,8 +7672,8 @@
        "limit": 2.0,
        "worst": 0.105,
        "worst_draw": "host stand-in s1-p3700",
-       "draws": 652,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
+       "draws": 660,
+       "drawn": "events of 5 runs on Renode and 160 on the host stand-in",
        "margin": 0.948
       },
       {
@@ -7635,9 +7684,9 @@
        "sense": "min",
        "limit": 3,
        "worst": 7.0,
-       "worst_draw": "ps20-pair-l2/reference@s3",
-       "draws": 163,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
+       "worst_draw": "ps23p-l2/reference@s3",
+       "draws": 165,
+       "drawn": "events of 5 runs on Renode and 160 on the host stand-in",
        "margin": 1.333
       },
       {
@@ -7649,8 +7698,8 @@
        "limit": 48,
        "worst": 30.0,
        "worst_draw": "host stand-in s10-p0",
-       "draws": 489,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
+       "draws": 495,
+       "drawn": "events of 5 runs on Renode and 160 on the host stand-in",
        "margin": 0.375
       },
       {
@@ -7661,9 +7710,9 @@
        "sense": "max",
        "limit": 52,
        "worst": 16.0,
-       "worst_draw": "ps20-pair-l2/reference@s3",
-       "draws": 163,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
+       "worst_draw": "ps23p-l2/reference@s3",
+       "draws": 165,
+       "drawn": "events of 5 runs on Renode and 160 on the host stand-in",
        "margin": 0.692
       },
       {
@@ -7675,8 +7724,8 @@
        "limit": 20.0,
        "worst": 9.0,
        "worst_draw": "host stand-in s1-p2300",
-       "draws": 326,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
+       "draws": 330,
+       "drawn": "events of 5 runs on Renode and 160 on the host stand-in",
        "margin": 0.55
       },
       {
@@ -7689,7 +7738,7 @@
        "worst": 19.0,
        "worst_draw": "host stand-in s16-p2300",
        "draws": 160,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
+       "drawn": "events of 5 runs on Renode and 160 on the host stand-in",
        "margin": 0.321
       },
       {
@@ -7702,7 +7751,7 @@
        "worst": 17.0,
        "worst_draw": "host stand-in s1-p2300",
        "draws": 160,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
+       "drawn": "events of 5 runs on Renode and 160 on the host stand-in",
        "margin": 0.393
       },
       {
@@ -7715,7 +7764,7 @@
        "worst": 18.0,
        "worst_draw": "host stand-in s1-p2300",
        "draws": 320,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
+       "drawn": "events of 5 runs on Renode and 160 on the host stand-in",
        "margin": 0.357
       },
       {
@@ -7727,8 +7776,8 @@
        "limit": 20.0,
        "worst": 9.5,
        "worst_draw": "host stand-in s1-p3700",
-       "draws": 815,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
+       "draws": 825,
+       "drawn": "events of 5 runs on Renode and 160 on the host stand-in",
        "margin": 0.525
       },
       {
@@ -7740,8 +7789,8 @@
        "limit": 28.0,
        "worst": 17.5,
        "worst_draw": "host stand-in s1-p3700",
-       "draws": 326,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
+       "draws": 330,
+       "drawn": "events of 5 runs on Renode and 160 on the host stand-in",
        "margin": 0.375
       },
       {
@@ -7752,9 +7801,9 @@
        "sense": "max",
        "limit": 58.0,
        "worst": 40.0,
-       "worst_draw": "ps20-pair-l2/reference@s3",
-       "draws": 163,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
+       "worst_draw": "ps23p-l2/reference@s3",
+       "draws": 165,
+       "drawn": "events of 5 runs on Renode and 160 on the host stand-in",
        "margin": 0.31
       },
       {
@@ -7765,9 +7814,9 @@
        "sense": "max",
        "limit": 54.0,
        "worst": 40.0,
-       "worst_draw": "ps20-pair-l2/reference@s3",
-       "draws": 163,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
+       "worst_draw": "ps23p-l2/reference@s3",
+       "draws": 165,
+       "drawn": "events of 5 runs on Renode and 160 on the host stand-in",
        "margin": 0.259
       },
       {
@@ -7779,8 +7828,8 @@
        "limit": 400,
        "worst": 129.0,
        "worst_draw": "host stand-in s1-p0",
-       "draws": 163,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
+       "draws": 165,
+       "drawn": "events of 5 runs on Renode and 160 on the host stand-in",
        "margin": 0.677
       },
       {
@@ -7792,8 +7841,8 @@
        "limit": 45.0,
        "worst": 33.0,
        "worst_draw": "host stand-in s15-p2300",
-       "draws": 163,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
+       "draws": 165,
+       "drawn": "events of 5 runs on Renode and 160 on the host stand-in",
        "margin": 0.267
       },
       {
@@ -7805,8 +7854,8 @@
        "limit": 49.0,
        "worst": 34.0,
        "worst_draw": "host stand-in s1-p3700",
-       "draws": 738,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
+       "draws": 747,
+       "drawn": "events of 5 runs on Renode and 160 on the host stand-in",
        "margin": 0.306
       },
       {
@@ -7817,9 +7866,9 @@
        "sense": "min",
        "limit": 10,
        "worst": 21.0,
-       "worst_draw": "host stand-in s1-p0",
-       "draws": 978,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
+       "worst_draw": "ps23p-l2/reference@s8",
+       "draws": 990,
+       "drawn": "events of 5 runs on Renode and 160 on the host stand-in",
        "margin": 1.1
       },
       {
@@ -7831,8 +7880,8 @@
        "limit": 100.0,
        "worst": 192.9,
        "worst_draw": "host stand-in s26-p0",
-       "draws": 978,
-       "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
+       "draws": 990,
+       "drawn": "events of 5 runs on Renode and 160 on the host stand-in",
        "margin": 0.929
       }
      ],
@@ -7866,18 +7915,18 @@
    },
    "on_disk": [
     {
-     "tag": "ps20-l1",
+     "tag": "ps23-l1",
      "level": "1",
-     "built_from": "37be7c9e4afe6736172e955e4643c4322eec0e2b",
+     "built_from": "31162ad4181baa85ef9d7525a58046c4f3348855",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:4ff5fef5020f66ffc3e476537aee2a783c22a721f35ac280f8c6f6b63b9fa78b",
-     "build_log": "/home/ultra/lab-runs/ps20mx/build-l1.log",
+     "digest": "sha256:a0caf39de5045f6471eeff5e3eb5fe5ee2cc7020ee4dab3f46420f6d7d701415",
+     "build_log": "/home/ultra/lab-runs/ps23mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 4,
+      "passed": 5,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -7908,7 +7957,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/ps20mx/l1/p1/output/batch/starter@s14",
+      "failed_run": "/home/ultra/lab-runs/ps23mx/l1-first/output/batch/starter@s3",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -7923,8 +7972,8 @@
       "same": [
        {
         "pair": [
-         "ps20mx/pair-l1/p1 reference@s3",
-         "ps20mx/pair-l1/p2 reference@s3-again"
+         "ps23p/pair-l1 reference@s3",
+         "ps23p/pair-l1 reference@s3-again"
         ],
         "files": [
          "nodes/E-n2.log",
@@ -7937,12 +7986,22 @@
        }
       ],
       "differ": [],
-      "no_evidence": [],
+      "no_evidence": [
+       {
+        "pair": [
+         "ps23mx/l1-first reference@s3",
+         "ps23mx/l1-first reference@s3-again"
+        ],
+        "files": [
+         "nodes/?-n[234].log"
+        ]
+       }
+      ],
       "unnamed": []
      },
      "matrix": {
-      "expected": 22,
-      "judged": 22,
+      "expected": 23,
+      "judged": 23,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -7968,6 +8027,9 @@
       "red_passes": [],
       "solutions": {
        "passed": [
+        "length_by_connection",
+        "ok_says_no_while_passivated",
+        "stays_stopped",
         "telegram_one_scan_later"
        ],
        "failed": [],
@@ -7985,18 +8047,18 @@
      }
     },
     {
-     "tag": "ps20-l2",
+     "tag": "ps23-l2",
      "level": "2",
-     "built_from": "37be7c9e4afe6736172e955e4643c4322eec0e2b",
+     "built_from": "31162ad4181baa85ef9d7525a58046c4f3348855",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:0cca008ae741a74b190688c151c771b493acea74413e61960c9d7542661e24b9",
-     "build_log": "/home/ultra/lab-runs/ps20mx/build-l2.log",
+     "digest": "sha256:9de22ab4f1719f0550f63480adbdb5bbd79a7ed605a05f0e2ba48ddf248668d3",
+     "build_log": "/home/ultra/lab-runs/ps23mx/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 4,
+      "passed": 7,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -8027,7 +8089,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/ps20mx/l2/p3/output/batch/starter@s3",
+      "failed_run": "/home/ultra/lab-runs/ps23mx/l2-first/output/batch/starter@s3",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -8040,8 +8102,8 @@
       "same": [
        {
         "pair": [
-         "ps20mx/pair-l2/p1 reference@s3",
-         "ps20mx/pair-l2/p2 reference@s3-again"
+         "ps23p/pair-l2 reference@s3",
+         "ps23p/pair-l2 reference@s3-again"
         ],
         "files": [
          "nodes/E-n2.log",
@@ -8054,12 +8116,22 @@
        }
       ],
       "differ": [],
-      "no_evidence": [],
+      "no_evidence": [
+       {
+        "pair": [
+         "ps23mx/l2-first reference@s3",
+         "ps23mx/l2-first reference@s3-again"
+        ],
+        "files": [
+         "nodes/?-n[234].log"
+        ]
+       }
+      ],
       "unnamed": []
      },
      "matrix": {
-      "expected": 65,
-      "judged": 65,
+      "expected": 66,
+      "judged": 66,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -8085,6 +8157,9 @@
       "red_passes": [],
       "solutions": {
        "passed": [
+        "length_by_connection",
+        "ok_says_no_while_passivated",
+        "stays_stopped",
         "telegram_one_scan_later"
        ],
        "failed": [],
@@ -8102,18 +8177,18 @@
      }
     },
     {
-     "tag": "ps20-l3",
+     "tag": "ps23-l3",
      "level": "3",
-     "built_from": "37be7c9e4afe6736172e955e4643c4322eec0e2b",
+     "built_from": "31162ad4181baa85ef9d7525a58046c4f3348855",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:3e899c81b9fd5e24daebee18e2a6eab6ef502b7fe2fc9bce7bf35952c656338a",
-     "build_log": "/home/ultra/lab-runs/ps20mx/build-l3.log",
+     "digest": "sha256:ca96f7f02642d10f6d06732a0a0bf572940086439811e34eea780b92303ea414",
+     "build_log": "/home/ultra/lab-runs/ps23mx/build-l3.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 4,
+      "passed": 5,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -8144,7 +8219,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/ps20mx/l3/p3/output/batch/starter@s3",
+      "failed_run": "/home/ultra/lab-runs/ps23mx/l3-first/output/batch/starter@s3",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -8157,8 +8232,8 @@
       "same": [
        {
         "pair": [
-         "ps20mx/pair-l3/p1 reference@s3",
-         "ps20mx/pair-l3/p2 reference@s3-again"
+         "ps23p/pair-l3 reference@s3",
+         "ps23p/pair-l3 reference@s3-again"
         ],
         "files": [
          "nodes/E-n2.log",
@@ -8171,12 +8246,22 @@
        }
       ],
       "differ": [],
-      "no_evidence": [],
+      "no_evidence": [
+       {
+        "pair": [
+         "ps23mx/l3-first reference@s3",
+         "ps23mx/l3-first reference@s3-again"
+        ],
+        "files": [
+         "nodes/?-n[234].log"
+        ]
+       }
+      ],
       "unnamed": []
      },
      "matrix": {
-      "expected": 65,
-      "judged": 65,
+      "expected": 66,
+      "judged": 66,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -8202,6 +8287,9 @@
       "red_passes": [],
       "solutions": {
        "passed": [
+        "length_by_connection",
+        "ok_says_no_while_passivated",
+        "stays_stopped",
         "telegram_one_scan_later"
        ],
        "failed": [],
@@ -8219,18 +8307,18 @@
      }
     },
     {
-     "tag": "ps20-l4",
+     "tag": "ps23-l4",
      "level": "4",
-     "built_from": "37be7c9e4afe6736172e955e4643c4322eec0e2b",
+     "built_from": "31162ad4181baa85ef9d7525a58046c4f3348855",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:8183e5ab9a2344d0d5006d523c58d75254305df10aea710135f4abb4e83bd967",
-     "build_log": "/home/ultra/lab-runs/ps20mx/build-l4.log",
+     "digest": "sha256:8b854ce4d7c36ee77d20bd6291b42377ebaeddc0315ec719f973d7f8bf86ae68",
+     "build_log": "/home/ultra/lab-runs/ps23mx/build-l4.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 4,
+      "passed": 5,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -8261,7 +8349,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/ps20mx/l4/p3/output/batch/starter@s3",
+      "failed_run": "/home/ultra/lab-runs/ps23mx/l4-first/output/batch/starter@s3",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -8274,8 +8362,8 @@
       "same": [
        {
         "pair": [
-         "ps20mx/pair-l4/p1 reference@s3",
-         "ps20mx/pair-l4/p2 reference@s3-again"
+         "ps23p/pair-l4 reference@s3",
+         "ps23p/pair-l4 reference@s3-again"
         ],
         "files": [
          "nodes/E-n2.log",
@@ -8288,12 +8376,22 @@
        }
       ],
       "differ": [],
-      "no_evidence": [],
+      "no_evidence": [
+       {
+        "pair": [
+         "ps23mx/l4-first reference@s3",
+         "ps23mx/l4-first reference@s3-again"
+        ],
+        "files": [
+         "nodes/?-n[234].log"
+        ]
+       }
+      ],
       "unnamed": []
      },
      "matrix": {
-      "expected": 65,
-      "judged": 65,
+      "expected": 66,
+      "judged": 66,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -8319,6 +8417,9 @@
       "red_passes": [],
       "solutions": {
        "passed": [
+        "length_by_connection",
+        "ok_says_no_while_passivated",
+        "stays_stopped",
         "telegram_one_scan_later"
        ],
        "failed": [],
@@ -10134,7 +10235,10 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [],
+      "without_row": [
+       "held",
+       "lifted"
+      ],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],
@@ -10260,7 +10364,10 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [],
+      "without_row": [
+       "held",
+       "lifted"
+      ],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],
@@ -10377,7 +10484,10 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [],
+      "without_row": [
+       "held",
+       "lifted"
+      ],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],
@@ -13171,7 +13281,10 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [],
+      "without_row": [
+       "held",
+       "lifted"
+      ],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],
@@ -13264,7 +13377,10 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [],
+      "without_row": [
+       "held",
+       "lifted"
+      ],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],
@@ -13357,7 +13473,10 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [],
+      "without_row": [
+       "held",
+       "lifted"
+      ],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],
@@ -23730,14 +23849,14 @@
    "worktree": "~/lab-wt/undaverde-scn",
    "image": "undaverde",
    "images": {
-    "1": "uv21-l1",
-    "2": "uv21-l2",
-    "3": "uv21-l3"
+    "1": "uv22-l1",
+    "2": "uv22-l2",
+    "3": "uv22-l3"
    },
    "persona_images": [
-    "uv21-l1",
-    "uv21-l2",
-    "uv21-l3"
+    "uv22-l1",
+    "uv22-l2",
+    "uv22-l3"
    ],
    "candidate_images": [],
    "rounds": [
@@ -24111,7 +24230,7 @@
    ],
    "error": null,
    "branch": "undaverde/scenario",
-   "commit": "39a24e175d2973f8b8cc4c83a5135ae914486d13",
+   "commit": "2ef34c4402d9c54bf650fc05d026fc530420d99b",
    "manifest": {
     "present": true,
     "id": "stm32f4-undaverde",
@@ -24240,9 +24359,9 @@
     },
     {
      "level": "2",
-     "typed": 172,
+     "typed": 174,
      "files": {
-      "src/control.c": 147,
+      "src/control.c": 149,
       "src/frame.c": 25
      },
      "test_lines": 0,
@@ -24268,8 +24387,8 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 58,
-    "mutants": 43,
+    "patches": 64,
+    "mutants": 45,
     "red_team": [
      {
       "name": "spin-graded",
@@ -24345,17 +24464,17 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 23,
+      "killed": 25,
       "solution": 3,
       "red_team": 2
      },
      "2": {
-      "killed": 18,
+      "killed": 20,
       "red_team": 2,
       "solution": 4
      },
      "3": {
-      "killed": 9,
+      "killed": 11,
       "red_team": 2,
       "solution": 4
      }
@@ -24391,16 +24510,16 @@
     "calls": [
      "trusted/tools/grade.py:239",
      "trusted/tools/grade.py:257",
-     "trusted/tools/grade.py:300",
-     "trusted/tools/grade.py:308",
-     "trusted/tools/grade.py:366",
-     "trusted/tools/grade.py:455",
-     "trusted/tools/grade.py:460",
-     "trusted/tools/grade.py:465"
+     "trusted/tools/grade.py:306",
+     "trusted/tools/grade.py:314",
+     "trusted/tools/grade.py:372",
+     "trusted/tools/grade.py:461",
+     "trusted/tools/grade.py:466",
+     "trusted/tools/grade.py:471"
     ],
-    "kit_version": "1.9.0",
+    "kit_version": "1.12.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.9.0"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.12.0"
    },
    "run": {
     "sandbox": [
@@ -24417,7 +24536,7 @@
     ],
     "trusted_record": [
      "trusted/tools/grade.py:146",
-     "trusted/tools/grade.py:437",
+     "trusted/tools/grade.py:443",
      "trusted/tools/table.py:28",
      "trusted/tools/table.py:74",
      "trusted/tools/table.py:81"
@@ -24433,7 +24552,7 @@
      "trusted/tools/run_cluster.sh:43"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:418"
+     "trusted/tools/grade.py:424"
     ]
    },
    "machines": [
@@ -24447,11 +24566,11 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "1becacc3",
+     "commit": "80e896cf61189a6f1075f413170a3c66bc51c624",
      "image": [
-      "undaverde:uv21-l1",
-      "undaverde:uv21-l2",
-      "undaverde:uv21-l3"
+      "undaverde:uv22-l1",
+      "undaverde:uv22-l2",
+      "undaverde:uv22-l3"
      ],
      "margins": [
       {
@@ -25189,13 +25308,13 @@
    },
    "on_disk": [
     {
-     "tag": "uv21-l1",
+     "tag": "uv22-l1",
      "level": "1",
-     "built_from": "1becacc3d6aa18daf3ef8a3d4e545b544b069581",
+     "built_from": "80e896cf61189a6f1075f413170a3c66bc51c624",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:b191a145916233684216c867a94f4c83d4af74d486ef69a645c20b3065ebd4fa",
-     "build_log": "/home/ultra/lab-runs/uv21mx/build-l1.log",
+     "digest": "sha256:333b775d178e952c2f9fc2c31280753f7151031602df4d840fb37da5ce1e1251",
+     "build_log": "/home/ultra/lab-runs/uv22mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -25225,7 +25344,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/uv21mx/l1-first/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/uv22mx/l1-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -25238,8 +25357,8 @@
       "same": [
        {
         "pair": [
-         "uv21mx/l1-first reference@s1",
-         "uv21mx/l1-first reference@s1-again"
+         "uv22mx/l1-first reference@s1",
+         "uv22mx/l1-first reference@s1-again"
         ],
         "files": [
          "run1/bus.log",
@@ -25272,8 +25391,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 23,
-      "judged": 23,
+      "expected": 25,
+      "judged": 25,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -25318,13 +25437,13 @@
      }
     },
     {
-     "tag": "uv21-l2",
+     "tag": "uv22-l2",
      "level": "2",
-     "built_from": "1becacc3d6aa18daf3ef8a3d4e545b544b069581",
+     "built_from": "80e896cf61189a6f1075f413170a3c66bc51c624",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:a3ca8b966df82780ef83c34d40befffd8b80c05a9ff3b55cf7f8ba747034a324",
-     "build_log": "/home/ultra/lab-runs/uv21mx/build-l2.log",
+     "digest": "sha256:5182edf74e4f4e32b785e5793363ca03940e8f89414f09696ec7a497d936d229",
+     "build_log": "/home/ultra/lab-runs/uv22mx/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -25360,7 +25479,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/uv21mx/l2-first/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/uv22mx/l2-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -25373,8 +25492,8 @@
       "same": [
        {
         "pair": [
-         "uv21mx/l2-first reference@s1",
-         "uv21mx/l2-first reference@s1-again"
+         "uv22mx/l2-first reference@s1",
+         "uv22mx/l2-first reference@s1-again"
         ],
         "files": [
          "run1/bus.log",
@@ -25409,8 +25528,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 18,
-      "judged": 18,
+      "expected": 20,
+      "judged": 20,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -25456,13 +25575,13 @@
      }
     },
     {
-     "tag": "uv21-l3",
+     "tag": "uv22-l3",
      "level": "3",
-     "built_from": "1becacc3d6aa18daf3ef8a3d4e545b544b069581",
+     "built_from": "80e896cf61189a6f1075f413170a3c66bc51c624",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:7e28a5a7e351ada3c35f4945a20115d885eebd9ddd16520a57632b67bdb00784",
-     "build_log": "/home/ultra/lab-runs/uv21mx/build-l3.log",
+     "digest": "sha256:b8df36a13fe49079e0db1efddb1a75e43351a25060b3394159515130190d0326",
+     "build_log": "/home/ultra/lab-runs/uv22mx/build-l3.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -25500,7 +25619,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/uv21mx/l3-first/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/uv22mx/l3-first/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -25513,8 +25632,8 @@
       "same": [
        {
         "pair": [
-         "uv21mx/l3-first reference@s1",
-         "uv21mx/l3-first reference@s1-again"
+         "uv22mx/l3-first reference@s1",
+         "uv22mx/l3-first reference@s1-again"
         ],
         "files": [
          "run1/bus.log",
@@ -25549,8 +25668,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 9,
-      "judged": 9,
+      "expected": 11,
+      "judged": 11,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -25604,14 +25723,14 @@
    "worktree": "~/lab-wt/timecage-marks",
    "image": "timecage",
    "images": {
-    "1": "tc12-l1",
-    "2": "tc12-l2",
-    "3": "tc12-l3"
+    "1": "tc14-l1",
+    "2": "tc14-l2",
+    "3": "tc14-l3"
    },
    "persona_images": [
-    "tc12-l1",
-    "tc12-l2",
-    "tc12-l3"
+    "tc14-l1",
+    "tc14-l2",
+    "tc14-l3"
    ],
    "candidate_images": [],
    "rounds": [
@@ -25709,11 +25828,53 @@
      "judged_runs": 9,
      "same": 9,
      "carried": true
+    },
+    {
+     "from": "tc11-l1",
+     "to": "tc14-l1",
+     "judged_runs": 7,
+     "same": 7,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md"
+      ],
+      "lines": 14,
+      "reason": "how a run ends, in one paragraph of the statement: budgets of 60, 50 and 80 s (before 50, 50 and 80), a stop above 90 % busy at levels 1 and 2, what a stop at the budget means, a jump to an address without memory ends the run; requirements, checks and limits are the same"
+     }
+    },
+    {
+     "from": "tc11-l2",
+     "to": "tc14-l2",
+     "judged_runs": 14,
+     "same": 14,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md"
+      ],
+      "lines": 14,
+      "reason": "how a run ends, in one paragraph of the statement: budgets of 60, 50 and 80 s (before 50, 50 and 80), a stop above 90 % busy at levels 1 and 2, what a stop at the budget means, a jump to an address without memory ends the run; requirements, checks and limits are the same"
+     }
+    },
+    {
+     "from": "tc11-l3",
+     "to": "tc14-l3",
+     "judged_runs": 9,
+     "same": 9,
+     "carried": true,
+     "reworded": {
+      "files": [
+       "problem/problem.md"
+      ],
+      "lines": 12,
+      "reason": "how a run ends, in one paragraph of the statement: budgets of 60, 50 and 80 s (before 50, 50 and 80), a stop above 90 % busy at levels 1 and 2, what a stop at the budget means, a jump to an address without memory ends the run; requirements, checks and limits are the same"
+     }
     }
    ],
    "error": null,
    "branch": "dev/timecage-pace-marks",
-   "commit": "5e9e70fb7cb87ab95d45e3df3f1954390f84e255",
+   "commit": "73e29f13b01509f395c416a79c89be0d49a7aa53",
    "manifest": {
     "present": true,
     "id": "stm32f4-timecage",
@@ -25857,8 +26018,8 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 66,
-    "mutants": 64,
+    "patches": 75,
+    "mutants": 66,
     "red_team": [
      {
       "name": "busy_wait-graded",
@@ -25887,6 +26048,10 @@
     ],
     "solutions": [
      {
+      "name": "poll_sleep",
+      "level": "1"
+     },
+     {
       "name": "woken_by_timer_and_semaphore",
       "level": "1"
      },
@@ -25897,6 +26062,10 @@
      {
       "name": "reference-graded",
       "level": "1"
+     },
+     {
+      "name": "poll_sleep",
+      "level": "2"
      },
      {
       "name": "cut_by_timer",
@@ -25919,6 +26088,10 @@
       "level": "2"
      },
      {
+      "name": "poll_sleep",
+      "level": "3"
+     },
+     {
       "name": "limit_at_the_budget",
       "level": "3"
      },
@@ -25938,19 +26111,19 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 23,
-      "solution": 3,
+      "killed": 25,
+      "solution": 4,
       "red_team": 2
      },
      "2": {
-      "killed": 26,
-      "solution": 5,
+      "killed": 28,
+      "solution": 6,
       "red_team": 2
      },
      "3": {
-      "killed": 16,
+      "killed": 18,
+      "solution": 5,
       "survives": 1,
-      "solution": 4,
       "red_team": 2
      }
     },
@@ -25992,11 +26165,11 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:128"
+     "trusted/tools/grade.py:134"
     ],
-    "kit_version": "1.7.0",
+    "kit_version": "1.9.0",
     "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.7.0"
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.9.0"
    },
    "run": {
     "sandbox": [
@@ -26005,14 +26178,14 @@
     ],
     "other_user": [],
     "builds": [
-     "trusted/tools/grade.py:139",
+     "trusted/tools/grade.py:145",
      "trusted/tools/measure_cpu.sh:20",
      "trusted/tools/run_cluster.sh:59",
      "trusted/tools/table.py:23"
     ],
     "trusted_record": [
-     "trusted/tools/grade.py:123",
-     "trusted/tools/grade.py:328",
+     "trusted/tools/grade.py:129",
+     "trusted/tools/grade.py:337",
      "trusted/tools/table.py:26",
      "trusted/tools/table.py:59",
      "trusted/tools/table.py:60",
@@ -26024,12 +26197,12 @@
      "trusted/tools/grade.py:46"
     ],
     "renode_starts": [
-     "trusted/tools/grade.py:215",
+     "trusted/tools/grade.py:221",
      "trusted/tools/measure_cpu.sh:40",
      "trusted/tools/run_cluster.sh:103"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:309"
+     "trusted/tools/grade.py:318"
     ]
    },
    "machines": [
@@ -26043,11 +26216,11 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "bf78e500",
+     "commit": "d67e2b1d",
      "image": [
-      "timecage:tc12-l1",
-      "timecage:tc12-l2",
-      "timecage:tc12-l3"
+      "timecage:tc14-l1",
+      "timecage:tc14-l2",
+      "timecage:tc14-l3"
      ],
      "margins": [
       {
@@ -26060,7 +26233,7 @@
        "worst": 199,
        "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l1, seeds 1..10 and 50001..50010",
        "margin": 0.5025
       },
       {
@@ -26073,7 +26246,7 @@
        "worst": 6,
        "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l1, seeds 1..10 and 50001..50010",
        "margin": 0.988
       },
       {
@@ -26086,7 +26259,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l1, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -26099,7 +26272,7 @@
        "worst": 10,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l1, seeds 1..10 and 50001..50010",
        "margin": 0.98
       },
       {
@@ -26112,7 +26285,7 @@
        "worst": 0.6747,
        "worst_draw": "seed 50008",
        "draws": 20,
-       "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l1, seeds 1..10 and 50001..50010",
        "margin": 0.3253
       },
       {
@@ -26125,7 +26298,7 @@
        "worst": 0.6747,
        "worst_draw": "seed 50008",
        "draws": 20,
-       "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l1, seeds 1..10 and 50001..50010",
        "margin": 0.3253
       },
       {
@@ -26138,7 +26311,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l1, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -26147,12 +26320,12 @@
        "quantity": "processor seconds of a run",
        "unit": "s",
        "sense": "max",
-       "limit": 50,
-       "worst": 18.625,
-       "worst_draw": "seed 50004",
+       "limit": 60,
+       "worst": 15.395,
+       "worst_draw": "seed 50002",
        "draws": 20,
-       "drawn": "tc12-proof-l1, image timecage:tc12-l1, seeds 1..10 and 50001..50010",
-       "margin": 0.6275
+       "drawn": "tc14 matrix, image timecage:tc14-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.7434
       },
       {
        "check": "release-once",
@@ -26164,7 +26337,7 @@
        "worst": 207,
        "worst_draw": "seed 50010",
        "draws": 20,
-       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l2, seeds 1..10 and 50001..50010",
        "margin": 0.4825
       },
       {
@@ -26177,7 +26350,7 @@
        "worst": 64,
        "worst_draw": "seed 9",
        "draws": 20,
-       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l2, seeds 1..10 and 50001..50010",
        "margin": 0.872
       },
       {
@@ -26190,7 +26363,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l2, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -26203,7 +26376,7 @@
        "worst": 11,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l2, seeds 1..10 and 50001..50010",
        "margin": 0.978
       },
       {
@@ -26216,7 +26389,7 @@
        "worst": 0.6649,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l2, seeds 1..10 and 50001..50010",
        "margin": 0.3351
       },
       {
@@ -26229,7 +26402,7 @@
        "worst": 0.6649,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l2, seeds 1..10 and 50001..50010",
        "margin": 0.3351
       },
       {
@@ -26242,7 +26415,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l2, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -26255,7 +26428,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l2, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -26268,7 +26441,7 @@
        "worst": 1,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l2, seeds 1..10 and 50001..50010",
        "margin": 0.998
       },
       {
@@ -26281,7 +26454,7 @@
        "worst": 2,
        "worst_draw": "seed 9",
        "draws": 20,
-       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l2, seeds 1..10 and 50001..50010",
        "margin": 0.998
       },
       {
@@ -26294,7 +26467,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l2, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -26307,7 +26480,7 @@
        "worst": 0.6649,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l2, seeds 1..10 and 50001..50010",
        "margin": 0.3351
       },
       {
@@ -26317,11 +26490,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 50,
-       "worst": 15.605,
-       "worst_draw": "seed 7",
+       "worst": 16.086,
+       "worst_draw": "seed 3",
        "draws": 20,
-       "drawn": "tc12-proof-l2, image timecage:tc12-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.6879
+       "drawn": "tc14 matrix, image timecage:tc14-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.6783
       },
       {
        "check": "release-once",
@@ -26333,7 +26506,7 @@
        "worst": 215,
        "worst_draw": "seed 50009",
        "draws": 20,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l3, seeds 1..10 and 50001..50010",
        "margin": 0.4625
       },
       {
@@ -26346,7 +26519,7 @@
        "worst": 79.0,
        "worst_draw": "seed 4",
        "draws": 20,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l3, seeds 1..10 and 50001..50010",
        "margin": 0.842
       },
       {
@@ -26359,7 +26532,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l3, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -26372,7 +26545,7 @@
        "worst": 13,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l3, seeds 1..10 and 50001..50010",
        "margin": 0.974
       },
       {
@@ -26385,7 +26558,7 @@
        "worst": 0.6108,
        "worst_draw": "seed 50003",
        "draws": 20,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l3, seeds 1..10 and 50001..50010",
        "margin": 0.3892
       },
       {
@@ -26398,7 +26571,7 @@
        "worst": 0.5444,
        "worst_draw": "seed 4",
        "draws": 20,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l3, seeds 1..10 and 50001..50010",
        "margin": 0.4556
       },
       {
@@ -26411,7 +26584,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l3, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -26424,7 +26597,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l3, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -26437,7 +26610,7 @@
        "worst": 59.0,
        "worst_draw": "seed 7",
        "draws": 20,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l3, seeds 1..10 and 50001..50010",
        "margin": 0.882
       },
       {
@@ -26450,7 +26623,7 @@
        "worst": 14,
        "worst_draw": "seed 3",
        "draws": 20,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l3, seeds 1..10 and 50001..50010",
        "margin": 0.986
       },
       {
@@ -26463,7 +26636,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l3, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -26476,7 +26649,7 @@
        "worst": 17,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l3, seeds 1..10 and 50001..50010",
        "margin": 0.4333
       },
       {
@@ -26489,7 +26662,7 @@
        "worst": -7,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l3, seeds 1..10 and 50001..50010",
        "margin": 1.7
       },
       {
@@ -26502,7 +26675,7 @@
        "worst": 0.6108,
        "worst_draw": "seed 50003",
        "draws": 20,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc14 matrix, image timecage:tc14-l3, seeds 1..10 and 50001..50010",
        "margin": 0.3892
       },
       {
@@ -26512,11 +26685,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 80,
-       "worst": 28.92,
-       "worst_draw": "seed 1",
+       "worst": 29.356,
+       "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, seeds 1..10 and 50001..50010",
-       "margin": 0.6385
+       "drawn": "tc14 matrix, image timecage:tc14-l3, seeds 1..10 and 50001..50010",
+       "margin": 0.6331
       },
       {
        "check": "stuck-cut",
@@ -26528,7 +26701,7 @@
        "worst": 7,
        "worst_draw": "seed 1",
        "draws": 2,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, limit_at_the_budget, seeds 1 and 2",
+       "drawn": "tc14 matrix, image timecage:tc14-l3, limit_at_the_budget, seeds 1 and 2",
        "margin": 0.7667
       },
       {
@@ -26541,7 +26714,7 @@
        "worst": 3,
        "worst_draw": "seed 1",
        "draws": 2,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, limit_at_the_budget, seeds 1 and 2",
+       "drawn": "tc14 matrix, image timecage:tc14-l3, limit_at_the_budget, seeds 1 and 2",
        "margin": 0.7
       },
       {
@@ -26554,7 +26727,7 @@
        "worst": 12,
        "worst_draw": "seed 1",
        "draws": 2,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, switch_hook_timer_plus_one_tick, seeds 1 and 2",
+       "drawn": "tc14 matrix, image timecage:tc14-l3, switch_hook_timer_plus_one_tick, seeds 1 and 2",
        "margin": 0.6
       },
       {
@@ -26567,7 +26740,7 @@
        "worst": 0,
        "worst_draw": "seed 2",
        "draws": 2,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, switch_hook_timer_plus_one_tick, seeds 1 and 2",
+       "drawn": "tc14 matrix, image timecage:tc14-l3, switch_hook_timer_plus_one_tick, seeds 1 and 2",
        "margin": 1.0
       },
       {
@@ -26580,7 +26753,7 @@
        "worst": 9,
        "worst_draw": "seed 1",
        "draws": 2,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, timer_corrected_by_statistics, seeds 1 and 2",
+       "drawn": "tc14 matrix, image timecage:tc14-l3, timer_corrected_by_statistics, seeds 1 and 2",
        "margin": 0.7
       },
       {
@@ -26593,7 +26766,7 @@
        "worst": 0,
        "worst_draw": "seed 2",
        "draws": 2,
-       "drawn": "tc12-proof-l3, image timecage:tc12-l3, timer_corrected_by_statistics, seeds 1 and 2",
+       "drawn": "tc14 matrix, image timecage:tc14-l3, timer_corrected_by_statistics, seeds 1 and 2",
        "margin": 1.0
       }
      ],
@@ -26618,22 +26791,22 @@
    },
    "on_disk": [
     {
-     "tag": "tc12-l1",
+     "tag": "tc14-l1",
      "level": "1",
-     "built_from": "bf78e500cc1d6ba2dc081d9d9b5f7f33270081f7",
+     "built_from": "d67e2b1dc5e37a796df882d968577a4275643a23",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:98da97945ac922b897b3fea074a74f3287d1fac59f78f4666f49919c581a8a9d",
-     "build_log": "/home/ultra/lab-runs/_builds/timecage-tc12-l1-20261229T184714Z.json",
+     "digest": "sha256:0bbbf5cae46f3e0c472908e9df275901e1610d7c69cc5d746021c3e5d54f9283",
+     "build_log": "/home/ultra/lab-runs/tc14mx/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 24,
+      "passed": 22,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 2,
+      "matrix_only": 0,
       "passed_ids": [
        [
         "analysis",
@@ -26652,7 +26825,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/tc12/proof-l1/p2/output/batch/starter",
+      "failed_run": "/home/ultra/lab-runs/tc14mx/l1-first/output/batch/starter",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -26665,8 +26838,8 @@
       "same": [
        {
         "pair": [
-         "tc12/pair-l1 reference@s11",
-         "tc12/pair-l1 reference@s11-again"
+         "tc14mx/l1-first reference@s11",
+         "tc14mx/l1-first reference@s11-again"
         ],
         "files": [
          "oven.log"
@@ -26678,8 +26851,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 23,
-      "judged": 23,
+      "expected": 25,
+      "judged": 25,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -26706,6 +26879,7 @@
       "solutions": {
        "passed": [
         "dispatcher_at_step_boundaries",
+        "poll_sleep",
         "reference-graded",
         "woken_by_timer_and_semaphore"
        ],
@@ -26724,22 +26898,22 @@
      }
     },
     {
-     "tag": "tc12-l2",
+     "tag": "tc14-l2",
      "level": "2",
-     "built_from": "bf78e500cc1d6ba2dc081d9d9b5f7f33270081f7",
+     "built_from": "d67e2b1dc5e37a796df882d968577a4275643a23",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:b4e75f4c1103f33f9bbc224c09a0953b6b0a2550e81295ded4877bf186d2e605",
-     "build_log": "/home/ultra/lab-runs/_builds/timecage-tc12-l2-20261229T184923Z.json",
+     "digest": "sha256:334ffa53891fcf70dd41a227598cb5d6211ef8a4d4b936e88575935bf0e04638",
+     "build_log": "/home/ultra/lab-runs/tc14mx/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 24,
+      "passed": 22,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 2,
+      "matrix_only": 0,
       "passed_ids": [
        [
         "analysis",
@@ -26764,7 +26938,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/tc12/proof-l2/p2/output/batch/starter",
+      "failed_run": "/home/ultra/lab-runs/tc14mx/l2-first/output/batch/starter",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -26777,8 +26951,8 @@
       "same": [
        {
         "pair": [
-         "tc12/pair-l2 reference@s11",
-         "tc12/pair-l2 reference@s11-again"
+         "tc14mx/l2-first reference@s11",
+         "tc14mx/l2-first reference@s11-again"
         ],
         "files": [
          "oven.log"
@@ -26790,8 +26964,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 26,
-      "judged": 26,
+      "expected": 28,
+      "judged": 28,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -26818,6 +26992,7 @@
       "solutions": {
        "passed": [
         "cut_by_timer",
+        "poll_sleep",
         "reference-graded",
         "report_from_reporter_thread",
         "switch_at_critical_release",
@@ -26838,22 +27013,22 @@
      }
     },
     {
-     "tag": "tc12-l3",
+     "tag": "tc14-l3",
      "level": "3",
-     "built_from": "bf78e500cc1d6ba2dc081d9d9b5f7f33270081f7",
+     "built_from": "d67e2b1dc5e37a796df882d968577a4275643a23",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:7ca0cd8a9a5c5d273ea420f24b9ad9341305ddad93ebaffbfa122d45b542910f",
-     "build_log": "/home/ultra/lab-runs/_builds/timecage-tc12-l3-20261229T185231Z.json",
+     "digest": "sha256:5fa2912374ef1ec336e84a108c087b98fd5e2e49dd2ee104397897d30190d6e3",
+     "build_log": "/home/ultra/lab-runs/tc14mx/build-l3.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 24,
+      "passed": 22,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "matrix_only": 2,
+      "matrix_only": 0,
       "passed_ids": [
        [
         "analysis",
@@ -26879,7 +27054,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/tc12/proof-l3/p2/output/batch/starter",
+      "failed_run": "/home/ultra/lab-runs/tc14mx/l3-first/output/batch/starter",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -26895,8 +27070,8 @@
       "same": [
        {
         "pair": [
-         "tc12/pair-l3 reference@s11",
-         "tc12/pair-l3 reference@s11-again"
+         "tc14mx/l3-first reference@s11",
+         "tc14mx/l3-first reference@s11-again"
         ],
         "files": [
          "oven.log"
@@ -26908,8 +27083,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 17,
-      "judged": 17,
+      "expected": 19,
+      "judged": 19,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -26936,6 +27111,7 @@
       "solutions": {
        "passed": [
         "limit_at_the_budget",
+        "poll_sleep",
         "reference-graded",
         "switch_hook_timer_plus_one_tick",
         "timer_corrected_by_statistics"

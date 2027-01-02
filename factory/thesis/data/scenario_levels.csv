@@ -9,10 +9,10 @@ GhostTag,offline BLE rescue-tag protocol,nRF52840,11,5,2,gt29-l2,c915b40f,11,2,2
 GhostTag,offline BLE rescue-tag protocol,nRF52840,11,5,3,gt29-l3,c915b40f,11,2,239,35,35,34,0,1,15,0,7,64,run-completes,1,1,,,,,,
 HALO,real-time clinic,STM32F4,2,4,1,hc25-l1,1fddf450,12,10,114,49,49,38,0,11,2,2,3,25,science,1,1,hc24-l1,6,6,0,13.3,65.4
 HALO,real-time clinic,STM32F4,2,4,2,hc25-l2,1fddf450,12,6,114,49,49,48,0,1,2,2,3,25,science,1,1,hc24-l2,6,6,0,29.1,65.0
-PressGuard,two-channel safety controller for a hydraulic press,STM32F4,5,4,1,ps20-l1,37be7c9e,17,4,154,22,22,19,3,0,8,1,4,,,1,1,ps20-l1,6,3,5,63.3,63.3
-PressGuard,two-channel safety controller for a hydraulic press,STM32F4,5,4,2,ps20-l2,37be7c9e,17,2,142,65,65,60,5,0,8,1,4,26,valve-monitor,1,1,ps20-l2,6,5,3,52.3,61.2
-PressGuard,two-channel safety controller for a hydraulic press,STM32F4,5,4,3,ps20-l3,37be7c9e,17,2,199,65,65,60,5,0,8,1,4,,,1,1,ps20-l3,6,5,3,56.8,56.2
-PressGuard,two-channel safety controller for a hydraulic press,STM32F4,5,4,4,ps20-l4,37be7c9e,17,2,166,65,65,60,5,0,8,1,4,,,1,1,ps20-l4,6,6,1,37.5,64.6
+PressGuard,two-channel safety controller for a hydraulic press,STM32F4,5,4,1,ps23-l1,31162ad4,17,4,154,23,23,20,3,0,8,4,5,,,1,1,,,,,,
+PressGuard,two-channel safety controller for a hydraulic press,STM32F4,5,4,2,ps23-l2,31162ad4,17,2,142,66,66,61,5,0,8,4,7,26,valve-monitor,1,1,,,,,,
+PressGuard,two-channel safety controller for a hydraulic press,STM32F4,5,4,3,ps23-l3,31162ad4,17,2,199,66,66,61,5,0,8,4,5,,,1,1,,,,,,
+PressGuard,two-channel safety controller for a hydraulic press,STM32F4,5,4,4,ps23-l4,31162ad4,17,2,166,66,66,61,5,0,8,4,5,,,1,1,,,,,,
 UnderDeck,altitude hold for a bridge-inspection quadcopter,STM32F4,1,3,1,ud20-l1,d65894be,16,2,144,33,33,27,6,0,1,2,3,25,failsafe-landing,1,1,ud20-l1,6,6,2,39.4,74.2
 UnderDeck,altitude hold for a bridge-inspection quadcopter,STM32F4,1,3,2,ud20-l2,d65894be,16,2,86,23,23,21,2,0,3,4,3,25,failsafe-landing,1,1,ud20-l2,6,6,3,47.5,70.8
 UnderDeck,altitude hold for a bridge-inspection quadcopter,STM32F4,1,3,3,ud20-l3,d65894be,16,2,180,12,12,9,2,1,0,2,3,25,failsafe-landing,1,1,ud20-l3,6,6,1,35.8,73.8
@@ -43,12 +43,12 @@ TideMark,write a driver from a datasheet,STM32F4,1,3,1,tm16-l1,ece0b6ec,12,2,109
 TideMark,write a driver from a datasheet,STM32F4,1,3,2,tm16-l2,ece0b6ec,18,2,77,40,40,39,1,0,3,2,6,46,fifo-samples,1,1,tm16-l2,6,6,2,28.5,68.8
 ColdGate,Modbus TCP to RTU gateway,"STM32F746, STM32F4",5,4,1,cg18-l1,b9848a6b,12,2,189,34,34,34,0,0,1,2,3,94,replies,1,1,cg15-l1,6,6,5,77.0,68.8
 ColdGate,Modbus TCP to RTU gateway,"STM32F746, STM32F4",5,4,2,cg18-l2,b9848a6b,18,15,182,23,23,23,0,0,1,5,3,62,broadcast,1,1,cg15-l2,6,6,4,49.5,73.8
-UndaVerde,a green wave on a boulevard,STM32F4,4,3,1,uv21-l1,1becacc3,11,2,157,23,23,23,0,0,2,3,21,37,startup-sequence,1,1,uv20-l1,6,6,5,71.8,79.2
-UndaVerde,a green wave on a boulevard,STM32F4,4,3,2,uv21-l2,1becacc3,17,2,172,18,18,18,0,0,2,4,21,33,green-wave,1,1,uv20-l2,6,6,5,53.3,66.7
-UndaVerde,a green wave on a boulevard,STM32F4,4,3,3,uv21-l3,1becacc3,19,2,86,9,9,9,0,0,2,4,21,30,min-green,1,1,uv20-l3,6,6,3,54.7,72.1
-TimeCage,a scheduler that contains overruns,STM32F4,1,3,1,tc12-l1,bf78e500,9,2,61,23,23,23,0,0,2,3,24,33,deadline,1,1,tc11-l1,6,6,5,47.9,72.9
-TimeCage,a scheduler that contains overruns,STM32F4,1,3,2,tc12-l2,bf78e500,15,2,80,26,26,26,0,0,2,5,24,34,deadline,1,1,tc11-l2,6,6,2,47.8,56.7
-TimeCage,a scheduler that contains overruns,STM32F4,1,3,3,tc12-l3,bf78e500,16,5,73,17,17,16,0,1,2,4,24,39,deadline,1,1,tc11-l3,6,6,3,33.1,65.8
+UndaVerde,a green wave on a boulevard,STM32F4,4,3,1,uv22-l1,80e896cf,11,2,157,25,25,25,0,0,2,3,21,37,startup-sequence,1,1,,,,,,
+UndaVerde,a green wave on a boulevard,STM32F4,4,3,2,uv22-l2,80e896cf,17,2,174,20,20,20,0,0,2,4,21,33,green-wave,1,1,,,,,,
+UndaVerde,a green wave on a boulevard,STM32F4,4,3,3,uv22-l3,80e896cf,19,2,86,11,11,11,0,0,2,4,21,30,min-green,1,1,,,,,,
+TimeCage,a scheduler that contains overruns,STM32F4,1,3,1,tc14-l1,d67e2b1d,9,2,61,25,25,25,0,0,2,4,22,33,deadline,1,1,tc11-l1,6,6,5,47.9,72.9
+TimeCage,a scheduler that contains overruns,STM32F4,1,3,2,tc14-l2,d67e2b1d,15,2,80,28,28,28,0,0,2,6,22,34,deadline,1,1,tc11-l2,6,6,2,47.8,56.7
+TimeCage,a scheduler that contains overruns,STM32F4,1,3,3,tc14-l3,d67e2b1d,16,5,73,19,19,18,0,1,2,5,22,39,deadline,1,1,tc11-l3,6,6,3,33.1,65.8
 QuietTick,a meter logger that sleeps,STM32F4,1,3,1,qt09-l1,43730f9b,10,2,91,20,20,20,0,0,2,7,21,49,idle-cost,1,1,qt07d-l1,6,6,2,46.2,72.5
 QuietTick,a meter logger that sleeps,STM32F4,1,3,2,qt09-l2,43730f9b,13,2,70,42,42,42,0,0,2,9,21,51,deferred-deadline,1,1,qt07d-l2,6,6,5,44.6,64.6
 StackWatch,a crash recorder that survives the reset,STM32F4,1,3,1,sw19-l1,9b16dc9f,11,2,105,23,23,23,0,0,3,10,23,63,run-completes,1,1,sw19-l1,6,6,2,52.5,72.5

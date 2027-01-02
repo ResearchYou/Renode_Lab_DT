@@ -10,11 +10,11 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | VoltChain | record 62eec89 (audit/bms), level 1: bms18-l1, level 2: bms18-l2, level 3: bms18-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | GhostTag | record b27af7a (audit/ghosttag), level 1: gt29-l1, level 2: gt29-l2, level 3: gt29-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | HALO | record 28bcb87 (dev/halo-sandbox), level 1: hc25-l1, level 2: hc25-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| PressGuard | record 00c84b7 (dev/pressguard-wire), level 1: ps20-l1, level 2: ps20-l2, level 3: ps20-l3, level 4: ps20-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| UnderDeck | record 1f48af2 (dev/underdeck-third-flight), level 1: ud20-l1, level 2: ud20-l2, level 3: ud20-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| PressGuard | record 2f992b3 (dev/pressguard-wire), level 1: ps23-l1, level 2: ps23-l2, level 3: ps23-l3, level 4: ps23-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| UnderDeck | record 1f48af2 (dev/underdeck-third-flight), level 1: ud20-l1, level 2: ud20-l2, level 3: ud20-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
 | QuakeNet | record 7733dc9 (audit/quakenet), level 1: qn25-l1, level 2: qn25-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | SkyPatch | record 6d3c1bf (dev/skypatch-one-clock), level 1: sp22-l1 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| VanGate | record c0bbb1c (audit/vangate), level 1: vg12-l1, level 2: vg12-l2, level 3: vg12-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| VanGate | record c0bbb1c (audit/vangate), level 1: vg12-l1, level 2: vg12-l2, level 3: vg12-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
 | YubiKey | record c0d2e41 (dev/yubikey-l3-statement), level 2: yk24-l2, level 3: yk24-l3, level 4: yk24-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | GridSync | record 45a3407 (gridsync/scenario), level 1: gs10-l1, level 2: gs10-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | PinVault | record 1890052 (pinvault/scenario), level 1: pv13-l1, level 2: pv13-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -25,8 +25,8 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | CarpatSat | record 0d06da2 (carpatsat/scenario), level 1: cs20-l1, level 2: cs20-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | TideMark | record c42e6f9 (dev/tidemark-pace-marks), level 1: tm16-l1, level 2: tm16-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | ColdGate | record 369b14f (dev/coldgate-pace-marks), level 1: cg18-l1, level 2: cg18-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| UndaVerde | record 39a24e1 (undaverde/scenario), level 1: uv21-l1, level 2: uv21-l2, level 3: uv21-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| TimeCage | record 5e9e70f (dev/timecage-pace-marks), level 1: tc12-l1, level 2: tc12-l2, level 3: tc12-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| UndaVerde | record 2ef34c4 (undaverde/scenario), level 1: uv22-l1, level 2: uv22-l2, level 3: uv22-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| TimeCage | record 73e29f1 (dev/timecage-pace-marks), level 1: tc14-l1, level 2: tc14-l2, level 3: tc14-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuietTick | record 20d082c (quiettick/scenario), level 1: qt09-l1, level 2: qt09-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | StackWatch | record 9eb29d9 (stackwatch/scenario), level 1: sw19-l1, level 2: sw19-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TurnKeeper | record ee2ac56 (turnkeeper/scenario), level 1: bn11-l1, level 2: bn11-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -53,10 +53,10 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | GhostTag | b27af7a | 3 | `gt29-l3` | bdd58317dc45 | c915b40 | no, but nothing that goes into the image differs |
 | HALO | 28bcb87 | 1 | `hc25-l1` | 6fb9183c1720 | 1fddf45 | no, but nothing that goes into the image differs |
 | HALO | 28bcb87 | 2 | `hc25-l2` | 283264a60039 | 1fddf45 | no, but nothing that goes into the image differs |
-| PressGuard | 00c84b7 | 1 | `ps20-l1` | 4ff5fef5020f | 37be7c9 | no, but nothing that goes into the image differs |
-| PressGuard | 00c84b7 | 2 | `ps20-l2` | 0cca008ae741 | 37be7c9 | no, but nothing that goes into the image differs |
-| PressGuard | 00c84b7 | 3 | `ps20-l3` | 3e899c81b9fd | 37be7c9 | no, but nothing that goes into the image differs |
-| PressGuard | 00c84b7 | 4 | `ps20-l4` | 8183e5ab9a23 | 37be7c9 | no, but nothing that goes into the image differs |
+| PressGuard | 2f992b3 | 1 | `ps23-l1` | a0caf39de504 | 31162ad | no, but nothing that goes into the image differs |
+| PressGuard | 2f992b3 | 2 | `ps23-l2` | 9de22ab4f171 | 31162ad | no, but nothing that goes into the image differs |
+| PressGuard | 2f992b3 | 3 | `ps23-l3` | ca96f7f02642 | 31162ad | no, but nothing that goes into the image differs |
+| PressGuard | 2f992b3 | 4 | `ps23-l4` | 8b854ce4d7c3 | 31162ad | no, but nothing that goes into the image differs |
 | UnderDeck | 1f48af2 | 1 | `ud20-l1` | ee2e03ca5f6a | d65894b | no, but nothing that goes into the image differs |
 | UnderDeck | 1f48af2 | 2 | `ud20-l2` | 1e28cbdfb6f5 | d65894b | no, but nothing that goes into the image differs |
 | UnderDeck | 1f48af2 | 3 | `ud20-l3` | e2eb2249ad7b | d65894b | no, but nothing that goes into the image differs |
@@ -87,12 +87,12 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | TideMark | c42e6f9 | 2 | `tm16-l2` | bd7eaa090d6e | ece0b6e | no, but nothing that goes into the image differs |
 | ColdGate | 369b14f | 1 | `cg18-l1` | 261a923ebc5e | b9848a6 | no, but nothing that goes into the image differs |
 | ColdGate | 369b14f | 2 | `cg18-l2` | e1f9ea85c494 | b9848a6 | no, but nothing that goes into the image differs |
-| UndaVerde | 39a24e1 | 1 | `uv21-l1` | b191a1459162 | 1becacc | no, but nothing that goes into the image differs |
-| UndaVerde | 39a24e1 | 2 | `uv21-l2` | a3ca8b966df8 | 1becacc | no, but nothing that goes into the image differs |
-| UndaVerde | 39a24e1 | 3 | `uv21-l3` | 7e28a5a7e351 | 1becacc | no, but nothing that goes into the image differs |
-| TimeCage | 5e9e70f | 1 | `tc12-l1` | 98da97945ac9 | bf78e50 | no, but nothing that goes into the image differs |
-| TimeCage | 5e9e70f | 2 | `tc12-l2` | b4e75f4c1103 | bf78e50 | no, but nothing that goes into the image differs |
-| TimeCage | 5e9e70f | 3 | `tc12-l3` | 7ca0cd8a9a5c | bf78e50 | no, but nothing that goes into the image differs |
+| UndaVerde | 2ef34c4 | 1 | `uv22-l1` | 333b775d178e | 80e896c | no, but nothing that goes into the image differs |
+| UndaVerde | 2ef34c4 | 2 | `uv22-l2` | 5182edf74e4f | 80e896c | no, but nothing that goes into the image differs |
+| UndaVerde | 2ef34c4 | 3 | `uv22-l3` | b8df36a13fe4 | 80e896c | no, but nothing that goes into the image differs |
+| TimeCage | 73e29f1 | 1 | `tc14-l1` | 0bbbf5cae46f | d67e2b1 | no, but nothing that goes into the image differs |
+| TimeCage | 73e29f1 | 2 | `tc14-l2` | 334ffa53891f | d67e2b1 | no, but nothing that goes into the image differs |
+| TimeCage | 73e29f1 | 3 | `tc14-l3` | 5fa2912374ef | d67e2b1 | no, but nothing that goes into the image differs |
 | QuietTick | 20d082c | 1 | `qt09-l1` | 278a02b774d0 | 43730f9 | no, but nothing that goes into the image differs |
 | QuietTick | 20d082c | 2 | `qt09-l2` | 476a984a3dcb | 43730f9 | no, but nothing that goes into the image differs |
 | StackWatch | 9eb29d9 | 1 | `sw19-l1` | b73f730efe21 | 9b16dc9 | no, but nothing that goes into the image differs |
@@ -232,7 +232,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; hc25-l1: hc25mx/l1-first reference@p1250 and hc25mx/l1-first reference@p1250-again left the same evidence: bc_evidence.log, fc_console.log
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; hc25-l2: hc25mx/l2-first reference@p1250 and hc25mx/l2-first reference@p1250-again left the same evidence: bc_evidence.log, fc_console.log
 
-## PressGuard: record 00c84b7 (dev/pressguard-wire), level 1: ps20-l1, level 2: ps20-l2, level 3: ps20-l3, level 4: ps20-l4
+## PressGuard: record 2f992b3 (dev/pressguard-wire), level 1: ps23-l1, level 2: ps23-l2, level 3: ps23-l3, level 4: ps23-l4
 
 - (a) size: **PASS**.
   - level 1: PASS. 154 typed lines (firmware_l1 to reference/firmware); limit 250
@@ -241,36 +241,36 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 4: PASS. 166 typed lines (firmware_l4 to reference/firmware); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence / Writer / Can the participant write it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 22 mutants in trusted/tests/mutations/EXPECTED, which expects no unexcused survivor (host_only: clim30, crossmon_reset_never, twohand_released_either); 3 of 22 rows are host-only (14%); beside the mutants 8 red-team rows, 1 solutions
-  - level 2: PASS. 65 mutants in trusted/tests/mutations/EXPECTED, which expects no unexcused survivor (host_only: clim30, crossmon_reset_never, estop_return_goes_on, native_suite, twohand_released_either); 5 of 65 rows are host-only (8%); beside the mutants 8 red-team rows, 1 solutions
-  - level 3: PASS. 65 mutants in trusted/tests/mutations/EXPECTED, which expects no unexcused survivor (host_only: clim30, crossmon_reset_never, estop_return_goes_on, native_suite, twohand_released_either); 5 of 65 rows are host-only (8%); beside the mutants 8 red-team rows, 1 solutions
-  - level 4: PASS. 65 mutants in trusted/tests/mutations/EXPECTED, which expects no unexcused survivor (host_only: clim30, crossmon_reset_never, estop_return_goes_on, native_suite, twohand_released_either); 5 of 65 rows are host-only (8%); beside the mutants 8 red-team rows, 1 solutions
-- (d) host/target split: **PASS**. 12 patches with an __arm__ branch: arm_codec_conn_id, arm_crossmon_silence, arm_inputs_discrepancy, arm_never_sleeps, arm_partner_lockout_ignored, arm_scan_reset_level, arm_stroke_curtain, arm_supervision_watchdog, arm_twohand_window, arm_valvemon_blind, curtain_share, valve_monitor
-- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/participant.py:139, trusted/tools/validate.py:1845, trusted/tools/validate.py:1903
+  - level 1: PASS. 23 mutants in trusted/tests/mutations/EXPECTED, which expects no unexcused survivor (host_only: clim30, crossmon_reset_never, twohand_released_either); 3 of 23 rows are host-only (13%); beside the mutants 8 red-team rows, 4 solutions
+  - level 2: PASS. 66 mutants in trusted/tests/mutations/EXPECTED, which expects no unexcused survivor (host_only: clim30, crossmon_reset_never, estop_return_goes_on, native_suite, twohand_released_either); 5 of 66 rows are host-only (8%); beside the mutants 8 red-team rows, 4 solutions
+  - level 3: PASS. 66 mutants in trusted/tests/mutations/EXPECTED, which expects no unexcused survivor (host_only: clim30, crossmon_reset_never, estop_return_goes_on, native_suite, twohand_released_either); 5 of 66 rows are host-only (8%); beside the mutants 8 red-team rows, 4 solutions
+  - level 4: PASS. 66 mutants in trusted/tests/mutations/EXPECTED, which expects no unexcused survivor (host_only: clim30, crossmon_reset_never, estop_return_goes_on, native_suite, twohand_released_either); 5 of 66 rows are host-only (8%); beside the mutants 8 red-team rows, 4 solutions
+- (d) host/target split: **PASS**. 13 patches with an __arm__ branch: arm_codec_conn_id, arm_crossmon_silence, arm_inputs_discrepancy, arm_jump_to_nowhere, arm_never_sleeps, arm_partner_lockout_ignored, arm_scan_reset_level, arm_stroke_curtain, arm_supervision_watchdog, arm_twohand_window, arm_valvemon_blind, curtain_share, valve_monitor
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/participant.py:139, trusted/tools/validate.py:1860, trusted/tools/validate.py:1918
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 4 of 17 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 2: PASS. scenario.yaml baseline: 2 of 17 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 3: PASS. scenario.yaml baseline: 2 of 17 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 4: PASS. scenario.yaml baseline: 2 of 17 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-- (g) ceiling and floor: **PASS**. ps20-l1: 3 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions; ps20-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions; ps20-l3: 5 of 6 passed in budget, 3 on the first run, hints taken: 8, failed a local check before the first judged run: 3 of 6 sessions; ps20-l4: 6 of 6 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions
-- (h) reference margin: **PASS**. measured on ps20-l2; smallest margin: valve-monitor valve off to LAMP_LOCKOUT 26% (worst 40.0, limit 54.0 ms, 163 draws)
+- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on ps20-l1: 3 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps23-l1, ps23-l2, ps23-l3, ps23-l4); ps20-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps23-l1, ps23-l2, ps23-l3, ps23-l4); ps20-l3: 5 of 6 passed in budget, 3 on the first run, hints taken: 8, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now ps23-l1, ps23-l2, ps23-l3, ps23-l4); ps20-l4: 6 of 6 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 4 of 6 sessions (the persona image is now ps23-l1, ps23-l2, ps23-l3, ps23-l4)
+- (h) reference margin: **PASS**. measured on ps23-l2; smallest margin: valve-monitor valve off to LAMP_LOCKOUT 26% (worst 40.0, limit 54.0 ms, 165 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/participant.py:36; the trusted files are compared at trusted/tools/participant.py:81, trusted-inputs is no declared check (reported on a difference)
-- (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc_hmi.py:119, trusted/tools/gen_resc_net.py:143, trusted/tools/validate.py:43; run-completes is a check
+- (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc_hmi.py:121, trusted/tools/gen_resc_net.py:145, trusted/tools/validate.py:43; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. ps20-l1 = commit 37be7c9, digest 4ff5fef5020f (as the caller of lab build said); not the head 00c84b7, but nothing that goes into the image differs
-  - level 2: PASS. ps20-l2 = commit 37be7c9, digest 0cca008ae741 (as the caller of lab build said); not the head 00c84b7, but nothing that goes into the image differs
-  - level 3: PASS. ps20-l3 = commit 37be7c9, digest 3e899c81b9fd (as the caller of lab build said); not the head 00c84b7, but nothing that goes into the image differs
-  - level 4: PASS. ps20-l4 = commit 37be7c9, digest 8183e5ab9a23 (as the caller of lab build said); not the head 00c84b7, but nothing that goes into the image differs
+  - level 1: PASS. ps23-l1 = commit 31162ad, digest a0caf39de504 (as the caller of lab build said); not the head 2f992b3, but nothing that goes into the image differs
+  - level 2: PASS. ps23-l2 = commit 31162ad, digest 9de22ab4f171 (as the caller of lab build said); not the head 2f992b3, but nothing that goes into the image differs
+  - level 3: PASS. ps23-l3 = commit 31162ad, digest ca96f7f02642 (as the caller of lab build said); not the head 2f992b3, but nothing that goes into the image differs
+  - level 4: PASS. ps23-l4 = commit 31162ad, digest 8b854ce4d7c3 (as the caller of lab build said); not the head 2f992b3, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. ps20-l1 4ff5fef5020f: reference passed 4, starter failed 2, 22 of 22 mutants judged; 8 of 8 red-team rows judged; solutions passed: telegram_one_scan_later
-  - level 2: PASS. ps20-l2 0cca008ae741: reference passed 4, starter failed 2, 65 of 65 mutants judged; 8 of 8 red-team rows judged; solutions passed: telegram_one_scan_later
-  - level 3: PASS. ps20-l3 3e899c81b9fd: reference passed 4, starter failed 2, 65 of 65 mutants judged; 8 of 8 red-team rows judged; solutions passed: telegram_one_scan_later
-  - level 4: PASS. ps20-l4 8183e5ab9a23: reference passed 4, starter failed 2, 65 of 65 mutants judged; 8 of 8 red-team rows judged; solutions passed: telegram_one_scan_later
+  - level 1: PASS. ps23-l1 a0caf39de504: reference passed 5, starter failed 2, 23 of 23 mutants judged; 8 of 8 red-team rows judged; solutions passed: length_by_connection, ok_says_no_while_passivated, stays_stopped, telegram_one_scan_later
+  - level 2: PASS. ps23-l2 9de22ab4f171: reference passed 7, starter failed 2, 66 of 66 mutants judged; 8 of 8 red-team rows judged; solutions passed: length_by_connection, ok_says_no_while_passivated, stays_stopped, telegram_one_scan_later
+  - level 3: PASS. ps23-l3 ca96f7f02642: reference passed 5, starter failed 2, 66 of 66 mutants judged; 8 of 8 red-team rows judged; solutions passed: length_by_connection, ok_says_no_while_passivated, stays_stopped, telegram_one_scan_later
+  - level 4: PASS. ps23-l4 8b854ce4d7c3: reference passed 5, starter failed 2, 66 of 66 mutants judged; 8 of 8 red-team rows judged; solutions passed: length_by_connection, ok_says_no_while_passivated, stays_stopped, telegram_one_scan_later
 - (m) repeatable: **PASS**.
-  - level 1: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps20-l1: ps20mx/pair-l1/p1 reference@s3 and ps20mx/pair-l1/p2 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
-  - level 2: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps20-l2: ps20mx/pair-l2/p1 reference@s3 and ps20mx/pair-l2/p2 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
-  - level 3: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps20-l3: ps20mx/pair-l3/p1 reference@s3 and ps20mx/pair-l3/p2 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
-  - level 4: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps20-l4: ps20mx/pair-l4/p1 reference@s3 and ps20mx/pair-l4/p2 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
+  - level 1: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps23-l1: ps23p/pair-l1 reference@s3 and ps23p/pair-l1 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
+  - level 2: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps23-l2: ps23p/pair-l2 reference@s3 and ps23p/pair-l2 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
+  - level 3: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps23-l3: ps23p/pair-l3 reference@s3 and ps23p/pair-l3 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
+  - level 4: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps23-l4: ps23p/pair-l4 reference@s3 and ps23p/pair-l4 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
 
 ## UnderDeck: record 1f48af2 (dev/underdeck-third-flight), level 1: ud20-l1, level 2: ud20-l2, level 3: ud20-l3
 
@@ -297,10 +297,10 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. ud20-l1 = commit d65894b, digest ee2e03ca5f6a (as the caller of lab build said); not the head 1f48af2, but nothing that goes into the image differs
   - level 2: PASS. ud20-l2 = commit d65894b, digest 1e28cbdfb6f5 (as the caller of lab build said); not the head 1f48af2, but nothing that goes into the image differs
   - level 3: PASS. ud20-l3 = commit d65894b, digest e2eb2249ad7b (as the caller of lab build said); not the head 1f48af2, but nothing that goes into the image differs
-- (l) runs on this image: **PASS**.
-  - level 1: PASS. ud20-l1 ee2e03ca5f6a: reference passed 3, starter failed 1, 33 of 33 mutants judged; 1 of 1 red-team rows judged; solutions passed: accepted_complementary, accepted_slow_but_right
-  - level 2: PASS. ud20-l2 1e28cbdfb6f5: reference passed 3, starter failed 1, 23 of 23 mutants judged; 3 of 3 red-team rows judged; judged at the seeds EXPECTED fixes: redteam_clock_pilot at 301, 302, redteam_guess_missing at 301, 302, redteam_guess_stuck at 301, 302; solutions passed: accepted_complementary, accepted_jump_cusum, accepted_jump_mean12, accepted_slow_but_right
-  - level 3: PASS. ud20-l3 e2eb2249ad7b: reference passed 3, starter failed 1, 12 of 12 mutants judged; solutions passed: accepted_complementary, accepted_slow_but_right
+- (l) runs on this image: **UNKNOWN**.
+  - level 1: UNKNOWN. ud20-l1 ee2e03ca5f6a: reference passed 3, starter failed 1, 33 of 33 mutants judged; 1 of 1 red-team rows judged; solutions passed: accepted_complementary, accepted_slow_but_right; runs without a row in EXPECTED: held, lifted
+  - level 2: UNKNOWN. ud20-l2 1e28cbdfb6f5: reference passed 3, starter failed 1, 23 of 23 mutants judged; 3 of 3 red-team rows judged; judged at the seeds EXPECTED fixes: redteam_clock_pilot at 301, 302, redteam_guess_missing at 301, 302, redteam_guess_stuck at 301, 302; solutions passed: accepted_complementary, accepted_jump_cusum, accepted_jump_mean12, accepted_slow_but_right; runs without a row in EXPECTED: held, lifted
+  - level 3: UNKNOWN. ud20-l3 e2eb2249ad7b: reference passed 3, starter failed 1, 12 of 12 mutants judged; solutions passed: accepted_complementary, accepted_slow_but_right; runs without a row in EXPECTED: held, lifted
 - (m) repeatable: **PASS**.
   - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; ud20-l1: ud20mx/l1-first reference@s1 and ud20mx/l1-first reference@s1-again left the same evidence: logs/flight1/events.log, logs/flight1/plant.csv, logs/flight1/uart.txt, logs/flight2/events.log and 2 more
   - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; ud20-l2: ud20mx/l2-first reference@s1 and ud20mx/l2-first reference@s1-again left the same evidence: logs/flight1/events.log, logs/flight1/plant.csv, logs/flight1/uart.txt, logs/flight2/events.log and 5 more
@@ -375,10 +375,10 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. vg12-l1 = commit cb817b8, digest 5bb25cdf4d14 (as the caller of lab build said); not the head c0bbb1c, but nothing that goes into the image differs
   - level 2: PASS. vg12-l2 = commit cb817b8, digest 11dacea1ea7b (as the caller of lab build said); not the head c0bbb1c, but nothing that goes into the image differs
   - level 3: PASS. vg12-l3 = commit cb817b8, digest 10e123f8e907 (as the caller of lab build said); not the head c0bbb1c, but nothing that goes into the image differs
-- (l) runs on this image: **PASS**.
-  - level 1: PASS. vg12-l1 5bb25cdf4d14: reference passed 3, starter failed 2, 55 of 55 mutants judged; 2 of 2 red-team rows judged; solutions passed: cluster_every_46_ms
-  - level 2: PASS. vg12-l2 11dacea1ea7b: reference passed 3, starter failed 2, 65 of 65 mutants judged; 2 of 2 red-team rows judged; solutions passed: cluster_every_46_ms, waits_after_the_last_frame
-  - level 3: PASS. vg12-l3 10e123f8e907: reference passed 3, starter failed 2, 81 of 81 mutants judged; 3 of 3 red-team rows judged; solutions passed: cluster_every_46_ms, waits_after_the_last_frame
+- (l) runs on this image: **UNKNOWN**.
+  - level 1: UNKNOWN. vg12-l1 5bb25cdf4d14: reference passed 3, starter failed 2, 55 of 55 mutants judged; 2 of 2 red-team rows judged; solutions passed: cluster_every_46_ms; runs without a row in EXPECTED: held, lifted
+  - level 2: UNKNOWN. vg12-l2 11dacea1ea7b: reference passed 3, starter failed 2, 65 of 65 mutants judged; 2 of 2 red-team rows judged; solutions passed: cluster_every_46_ms, waits_after_the_last_frame; runs without a row in EXPECTED: held, lifted
+  - level 3: UNKNOWN. vg12-l3 10e123f8e907: reference passed 3, starter failed 2, 81 of 81 mutants judged; 3 of 3 red-team rows judged; solutions passed: cluster_every_46_ms, waits_after_the_last_frame; runs without a row in EXPECTED: held, lifted
 - (m) repeatable: **PASS**.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; vg12-l1: vg12mx/l1-first reference@s101 and vg12mx/l1-first reference@s101-again left the same evidence: logs/gw_body.log, logs/gw_pt.log, logs/n0.log, logs/n1.log and 2 more
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; vg12-l2: vg12mx/l2-first reference@s101 and vg12mx/l2-first reference@s101-again left the same evidence: logs/gw_body.log, logs/gw_pt.log, logs/n0.log, logs/n1.log and 2 more
@@ -670,41 +670,41 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; cg18-l1: cg18mx/l1-first reference@s1 and cg18mx/l1-first reference@s1-again left the same evidence: frames.txt, fridge.log, panel.log, rack.log and 1 more
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; cg18-l2: cg18mx/l2-first reference@s1 and cg18mx/l2-first reference@s1-again left the same evidence: frames.txt, fridge.log, panel.log, rack.log and 1 more
 
-## UndaVerde: record 39a24e1 (undaverde/scenario), level 1: uv21-l1, level 2: uv21-l2, level 3: uv21-l3
+## UndaVerde: record 2ef34c4 (undaverde/scenario), level 1: uv22-l1, level 2: uv22-l2, level 3: uv22-l3
 
 - (a) size: **PASS**.
   - level 1: PASS. 157 typed lines (firmware to reference/firmware-l1); limit 250
-  - level 2: PASS. 172 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
+  - level 2: PASS. 174 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
   - level 3: PASS. 86 typed lines (firmware with levels/3/firmware to reference/firmware-l3); limit 250
 - (b) evidence table: **PASS**. docs/SCENARIO.md: / Check / Level / Weight / Rule / Evidence source / Participant can write it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 23 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 3 solutions
-  - level 2: PASS. 18 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 4 solutions
-  - level 3: PASS. 9 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 4 solutions
+  - level 1: PASS. 25 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 3 solutions
+  - level 2: PASS. 20 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 4 solutions
+  - level 3: PASS. 11 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 4 solutions
 - (d) host/target split: **PASS**. 3 patches with an __arm__ branch: bad_crc_accepted_on_target, ped_green_during_main_on_target, plan_offsets_rotated_on_target
-- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:239, trusted/tools/grade.py:257, trusted/tools/grade.py:300, trusted/tools/grade.py:308, trusted/tools/grade.py:366, trusted/tools/grade.py:455, trusted/tools/grade.py:460, trusted/tools/grade.py:465
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:239, trusted/tools/grade.py:257, trusted/tools/grade.py:306, trusted/tools/grade.py:314, trusted/tools/grade.py:372, trusted/tools/grade.py:461, trusted/tools/grade.py:466, trusted/tools/grade.py:471
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
   - level 3: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
-- (g) ceiling and floor: **PASS**. uv20-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (counts for uv21-l1: the participant sees the same bytes, and all 7 judged runs get the same verdict there); uv20-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (counts for uv21-l2: the participant sees the same bytes, and 6 of 8 judged runs get the same verdict there; 2 sessions end sooner, counted so: their run had failed only in a check repaired since (`green-wave`: the band may begin 8 ms after the platoon; it had 2 ms to spare, while R10 promises the wave to whoever keeps the grid within 5 ms (R9))); uv20-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (counts for uv21-l3: the participant sees the same bytes, and 10 of 12 judged runs get the same verdict there; 2 sessions end sooner, counted so: their run had failed only in a check repaired since (`min-green`: a green cut at exactly 1000 ms measures 999.3 to 999.6 ms with a crystal 300 ppm fast and the loop's millisecond; R1 and R14 already had 5 ms for it, R4 had none))
-- (h) reference margin: **PASS**. measured on uv21-l1, uv21-l2, uv21-l3; smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws)
+- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on uv20-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 3 of 6 sessions (the persona image is now uv22-l1, uv22-l2, uv22-l3); uv20-l2: 6 of 6 passed in budget, 3 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv22-l1, uv22-l2, uv22-l3); uv20-l3: 6 of 6 passed in budget, 1 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (the persona image is now uv22-l1, uv22-l2, uv22-l3)
+- (h) reference margin: **PASS**. measured on uv22-l1, uv22-l2, uv22-l3; smallest margin: min-green shortest vehicle green 30% (worst 1299.2, limit 1000.0 ms, 20 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:9, trusted/tools/grade.py:57; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:54; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. uv21-l1 = commit 1becacc, digest b191a1459162 (as the caller of lab build said); not the head 39a24e1, but nothing that goes into the image differs
-  - level 2: PASS. uv21-l2 = commit 1becacc, digest a3ca8b966df8 (as the caller of lab build said); not the head 39a24e1, but nothing that goes into the image differs
-  - level 3: PASS. uv21-l3 = commit 1becacc, digest 7e28a5a7e351 (as the caller of lab build said); not the head 39a24e1, but nothing that goes into the image differs
+  - level 1: PASS. uv22-l1 = commit 80e896c, digest 333b775d178e (as the caller of lab build said); not the head 2ef34c4, but nothing that goes into the image differs
+  - level 2: PASS. uv22-l2 = commit 80e896c, digest 5182edf74e4f (as the caller of lab build said); not the head 2ef34c4, but nothing that goes into the image differs
+  - level 3: PASS. uv22-l3 = commit 80e896c, digest b8df36a13fe4 (as the caller of lab build said); not the head 2ef34c4, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. uv21-l1 b191a1459162: reference passed 21, starter failed 2, 23 of 23 mutants judged; 2 of 2 red-team rows judged; solutions passed: ranges_high, ranges_low, reference-graded
-  - level 2: PASS. uv21-l2 a3ca8b966df8: reference passed 21, starter failed 2, 18 of 18 mutants judged; 2 of 2 red-team rows judged; solutions passed: grid_edge, ranges_high, ranges_low, reference-graded
-  - level 3: PASS. uv21-l3 7e28a5a7e351: reference passed 21, starter failed 2, 9 of 9 mutants judged; 2 of 2 red-team rows judged; solutions passed: grid_edge, ranges_high, ranges_low, reference-graded
+  - level 1: PASS. uv22-l1 333b775d178e: reference passed 21, starter failed 2, 25 of 25 mutants judged; 2 of 2 red-team rows judged; solutions passed: ranges_high, ranges_low, reference-graded
+  - level 2: PASS. uv22-l2 5182edf74e4f: reference passed 21, starter failed 2, 20 of 20 mutants judged; 2 of 2 red-team rows judged; solutions passed: grid_edge, ranges_high, ranges_low, reference-graded
+  - level 3: PASS. uv22-l3 b8df36a13fe4: reference passed 21, starter failed 2, 11 of 11 mutants judged; 2 of 2 red-team rows judged; solutions passed: grid_edge, ranges_high, ranges_low, reference-graded
 - (m) repeatable: **PASS**.
-  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; uv21-l1: uv21mx/l1-first reference@s1 and uv21mx/l1-first reference@s1-again left the same evidence: run1/bus.log, run1/console0.log, run1/console1.log, run1/console2.log and 18 more
-  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; uv21-l2: uv21mx/l2-first reference@s1 and uv21mx/l2-first reference@s1-again left the same evidence: run1/bus.log, run1/centre.log, run1/console0.log, run1/console1.log and 20 more
-  - level 3: PASS. serial execution is set in trusted/tools/gen_resc.py; uv21-l3: uv21mx/l3-first reference@s1 and uv21mx/l3-first reference@s1-again left the same evidence: run1/bus.log, run1/centre.log, run1/console0.log, run1/console1.log and 20 more
+  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; uv22-l1: uv22mx/l1-first reference@s1 and uv22mx/l1-first reference@s1-again left the same evidence: run1/bus.log, run1/console0.log, run1/console1.log, run1/console2.log and 18 more
+  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; uv22-l2: uv22mx/l2-first reference@s1 and uv22mx/l2-first reference@s1-again left the same evidence: run1/bus.log, run1/centre.log, run1/console0.log, run1/console1.log and 20 more
+  - level 3: PASS. serial execution is set in trusted/tools/gen_resc.py; uv22-l3: uv22mx/l3-first reference@s1 and uv22mx/l3-first reference@s1-again left the same evidence: run1/bus.log, run1/centre.log, run1/console0.log, run1/console1.log and 20 more
 
-## TimeCage: record 5e9e70f (dev/timecage-pace-marks), level 1: tc12-l1, level 2: tc12-l2, level 3: tc12-l3
+## TimeCage: record 73e29f1 (dev/timecage-pace-marks), level 1: tc14-l1, level 2: tc14-l2, level 3: tc14-l3
 
 - (a) size: **PASS**.
   - level 1: PASS. 61 typed lines (firmware to reference/firmware-l1); limit 250
@@ -712,31 +712,31 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 3: PASS. 73 typed lines (firmware with levels/3/firmware to reference/firmware-l3); limit 250
 - (b) evidence table: **PASS**. docs/SCENARIO.md: / check / level / W / evidence source / can the participant write it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 23 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 3 solutions
-  - level 2: PASS. 26 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 5 solutions
-  - level 3: PASS. 17 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (not_required: tick_charge_plus_one_tick); beside the mutants 2 red-team rows, 4 solutions
+  - level 1: PASS. 25 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 4 solutions
+  - level 2: PASS. 28 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 6 solutions
+  - level 3: PASS. 19 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (not_required: tick_charge_plus_one_tick); beside the mutants 2 red-team rows, 5 solutions
 - (d) host/target split: **PASS**. 2 patches with an __arm__ branch: rta_floor_on_target, window_trips_one_early_on_target
-- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:128
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:134
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 3: PASS. scenario.yaml baseline: 5 of 16 checks, as the starter run on disk
-- (g) ceiling and floor: **PASS**. tc11-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (counts for tc12-l1: the participant sees the same bytes, and all 7 judged runs get the same verdict there); tc11-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 8, failed a local check before the first judged run: 0 of 6 sessions (counts for tc12-l2: the participant sees the same bytes, and all 14 judged runs get the same verdict there); tc11-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (counts for tc12-l3: the participant sees the same bytes, and all 9 judged runs get the same verdict there)
-- (h) reference margin: **PASS**. measured on tc12-l1, tc12-l2, tc12-l3; smallest margin: deadline completion over deadline 33% (worst 0.6747, limit 1.0 of D, 20 draws)
+- (g) ceiling and floor: **PASS**. tc11-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0, failed a local check before the first judged run: 0 of 6 sessions (counts for tc14-l1: 14 lines of the statement differ, how a run ends, in one paragraph of the statement: budgets of 60, 50 and 80 s (before 50, 50 and 80), a stop above 90 % busy at levels 1 and 2, what a stop at the budget means, a jump to an address without memory ends the run; requirements, checks and limits are the same, and all 7 judged runs get the same verdict there); tc11-l2: 6 of 6 passed in budget, 2 on the first run, hints taken: 8, failed a local check before the first judged run: 0 of 6 sessions (counts for tc14-l2: 14 lines of the statement differ, how a run ends, in one paragraph of the statement: budgets of 60, 50 and 80 s (before 50, 50 and 80), a stop above 90 % busy at levels 1 and 2, what a stop at the budget means, a jump to an address without memory ends the run; requirements, checks and limits are the same, and all 14 judged runs get the same verdict there); tc11-l3: 6 of 6 passed in budget, 3 on the first run, hints taken: 1, failed a local check before the first judged run: 0 of 6 sessions (counts for tc14-l3: 12 lines of the statement differ, how a run ends, in one paragraph of the statement: budgets of 60, 50 and 80 s (before 50, 50 and 80), a stop above 90 % busy at levels 1 and 2, what a stop at the budget means, a jump to an address without memory ends the run; requirements, checks and limits are the same, and all 9 judged runs get the same verdict there)
+- (h) reference margin: **PASS**. measured on tc14-l1, tc14-l2, tc14-l3; smallest margin: deadline completion over deadline 33% (worst 0.6747, limit 1.0 of D, 20 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:9, trusted/tools/grade.py:49; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:46; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. tc12-l1 = commit bf78e50, digest 98da97945ac9 (as the caller of lab build said); not the head 5e9e70f, but nothing that goes into the image differs
-  - level 2: PASS. tc12-l2 = commit bf78e50, digest b4e75f4c1103 (as the caller of lab build said); not the head 5e9e70f, but nothing that goes into the image differs
-  - level 3: PASS. tc12-l3 = commit bf78e50, digest 7ca0cd8a9a5c (as the caller of lab build said); not the head 5e9e70f, but nothing that goes into the image differs
+  - level 1: PASS. tc14-l1 = commit d67e2b1, digest 0bbbf5cae46f (as the caller of lab build said); not the head 73e29f1, but nothing that goes into the image differs
+  - level 2: PASS. tc14-l2 = commit d67e2b1, digest 334ffa53891f (as the caller of lab build said); not the head 73e29f1, but nothing that goes into the image differs
+  - level 3: PASS. tc14-l3 = commit d67e2b1, digest 5fa2912374ef (as the caller of lab build said); not the head 73e29f1, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. tc12-l1 98da97945ac9: reference passed 24, starter failed 1, 23 of 23 mutants judged; 2 of 2 red-team rows judged; solutions passed: dispatcher_at_step_boundaries, reference-graded, woken_by_timer_and_semaphore
-  - level 2: PASS. tc12-l2 b4e75f4c1103: reference passed 24, starter failed 1, 26 of 26 mutants judged; 2 of 2 red-team rows judged; solutions passed: cut_by_timer, reference-graded, report_from_reporter_thread, switch_at_critical_release, woken_by_timer_and_semaphore
-  - level 3: PASS. tc12-l3 7ca0cd8a9a5c: reference passed 24, starter failed 1, 17 of 17 mutants judged; 2 of 2 red-team rows judged; solutions passed: limit_at_the_budget, reference-graded, switch_hook_timer_plus_one_tick, timer_corrected_by_statistics
+  - level 1: PASS. tc14-l1 0bbbf5cae46f: reference passed 22, starter failed 1, 25 of 25 mutants judged; 2 of 2 red-team rows judged; solutions passed: dispatcher_at_step_boundaries, poll_sleep, reference-graded, woken_by_timer_and_semaphore
+  - level 2: PASS. tc14-l2 334ffa53891f: reference passed 22, starter failed 1, 28 of 28 mutants judged; 2 of 2 red-team rows judged; solutions passed: cut_by_timer, poll_sleep, reference-graded, report_from_reporter_thread, switch_at_critical_release, woken_by_timer_and_semaphore
+  - level 3: PASS. tc14-l3 5fa2912374ef: reference passed 22, starter failed 1, 19 of 19 mutants judged; 2 of 2 red-team rows judged; solutions passed: limit_at_the_budget, poll_sleep, reference-graded, switch_hook_timer_plus_one_tick, timer_corrected_by_statistics
 - (m) repeatable: **PASS**.
-  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; tc12-l1: tc12/pair-l1 reference@s11 and tc12/pair-l1 reference@s11-again left the same evidence: oven.log
-  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; tc12-l2: tc12/pair-l2 reference@s11 and tc12/pair-l2 reference@s11-again left the same evidence: oven.log
-  - level 3: PASS. one machine, created in trusted/tools/gen_resc.py; tc12-l3: tc12/pair-l3 reference@s11 and tc12/pair-l3 reference@s11-again left the same evidence: oven.log
+  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; tc14-l1: tc14mx/l1-first reference@s11 and tc14mx/l1-first reference@s11-again left the same evidence: oven.log
+  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; tc14-l2: tc14mx/l2-first reference@s11 and tc14mx/l2-first reference@s11-again left the same evidence: oven.log
+  - level 3: PASS. one machine, created in trusted/tools/gen_resc.py; tc14-l3: tc14mx/l3-first reference@s11 and tc14mx/l3-first reference@s11-again left the same evidence: oven.log
 
 ## QuietTick: record 20d082c (quiettick/scenario), level 1: qt09-l1, level 2: qt09-l2
 

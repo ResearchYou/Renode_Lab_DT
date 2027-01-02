@@ -9,7 +9,7 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 ## 1. The lab
 
 <!-- scenario tables: begin -->
-28 scenarios with 64 levels. 2274 wrong programs have a verdict on the images of record: 2178 are refused by the emulated run, 65 by the host suite alone, 31 pass and are excused by name. 272 red-team programs have a verdict too. 343 right programs that are not the reference pass, as did 939 runs of the references. 66 of 66 pairs of flights with equal seeds are equal to the byte. 55 levels have a persona round that counts: 330 sessions, 324 passed in their budget, 163 at the first judged run.
+28 scenarios with 64 levels. 2290 wrong programs have a verdict on the images of record: 2194 are refused by the emulated run, 65 by the host suite alone, 31 pass and are excused by name. 272 red-team programs have a verdict too. 358 right programs that are not the reference pass, as did 939 runs of the references. 66 of 66 pairs of flights with equal seeds are equal to the byte. 48 levels have a persona round that counts: 288 sessions, 287 passed in their budget, 138 at the first judged run.
 
 | Scenario | Subject | Chips | Machines | Difficulty | Levels | Lines to type, by level |
 |---|---|---|---:|---:|---:|---|
@@ -32,7 +32,7 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 | CarpatSat | the on-board computer of a student CubeSat | STM32F4 | 3 | 4 | 2 | 188, 99 |
 | TideMark | write a driver from a datasheet | STM32F4 | 1 | 3 | 2 | 109, 77 |
 | ColdGate | Modbus TCP to RTU gateway | STM32F746, STM32F4 | 5 | 4 | 2 | 189, 182 |
-| UndaVerde | a green wave on a boulevard | STM32F4 | 4 | 3 | 3 | 157, 172, 86 |
+| UndaVerde | a green wave on a boulevard | STM32F4 | 4 | 3 | 3 | 157, 174, 86 |
 | TimeCage | a scheduler that contains overruns | STM32F4 | 1 | 3 | 3 | 61, 80, 73 |
 | QuietTick | a meter logger that sleeps | STM32F4 | 1 | 3 | 2 | 91, 70 |
 | StackWatch | a crash recorder that survives the reset | STM32F4 | 1 | 3 | 2 | 105, 57 |
@@ -54,10 +54,10 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 | GhostTag 3 | `gt29-l3` | 11 (2) | 34 / 0 / 1 | 15 | 0 | 7 | 64 % `run-completes` | 1 of 1 | open | - | - |
 | HALO 1 | `hc25-l1` | 12 (10) | 38 / 0 / 11 | 2 | 2 | 3 | 25 % `science` | 1 of 1 | 6 of 6, 0 | 13.3 | 65.4 |
 | HALO 2 | `hc25-l2` | 12 (6) | 48 / 0 / 1 | 2 | 2 | 3 | 25 % `science` | 1 of 1 | 6 of 6, 0 | 29.1 | 65.0 |
-| PressGuard 1 | `ps20-l1` | 17 (4) | 19 / 3 / 0 | 8 | 1 | 4 | - | 1 of 1 | 3 of 6, 5 | 63.3 | 63.3 |
-| PressGuard 2 | `ps20-l2` | 17 (2) | 60 / 5 / 0 | 8 | 1 | 4 | 26 % `valve-monitor` | 1 of 1 | 5 of 6, 3 | 52.3 | 61.2 |
-| PressGuard 3 | `ps20-l3` | 17 (2) | 60 / 5 / 0 | 8 | 1 | 4 | - | 1 of 1 | 5 of 6, 3 | 56.8 | 56.2 |
-| PressGuard 4 | `ps20-l4` | 17 (2) | 60 / 5 / 0 | 8 | 1 | 4 | - | 1 of 1 | 6 of 6, 1 | 37.5 | 64.6 |
+| PressGuard 1 | `ps23-l1` | 17 (4) | 20 / 3 / 0 | 8 | 4 | 5 | - | 1 of 1 | open | - | - |
+| PressGuard 2 | `ps23-l2` | 17 (2) | 61 / 5 / 0 | 8 | 4 | 7 | 26 % `valve-monitor` | 1 of 1 | open | - | - |
+| PressGuard 3 | `ps23-l3` | 17 (2) | 61 / 5 / 0 | 8 | 4 | 5 | - | 1 of 1 | open | - | - |
+| PressGuard 4 | `ps23-l4` | 17 (2) | 61 / 5 / 0 | 8 | 4 | 5 | - | 1 of 1 | open | - | - |
 | UnderDeck 1 | `ud20-l1` | 16 (2) | 27 / 6 / 0 | 1 | 2 | 3 | 25 % `failsafe-landing` | 1 of 1 | 6 of 6, 2 | 39.4 | 74.2 |
 | UnderDeck 2 | `ud20-l2` | 16 (2) | 21 / 2 / 0 | 3 | 4 | 3 | 25 % `failsafe-landing` | 1 of 1 | 6 of 6, 3 | 47.5 | 70.8 |
 | UnderDeck 3 | `ud20-l3` | 16 (2) | 9 / 2 / 1 | 0 | 2 | 3 | 25 % `failsafe-landing` | 1 of 1 | 6 of 6, 1 | 35.8 | 73.8 |
@@ -88,12 +88,12 @@ matrix, is in [results-scenarios-202612.md](results-scenarios-202612.md); how th
 | TideMark 2 | `tm16-l2` | 18 (2) | 39 / 1 / 0 | 3 | 2 | 6 | 46 % `fifo-samples` | 1 of 1 | 6 of 6, 2 | 28.5 | 68.8 |
 | ColdGate 1 | `cg18-l1` | 12 (2) | 34 / 0 / 0 | 1 | 2 | 3 | 94 % `replies` | 1 of 1 | 6 of 6, 5 | 77.0 | 68.8 |
 | ColdGate 2 | `cg18-l2` | 18 (15) | 23 / 0 / 0 | 1 | 5 | 3 | 62 % `broadcast` | 1 of 1 | 6 of 6, 4 | 49.5 | 73.8 |
-| UndaVerde 1 | `uv21-l1` | 11 (2) | 23 / 0 / 0 | 2 | 3 | 21 | 37 % `startup-sequence` | 1 of 1 | 6 of 6, 5 | 71.8 | 79.2 |
-| UndaVerde 2 | `uv21-l2` | 17 (2) | 18 / 0 / 0 | 2 | 4 | 21 | 33 % `green-wave` | 1 of 1 | 6 of 6, 5 | 53.3 | 66.7 |
-| UndaVerde 3 | `uv21-l3` | 19 (2) | 9 / 0 / 0 | 2 | 4 | 21 | 30 % `min-green` | 1 of 1 | 6 of 6, 3 | 54.7 | 72.1 |
-| TimeCage 1 | `tc12-l1` | 9 (2) | 23 / 0 / 0 | 2 | 3 | 24 | 33 % `deadline` | 1 of 1 | 6 of 6, 5 | 47.9 | 72.9 |
-| TimeCage 2 | `tc12-l2` | 15 (2) | 26 / 0 / 0 | 2 | 5 | 24 | 34 % `deadline` | 1 of 1 | 6 of 6, 2 | 47.8 | 56.7 |
-| TimeCage 3 | `tc12-l3` | 16 (5) | 16 / 0 / 1 | 2 | 4 | 24 | 39 % `deadline` | 1 of 1 | 6 of 6, 3 | 33.1 | 65.8 |
+| UndaVerde 1 | `uv22-l1` | 11 (2) | 25 / 0 / 0 | 2 | 3 | 21 | 37 % `startup-sequence` | 1 of 1 | open | - | - |
+| UndaVerde 2 | `uv22-l2` | 17 (2) | 20 / 0 / 0 | 2 | 4 | 21 | 33 % `green-wave` | 1 of 1 | open | - | - |
+| UndaVerde 3 | `uv22-l3` | 19 (2) | 11 / 0 / 0 | 2 | 4 | 21 | 30 % `min-green` | 1 of 1 | open | - | - |
+| TimeCage 1 | `tc14-l1` | 9 (2) | 25 / 0 / 0 | 2 | 4 | 22 | 33 % `deadline` | 1 of 1 | 6 of 6, 5 | 47.9 | 72.9 |
+| TimeCage 2 | `tc14-l2` | 15 (2) | 28 / 0 / 0 | 2 | 6 | 22 | 34 % `deadline` | 1 of 1 | 6 of 6, 2 | 47.8 | 56.7 |
+| TimeCage 3 | `tc14-l3` | 16 (5) | 18 / 0 / 1 | 2 | 5 | 22 | 39 % `deadline` | 1 of 1 | 6 of 6, 3 | 33.1 | 65.8 |
 | QuietTick 1 | `qt09-l1` | 10 (2) | 20 / 0 / 0 | 2 | 7 | 21 | 49 % `idle-cost` | 1 of 1 | 6 of 6, 2 | 46.2 | 72.5 |
 | QuietTick 2 | `qt09-l2` | 13 (2) | 42 / 0 / 0 | 2 | 9 | 21 | 51 % `deferred-deadline` | 1 of 1 | 6 of 6, 5 | 44.6 | 64.6 |
 | StackWatch 1 | `sw19-l1` | 11 (2) | 23 / 0 / 0 | 3 | 10 | 23 | 63 % `run-completes` | 1 of 1 | 6 of 6, 2 | 52.5 | 72.5 |

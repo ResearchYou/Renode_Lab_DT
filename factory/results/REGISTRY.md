@@ -13,7 +13,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | VoltChain | record | `audit/bms` | `62eec89` | 18 | L1: 10, L2: 3, L3: 5 | L1: 136, L2: 171, L3: 232 | 11 | 63 (L1: 3 red_team; L2: 3 red_team; L3: 3 red_team; 63 killed, 2 red_team, 6 solution) |
 | GhostTag | record | `audit/ghosttag` | `b27af7a` | 11 | L1: 3, L2: 2, L3: 2 | L1: 84, L2: 217, L3: 239 | 9 | 35 (L1: 13 killed; L2: 1 harness, 34 killed, 15 red_team, 1 survives; L3: 1 harness, 34 killed, 15 red_team, 1 survives) |
 | HALO | record | `dev/halo-sandbox` | `28bcb87` | 12 | L1: 10, L2: 6 | L1: 114, L2: 114 | 15 | 49 (L1: 38 killed, 2 red_team, 2 solution, 11 survives; L2: 48 killed, 2 red_team, 2 solution, 1 survives) |
-| PressGuard | record | `dev/pressguard-wire` | `00c84b7` | 17 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 65 (L1: 3 host_only, 19 killed, 43 not_applicable, 8 red_team, 1 solution; L2: 5 host_only, 60 killed, 8 red_team, 1 solution; L3: 5 host_only, 60 killed, 8 red_team, 1 solution; L4: 5 host_only, 60 killed, 8 red_team, 1 solution) |
+| PressGuard | record | `dev/pressguard-wire` | `2f992b3` | 17 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 66 (L1: 3 host_only, 20 killed, 43 not_applicable, 8 red_team, 4 solution; L2: 5 host_only, 61 killed, 8 red_team, 4 solution; L3: 5 host_only, 61 killed, 8 red_team, 4 solution; L4: 5 host_only, 61 killed, 8 red_team, 4 solution) |
 | UnderDeck | record | `dev/underdeck-third-flight` | `1f48af2` | 16 | L1: 2, L2: 2, L3: 2 | L1: 144, L2: 86, L3: 180 | 8 | 68 (L1: 6 host_only, 27 killed, 1 red_team; L2: 2 host_only, 21 killed, 3 red_team, 2 solution; L3: 2 host_only, 9 killed, 1 survives; 2 solution) |
 | QuakeNet | record | `audit/quakenet` | `7733dc9` | 13 | 1 | L1: 173, L2: 136 | 10 | 93 (L1: 1 harness, 8 host_only, 46 killed, 11 red_team; L2: 8 host_only, 32 killed, 8 red_team, 10 solution) |
 | SkyPatch | record | `dev/skypatch-one-clock` | `6d3c1bf` | 14 | L1: 4 | L1: 190 | 9 | 28 (L1: 27 killed, 7 red_team, 5 solution, 1 survives) |
@@ -28,8 +28,8 @@ candidate or its tree of record; persona rounds run on the images of record.
 | CarpatSat | record | `carpatsat/scenario` | `0d06da2` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 29 (L1: 11 killed, 3 red_team, 6 solution; L2: 21 killed, 2 red_team, 10 solution) |
 | TideMark | record | `dev/tidemark-pace-marks` | `c42e6f9` | 18 | L1: 2, L2: 2 | L1: 109, L2: 77 | n/a | 52 (L1: 33 killed, 3 red_team, 3 solution; L2: 1 host_only, 39 killed, 3 red_team, 2 solution) |
 | ColdGate | record | `dev/coldgate-pace-marks` | `369b14f` | 18 | L1: 2, L2: 15 | L1: 189, L2: 182 | n/a | 57 (L1: 34 killed, 1 red_team, 2 solution; L2: 23 killed, 1 red_team, 5 solution) |
-| UndaVerde | record | `undaverde/scenario` | `39a24e1` | 19 | L1: 2, L2: 2, L3: 2 | L1: 157, L2: 172, L3: 86 | n/a | 43 (L1: 23 killed, 2 red_team, 3 solution; L2: 18 killed, 2 red_team, 4 solution; L3: 9 killed, 2 red_team, 4 solution) |
-| TimeCage | record | `dev/timecage-pace-marks` | `5e9e70f` | 16 | L1: 2, L2: 2, L3: 5 | L1: 61, L2: 80, L3: 73 | n/a | 64 (L1: 23 killed, 2 red_team, 3 solution; L2: 26 killed, 2 red_team, 5 solution; L3: 16 killed, 2 red_team, 4 solution, 1 survives) |
+| UndaVerde | record | `undaverde/scenario` | `2ef34c4` | 19 | L1: 2, L2: 2, L3: 2 | L1: 157, L2: 174, L3: 86 | n/a | 45 (L1: 25 killed, 2 red_team, 3 solution; L2: 20 killed, 2 red_team, 4 solution; L3: 11 killed, 2 red_team, 4 solution) |
+| TimeCage | record | `dev/timecage-pace-marks` | `73e29f1` | 16 | L1: 2, L2: 2, L3: 5 | L1: 61, L2: 80, L3: 73 | n/a | 66 (L1: 25 killed, 2 red_team, 4 solution; L2: 28 killed, 2 red_team, 6 solution; L3: 18 killed, 2 red_team, 5 solution, 1 survives) |
 | QuietTick | record | `quiettick/scenario` | `20d082c` | 13 | L1: 2, L2: 2 | L1: 91, L2: 70 | n/a | 43 (L1: 20 killed, 2 red_team, 7 solution; L2: 42 killed, 2 red_team, 9 solution) |
 | StackWatch | record | `stackwatch/scenario` | `9eb29d9` | 15 | L1: 2, L2: 10 | L1: 105, L2: 57 | n/a | 49 (L1: 23 killed, 3 red_team, 10 solution; L2: 28 killed, 3 red_team, 10 solution) |
 | TurnKeeper | record | `turnkeeper/scenario` | `ee2ac56` | 22 | L1: 2, L2: 2 | L1: 174, L2: 161 | n/a | 50 (L1: 30 killed, 4 red_team, 8 solution; L2: 20 killed, 4 red_team, 13 solution, 2 survives) |
@@ -62,10 +62,10 @@ judged tree, from its own copy or from the name of the base image.
 | GhostTag | 3 | `gt29-l3` | c915b40 | bdd58317dc45 | 1.16.0 | 7 of 7 | 1 of 1 | 35 of 35 | 0 | 0 |
 | HALO | 1 | `hc25-l1` | 1fddf45 | 6fb9183c1720 | 1.8.0 | 3 of 3 | 2 of 2 | 49 of 49 | 0 | 0 |
 | HALO | 2 | `hc25-l2` | 1fddf45 | 283264a60039 | 1.8.0 | 3 of 3 | 2 of 2 | 49 of 49 | 0 | 0 |
-| PressGuard | 1 | `ps20-l1` | 37be7c9 | 4ff5fef5020f | 1.6.0 | 4 of 4 | 2 of 2 | 22 of 22 | 0 | 0 |
-| PressGuard | 2 | `ps20-l2` | 37be7c9 | 0cca008ae741 | 1.6.0 | 4 of 4 | 2 of 2 | 65 of 65 | 0 | 0 |
-| PressGuard | 3 | `ps20-l3` | 37be7c9 | 3e899c81b9fd | 1.6.0 | 4 of 4 | 2 of 2 | 65 of 65 | 0 | 0 |
-| PressGuard | 4 | `ps20-l4` | 37be7c9 | 8183e5ab9a23 | 1.6.0 | 4 of 4 | 2 of 2 | 65 of 65 | 0 | 0 |
+| PressGuard | 1 | `ps23-l1` | 31162ad | a0caf39de504 | 1.8.0 | 5 of 5 | 2 of 2 | 23 of 23 | 0 | 0 |
+| PressGuard | 2 | `ps23-l2` | 31162ad | 9de22ab4f171 | 1.8.0 | 7 of 7 | 2 of 2 | 66 of 66 | 0 | 0 |
+| PressGuard | 3 | `ps23-l3` | 31162ad | ca96f7f02642 | 1.8.0 | 5 of 5 | 2 of 2 | 66 of 66 | 0 | 0 |
+| PressGuard | 4 | `ps23-l4` | 31162ad | 8b854ce4d7c3 | 1.8.0 | 5 of 5 | 2 of 2 | 66 of 66 | 0 | 0 |
 | UnderDeck | 1 | `ud20-l1` | d65894b | ee2e03ca5f6a | 1.10.0 | 3 of 3 | 1 of 1 | 33 of 33 | 0 | 0 |
 | UnderDeck | 2 | `ud20-l2` | d65894b | 1e28cbdfb6f5 | 1.10.0 | 3 of 3 | 1 of 1 | 23 of 23 | 0 | 0 |
 | UnderDeck | 3 | `ud20-l3` | d65894b | e2eb2249ad7b | 1.10.0 | 3 of 3 | 1 of 1 | 12 of 12 | 0 | 0 |
@@ -96,12 +96,12 @@ judged tree, from its own copy or from the name of the base image.
 | TideMark | 2 | `tm16-l2` | ece0b6e | bd7eaa090d6e | 1.12.0 | 6 of 6 | 4 of 4 | 40 of 40 | 0 | 0 |
 | ColdGate | 1 | `cg18-l1` | b9848a6 | 261a923ebc5e | 1.10.0 | 3 of 3 | 1 of 1 | 34 of 34 | 0 | 0 |
 | ColdGate | 2 | `cg18-l2` | b9848a6 | e1f9ea85c494 | 1.10.0 | 3 of 3 | 1 of 1 | 23 of 23 | 0 | 0 |
-| UndaVerde | 1 | `uv21-l1` | 1becacc | b191a1459162 | 1.9.0 | 21 of 21 | 2 of 2 | 23 of 23 | 0 | 0 |
-| UndaVerde | 2 | `uv21-l2` | 1becacc | a3ca8b966df8 | 1.9.0 | 21 of 21 | 2 of 2 | 18 of 18 | 0 | 0 |
-| UndaVerde | 3 | `uv21-l3` | 1becacc | 7e28a5a7e351 | 1.9.0 | 21 of 21 | 2 of 2 | 9 of 9 | 0 | 0 |
-| TimeCage | 1 | `tc12-l1` | bf78e50 | 98da97945ac9 | 1.7.0 | 24 of 24 | 1 of 1 | 23 of 23 | 0 | 0 |
-| TimeCage | 2 | `tc12-l2` | bf78e50 | b4e75f4c1103 | 1.7.0 | 24 of 24 | 1 of 1 | 26 of 26 | 0 | 0 |
-| TimeCage | 3 | `tc12-l3` | bf78e50 | 7ca0cd8a9a5c | 1.7.0 | 24 of 24 | 1 of 1 | 17 of 17 | 0 | 0 |
+| UndaVerde | 1 | `uv22-l1` | 80e896c | 333b775d178e | 1.12.0 | 21 of 21 | 2 of 2 | 25 of 25 | 0 | 0 |
+| UndaVerde | 2 | `uv22-l2` | 80e896c | 5182edf74e4f | 1.12.0 | 21 of 21 | 2 of 2 | 20 of 20 | 0 | 0 |
+| UndaVerde | 3 | `uv22-l3` | 80e896c | b8df36a13fe4 | 1.12.0 | 21 of 21 | 2 of 2 | 11 of 11 | 0 | 0 |
+| TimeCage | 1 | `tc14-l1` | d67e2b1 | 0bbbf5cae46f | 1.9.0 | 22 of 22 | 1 of 1 | 25 of 25 | 0 | 0 |
+| TimeCage | 2 | `tc14-l2` | d67e2b1 | 334ffa53891f | 1.9.0 | 22 of 22 | 1 of 1 | 28 of 28 | 0 | 0 |
+| TimeCage | 3 | `tc14-l3` | d67e2b1 | 5fa2912374ef | 1.9.0 | 22 of 22 | 1 of 1 | 19 of 19 | 0 | 0 |
 | QuietTick | 1 | `qt09-l1` | 43730f9 | 278a02b774d0 | 1.9.0 | 21 of 21 | 1 of 1 | 20 of 20 | 0 | 0 |
 | QuietTick | 2 | `qt09-l2` | 43730f9 | 476a984a3dcb | 1.9.0 | 21 of 21 | 1 of 1 | 42 of 42 | 0 | 0 |
 | StackWatch | 1 | `sw19-l1` | 9b16dc9 | b73f730efe21 | 1.8.0 | 23 of 23 | 1 of 1 | 23 of 23 | 0 | 0 |
@@ -166,7 +166,7 @@ judged tree, from its own copy or from the name of the base image.
 | ColdGate | 1 | firmware | 189 | `src/gateway.c` 124, `src/rtu.c` 33, `src/mbap.c` 28, `src/rtu_rx.h` 4 |
 | ColdGate | 2 | firmware with levels/2/firmware | 182 | `src/gateway.c` 182 |
 | UndaVerde | 1 | firmware | 157 | `src/control.c` 73, `src/seq.c` 62, `src/plan.c` 22 |
-| UndaVerde | 2 | firmware with levels/2/firmware | 172 | `src/control.c` 147, `src/frame.c` 25 |
+| UndaVerde | 2 | firmware with levels/2/firmware | 174 | `src/control.c` 149, `src/frame.c` 25 |
 | UndaVerde | 3 | firmware with levels/3/firmware | 86 | `src/control.c` 67, `src/frame.c` 19 |
 | TimeCage | 1 | firmware | 61 | `src/sched.c` 35, `src/sched_pure.c` 26 |
 | TimeCage | 2 | firmware with levels/2/firmware | 80 | `src/sched.c` 64, `src/sched_pure.c` 16 |
@@ -273,10 +273,10 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | PressGuard | `ps19-l2` | 6 | 6 | 5 | 36.5 | 71.2 | 0 | 0 | 3 |
 | PressGuard | `ps19-l3` | 6 | 6 | 6 | 44.5 | 67.5 | 0 | 0 | 2 |
 | PressGuard | `ps19-l4` | 6 | 6 | 6 | 32.3 | 66.2 | 0 | 0 | 0 |
-| PressGuard | `ps20-l2` (current) | 6 | 6 | 5 | 52.3 | 61.2 | 0 | 0 | 3 |
-| PressGuard | `ps20-l1` (current) | 6 | 6 | 3 | 63.3 | 63.3 | 0 | 0 | 5 |
-| PressGuard | `ps20-l3` (current) | 6 | 5 | 5 | 56.8 | 56.2 | 8 | 0 | 3 |
-| PressGuard | `ps20-l4` (current) | 6 | 6 | 6 | 37.5 | 64.6 | 0 | 0 | 1 |
+| PressGuard | `ps20-l2` | 6 | 6 | 5 | 52.3 | 61.2 | 0 | 0 | 3 |
+| PressGuard | `ps20-l1` | 6 | 6 | 3 | 63.3 | 63.3 | 0 | 0 | 5 |
+| PressGuard | `ps20-l3` | 6 | 5 | 5 | 56.8 | 56.2 | 8 | 0 | 3 |
+| PressGuard | `ps20-l4` | 6 | 6 | 6 | 37.5 | 64.6 | 0 | 0 | 1 |
 | UnderDeck | `qd05` | 6 | 3 | 3 | n/a | 51.7 | 3 | n/a | 0 |
 | UnderDeck | `o15-l1` | 6 | 6 | 6 | 35.7 | 75.8 | 0 | 0 | 3 |
 | UnderDeck | `o15-l2` | 6 | 6 | 6 | 19.4 | 74.6 | 0 | 0 | 5 |
@@ -412,7 +412,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | VoltChain | `bms18-l1`, `bms18-l2`, `bms18-l3` | none | `bms09k`, `bms16-l1`, `bms16-l2`, `bms16-l3` | `bms07`, `bms09i`, `bms18-l3b`, `bms18m-l3` | none |
 | GhostTag | `gt29-l1`, `gt29-l2`, `gt29-l3` | none | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20`, `gt24-l1`, `gt24-l2`, `gt24`, `gt26-l1`, `gt26-l2`, `gt26`, `gt27-l2`, `gt28-l1`, `gt28-l3`, `gt28-l2` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc25-l1`, `hc25-l2` | none | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2`, `hc24-l1`, `hc24-l2` | `hc07-l2` | none |
-| PressGuard | `ps20-l1`, `ps20-l2`, `ps20-l3`, `ps20-l4` | none | `ps10`, `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4`, `ps20-l2`, `ps20-l1`, `ps20-l3`, `ps20-l4` | `ps07` | none |
+| PressGuard | `ps23-l1`, `ps23-l2`, `ps23-l3`, `ps23-l4` | none | `ps10`, `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4`, `ps20-l2`, `ps20-l1`, `ps20-l3`, `ps20-l4` | `ps07` | none |
 | UnderDeck | `ud20-l1`, `ud20-l2`, `ud20-l3` | none | `qd05`, `o15-l1`, `o15-l2`, `o15-l3`, `ud16-l1`, `ud16-l2`, `ud16-l3`, `ud20-l1`, `ud20-l2`, `ud20-l3` | `k19-ud19-l1`, `k19-ud20-l1`, `o12-l1`, `o8-l1`, `qd05`, `qd06` | none |
 | QuakeNet | `qn25-l1`, `qn25-l2` | none | `qn06`, `qn07`, `qn21`, `qn21-l2`, `qn24-l2`, `qn25-l2` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
 | SkyPatch | `sp22-l1` | none | `sp19-l1`, `sp21-l1` | `sp16-l1` | none |
@@ -427,8 +427,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | CarpatSat | `cs20-l1`, `cs20-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2`, `cs16-l2`, `cs17-l1`, `cs17-l2`, `cs19-l1`, `cs19-l2` | `cs12-l1`, `cs17-l2`, `k18-cs18-l2` | none |
 | TideMark | `tm16-l1`, `tm16-l2` | none | `tm10-l1`, `tm10-l2`, `tm15-l2`, `tm16-l1`, `tm16-l2` | `k19-tm14-l1`, `tm08-l1`, `tm10-l1` | none |
 | ColdGate | `cg18-l1`, `cg18-l2` | none | `cg12-l1`, `cg12-l2`, `cg15-l1`, `cg15-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
-| UndaVerde | `uv21-l1`, `uv21-l2`, `uv21-l3` | none | `uv15-l1`, `uv15-l2`, `uv15-l3`, `uv17-l1`, `uv17-l3`, `uv17-l2`, `uv18-l1`, `uv18-l2`, `uv18-l3`, `uv20-l2`, `uv20-l1`, `uv20-l3` | none | none |
-| TimeCage | `tc12-l1`, `tc12-l2`, `tc12-l3` | none | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none |
+| UndaVerde | `uv22-l1`, `uv22-l2`, `uv22-l3` | none | `uv15-l1`, `uv15-l2`, `uv15-l3`, `uv17-l1`, `uv17-l3`, `uv17-l2`, `uv18-l1`, `uv18-l2`, `uv18-l3`, `uv20-l2`, `uv20-l1`, `uv20-l3` | none | none |
+| TimeCage | `tc14-l1`, `tc14-l2`, `tc14-l3` | none | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none |
 | QuietTick | `qt09-l1`, `qt09-l2` | none | `qt04-l1`, `qt04-l2`, `qt07d-l2`, `qt07d-l1` | `qt03-lN`, `qt06-l2`, `qt07d-l1` | none |
 | StackWatch | `sw19-l1`, `sw19-l2` | none | `sw06-l1`, `sw06-l2`, `sw19-l1`, `sw19-l2` | `sw05d-lN` | none |
 | TurnKeeper | `bn11-l1`, `bn11-l2` | none | `bn06-l1`, `bn06-l2`, `bn08-l1`, `bn08-l2`, `bn10-l1`, `bn11-l2`, `bn11-l1` | `bn05e-l1`, `bn08-l1`, `bn08-l2`, `k19-tk09-l1` | none |
