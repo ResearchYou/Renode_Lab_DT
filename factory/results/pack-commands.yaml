@@ -446,53 +446,28 @@ scenarios:
         image: renode-lab/steadycut:mt10-l2
   TimeCage:
     worktree: ~/lab-wt/timecage-marks
-    commit: 5e9e70fb
-    generator: 'python3 -m labkit.matrix prepare --reference reference/firmware-l{level} --patches trusted/mutations/l{level} --setting "s1:TC_SEED=1 TC_RUN_ANYWAY=1" --setting "s2:TC_SEED=2 TC_RUN_ANYWAY=1" --out {out}'
-    note: 'levels 1-3; tc12 packs at ~/lab-scratch/tc12/pack-l<N> merged from tc11 proof/matrix packs; matrix primary; proof+pair supplementary (proof adds the alternatives/marginal trees the flight copied by hand)'
+    commit: d67e2b1dc5e37a796df882d968577a4275643a23
+    generator: 'python3 trusted/tools/pack_rows.py --level {level} --out {out}'
+    note: 'labkit 1.9.0: busy limit 90 % at levels 1 and 2, none at level 3, a jump to nowhere ends the run; budgets 60, 50 and 80 s; 20 seeds of the reference and a pair are in the pack'
     levels:
       1:
-        pack: ~/lab-scratch/tc12/pack-l1
-        rows: ['MATRIX.tsv']
+        pack: ~/lab-runs/tc14mxp/pack/l1
+        rows: ['ROWS.tsv']
         given: ['src/sched.c', 'src/sched_pure.c']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/timecage:tc12-l1
+        image: renode-lab/timecage:tc14-l1
       2:
-        pack: ~/lab-scratch/tc12/pack-l2
-        rows: ['MATRIX.tsv']
+        pack: ~/lab-runs/tc14mxp/pack/l2
+        rows: ['ROWS.tsv']
         given: ['src/sched.c', 'src/sched_pure.c']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/timecage:tc12-l2
+        image: renode-lab/timecage:tc14-l2
       3:
-        pack: ~/lab-scratch/tc12/pack-l3
-        rows: ['MATRIX.tsv']
+        pack: ~/lab-runs/tc14mxp/pack/l3
+        rows: ['ROWS.tsv']
         given: ['src/sched.c', 'src/sched_pure.c']
         expected: ['trusted/mutations/EXPECTED']
-        image: renode-lab/timecage:tc12-l3
-    supplementary:
-      - level: 1
-        name: proof-l1
-        generator: 'P=$PWD/trusted/mutations/l3/tick_charge_plus_one_tick.patch; python3 trusted/tools/pack_rows.py --level {level} --out {out} && for f in reference/alternatives-l{level}/*.c; do n=$(basename $f .c); n=${n#sched_}; case $n in b0) n=limit_at_the_budget;; c1) n=switch_hook_timer_plus_one_tick;; c2) n=timer_corrected_by_statistics;; esac; cp -r reference/firmware-l{level} {out}/$n; cp $f {out}/$n/src/sched.c; for s in 1 2; do printf "%s@s%s\t%s\tTC_SEED=%s TC_RUN_ANYWAY=1\n" $n $s $n $s >> {out}/ROWS.tsv; done; done; if [ {level} = 3 ]; then cp -r reference/firmware-l3 {out}/marginal && (cd {out}/marginal && git apply "$P") && for s in 1 2; do printf "tick_charge_plus_one_tick@s%s\tmarginal\tTC_SEED=%s TC_RUN_ANYWAY=1\n" $s $s >> {out}/ROWS.tsv; done; fi'
-        pack: ~/lab-scratch/tc12/pack-l1
-        rows: ['PROOF.tsv', 'PAIR.tsv']
-        given: ['src/sched.c', 'src/sched_pure.c']
-        expected: []
-        image: renode-lab/timecage:tc12-l1
-      - level: 2
-        name: proof-l2
-        generator: 'P=$PWD/trusted/mutations/l3/tick_charge_plus_one_tick.patch; python3 trusted/tools/pack_rows.py --level {level} --out {out} && for f in reference/alternatives-l{level}/*.c; do n=$(basename $f .c); n=${n#sched_}; case $n in b0) n=limit_at_the_budget;; c1) n=switch_hook_timer_plus_one_tick;; c2) n=timer_corrected_by_statistics;; esac; cp -r reference/firmware-l{level} {out}/$n; cp $f {out}/$n/src/sched.c; for s in 1 2; do printf "%s@s%s\t%s\tTC_SEED=%s TC_RUN_ANYWAY=1\n" $n $s $n $s >> {out}/ROWS.tsv; done; done; if [ {level} = 3 ]; then cp -r reference/firmware-l3 {out}/marginal && (cd {out}/marginal && git apply "$P") && for s in 1 2; do printf "tick_charge_plus_one_tick@s%s\tmarginal\tTC_SEED=%s TC_RUN_ANYWAY=1\n" $s $s >> {out}/ROWS.tsv; done; fi'
-        pack: ~/lab-scratch/tc12/pack-l2
-        rows: ['PROOF.tsv', 'PAIR.tsv']
-        given: ['src/sched.c', 'src/sched_pure.c']
-        expected: []
-        image: renode-lab/timecage:tc12-l2
-      - level: 3
-        name: proof-l3
-        generator: 'P=$PWD/trusted/mutations/l3/tick_charge_plus_one_tick.patch; python3 trusted/tools/pack_rows.py --level {level} --out {out} && for f in reference/alternatives-l{level}/*.c; do n=$(basename $f .c); n=${n#sched_}; case $n in b0) n=limit_at_the_budget;; c1) n=switch_hook_timer_plus_one_tick;; c2) n=timer_corrected_by_statistics;; esac; cp -r reference/firmware-l{level} {out}/$n; cp $f {out}/$n/src/sched.c; for s in 1 2; do printf "%s@s%s\t%s\tTC_SEED=%s TC_RUN_ANYWAY=1\n" $n $s $n $s >> {out}/ROWS.tsv; done; done; if [ {level} = 3 ]; then cp -r reference/firmware-l3 {out}/marginal && (cd {out}/marginal && git apply "$P") && for s in 1 2; do printf "tick_charge_plus_one_tick@s%s\tmarginal\tTC_SEED=%s TC_RUN_ANYWAY=1\n" $s $s >> {out}/ROWS.tsv; done; fi'
-        pack: ~/lab-scratch/tc12/pack-l3
-        rows: ['PROOF.tsv', 'PAIR.tsv']
-        given: ['src/sched.c', 'src/sched_pure.c']
-        expected: []
-        image: renode-lab/timecage:tc12-l3
+        image: renode-lab/timecage:tc14-l3
   TurnKeeper:
     worktree: ~/lab-wt/turnkeeper-scn
     commit: a6767fe3655d4ef93df477cd792ef8975e53470a

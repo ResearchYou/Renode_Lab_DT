@@ -154,7 +154,7 @@ scenarios:
     personas: timecage
     image: timecage
     replay:    {past_red_suite: TC_RUN_ANYWAY=1, seed: TC_SEED}
-    record:    {worktree: ~/lab-wt/timecage-marks, ref: 5e9e70fb, images: {1: tc12-l1, 2: tc12-l2, 3: tc12-l3}}   # tc11 (timecage-scn 7556193a) until 29 Dec 23:57
+    record:    {worktree: ~/lab-wt/timecage-marks, ref: 73e29f13, images: {1: tc14-l1, 2: tc14-l2, 3: tc14-l3}}   # tc12 (5e9e70fb) until 2 Jan 13:53
   quiettick:
     title: QuietTick
     personas: quiettick
